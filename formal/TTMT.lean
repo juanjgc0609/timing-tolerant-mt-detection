@@ -12,3 +12,6 @@ import TTMT.LaurentMassart
 import TTMT.M6NullTail
 import TTMT.GaussianRotation
 import TTMT.Controls3
+import TTMT.GaussConcentration
+import TTMT.GaussMax
+import TTMT.Controls4
