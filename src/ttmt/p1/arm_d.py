@@ -1,0 +1,227 @@
+"""Arm D of pilot P1 (pre-P1 checklist item B2; `experiments/exploratory/P1/card.md`, "Our arms"): the full detector
+on one record, raw three-component waveforms and picker probabilities in, ``ttmt.atlas.schema.Detections`` out.
+
+Chain, fixed by the P1 card (configuration "fixed now"), with the details this module adds stated here and in
+``ArmDConfig`` (declared before any run on tuning records; changing one after a P1 number is seen is a new card):
+
+1. Front end: the registered one (``datasets._preprocess``: demean, detrend, Butterworth 4 zero-phase 0.5-6 Hz,
+   resample to 16 Hz, Z down) and the legacy matched filter (Ricker 2 Hz). Band unchanged (owner, 18 Nov 2026).
+2. M0: per-station 3x3 noise covariance L_i of the matched-filter output (Tyler shape, chi2_3 median scale,
+   ``ttmt.v2.m0.noise_covariance``) over the whole record, and whitening of the data AND of every radiation operator
+   with the same W_i = L_i^{-1/2} (``whiten_operators``). This is ADR-0012 in its general form: with L_i = sd_i^2 I it
+   is exactly the weighting diag(1/sd) G of ADR-0012, applied to data and operator alike.
+3. Engine: nodes on a lattice over the station frame, onset times from the record's 1-D model
+   (``ttmt.synth.realdata.pred_model``, ``ttmt.synth.media.first_arrival``, tabulated per node depth and interpolated
+   in distance) plus the onset station terms (``OnsetDelay``; zeros unless given, P1 passes the comparators' terms),
+   operator G straight-ray (registered) or the 1-D ray operator if the card adopts it (``operator="ray"``).
+4. M1: onset evidence q = the picker's P and S probabilities on the 16 Hz grid; the default v2 onset reader with the
+   R1 prior (``ttmt.v2.loop.default_reader``); onset-to-peak lag ``lag_s``.
+5. M6: ``ttmt.v2.m6.adcg_loop`` (joint refit, "one against two" test, one-event alternative "joint"), every
+   candidate kept (thr = -inf, route B of M6-CAL), near_km 10; detection score = the gate score min(s, pair gain)
+   for a tested atom, s otherwise (owner's choice of 15 November 2026).
+6. Windows: origin times are cut into cores of ``core_s``; each core is scanned with ``pad_s`` of origin time on
+   both sides and the waveform slice that covers every arrival; only atoms whose origin falls in the core are kept,
+   so an event is reported by exactly one window and an event just outside the core is explained there, not twice.
+
+Not here: the arm-S runner (B3), the scoring (``ttmt.associate.tune.objective``), M6 with S splitting.
+"""
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ..atlas.schema import Detections
+from ..kernel import LEGACY as KERNEL
+from ..radiation import radiation_operator
+from ..station_terms import OnsetDelay
+from ..v2.loop import default_reader
+from ..v2.m0 import noise_covariance, whiten, whiten_operators
+from ..v2.m1 import OnsetEngine
+from ..v2.m6 import adcg_loop
+
+FS_RAW = 100.0
+
+
+@dataclass
+class ArmDConfig:
+    node_step_km: float = 3.0             # lattice step (R1's coarse grid)
+    depths_km: tuple = (2.0, 5.0, 8.0, 11.0, 14.0, 17.0)
+    frame_margin_km: float = 10.0         # lattice = station bounding box + this margin
+    core_s: float = 6.0                   # origin-time core of a window
+    pad_s: float = 3.0                    # origin time scanned on each side of the core (atoms there are dropped)
+    tau_step: int = 2                     # origin-time step of the engine, in 16 Hz samples (0.125 s)
+    post_s: float = 2.0                   # waveform kept after the latest S arrival of the window
+    kmax: int = 6                         # atoms per window (core + pads: 12 s of origin time)
+    near_km: float = 10.0                 # M6-CAL
+    thr: float = -np.inf                  # every candidate kept (route B); the gate score does the selection
+    lag_s: float = 0.25                   # onset-to-peak lag of the filtered arrivals (R1: 0.24-0.27 s)
+    m0: bool = True
+    operator: str = "straight"            # "straight" (registered) or "ray" (RAY1D, only if the card adopts it)
+    noise_step: int = 4                   # decimation of the samples of the M0 covariance
+    max_cells: float = 6e7                # guard: N nodes x T origins x 6 ns of one window
+    extra: dict = field(default_factory=dict)
+
+
+def front_end(raw):
+    """(ns, 3, n) at 100 Hz -> matched-filter output at 16 Hz, components (E, N, Z down): datasets._preprocess and
+    the legacy matched filter."""
+    from scipy.signal import butter, resample_poly, sosfiltfilt
+    x = np.array(raw, float, copy=True)
+    x -= x.mean(-1, keepdims=True)
+    tt = np.arange(x.shape[-1], dtype=float)
+    tc = tt - tt.mean()
+    x -= (x * tc).sum(-1, keepdims=True) / float((tc * tc).sum()) * tc
+    sos = butter(4, [0.5, 6.0], btype="band", fs=FS_RAW, output="sos")
+    d16 = resample_poly(sosfiltfilt(sos, x, axis=-1), 4, 25, axis=-1)
+    d16[:, 2] *= -1.0
+    return KERNEL.matched(d16)[0]
+
+
+def onset_evidence(prob, dt_p, t0_p, t0, nt, dt=KERNEL.dt):
+    """picker probabilities prob (ns, n, 2) sampled at t0_p + k dt_p -> q (ns, 2, nt) on the record's 16 Hz grid
+    t0 + j dt (linear interpolation, 0 outside)."""
+    prob = np.asarray(prob, float)
+    tg = t0 + np.arange(nt) * dt
+    tp = t0_p + np.arange(prob.shape[1]) * dt_p
+    q = np.zeros((prob.shape[0], 2, nt))
+    for i in range(prob.shape[0]):
+        for b in range(2):
+            q[i, b] = np.interp(tg, tp, prob[i, :, b], left=0.0, right=0.0)
+    return q
+
+
+def lattice(STA, cfg):
+    STA = np.asarray(STA, float)
+    lo, hi = STA[:, :2].min(0) - cfg.frame_margin_km, STA[:, :2].max(0) + cfg.frame_margin_km
+    ax = [np.arange(lo[k], hi[k] + 1e-9, cfg.node_step_km) for k in range(2)]
+    return np.array([[x, y, z] for z in cfg.depths_km for x in ax[0] for y in ax[1]], float)
+
+
+def travel_times(XN, STA, model, dx=0.25):
+    """(N, 2, ns) first-arrival times (s) of every node to every station in the 1-D model, tabulated per node depth
+    on a distance grid of dx km and interpolated (max error ~1e-3 s at dx 0.25 km)."""
+    from ..synth.media import first_arrival
+    XN, STA = np.asarray(XN, float), np.asarray(STA, float)
+    X = np.hypot(XN[:, None, 0] - STA[None, :, 0], XN[:, None, 1] - STA[None, :, 1])          # (N, ns)
+    grid = np.arange(0.0, X.max() + 2 * dx, dx)
+    out = np.empty((len(XN), 2, len(STA)))
+    for z in np.unique(XN[:, 2]):
+        k = XN[:, 2] == z
+        zs = max(float(z), 0.5)
+        for b, ph in enumerate(("P", "S")):
+            T = first_arrival(model, zs, grid, ph)[0]
+            out[k, b] = np.interp(X[k], grid, T)
+    return out
+
+
+def operators(XN, STA, model, kind):
+    if kind == "straight":
+        return np.stack([radiation_operator(x, STA) for x in XN])
+    if kind == "ray":
+        from ..ray_operator import ray_operator
+        return np.stack([ray_operator(x, STA, model) for x in XN])
+    raise ValueError(f"operator {kind!r}: 'straight' or 'ray'")
+
+
+def gate_score(a):
+    g = a.get("pair_gain")
+    return float(a["s"]) if g is None else min(float(a["s"]), float(g))
+
+
+class ArmD:
+    """arm D for one station set and one 1-D model; ``run`` takes one record."""
+
+    def __init__(self, STA, model, terms=None, cfg=None):
+        self.cfg = cfg or ArmDConfig()
+        self.STA = np.asarray(STA, float)
+        self.ns = len(self.STA)
+        self.model = model
+        self.terms = OnsetDelay(np.zeros((self.ns, 2)) if terms is None else np.asarray(terms, float))
+        self.XN = lattice(self.STA, self.cfg)
+        self.tt = travel_times(self.XN, self.STA, model)
+        self.G = operators(self.XN, self.STA, model, self.cfg.operator)
+        dt = KERNEL.dt
+        c = self.cfg
+        step = c.tau_step * dt
+        self.taus = np.round(np.arange(0.0, c.core_s + 2 * c.pad_s - 1e-9, step), 10)        # window time, s
+        tmax = float(np.nanmax(self.tt) + np.max(self.terms.values, initial=0.0))
+        self.nt = int(np.ceil((self.taus[-1] + tmax + c.lag_s + c.post_s) / dt)) + 1
+        cells = len(self.XN) * len(self.taus) * 6 * self.ns
+        if cells > c.max_cells:
+            raise MemoryError(f"{cells:.3g} cells per window > max_cells {c.max_cells:.3g}: coarser lattice or shorter window")
+        self.lag = np.full((self.ns, 2), c.lag_s / dt)
+
+    def engine(self, L):
+        from ..radiation import basis, stack_Q
+        if L is None:
+            Gs, Qs = self.G, stack_Q([basis(g) for g in self.G])
+        else:
+            Gs, Qs = whiten_operators(self.G, L)
+        return OnsetEngine(self.XN, self.STA, self.tt, self.taus, self.terms, Gs, Qs, nt=self.nt, rounding="nearest")
+
+    def run(self, raw, t0, prob, dt_p, t0_p, t1=None, log=None):
+        """raw (ns, 3, n) at 100 Hz starting at record time t0 (s); prob (ns, n_p, 2) picker P/S probabilities from
+        t0_p every dt_p; detections with origin in [t0, t1) (t1 default: end of the record)."""
+        c, dt = self.cfg, KERNEL.dt
+        MF = front_end(raw)
+        n16 = MF.shape[-1]
+        L = noise_covariance(MF, step=c.noise_step) if c.m0 else None
+        Y = whiten(MF, L) if c.m0 else MF / (np.median(np.abs(MF), axis=(1, 2)) / 0.6745)[:, None, None]
+        E = self.engine(L)
+        q = onset_evidence(prob, dt_p, t0_p, t0, n16)
+        t1 = t0 + n16 * dt if t1 is None else t1
+        det_t, det_x, det_s, meta = [], [], [], []
+        start = t0
+        while start < t1:
+            w0 = start - c.pad_s                                       # window time 0 = record time w0
+            j0 = int(np.floor((w0 - t0) / dt + 0.5))
+            sl = np.zeros((self.ns, 3, self.nt)); qs = np.zeros((self.ns, 2, self.nt))
+            a, b = max(j0, 0), min(j0 + self.nt, n16)
+            if b > a:
+                sl[:, :, a - j0:b - j0] = Y[:, :, a:b]
+                qs[:, :, a - j0:b - j0] = q[:, :, a:b]
+            atoms = adcg_loop(E, sl, qs, c.kmax, self.lag, thr=c.thr, near_km=c.near_km)
+            for at in atoms:
+                tor = t0 + j0 * dt + float(at["tau"])                  # record time of the origin
+                if start <= tor < min(start + c.core_s, t1):
+                    det_t.append(tor); det_x.append(np.asarray(at["x"], float)); det_s.append(gate_score(at))
+                    meta.append({"s": float(at["s"]), "pair_gain": at.get("pair_gain")})
+            if log:
+                log(f"window {start:.1f}-{start + c.core_s:.1f} s: {len(atoms)} atoms")
+            start += c.core_s
+        return Detections(np.array(det_t), np.array(det_x).reshape(-1, 3), np.array(det_s),
+                          {"method": "arm_d", "atoms": meta, "config": {k: v for k, v in c.__dict__.items()
+                                                                        if k != "extra"}})
+
+
+def run_tuning_record(rec, manifest_dir, reader, weights="original", terms=None, cfg=None, arm=None, log=None):
+    """arm D on one record of a tuning manifest written by ``ttmt.associate.records.write_manifest``.
+
+    rec: the record's JSON entry (name, set_id, label, k, stations, subsets, prob, dataset); manifest_dir: its
+    directory; reader: ``ttmt.synth.sets.SetReader(rec["set_id"], "tune")`` (the tuning partition only; the reader
+    refuses every other partition). The k stations of the record (the subset of its events) are kept, waveforms
+    ``reader.data(label)`` start at the truth's t0, picker probabilities come from rec["prob"][weights].
+    terms: onset station terms (k, 2) in the subset's order. arm: a prebuilt ArmD for the same subset and model
+    (records with the same set and k share it). Returns (Detections, arm)."""
+    import os
+
+    from ..associate import pickers
+    from ..synth.realdata import pred_model
+    if reader.set_id != rec["set_id"] or reader.partition != "tune":
+        raise ValueError(f"reader {reader.set_id}/{reader.partition} for record {rec['name']} of {rec['set_id']}/tune")
+    subs = {tuple(s) for s in rec["subsets"] if s is not None}
+    if len(subs) != 1:
+        raise ValueError(f"record {rec['name']}: {len(subs)} station subsets; arm D needs one per record")
+    sub = list(next(iter(subs)))
+    codes = [rec["stations"]["code"][i] for i in sub]
+    STA = np.asarray(rec["stations"]["xyz"], float)[sub]
+    model = pred_model(rec["dataset"])
+    if arm is None:
+        arm = ArmD(STA, model, terms, cfg)
+    elif not np.array_equal(arm.STA, STA):
+        raise ValueError("the prebuilt arm has other stations")
+    truth = reader.truth(rec["label"])
+    raw = reader.data(rec["label"])[sub]
+    prob, dt_p, t0_p, _m = pickers.load_probabilities(os.path.join(manifest_dir, rec["prob"][weights]), codes)
+    det = arm.run(raw, float(truth.t0), prob, dt_p, t0_p, t1=float(truth.t1), log=log)
+    det.meta.update(record=rec["name"], set_id=rec["set_id"], label=rec["label"], k=int(rec["k"]), weights=weights)
+    return det, arm
