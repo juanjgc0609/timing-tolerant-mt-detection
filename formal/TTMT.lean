@@ -15,3 +15,7 @@ import TTMT.Controls3
 import TTMT.GaussConcentration
 import TTMT.GaussMax
 import TTMT.Controls4
+import TTMT.GaussStein
+import TTMT.GaussSharp
+import TTMT.GaussMaxSharp
+import TTMT.Controls5
