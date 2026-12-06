@@ -5,6 +5,9 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- P1 card (`experiments/exploratory/P1/card.md`, task P-0), declared before any run and before the runners of our
+  arms exist: arms S and D, frozen comparators, endpoint and four-zone reading of ADR-0011/ADR-0013, power estimate,
+  five controls (rule 40), what depends on the RAY1D and S-splitting decisions. Nothing has been run.
 - Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
   sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
   Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
