@@ -1,0 +1,55 @@
+# Experiment card: M6-SPLIT-EST. Known-truth diagnosis of the S-splitting estimator
+
+Stage: S1, declared 6 December 2026 before any run on its seeds. The owner chose "Diagnosticar el estimador" on
+the supervision card (6 December 2026, 15:30 UTC). M6-SPLIT-AUDIT part 1 showed that the estimator recovers a known
+splitting at 0.209 of stations (pass mark 0.80), and worse with 10 events. Simulation only, in the cloud. No record
+of the M6-SPLIT line changes.
+
+## Part 1. Diagnosis on the 100 events of M6-SPLIT-AUDIT part 1 (`PART=diag`)
+Same events, seeds and settings as that part (mismatched pulses, SNR 12, exact slow-S delay, delta ~ U[0.02, 0.2]
+s), with 1 event and with the 10 isolated events. The estimate is made exactly as there (one atom by
+`m6.adcg_loop`, then `m6split.joint_refit` in station mode).
+
+What is measured:
+- **Cost at the truth against cost at the estimate.** The cost the estimator minimises is the total RSS of the
+  windows over tensors, block times and splitting jointly. "Cost at the truth" is that RSS with the fit started at
+  the truth (block times at the true arrivals, splitting held at the true values) and tensors and times refitted to
+  convergence (`converge_iso`). "Cost at the estimate" is the RSS after the estimator.
+- **The profile** of the per-station cost that `estimate_split` minimises (`_iso_cost` with the windows' tensors and
+  times at the estimator's final state), on a 48 x 41 grid (3.75 degrees, 0.005 s). Its minimum is compared with the
+  truth and with the estimate. This is descriptive: the per-station cost is conditional on times that have already
+  moved.
+- **The S block time minus the true S arrival** at the estimate, and how it relates to the error in delta.
+
+Reading, fixed before the run (the supervisor's three cases), made on the 1-event line. The 10-event line is
+reported the same way.
+- **SEARCH:** the cost at the truth is lower than at the estimate in more than 10 % of events. The search (grid,
+  start or step, including the alternation between times and splitting) misses the optimum. This is a defect and
+  is fixed.
+- **COST FUNCTION:** otherwise, if the profile minimum is off the truth (0.02 s, 15 degrees) at more than 20 % of
+  stations, the problem is in the cost (how it combines windows, weighting). This is a defect and is fixed.
+- **IDENTIFIABILITY:** otherwise, the minimum is at the truth and the search finds it, and the estimator still fails.
+  This is recorded as a limit and nothing more is run.
+
+## Part 2. Controls of the estimator (rule 40; `PART=ctrl`, new seeds)
+- **Positive:** 100 single events, SNR 100, delta ~ U[0.1, 0.2] s, mismatched pulses (seed 20261181). Pass: delta
+  error <= 0.02 s and phi error <= 15 degrees at >= 95 % of the 800 stations.
+- **Negative:** 100 single events without splitting, SNR 12 (seed 20261182). Pass: estimated delta <= 0.02 s at
+  >= 90 % of the stations.
+
+## Part 3. If a fix is made
+- A unit test that fails without the fix and passes with it.
+- M6-SPLIT-AUDIT part 1 is repeated with the fix and its criterion (>= 0.80, mismatched, one event). The controls of
+  part 2 are repeated too.
+- Only if part 1 passes, arm iii of M6-SPLIT2c is run once with the same thresholds (12 of 200; AUC 0.90; recall
+  zones on exact counts against arm i) and new seeds, declared in its own card before it runs. It is recorded as a
+  new attempt in the ledger.
+
+## Exploration before declaring (outside every declared seed; hypothesis, not a result)
+On seeds 996 and 5, recovery stays at about 0.3 even at SNR 1000 with matched pulses. With noise-free data on a grid
+node, the S block time moves by about the delay towards the slow arrival, and the estimated delay shrinks. This
+points to the search: an alternation between times and splitting that stops at a local optimum. The declared run
+tests it.
+
+## Cost
+Smoke test on seed 999 only (1 event 1 s, 10 events 9 s per event). Each job is under 2 h.
