@@ -15,7 +15,10 @@ What is measured:
   windows over tensors, block times and splitting jointly. "Cost at the truth" is that RSS with the fit started at
   the truth (block times at the true arrivals, splitting held at the true values) and tensors and times refitted to
   convergence (`converge_iso`). "Cost at the estimate" is the RSS after the estimator.
-- **The profile** of the per-station cost that `estimate_split` minimises (`_iso_cost` with the windows' tensors and
+- **The profile at the truth-start state (used for the reading; review of 87d9a84).** The same per-station cost,
+  evaluated with the windows' tensors and times from the fit started at the truth, on the same grid. Its minimum is
+  compared with the truth.
+- **The profile at the estimator's final state** of the per-station cost that `estimate_split` minimises (`_iso_cost` with the windows' tensors and
   times at the estimator's final state), on a 48 x 41 grid (3.75 degrees, 0.005 s). Its minimum is compared with the
   truth and with the estimate. This is descriptive: the per-station cost is conditional on times that have already
   moved.
@@ -26,20 +29,31 @@ reported the same way.
 - **SEARCH:** the cost at the truth is lower than at the estimate in more than 10 % of events. The search (grid,
   start or step, including the alternation between times and splitting) misses the optimum. This is a defect and
   is fixed.
-- **COST FUNCTION:** otherwise, if the profile minimum is off the truth (0.02 s, 15 degrees) at more than 20 % of
+- **COST FUNCTION:** otherwise, if the profile minimum at the truth-start state is off the truth (0.02 s, 15 degrees) at more than 20 % of
   stations, the problem is in the cost (how it combines windows, weighting). This is a defect and is fixed.
 - **IDENTIFIABILITY:** otherwise, the minimum is at the truth and the search finds it, and the estimator still fails.
   This is recorded as a limit and nothing more is run.
 
+Checks on the instrument (rule 40), made before the reading; the run stops if either fails:
+- The estimator here must reproduce M6-SPLIT-AUDIT part 1: 167 of 800 stations with 1 event, and 98 (numpy 1.26.4)
+  or 99 (numpy 2.5.3) of 800 with 10 events.
+- On noise-free data from 5 sources on grid nodes (matched pulse, seed 20261183), the fit started at the truth must
+  give a relative RSS below 1e-6. Smoke test: 1.0e-11.
+- Reported: how many truth-start block times end at the 2-sample bound.
+
 ## Part 2. Controls of the estimator (rule 40; `PART=ctrl`, new seeds)
 - **Positive:** 100 single events, SNR 100, delta ~ U[0.1, 0.2] s, mismatched pulses (seed 20261181). Pass: delta
   error <= 0.02 s and phi error <= 15 degrees at >= 95 % of the 800 stations.
+  Meaning: before a fix, the positive control tells whether the estimator fails even when the signal is clear, which
+  would make it a defect and not a noise limit. After a fix, it must pass for the fix to count.
 - **Negative:** 100 single events without splitting, SNR 12 (seed 20261182). Pass: estimated delta <= 0.02 s at
   >= 90 % of the stations.
 
 ## Part 3. If a fix is made
 - A unit test that fails without the fix and passes with it.
-- M6-SPLIT-AUDIT part 1 is repeated with the fix and its criterion (>= 0.80, mismatched, one event). The controls of
+- M6-SPLIT-AUDIT part 1 is repeated with the fix and its criterion (>= 0.80, mismatched, one event), on NEW seeds
+  (rule 16, review of 87d9a84): recovery 20261191, splitting 20261194, 100 events. The seeds 20261161 and 20261164
+  inform the diagnosis and the fix, so they do not count for the criterion. The controls of
   part 2 are repeated too.
 - Only if part 1 passes, arm iii of M6-SPLIT2c is run once with the same thresholds (12 of 200; AUC 0.90; recall
   zones on exact counts against arm i) and new seeds, declared in its own card before it runs. It is recorded as a

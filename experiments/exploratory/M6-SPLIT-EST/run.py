@@ -20,6 +20,8 @@ from ttmt.v2 import m6, m6split as MS  # noqa: E402
 
 B, R, K = A.B, A.R, A.K
 SEED_POS, SEED_NEG = 20261181, 20261182                     # controls, declared in card.md
+SEED_FIX_REC, SEED_FIX_SPLIT = 20261191, 20261194           # part 3 (after a fix): new recovery seeds (rule 16)
+EXPECT = {1: (167,), 10: (98, 99)}                          # M6-SPLIT-AUDIT part 1 (numpy 1.26.4 / 2.5.3)
 PART = os.environ.get("PART", "diag")
 NPH, NDL = 48, 41                                           # profile grid: 3.75 deg, 0.005 s
 PH = np.arange(NPH) * np.pi / NPH
@@ -59,7 +61,8 @@ def rss_truth_start(iso0, Ts, phi_t, dt_t, resp, frames):
     for i in range(8):
         MS._set_iso(iso, i, float(phi_t[i]), float(dt_t[i] / K.dt))
     MS.converge_iso(iso, R.E.G, resp, frames)
-    return MS.iso_rss(iso, R.E.G, resp, frames)
+    nb = sum(int(np.sum(np.abs(a["T"] - a["anchor"]) >= a["bound"] - 1e-3)) for _Yw, aw in iso for a in aw)
+    return MS.iso_rss(iso, R.E.G, resp, frames), iso, nb
 
 
 def analyse(iso, Ts, phi_t, dt_t, resp, frames, dmax):
@@ -68,7 +71,7 @@ def analyse(iso, Ts, phi_t, dt_t, resp, frames, dmax):
     iso0 = MS.copy_iso(iso)
     MS.joint_refit(np.zeros_like(iso[0][0]), [], R.E.G, resp, frames, "station", dmax, iso=iso)
     rss_e = MS.iso_rss(iso, R.E.G, resp, frames)
-    rss_t = rss_truth_start(iso0, Ts, phi_t, dt_t, resp, frames)
+    rss_t, iso_t, nb = rss_truth_start(iso0, Ts, phi_t, dt_t, resp, frames)
     a0 = iso[0][1][0]
     ph_e, dl_e = a0["phi"].copy(), a0["dl"].copy()
     rows = []
@@ -77,9 +80,13 @@ def analyse(iso, Ts, phi_t, dt_t, resp, frames, dmax):
         ce, ct = c(ph_e[i], dl_e[i]), c(phi_t[i], dt_t[i] / K.dt)
         prof = np.array([[c(p, d / K.dt) for d in DL] for p in PH])
         j, k = np.unravel_index(np.argmin(prof), prof.shape)
+        c2 = station_cost(iso_t, i, resp, frames)          # profile at the truth-start state (review of 87d9a84)
+        prof2 = np.array([[c2(p, d / K.dt) for d in DL] for p in PH])
+        j2, k2 = np.unravel_index(np.argmin(prof2), prof2.shape)
         rows.append(dict(ce=ce, ct=ct, cmin=float(prof[j, k]), ph_min=PH[j], dl_min=DL[k], ph_e=ph_e[i],
-                         dl_e=dl_e[i] * K.dt, dts=float((a0["T"][1, i] - Ts[0][1, i]) * B.S.DT)))
-    return rows, rss_e, rss_t
+                         dl_e=dl_e[i] * K.dt, dts=float((a0["T"][1, i] - Ts[0][1, i]) * B.S.DT),
+                         ph_min2=PH[j2], dl_min2=DL[k2]))
+    return rows, rss_e, rss_t, nb
 
 
 def job_diag(args):
@@ -101,8 +108,8 @@ def job_diag(args):
             iso.append((np.asarray(Yw, float), fit_one(Yw, qw)))
             Ts10.append(true_T(_s[0]))
         Ts = Ts10
-    rows, rss_e, rss_t = analyse(iso, Ts, phi_t, dt_t, resp, frames, dmax)
-    return phi_t, dt_t, rows, rss_e, rss_t
+    rows, rss_e, rss_t, nb = analyse(iso, Ts, phi_t, dt_t, resp, frames, dmax)
+    return phi_t, dt_t, rows, rss_e, rss_t, nb
 
 
 def phi_err(a, b):
@@ -116,13 +123,18 @@ def report(nev, out):
     cm = np.array([s[2]["cmin"] for s in st])
     ok_e = (np.abs(np.array([s[2]["dl_e"] for s in st]) - dt) <= 0.02) & (phi_err([s[2]["ph_e"] for s in st], pt) <= 15)
     ok_m = (np.abs(np.array([s[2]["dl_min"] for s in st]) - dt) <= 0.02) & (phi_err([s[2]["ph_min"] for s in st], pt) <= 15)
+    ok_m2 = (np.abs(np.array([s[2]["dl_min2"] for s in st]) - dt) <= 0.02) & (phi_err([s[2]["ph_min2"] for s in st], pt) <= 15)
     tol = 1e-6 * np.maximum(np.abs(ce), 1.0)
     search = ct < ce - tol                       # truth cheaper than the estimate: the search missed it
     gap = ce - cm
     rss_e = np.array([o[3] for o in out]); rss_t = np.array([o[4] for o in out])
     print(f"\n{nev} event(s), {len(out)} events x 8 stations = {len(st)} stations")
     print(f"  estimate within tolerance (0.02 s, 15 deg): {ok_e.sum()}/{len(st)} = {ok_e.mean():.3f}")
-    print(f"  profile minimum within tolerance:           {ok_m.sum()}/{len(st)} = {ok_m.mean():.3f}")
+    print(f"  INSTRUMENT: recovery count {ok_e.sum()}/{len(st)} (M6-SPLIT-AUDIT part 1: {EXPECT[nev]}) -> "
+          f"{'reproduces' if ok_e.sum() in EXPECT[nev] else 'DOES NOT REPRODUCE: STOP'}")
+    print(f"  profile minimum within tolerance, estimator's final state (descriptive): {ok_m.sum()}/{len(st)} = {ok_m.mean():.3f}")
+    print(f"  PROFILE MINIMUM within tolerance, truth-start state (reading): {ok_m2.sum()}/{len(st)} = {ok_m2.mean():.3f}")
+    print(f"  truth-start block times at the 2-sample bound: {sum(o[5] for o in out)} of {len(out) * 16 * (1 if nev == 1 else 10)}")
     print(f"  cost at truth < cost at estimate (search): {search.sum()}/{len(st)} = {search.mean():.3f}; "
           f"median (ce - ct) {np.median(ce - ct):.2f}")
     print(f"  estimate above the profile minimum by > 1e-6 rel: {(gap > tol).sum()}/{len(st)}; median gap {np.median(gap):.3f}")
@@ -141,7 +153,10 @@ def report(nev, out):
               f"{np.median(phi_err(np.array([s[2]['ph_min'] for s in st])[sub], pt[sub])):.1f} deg; median (ct - cmin) "
               f"{np.median((ct - cm)[sub]):.2f}", flush=True)
     srch = np.mean(rss_t < rss_e - 1e-6 * rss_e)
-    s = "SEARCH" if srch > 0.10 else ("COST FUNCTION" if (~ok_m).mean() > 0.20 else "IDENTIFIABILITY")
+    if ok_e.sum() not in EXPECT[nev]:
+        print("  reading (card.md): STOP, the instrument does not reproduce M6-SPLIT-AUDIT part 1")
+        return
+    s = "SEARCH" if srch > 0.10 else ("COST FUNCTION" if (~ok_m2).mean() > 0.20 else "IDENTIFIABILITY")
     print(f"  reading (card.md): {s}")
 
 
@@ -165,12 +180,38 @@ def job_ctrl(args):
     return phi_t, dt_t, a0["phi"].copy(), a0["dl"].copy() * K.dt
 
 
+def instrument_noisefree():
+    """rule 40 for the instrument: noise-free, matched pulse, source on a grid node; rss_truth_start must be ~0."""
+    rng = np.random.default_rng(20261183)
+    R.MODE["mismatch"] = False
+    resp, frames, dmax = ctx()
+    rel = []
+    for _ in range(5):
+        gi = int(rng.integers(len(R.XN)))
+        m, phi, dt = rng.normal(size=6), rng.uniform(0, np.pi, 8), rng.uniform(0.02, 0.2, 8)
+        B.SPLIT.update(on=True, phi=phi, dt=dt)
+        try:
+            MF, _g, tarr = B.S.field(R.STA, R.XN[gi].copy(), 6.0, m, np.zeros((2, 8)))
+        finally:
+            B.SPLIT["on"] = False
+        T = tarr / B.S.DT
+        a = dict(gi=gi, m=np.zeros(6), T=T.copy(), anchor=T.copy(), bound=np.full((2, 8), 2.0), phi=np.zeros(8),
+                 dl=np.zeros(8))
+        r, _i, _n = rss_truth_start([(MF, [a])], [T], phi, dt, resp, frames)
+        rel.append(r / float((MF ** 2).sum()))
+    print(f"INSTRUMENT: noise-free truth-start relative RSS max {max(rel):.1e} (5 events on nodes) -> "
+          f"{'ok' if max(rel) < 1e-6 else 'NOT ~0: STOP'}", flush=True)
+    return max(rel) < 1e-6
+
+
 def main():
     t0 = time.time()
     print(f"M6-SPLIT-EST part {PART}; part-1 seeds {A.SEED_REC}/{A.SEED_SPLIT}, controls {SEED_POS}/{SEED_NEG}; "
           f"profile grid {NPH} x {NDL}; numpy {np.__version__}", flush=True)
     with mp.Pool(4) as pool:
         if PART == "diag":
+            if not instrument_noisefree():
+                return
             for nev in (1, 10):
                 report(nev, pool.map(job_diag, [(nev, c) for c in range(100)], chunksize=1))
         else:
