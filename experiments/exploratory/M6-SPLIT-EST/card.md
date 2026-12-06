@@ -92,3 +92,39 @@ Smoke test on seed 999 only (1 event 1 s, 10 events 9 s per event). Each job is 
   - only then, one run of arm iii.
 - Rules: 39 (known truth), 40 (instrument checks plus positive and negative controls), 16 (new seeds for the
   post-fix check), 14 (no threshold changed).
+
+## Part 3, declared 6 December 2026 before any run of the fix (`PART=fix`)
+Approved by the supervision thread with three conditions: declare before running; all three checks pass, or arm
+iii does not run; send the three results before arm iii.
+
+**The fix.** It is `m6split.JOINT_TS` (default off, so every earlier run reproduces). In station mode,
+`estimate_split` searches the splitting and the S block times jointly. For every (phi, delta) on the grid of
+`_grid_split`, and in its bounded refinements, every S block time at that station is searched over 25 candidates
+from anchor - bound - delta_max to anchor + bound, plus its current value. The best time is kept with the
+splitting. The anchor moves to it when the time falls outside the bound, so later time refits stay around it.
+
+Why. The diagnosis showed that the alternation leaves the S time at the unsplit optimum, between the fast and slow
+arrivals, and the delay is then estimated from there.
+
+Unit test: `tests/test_m6split.py::test_joint_time_search_recovers_a_known_splitting_noise_free`.
+- Setup: 4 noise-free events with the same splitting and different tensors.
+- With the fix: delta within 0.02 s at >= 7 of 8 stations, which passes.
+- Without the fix: fewer than 7 stations, so the alternation fails the same check.
+
+Checks, all with the fix (thresholds as declared above):
+1. Positive control (seed 20261181, as in part 2): >= 0.95.
+2. Negative control (seed 20261182): >= 0.90.
+3. Recovery, M6-SPLIT-AUDIT part 1 criterion, on NEW seeds (recovery 20261191, splitting 20261194), 100 single
+   events, mismatched pulses, SNR 12: >= 0.80.
+- **If any of the three fails, arm iii does not run.** The results go to the supervisor and the owner first.
+- Descriptive, not a criterion:
+  - the same recovery with 10 events per station (the arm iii setting);
+  - the supervisor's check that the final RSS is not larger than the RSS of the fit started at the truth, counted
+    over events.
+
+Exploration before declaring (seeds 993-995, outside every declared seed; a hypothesis, not a result), about 6
+events each:
+- with 10 events per station the fix recovers about 0.97, against 0.125 without it;
+- with 1 event, SNR 100, it recovers about 0.56-0.69. With one event, a station whose S polarisation lies near
+  either axis has no information on the splitting (a known null of splitting estimates). So checks 1 and 3 may fail
+  for that reason, not for a defect. The declared reading does not change for it.

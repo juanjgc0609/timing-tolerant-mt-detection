@@ -27,6 +27,8 @@ from .loop import RANK_DEFAULT, default_reader, refine_times
 from .m6 import _free_station, _place, _resp_full, _Resp, onset_candidates, select
 
 NONCONV = [0]                                   # isolated fits that hit max_rounds (M6-SPLIT2b)
+JOINT_TS = [False]                              # M6-SPLIT-EST fix: search S block times jointly with the splitting
+N_TS = 17                                       # S-time candidates per block (anchor +- bound) in the joint search
 DMAX_S = 0.2                                    # largest split delay (s), fixed by the design
 PHI_GRID = np.arange(12) * np.pi / 12           # fast-axis angle grid (15 degrees)
 N_DELTA = 9                                     # delay grid 0 .. DMAX on N_DELTA points
@@ -237,11 +239,111 @@ def converge_iso(iso, G, resp, frames, rtol=1e-6, max_rounds=30):
     return cur
 
 
+def _joint_station(i, wins, dmax, resp, frames):
+    """M6-SPLIT-EST fix. wins: list of (base (3, nt), [(atom, g_S (3,))]) whose S blocks at station i share the
+    splitting. For each (phi, delta) on the grid of ``_grid_split`` every S block time is searched over N_TS candidates
+    in anchor +- bound (and its current value), so the times are not frozen at the unsplit optimum while the splitting
+    is chosen. Returns phi, delta and the best S time of each atom."""
+    H = resp.H
+
+    def eval_one(base, a, g, ph, dl):
+        Pf, Ps, _ = _proj(frames(a["gi"]), i, ph)
+        gf, gs = Pf @ g, Ps @ g
+        t0, bd = float(a["anchor"][1, i]), float(a["bound"][1, i])
+        cands = np.r_[t0 + np.linspace(-bd - dmax, bd, N_TS + 8), float(a["T"][1, i])]   # down to -delta_max
+        nt = base.shape[-1]
+        lo = max(0, int(np.floor(cands.min())) - H - 1)
+        hi = min(nt, int(np.ceil(cands.max() + dl)) + H + 2)
+        seg = base[:, lo:hi]
+        best = (np.inf, None)
+        for t in cands:
+            m = np.zeros((3, nt))
+            _place(m, gf, t, resp)
+            _place(m, gs, t + dl, resp)
+            d = seg - m[:, lo:hi]
+            c = float((d * d).sum())
+            if c < best[0]:
+                best = (c, t)
+        rest = float((base[:, :lo] ** 2).sum() + (base[:, hi:] ** 2).sum())
+        return best[0] + rest, best[1]
+
+    def cost_times(ph, dl):
+        tot, ts = 0.0, []
+        for base, blocks in wins:
+            for a, g in blocks:
+                c, t = eval_one(base, a, g, ph, dl)
+                tot += c
+                ts.append(t)
+        return tot, ts
+
+    dls = np.linspace(0.0, dmax, N_DELTA)
+    best = (cost_times(0.0, 0.0)[0], 0.0, 0.0)
+    for ph in PHI_GRID:
+        for dl in dls[1:]:
+            c = cost_times(ph, dl)[0]
+            if c < best[0]:
+                best = (c, ph, dl)
+    c0, ph, dl = best
+    if dl > 0:
+        st = dls[1]
+        r = minimize_scalar(lambda d: cost_times(ph, d)[0], bounds=(max(0.0, dl - st), min(dmax, dl + st)),
+                            method="bounded", options={"xatol": 1e-3})
+        if r.fun < c0:
+            c0, dl = r.fun, float(r.x)
+        r = minimize_scalar(lambda p: cost_times(p, dl)[0], bounds=(ph - np.pi / 12, ph + np.pi / 12),
+                            method="bounded", options={"xatol": 1e-3})
+        if r.fun < c0:
+            c0, ph = r.fun, float(r.x)
+    return float(ph % np.pi), float(dl), cost_times(ph, dl)[1]
+
+
+def _estimate_split_joint(Y, atoms, G, resp, frames, dmax, extra=None, iso=None):
+    """station mode with the joint search of splitting and S block times (M6-SPLIT-EST fix)."""
+    ns = Y.shape[0]
+    gs = [(G[a["gi"]] @ a["m"]).reshape(2, ns, 3) for a in atoms]
+    for i in range(ns):
+        wins = []
+        if atoms:
+            base = Y[i] - (extra[i] if extra is not None else 0.0)
+            tmp = np.zeros_like(base)
+            for k, a in enumerate(atoms):
+                _block(tmp, a, 0, i, gs[k][0, i], a["T"][0, i], resp, frames)
+            base = base - tmp
+            for k, a in enumerate(atoms):                     # each atom's S against the others' S at current state
+                bk = base.copy()
+                for k2, a2 in enumerate(atoms):
+                    if k2 != k:
+                        _block(bk, a2, 1, i, gs[k2][1, i], a2["T"][1, i], resp, frames, -1.0)
+                wins.append((bk, [(a, gs[k][1, i])]))
+        for Yw, aw in (iso or []):
+            gw = [(G[a["gi"]] @ a["m"]).reshape(2, ns, 3) for a in aw]
+            base = Yw[i].copy()
+            for k, a in enumerate(aw):
+                _block(base, a, 0, i, gw[k][0, i], a["T"][0, i], resp, frames, -1.0)
+            wins.append((base, [(a, gw[k][1, i]) for k, a in enumerate(aw)]))
+        if not wins:
+            continue
+        ph, dl, ts = _joint_station(i, wins, dmax, resp, frames)
+        j = 0
+        for _base, blocks in wins:
+            for a, _g in blocks:
+                a["phi"][i], a["dl"][i], a["T"][1, i] = ph, dl, ts[j]
+                if abs(ts[j] - a["anchor"][1, i]) > a["bound"][1, i]:    # keep later time refits around it
+                    a["anchor"][1, i] = ts[j]
+                j += 1
+        for k in range(len(atoms)):
+            atoms[k]["phi"][i], atoms[k]["dl"][i] = ph, dl
+        _set_iso(iso, i, ph, dl)
+    return atoms
+
+
 def estimate_split(Y, atoms, G, resp, frames, mode, dmax, extra=None, iso=None):
     """(phi_i, delta_i) per station on the residual of the window: one pair shared by all atoms (station) or one per
     atom (event); tensors and times fixed. extra (ns, 3, NT): fixed model terms (subtracted). iso (station mode):
     isolated windows [(Y_w, atoms_w)] whose events share the station's splitting; their cost is added."""
     ns = Y.shape[0]
+    if JOINT_TS[0] and mode == "station":
+        return _estimate_split_joint(Y, atoms, G, resp, frames, dmax, extra, iso)
     groups = [list(range(len(atoms)))] if mode == "station" else [[k] for k in range(len(atoms))]
     gs = [(G[a["gi"]] @ a["m"]).reshape(2, ns, 3) for a in atoms]
     for i in range(ns):

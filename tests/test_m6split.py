@@ -66,3 +66,37 @@ def test_free_one_event_with_atom_start_nests_the_split_atom():
     dmax = ms.DMAX_S / K.dt
     rss = ms.free_one_event(Y, [], a0, E.G, resp, frames, "fixed", dmax, atom_start=True)
     assert rss <= 1e-6 * float((Y * Y).sum())
+
+
+def test_joint_time_search_recovers_a_known_splitting_noise_free():
+    """M6-SPLIT-EST fix (JOINT_TS): noise-free events on grid nodes, matched pulse, the same splitting at every station
+    for 4 events. The joint search of splitting and S block times recovers delta within 0.02 s at >= 7 of 8 stations;
+    the alternation (times frozen at the unsplit optimum, then splitting) does not."""
+    from ttmt.v2 import m6
+    E, _Y, atoms, _iso, resp, frames = _setup()
+    r = np.random.default_rng(11)
+    phi, dl = r.uniform(0, np.pi, E.ns), r.uniform(0.08, 0.2, E.ns) / K.dt
+    nt = _Y.shape[-1]
+    windows = []
+    for gi in [atoms[0]["gi"]] * 4:
+        a = ms._copy_atoms(atoms)[0]
+        a.update(gi=int(gi), m=r.normal(size=6), phi=phi.copy(), dl=dl.copy())
+        Yw = ms.model([a], E.G, (E.ns, 3, nt), resp, frames)
+        b = ms._copy_atoms([a])[0]
+        b.update(phi=np.zeros(E.ns), dl=np.zeros(E.ns), anchor=a["T"].copy(), bound=np.full(a["T"].shape, 2.0))
+        windows.append((Yw, [b]))
+    dmax = ms.DMAX_S / K.dt
+    res = {}
+    for on in (False, True):
+        iso = ms.copy_iso(windows)
+        ms.JOINT_TS[0] = on
+        try:
+            for (Yw, aw) in iso:                     # start every event from its unsplit fit, as the loop does
+                ms.fit_tensors(Yw, aw, E.G, resp, frames)
+                ms.refine_block_times(Yw, aw, E.G, resp, frames)
+            ms.joint_refit(np.zeros_like(windows[0][0]), [], E.G, resp, frames, "station", dmax, iso=iso)
+        finally:
+            ms.JOINT_TS[0] = False
+        res[on] = int(np.sum(np.abs(iso[0][1][0]["dl"] - dl) * K.dt <= 0.02))
+    assert res[True] >= 7, res
+    assert res[False] < 7, res

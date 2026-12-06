@@ -2,6 +2,7 @@
 
     PART=diag python run.py > diag_out.txt          # the 100 events of M6-SPLIT-AUDIT part 1, 1 and 10 events
     PART=ctrl python run.py > ctrl_out.txt          # positive (high SNR, delta >= 0.1 s) and negative (no split)
+    PART=fix python run.py > fix_out.txt            # part 3: the JOINT_TS fix, controls and recovery on new seeds
 """
 import importlib.util
 import multiprocessing as mp
@@ -204,6 +205,64 @@ def instrument_noisefree():
     return max(rel) < 1e-6
 
 
+def job_fix_rec(args):
+    """part 3: recovery on the new seeds, 1 event (criterion) or 10 events (descriptive); with the RSS check."""
+    nev, c = args
+    MS.JOINT_TS[0] = True
+    key = (SEED_FIX_REC, 1, c)
+    rs = np.random.default_rng([SEED_FIX_SPLIT] + list(key))
+    phi_t, dt_t = rs.uniform(0, np.pi, 8), rs.uniform(0.02, 0.2, 8)
+    resp, frames, dmax = ctx()
+    iso, Ts = [], []
+    for w in range(nev):
+        B.SPLIT.update(on=True, phi=phi_t, dt=dt_t)
+        try:
+            srcs, Yw, qw = R._scene((SEED_FIX_REC, 1, c, w), "C1", True, None, R.J.STRATA["near"])
+        finally:
+            B.SPLIT["on"] = False
+        iso.append((np.asarray(Yw, float), fit_one(Yw, qw)))
+        Ts.append(true_T(srcs[0]))
+    iso0 = MS.copy_iso(iso)
+    MS.joint_refit(np.zeros_like(iso[0][0]), [], R.E.G, resp, frames, "station", dmax, iso=iso)
+    rss_e = MS.iso_rss(iso, R.E.G, resp, frames)
+    rss_t = rss_truth_start(iso0, Ts, phi_t, dt_t, resp, frames)[0]
+    a0 = iso[0][1][0]
+    return phi_t, dt_t, a0["phi"].copy(), a0["dl"].copy() * K.dt, rss_e, rss_t
+
+
+def job_ctrl_fix(args):
+    MS.JOINT_TS[0] = True
+    return job_ctrl(args)
+
+
+def fix_part(pool):
+    print("PART 3, fix JOINT_TS (joint search of splitting and S block times)", flush=True)
+    pos = pool.map(job_ctrl_fix, [("pos", c) for c in range(100)], chunksize=1)
+    pt = np.concatenate([o[0] for o in pos]); dt = np.concatenate([o[1] for o in pos])
+    pe = np.concatenate([o[2] for o in pos]); de = np.concatenate([o[3] for o in pos])
+    okp = ((np.abs(de - dt) <= 0.02) & (A.phi_err(pe, pt) <= 15)).mean()
+    print(f"positive control with the fix: {okp:.3f} (pass >= 0.95: {'PASSES' if okp >= 0.95 else 'FAILS'})", flush=True)
+    neg = pool.map(job_ctrl_fix, [("neg", c) for c in range(100)], chunksize=1)
+    okn = (np.concatenate([o[3] for o in neg]) <= 0.02).mean()
+    print(f"negative control with the fix: {okn:.3f} (pass >= 0.90: {'PASSES' if okn >= 0.90 else 'FAILS'})", flush=True)
+    res = {}
+    for nev in (1, 10):
+        out = pool.map(job_fix_rec, [(nev, c) for c in range(100)], chunksize=1)
+        pt = np.concatenate([o[0] for o in out]); dt = np.concatenate([o[1] for o in out])
+        pe = np.concatenate([o[2] for o in out]); de = np.concatenate([o[3] for o in out])
+        ok = ((np.abs(de - dt) <= 0.02) & (A.phi_err(pe, pt) <= 15))
+        re, rt = np.array([o[4] for o in out]), np.array([o[5] for o in out])
+        worse = int(np.sum(re > rt + 1e-6 * rt))
+        res[nev] = ok.mean()
+        lab = "criterion" if nev == 1 else "descriptive"
+        print(f"recovery with the fix, {nev} event(s), new seeds ({lab}): {ok.sum()}/{ok.size} = {ok.mean():.3f}"
+              + (f" (pass >= 0.80: {'PASSES' if ok.mean() >= 0.80 else 'FAILS'})" if nev == 1 else "")
+              + f"; delta >= 0.05 s: {ok[dt >= 0.05].mean():.3f}; RSS check (final <= truth start): {worse} of 100 events"
+              f" worse, median (final - truth start) {np.median(re - rt):.1f}", flush=True)
+    go = okp >= 0.95 and okn >= 0.90 and res[1] >= 0.80
+    print(f"DECISION (card.md): arm iii {'MAY RUN (declared in its own card)' if go else 'DOES NOT RUN'}")
+
+
 def main():
     t0 = time.time()
     print(f"M6-SPLIT-EST part {PART}; part-1 seeds {A.SEED_REC}/{A.SEED_SPLIT}, controls {SEED_POS}/{SEED_NEG}; "
@@ -214,6 +273,8 @@ def main():
                 return
             for nev in (1, 10):
                 report(nev, pool.map(job_diag, [(nev, c) for c in range(100)], chunksize=1))
+        elif PART == "fix":
+            fix_part(pool)
         else:
             pos = pool.map(job_ctrl, [("pos", c) for c in range(100)], chunksize=1)
             pt = np.concatenate([o[0] for o in pos]); dt = np.concatenate([o[1] for o in pos])
