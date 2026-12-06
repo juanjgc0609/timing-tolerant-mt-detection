@@ -142,6 +142,9 @@ def test_detections_fall_in_the_record_and_once_per_window(world):
     det = world["det"]
     assert np.all((det.t >= 0.0) & (det.t < DUR))
     assert det.meta["method"] == "arm_d" and len(det.meta["atoms"]) == len(det)
+    ws = det.meta["window_scores"]
+    assert [len(w) for w in ws] == det.meta["atoms_per_window"]
+    assert set(np.round(det.s, 9)) <= {round(v, 9) for w in ws for v in w}
 
 
 def test_tuning_record_adapter_reads_the_subset_and_matches_the_direct_run(world, tmp_path):

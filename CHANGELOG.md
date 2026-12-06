@@ -14,7 +14,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   false detections at most 11), noise only gives no detection, picks of the sources over noise-only waveforms score at
   most 4.3 (lowest true hit 241), mirrored station coordinates hit none of the sources whose mirror image is farther than
   5 km (the one source 1.1 km from the axis is excluded), and the default `ArmDConfig` hits 3 of 3 (64 s). The
-  `ArmDConfig` values are frozen from this entry; `meta` reports atoms per window and windows at kmax. Not run on any
+  `ArmDConfig` values are frozen from this entry; `meta` reports atoms per window, windows at kmax and the gate scores of every atom of each window (pads included). Not run on any
   tuning record; the P1 card (PR #86) governs the configuration.
 - Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
   sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
