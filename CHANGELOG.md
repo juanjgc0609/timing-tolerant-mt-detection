@@ -5,16 +5,35 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
+  sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
+  Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
+  (`GaussSharp.lean`), without the Ornstein–Uhlenbeck semigroup. The tail of Proposition AB.C.1 now holds as written,
+  without the factor `π/2` (`abc1_tail_sharp`, `GaussMaxSharp.lean`; `E f_s ≤ μ₀` is still a hypothesis). The
+  `2/π²` results of 2026-11-27 are kept. Controls in `formal/TTMT/Controls5.lean`, including tightness of the MGF constant `1/2`.
 - RAY1D measure stage run on the laptop (`experiments/exploratory/RAY1D/measure.json`, `measure_out.txt`; commit
   d908bf6, env `ttmt`, Python 3.12, 2 min CPU). Controls of rules 39-40 pass in both sets. Gain of the median of m
   (CAP6), G_ray over straight G: Hi-net +13.8 % [95 % -4.3, +53.0] (n 49 targets, 10 realisations), Ridgecrest
   +16.5 % [+2.8, +37.4] (n 61, 10). f_g difference: Hi-net +0.089 [+0.081, +0.099], Ridgecrest -0.010 [-0.038,
   +0.033]. The zone is read by the supervisor.
+- EQNet2 stage 1 run on the laptop (checkpoint `eqnet_base_noprompt_v0`, sha 1547df1b, EQNet clone 40a48ed1;
+  scales ridgecrest 1e6, hinet 1e-3; 10 + 10 tune records, about 1.5 s each). Wiring controls and the negative
+  control (no `--scale` for Hi-net is refused) pass. Signal check (`COMPARATORS/eqnet2_signal_check_out.json`):
+  Hi-net passes (median near 0.904 against noise 0.167, n 10 records); Ridgecrest is not evaluable (0 noise windows:
+  no 10 s window lies more than 30 s from every true origin: largest gap between origins 38.5-43.3 s, edge stretches
+  1.6 / 10.1 s; `COMPARATORS/eqnet2_signal_gaps.py` and `_out.txt`). In Hi-net the one noise window per record is the
+  record's last 10 s (46.7 s after the last origin). By
+  the declared stop rule stage 2 is not run; another noise window needs an owner-approved amendment (rule 14).
 
 ## 2026-11-27
 
 - WHITEN-REVIEW re-run with the ADR-0012 code (`WHITEN_Q=adr0012`, `ttmt.radiation.node_operators` with weights
   1 / scale): the four per-subnet outputs and `out_analyse.txt` are identical to the recorded ones; no number changes.
+- Formal proofs in Lean 4, fourth set (`formal/`, 111 results, standard axioms only): Gaussian concentration for
+  1-Lipschitz functions on any finite-dimensional inner product space by the Maurey–Pisier rotation argument
+  (`gaussian_concentration`, constant `2/π²` instead of the sharp `1/2`), the maximal inequality for sub-Gaussian
+  variables, and the full tail of Proposition AB.C.1 (`abc1_tail`, factor `π/2` in both terms; `E f_s ≤ μ₀` is a
+  hypothesis). Controls in `formal/TTMT/Controls4.lean`.
 
 ## 2026-11-24
 
@@ -86,6 +105,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-20
 
+- ADR-0013 (accepted by the owner on 20 November, 12:41 Bogotá): minimum acceptable gain in T of more than 2 points (Δ_T > 0.02,
+  point estimate), from the thesis director as relayed by the owner on 20 November. The 5-point target of ADR-0011
+  stays. The ADR-0011 zone below the target is split at 0.02, and between 0.02 and 0.05 the line continues without an
+  owner decision. Validity thresholds and ADR-0008 are unchanged. Nothing has been run.
 - WHITEN-REVIEW (`experiments/exploratory/WHITEN-REVIEW`, card declared before running, commit 1c9f0ef): code audit
   of every result the whitening mismatch of PR #68 could touch. Affected: R0, R1, C18 b-j, G-M5b Ridgecrest. Not
   affected: C18a and G-M1a (per-station readings, no subspace), the M6 simulations (equal noise sd), Task 2M.
