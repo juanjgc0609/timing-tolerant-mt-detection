@@ -25,6 +25,10 @@ Unit test: `tests/test_m6split.py::test_reacquire_repairs_a_gross_onset_misread_
 - Setup: 4 noise-free windows; the P onset of window 0 at station 3 is misread by +16 samples.
 - With the fix, the final RSS is below a tenth of the RSS of the estimate alone (`joint_refit`). Without the
   re-acquisition it is not: the test fails without the fix.
+- Review of 3eea917: the coarse grid ran for any bound above 2 samples, so blocks without a read (bound 4) changed
+  in runs with the fix off. It now runs only inside `reacquire_times` (flag `COARSE_T`), tested by
+  `test_coarse_time_grid_only_inside_reacquire`; `adcg_loop` with defaults gives block times identical to 3cc591c
+  (checked on the test scene, 2 atoms, isolated window, bound_unread 4).
 
 **Criterion, fixed before running (supervisor):** on the diagnostic seeds of part 3 (recovery 20261191, splitting
 20261194; 100 repetitions of 10 events), the final RSS is above the truth-start RSS (relative tolerance 1e-6) in at

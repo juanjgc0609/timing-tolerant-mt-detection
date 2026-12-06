@@ -30,6 +30,7 @@ NONCONV = [0]                                   # isolated fits that hit max_rou
 JOINT_TS = [False]                              # M6-SPLIT-EST fix: search S block times jointly with the splitting
 N_TS = 17                                       # joint search: N_TS + 8 S-time candidates (anchor - bound - dmax .. + bound)
 TS_WIDE = [0.0]                                 # extra half-width (samples) of the S-time search (M6-SPLIT-EST2)
+COARSE_T = [False]                              # coarse time grid in refine_block_times, on only in reacquire_times
 DMAX_S = 0.2                                    # largest split delay (s), fixed by the design
 PHI_GRID = np.arange(12) * np.pi / 12           # fast-axis angle grid (15 degrees)
 N_DELTA = 9                                     # delay grid 0 .. DMAX on N_DELTA points
@@ -116,6 +117,13 @@ def fit_tensors(Y, atoms, G, resp, frames):
     return atoms
 
 
+def _coarse_bracket(cost, t0, bd, tcur):
+    """M6-SPLIT-EST2: best point of a 0.5-sample grid over t0 +- bd (and the current time); returns the bracket
+    +- 0.5 sample around it, inside t0 +- bd. Used only while ``reacquire_times`` runs (COARSE_T)."""
+    tc = min(np.r_[np.arange(t0 - bd, t0 + bd + 1e-9, 0.5), tcur], key=cost)
+    return max(t0 - bd, tc - 0.5), min(t0 + bd, tc + 0.5)
+
+
 def refine_block_times(Y, atoms, G, resp, frames):
     ns, _, nt = Y.shape
     M = model(atoms, G, Y.shape, resp, frames)
@@ -143,10 +151,8 @@ def refine_block_times(Y, atoms, G, resp, frames):
                 if len(cands) > 1:
                     a["anchor"][b, i] = min(cands, key=cost)
                 t0, bd = a["anchor"][b, i], a["bound"][b, i]
-                if bd > 2.0:                                    # wide bound (M6-SPLIT-EST2): coarse grid first
-                    grid = np.r_[np.arange(t0 - bd, t0 + bd + 1e-9, 0.5), a["T"][b, i]]
-                    tc = min(grid, key=cost)
-                    lo_, hi_ = max(t0 - bd, tc - 0.5), min(t0 + bd, tc + 0.5)
+                if COARSE_T[0]:                                 # reacquire_times only (M6-SPLIT-EST2): coarse grid first
+                    lo_, hi_ = _coarse_bracket(cost, t0, bd, a["T"][b, i])
                 else:
                     lo_, hi_ = t0 - bd, t0 + bd
                 t_new = minimize_scalar(cost, bounds=(lo_, hi_), method="bounded",
@@ -228,9 +234,13 @@ def reacquire_times(iso, G, resp, frames, wide=24.0, rounds=2):
     for Yw, aw in (iso or []):
         for a in aw:
             a["bound"] = np.full(a["T"].shape, float(wide))
-        for _ in range(rounds):
-            fit_tensors(Yw, aw, G, resp, frames)
-            refine_block_times(Yw, aw, G, resp, frames)
+        COARSE_T[0] = True
+        try:
+            for _ in range(rounds):
+                fit_tensors(Yw, aw, G, resp, frames)
+                refine_block_times(Yw, aw, G, resp, frames)
+        finally:
+            COARSE_T[0] = False
         fit_tensors(Yw, aw, G, resp, frames)
         for a in aw:
             a["anchor"] = a["T"].copy()

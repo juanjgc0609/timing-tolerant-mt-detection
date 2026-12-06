@@ -138,3 +138,19 @@ def test_reacquire_repairs_a_gross_onset_misread_noise_free():
             ms.JOINT_TS[0], ms.TS_WIDE[0] = False, 0.0
         res[fix] = ms.iso_rss(iso, E.G, resp, frames) / tot
     assert res[True] * 10 < res[False], res
+
+
+def test_coarse_time_grid_only_inside_reacquire(monkeypatch):
+    """review of 3eea917: with the fix off, a block bounded at 4 samples (bound_unread) takes the bounded search of
+    every earlier run, never the coarse grid; the grid runs only inside reacquire_times, and the flag is restored."""
+    E, Y, atoms, iso, resp, frames = _setup()
+    calls = []
+    orig = ms._coarse_bracket
+    monkeypatch.setattr(ms, "_coarse_bracket", lambda *a: calls.append(1) or orig(*a))
+    at = ms._copy_atoms(atoms)
+    for a in at:
+        a["bound"] = np.full(a["T"].shape, 4.0)
+    ms.refine_block_times(Y, at, E.G, resp, frames)
+    assert not calls and not ms.COARSE_T[0]
+    ms.reacquire_times(ms.copy_iso(iso), E.G, resp, frames, wide=4.0, rounds=1)
+    assert calls and not ms.COARSE_T[0]
