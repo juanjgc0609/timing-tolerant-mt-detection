@@ -93,7 +93,8 @@ them (SAP v0.3 §9).
    same objective).
 3. **Positive, arm S, known truth:** on generator pairs at 0.1-1 s with known truth (the runner's test, B3), the M6
    test switched on splits, per separation, at least the M6 pair recall of M6-CAL step 3 (near stratum, thr 23.8,
-   `experiments/exploratory/M6-CAL/card.md`) minus 0.10: dtau 0.10 s ≥ 0.55 (0.65 − 0.10), 0.25 s ≥ 0.70 (0.80 − 0.10),
+   `experiments/exploratory/M6-CAL/card.md`; the runner's test uses that step's configuration: fixed thr 23.8,
+   near_km 10, near stratum, SNR 12, mismatched pulses) minus 0.10: dtau 0.10 s ≥ 0.55 (0.65 − 0.10), 0.25 s ≥ 0.70 (0.80 − 0.10),
    0.50 s ≥ 0.90 (1.00 − 0.10), 1.00 s ≥ 0.90 (1.00 − 0.10). On the smoke records, arm S splits at least one detection
    that the comparator merged over a true T pair; if the comparator merges no T pair in the 5 smoke records, that part
    is not applicable, is stated as such, and the generator part alone decides. If a part fails, the runner is
