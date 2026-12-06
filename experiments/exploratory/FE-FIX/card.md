@@ -292,3 +292,22 @@ La lectura le toca al supervisor.
    reales de estos conjuntos, porque los EGF son la onda real del evento original, con efectos de sitio y dispersión.
 
 No se corre nada más en FE-FIX.
+
+## Estado: registro (6 de diciembre de 2026)
+
+Se fusiona como registro, a pedido del dueño. La conclusión ya entró al modelo por ADR-0012 (PR #73, fusionado el 25
+de noviembre): Q de diag(1/sd)·G, como opción `weighted_q`, apagada por defecto. La banda no cambia. Lo que quedaba
+abierto (si el G de rayos rectos representa las señales reales) pasó a RAY1D (`experiments/exploratory/RAY1D/`).
+En FE-FIX no se corre nada más.
+
+Salidas de esta ficha, todas en esta carpeta:
+
+| Paso | Salida | Dónde se corrió |
+| --- | --- | --- |
+| 1 | `sp.json`, `sp_out.txt` | nube |
+| 2 | `chain_cloud.json`, `chain_cloud_out.txt` | nube |
+| 2 | `chain.json`, `chain_out.txt` | portátil (24b2e4a) |
+| 3 | `band.json`, `band_out.txt` | portátil (7f1cc44) |
+| 3 | `gdiagw.json`, `gdiagw_out.txt` | portátil (7f1cc44) |
+
+Además se añadió una nota posterior a la ficha de N1-STACK, sin cambiar nada de lo que ya decía.
