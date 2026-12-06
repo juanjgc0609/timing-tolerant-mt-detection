@@ -5,7 +5,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
-- Formal proofs in Lean 4, fifth set (`formal/`, 148 results, standard axioms only): Gaussian concentration with the
+- Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
   sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
   Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
   (`GaussSharp.lean`), without the Ornstein–Uhlenbeck semigroup. The tail of Proposition AB.C.1 now holds as written,
