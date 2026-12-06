@@ -10,8 +10,12 @@ an onset error N(0, 0.02 s).
 Positive control: every isolated source is hit under LOC+T-V (ttmt.stats.label_voronoi, 5 km and 0.5 s) by a
 detection of arm D, scored over all its detections (recall >= 0.9 of the sources).
 Negative controls: (a) noise only, picker silent: no detection scores at or above the lowest score of a true hit of
-the positive record; (b) the positive record with the station coordinates mirrored (x -> -x) in the runner: recall
-<= 0.5 (the detector depends on the geometry, not only on the picks).
+the positive record; (a2) noise-only waveforms with the picks of the three sources kept: same criterion (the waveform
+stage rejects pick-only evidence); (b) the positive record with the station coordinates mirrored (x -> -x) in the
+runner: no hit among the sources whose mirror image is farther than TOL_KM from the source (|x| > TOL_KM / 2); the
+others are excluded, since their mirror image is a correct location (the detector depends on the geometry, not only
+on the picks). Criteria (a2) and (b) as recommended by the independent review of c927edd, declared before running.
+Default configuration (ArmDConfig()): the positive criterion, with its runtime and windows at kmax reported.
 """
 import numpy as np
 import pytest
@@ -40,8 +44,9 @@ def _onsets(src, STA, model):
     return np.stack([first_arrival(model, max(src[2], 0.5), X, ph)[0] for ph in ("P", "S")])   # (2, ns)
 
 
-def _record(rng, STA, model, sources):
-    """raw (ns, 3, n), picker prob (ns, n, 2), noise robust sd through the front end."""
+def _record(rng, STA, model, sources, waves=True):
+    """raw (ns, 3, n), picker prob (ns, n, 2), noise robust sd through the front end; waves False keeps the picks of
+    the sources and leaves their waveforms out (the random draws are the same)."""
     ns, n = len(STA), int(DUR * FS)
     t = np.arange(n) / FS
     noise = rng.normal(size=(ns, 3, n))
@@ -57,7 +62,7 @@ def _record(rng, STA, model, sources):
                 w[i] += g[b, i][:, None] * ricker(t - on[b, i] - LAG, 2.0)[None]
         w[:, 2] *= -1.0                                                     # Z up in the raw data, the front end flips it
         pk = np.linalg.norm(front_end(w), axis=1).max(-1)
-        raw += w * SNR * zsd / np.median(np.sort(pk)[-max(3, ns // 2):])
+        raw += waves * w * SNR * zsd / np.median(np.sort(pk)[-max(3, ns // 2):])
         e = on + rng.normal(0, 0.02, on.shape)
         for b in range(2):
             for i in range(ns):
@@ -110,7 +115,27 @@ def test_negative_wrong_geometry_loses_the_sources(world):
     STA = world["STA"] * np.array([-1.0, 1.0, 1.0])
     det = ArmD(STA, world["model"], cfg=CFG).run(world["raw"], 0.0, world["prob"], 1.0 / FS, 0.0)
     _lab, hit = _hits(det, world["src"])
-    assert len(hit) <= 0.5 * len(world["src"]), sorted(hit)
+    far = {j for j, (s, _tau) in enumerate(world["src"]) if abs(s[0]) > TOL_KM / 2}
+    assert far and not (hit & far), (sorted(hit), sorted(far))
+
+
+def test_negative_picks_without_waveforms_score_below_true_hits(world):
+    lab, hit = _hits(world["det"], world["src"])
+    s_true = world["det"].s[lab >= 0]
+    raw, prob = _record(np.random.default_rng([SEED, 2]), world["STA"], world["model"], world["src"], waves=False)
+    det0 = ArmD(world["STA"], world["model"], cfg=CFG).run(raw, 0.0, prob, 1.0 / FS, 0.0)
+    print("pick-only scores", np.sort(det0.s)[::-1][:5], "lowest true hit", s_true.min())
+    assert len(s_true) and np.all(det0.s < s_true.min()), (det0.s, s_true)
+
+
+def test_default_configuration_hits_the_sources(world):
+    import time
+    t = time.time()
+    det = ArmD(world["STA"], world["model"]).run(world["raw"], 0.0, world["prob"], 1.0 / FS, 0.0)
+    _lab, hit = _hits(det, world["src"])
+    print(f"default config: {time.time() - t:.0f} s, {len(det)} detections, hits {sorted(hit)}, "
+          f"windows at kmax {det.meta['windows_at_kmax']} of {len(det.meta['atoms_per_window'])}")
+    assert len(hit) >= 0.9 * len(world["src"]), (sorted(hit), det.t, det.xyz)
 
 
 def test_detections_fall_in_the_record_and_once_per_window(world):

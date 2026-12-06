@@ -169,7 +169,7 @@ class ArmD:
         E = self.engine(L)
         q = onset_evidence(prob, dt_p, t0_p, t0, n16)
         t1 = t0 + n16 * dt if t1 is None else t1
-        det_t, det_x, det_s, meta = [], [], [], []
+        det_t, det_x, det_s, meta, per_window = [], [], [], [], []
         start = t0
         while start < t1:
             w0 = start - c.pad_s                                       # window time 0 = record time w0
@@ -185,11 +185,13 @@ class ArmD:
                 if start <= tor < min(start + c.core_s, t1):
                     det_t.append(tor); det_x.append(np.asarray(at["x"], float)); det_s.append(gate_score(at))
                     meta.append({"s": float(at["s"]), "pair_gain": at.get("pair_gain")})
+            per_window.append(len(atoms))
             if log:
                 log(f"window {start:.1f}-{start + c.core_s:.1f} s: {len(atoms)} atoms")
             start += c.core_s
         return Detections(np.array(det_t), np.array(det_x).reshape(-1, 3), np.array(det_s),
-                          {"method": "arm_d", "atoms": meta, "config": {k: v for k, v in c.__dict__.items()
+                          {"method": "arm_d", "atoms": meta, "atoms_per_window": per_window,
+                           "windows_at_kmax": int(sum(k >= c.kmax for k in per_window)), "config": {k: v for k, v in c.__dict__.items()
                                                                         if k != "extra"}})
 
 
