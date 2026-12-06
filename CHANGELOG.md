@@ -3,6 +3,15 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-06
+
+- Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
+  sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
+  Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
+  (`GaussSharp.lean`), without the Ornstein–Uhlenbeck semigroup. The tail of Proposition AB.C.1 now holds as written,
+  without the factor `π/2` (`abc1_tail_sharp`, `GaussMaxSharp.lean`; `E f_s ≤ μ₀` is still a hypothesis). The
+  `2/π²` results of 2026-11-27 are kept. Controls in `formal/TTMT/Controls5.lean`, including tightness of the MGF constant `1/2`.
+
 ## 2026-11-27
 
 - WHITEN-REVIEW re-run with the ADR-0012 code (`WHITEN_Q=adr0012`, `ttmt.radiation.node_operators` with weights
