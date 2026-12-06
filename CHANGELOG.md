@@ -3,6 +3,98 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-06
+
+- M6-SPLIT-AUDIT (exploratory, simulation; rules 39 and 40): known-truth audit of the S-splitting constraint.
+  Recovery of a known splitting fails (0.209 of stations within 0.02 s and 15 degrees, pass mark 0.80; worse with
+  10 isolated events); oracle negative control 7 of 200 (the model with the true splitting does not invent pairs);
+  oracle positive control loses 8 of 160 near pairs (0.050, fails at the edge). Reading: the remaining failures lie in
+  the estimator of the splitting; it is to be diagnosed before any negative is recorded.
+
+## 2026-11-27
+
+- WHITEN-REVIEW re-run with the ADR-0012 code (`WHITEN_Q=adr0012`, `ttmt.radiation.node_operators` with weights
+  1 / scale): the four per-subnet outputs and `out_analyse.txt` are identical to the recorded ones; no number changes.
+- Formal proofs in Lean 4, fourth set (`formal/`, 111 results, standard axioms only): Gaussian concentration for
+  1-Lipschitz functions on any finite-dimensional inner product space by the Maurey–Pisier rotation argument
+  (`gaussian_concentration`, constant `2/π²` instead of the sharp `1/2`), the maximal inequality for sub-Gaussian
+  variables, and the full tail of Proposition AB.C.1 (`abc1_tail`, factor `π/2` in both terms; `E f_s ≤ μ₀` is a
+  hypothesis). Controls in `formal/TTMT/Controls4.lean`.
+
+## 2026-11-24
+
+- M6-SPLIT2c (exploratory, simulation): the S-splitting constraint after the audit of 23 November, which found that
+  `m6split.free_one_event` mis-fitted the one-event alternative under splitting (fix `atom_start`, default off,
+  test in `tests/test_m6split.py`) and a linear-interpolation delay in the split generator (exact delay in
+  `gen_fix.py`). Window-only arm: 5 of 200 control scenes split (passes), recall 123 against 145 of 160, AUC 0.870
+  (fails). Arm shared with isolated events: 16 of 200 (fails), 134 of 160, AUC 0.927. M6-SPLIT2, M6-SPLIT3 and
+  M6-SPLIT2b (21-22 November) stay recorded as run.
+- AUDIT-NEG (`experiments/exploratory/AUDIT-NEG/`): retroactive audit of the recorded negatives under rule 39, with
+  known-truth positive and negative controls (9 controls, 13 criteria, all pass) and a classification table. N-1 is
+  contaminated by the whitening defect of PR #68. R0, R1 and the G-M5b reading of ACAP are contaminated too, and C18a
+  was already withdrawn (E50). M5-ACAP (G-M5a), the M5 product e-value and M2-GP stand. N-2 and the S_avg step of M5
+  are not audited yet: N-2 lacks its known-truth control (laptop), and the S_avg excess on fake noise does not
+  reproduce outside the `run_c.py` pipeline. Re-runs are proposed in order.
+- Formal proofs in Lean 4, third set (`formal/`, 82 results, standard axioms only): the Gaussian tail of Proposition
+  E.2. Laurent–Massart upper and lower tails for weighted chi-square sums (`LaurentMassart.lean`), rotation
+  invariance of i.i.d. `N(0,1)` and the spectral form of a quadratic form (`GaussianRotation.lean`), and the full
+  bound `P(RSS₁ − RSS₂ ≥ tr((P₂−P₁)C) + 2√(v⁺τ) + 2aτ + 2√(v⁻τ)) ≤ 2e^{−τ}` for noise `ε = L X`
+  (`gain_null_tail_rss`). Controls in `formal/TTMT/Controls3.lean`. Docstring of `score_sub_le_blocks` corrected
+  (general form, not AA.9.5(c)).
+- Formal proofs in Lean 4, second set (`formal/`, 40 results, standard axioms only, `formal/axioms_out.txt`):
+  - AB.C.1, deterministic part, complete in Euclidean spaces: the reading is 1-Lipschitz from the white noise
+    (`readingMap_lipschitz`, the bridge noted in the review of PR #77), the radial maps (identity, cap, logarithmic)
+    are 1-Lipschitz, and `F = max_s ‖Q† φ(A_s z)‖` is 1-Lipschitz.
+  - Lemma AA.9.1 from orthonormal-or-zero columns; AA.9.2 (influence), AA.9.3 (saturation bound) and AA.9.5(c)
+    (contamination, `2c√m`).
+  - AB.A.2 margin zero; E.2 mean `E[gain] = tr((P₂−P₁)Cᵀ)` and `tr(C P) = λ_r dim P`.
+  - Controls in `formal/TTMT/Controls2.lean`; AB.A.9 positive control now computed directly.
+- Formal proofs in Lean 4 (`formal/`, Lean and Mathlib v4.35.0) of the deterministic cores of four results, with no
+  `sorry` and only the standard axioms (`formal/axioms_out.txt`): Proposition AB.A.9 (zero cross product of P
+  amplitudes), Proposition E.2 of the M6 test at fixed times (the null gain is the noise form `εᵀ(P₂−P₁)ε` and does not
+  depend on the event), Proposition AB.C.1 (the reading is a contraction, so κ becomes 1; Lipschitz composition and
+  finite maximum) and Proposition AB.A.2 (superposition). Each theorem has a positive control, and negative controls show that the hypotheses named in
+  `formal/TTMT/Controls.lean` are needed (counterexample when one is dropped).
+  What each formal statement leaves out is listed in `formal/README.md`. New CI job `lean`.
+
+## 2026-11-23
+
+- ATLAS-0 card: Hi-net amplitude factor of amendment 5, erratum 2, item (c): the Hi-net sets are velocity in nm/s
+  (raw minute and channel table of 2012-09-02 checked on the device), so `--scale hinet_2012=1e-3`; declared: the
+  SAC are band-limited to about 2-8 Hz, their times are JST, and the borehole stations have frame depth 0. EQNet2
+  trials may start after it is merged.
+- ATLAS-0 amendment 5: phasenet+harpa, 60 trials without terms in `tuning_ledger_a5.csv` (59 ok; trial 2 failed
+  inside HARPA) and the frozen best `frozen/phasenet+harpa_a5.json` (trial 44, objective 0.188142).
+
+## 2026-11-21
+
+- SAP v0.3 (`docs/protocol/PHASE6_SAP.md`, Section 11 lists every change): ADR-0013 levels are descriptive zones of
+  the point estimate, not tests; +0.05 in T planned for R3 only (about 1 000 targets in T, between about 6 000 and
+  70 000 catalogued events); R2 serial-dependence rule (lag-1 autocorrelation > 0.2 -> 2-hour blocks); deployable
+  hypothesis not tested with fewer than 37 hours; ledger path. Items 2, 4 and 6 approved by the owner on 21 November
+  2026, 01:51 UTC ("Apruebo los tres"). Conformance checklist items 25-27 added. No R2 or R3 data read.
+- WHITEN-REVIEW: owner's decision recorded, M5 `--local` not re-run.
+- Appendix AB, revision of 21 November (no proof of the first version changes):
+  - Conjecture AB.A.8 refuted numerically and replaced by numerical result AB.A.8 (smallest Fisher eigenvalue of a
+    co-located pair of order dtau^4 and dtau^6; information on dtau of order dtau^2 and dtau^4).
+  - New Propositions AB.A.9 (P arrivals carry no first-order term) and AB.A.10 (S splitting with a free fast axis
+    lowers the S residual to fourth order), both in review.
+  - New Proposition AB.D.6 (background-window null that keeps the dependence between stations) and Remark AB.D.4'
+    (misspecified operator).
+  - Limits stated for AB.B.3, AB.B.5, AB.C.2 (independent blocks, a reading rule blind to directions, multiplicity),
+    AB.D.2 (dependence; what e-BH covers) and AB.D.3 (liberal under correlated noise), and a pulse per arrival in AB.A.6.
+  - New scripts `check_rederive_bcd.py`, `check_assumptions.py` and `check_fisher.py` in
+    `experiments/exploratory/THEORY-5/`, all synthetic, each with its output.
+- Thesis: the Appendix AB paragraphs of Section 4 carry these limits and results; evidence rows E17 to E20 added.
+- Appendix AB, after independent review of 7a9e75d:
+  - A.3(a) uses inf/sup. The two-pulse residual is not continuous on the diagonal t_P = t_S, so the minimum need not
+    be attained, and the one-pulse value there is a convention, not a limit.
+  - A.9 is stated with the take-off and receiver directions.
+  - A.10 swaps the axis when the delay comes out negative.
+  - D.4': all 8 stations are beyond the SV critical angle.
+  - D.6: the test window is chosen blind to content too, and a scan needs a multiplicity correction. Masking must drop
+    whole windows; the segment-zeroing masks of N1-STACK and FE-FIX make the p-value liberal.
+
 ## 2026-11-20
 
 - M6-SPLIT (exploratory, simulation; director's request of 20 November): S-wave splitting as a constraint inside
@@ -11,6 +103,33 @@ Dated record of changes to the project's process, code and documents. Results ar
   scenes split (limit 12); near-pair recall 0.744 against 0.894 without splitting (cost 0.150, the boundary of the
   "useful" zone); AUC 0.885 (< 0.90). Split data without the constraint: 39 of 200, 0.613, 0.740. G-M6a does not
   run with this model.
+- WHITEN-REVIEW (`experiments/exploratory/WHITEN-REVIEW`, card declared before running, commit 1c9f0ef): code audit
+  of every result the whitening mismatch of PR #68 could touch. Affected: R0, R1, C18 b-j, G-M5b Ridgecrest. Not
+  affected: C18a and G-M1a (per-station readings, no subspace), the M6 simulations (equal noise sd), Task 2M.
+  M5 `--local`: median per-station level ratio on i.i.d. noise 1.085 / 1.106 / 1.120 for 4 / 6 / 8 stations; the
+  M5 networks have at least 8 stations, so by the rule written before running (> 1.10) it is affected and listed for a
+  re-run. Post hoc: f loss < 0.005; the owner decides whether to re-run. C18b re-run on the Ridgecrest calibration segment with Q from diag(1/scale) G (data fetched from GitHub at
+  the data card's commit, checksums match): frozen REG and NOCAP reproduced exactly; for the uncapped score
+  (primary) the defect does not explain the failure (AUC +0.011 [+0.001, +0.025]); for the registered capped score
+  it explains part of it (+0.079 [+0.027, +0.136], from below chance to about chance); after the fix neither score
+  separates real events. Thesis draft note updated; the "[whitening review]" markers stay.
+- M6-SPURIOUS (calendar M-2, card and amendment 1 declared before reading): cause of the ~5 % positive spurious pair
+  gains of M6-CAL. Positive scenes of 600: one source 28 mismatched / 0 exact; with neighbours 26 / 11 (McNemar p
+  8.3e-3). Reading of the rule: no clear cause; the tail is a declared limit of M6 in simulation. Descriptive: with
+  one source the tail is entirely pulse mismatch; with neighbours a part remains with exact pulses.
+- `docs/GLOSSARY.md` (rule 27): one definition per term; three SNR meanings in use named apart (SNR_blk, SNR_net,
+  SNR_med); the two scoring modules (`ttmt.stats`, `ttmt.scoring`) described with an open item.
+- `docs/DATA_USE_LEDGER.md` (rule 28, calendar T-4): every read of a held-out or evaluation set so far, and the
+  attempts per line of work as the cards state them.
+- ADR-0012 (owner's decision of 18 November, "Arreglar pesos y correr el piloto"): operator weighted like the data,
+  Q of diag(1/sd) G. `ttmt.radiation.node_operators(..., weights)`, `station_weights`; `ttmt.r1.Net(..., weighted_q)`
+  and `ttmt.r1 p1 --weighted-q`. Off by default: the registered R1 path is unchanged. Band unchanged. Tests in
+  `tests/test_adr0012.py`. Error E66.
+
+## 2026-11-18
+
+- ATLAS-0 card: hash line of amendment 5, erratum 2 (PR #66 merged as 5880ff1), which also states that no EQNet2
+  trial starts before the Hi-net amplitude-factor line, since every trial reads the whole tuning partition.
 
 ## 2026-11-17
 
