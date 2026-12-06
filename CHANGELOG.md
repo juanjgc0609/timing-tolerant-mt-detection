@@ -10,6 +10,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-24
 
+- AUDIT-NEG (`experiments/exploratory/AUDIT-NEG/`): retroactive audit of the recorded negatives under rule 39, with
+  known-truth positive and negative controls (9 controls, 13 criteria, all pass) and a classification table. N-1 is
+  contaminated by the whitening defect of PR #68. R0, R1 and the G-M5b reading of ACAP are contaminated too, and C18a
+  was already withdrawn (E50). M5-ACAP (G-M5a), the M5 product e-value and M2-GP stand. N-2 and the S_avg step of M5
+  are not audited yet: N-2 lacks its known-truth control (laptop), and the S_avg excess on fake noise does not
+  reproduce outside the `run_c.py` pipeline. Re-runs are proposed in order.
 - Formal proofs in Lean 4, third set (`formal/`, 82 results, standard axioms only): the Gaussian tail of Proposition
   E.2. Laurent–Massart upper and lower tails for weighted chi-square sums (`LaurentMassart.lean`), rotation
   invariance of i.i.d. `N(0,1)` and the spectral form of a quadratic form (`GaussianRotation.lean`), and the full
