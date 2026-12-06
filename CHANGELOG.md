@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-06
+
+- RAY1D measure stage run on the laptop (`experiments/exploratory/RAY1D/measure.json`, `measure_out.txt`; commit
+  d908bf6, env `ttmt`, Python 3.12, 2 min CPU). Controls of rules 39-40 pass in both sets. Gain of the median of m
+  (CAP6), G_ray over straight G: Hi-net +13.8 % [95 % -4.3, +53.0] (n 49 targets, 10 realisations), Ridgecrest
+  +16.5 % [+2.8, +37.4] (n 61, 10). f_g difference: Hi-net +0.089 [+0.081, +0.099], Ridgecrest -0.010 [-0.038,
+  +0.033]. The zone is read by the supervisor.
+
 ## 2026-11-27
 
 - WHITEN-REVIEW re-run with the ADR-0012 code (`WHITEN_Q=adr0012`, `ttmt.radiation.node_operators` with weights
