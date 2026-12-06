@@ -441,3 +441,123 @@ Freeze, in two stages.
   peak distance and clustering `DT` both set to `wf_min_interevent`) and their tests, and changes nothing frozen at the tag. That commit is
   independently reviewed and its hash is recorded below this amendment as an erratum line before any EQNet2 trial
   runs.
+Amendment 5, erratum (16 November 2026; second freeze stage, recorded after the tag and before any EQNet2 trial). The EQNet2 commit is merge
+commit a080a66ea1dae21a0f95d9345024e8e62b205c28 on main (PR #62, independently reviewed at 2a733a7). Its diff
+against its first parent 9e074d2 is the reviewed change only: `src/ttmt/associate/eqnet2_assoc.py` (new), the
+`EQNET2` key in `ttmt.associate.space`, the `eqnet2` STATUS text in `ttmt.associate.pipeline`, tests in
+`tests/test_associate.py` and the CHANGELOG; nothing frozen at the tag changes. One declared difference from the
+published code: the adapter caps the candidate events per window at the top K = int(record length / 5), while
+`metrics_continuous.py` (40a48ed1, lines 583, 590 and 605) takes K = int((t[-1] - t[0]) / 5) on the grid
+t = arange(t0, t1, DT) over the span of candidate and pick times. EQNet2 trials may start after this line is merged.
+
+Amendment 5, erratum 2 (17 November 2026; EQNet2 inputs, recorded before any EQNet2 trial; declares, changes no
+registered criterion). The EQNet2 run script is `experiments/exploratory/COMPARATORS/eqnet2_stage1.py`, fixed by the
+commit that merges PR #66 into main (its hash is added to this line by the next card change, before the first EQNet2
+trial). It calls the adapter of a080a66 unchanged and writes to `tuning_ledger_a5.csv` through `ttmt.associate.tune.run`;
+no file frozen at the amendment-6 tag changes. Its input choices, all fixed before any partition was read:
+(a) windows: the adapter's 4096 samples (40.96 s at 100 Hz) with half overlap (hop 2048 samples), each output
+sample (0.16 s) taken from the window in which it is most central; the published mseed command runs patches of up
+to 360000 samples, so a 300 s tuning record would be one window; (b) components E, N, Z at 100 Hz, as the sets;
+(c) amplitude in micrometres per second, as the published loader (m/s times 1e6), through one factor per dataset:
+1e6 for the Ridgecrest sets, which are in m/s by a scalar sensitivity per channel (`stations.csv` "response",
+flat band of the HH broadband sensors; the published loader removes the full response); the factor of the Hi-net
+sets (counts) and its source (instrument sensitivity per station from the Hi-net channel table, or one shared value)
+are recorded below this line before any Hi-net record enters stage 1; (d) station longitude and latitude from the
+frame by inverting `ttmt.datasets.Dataset.to_xy` about the dataset centre, depth the frame's z; (e) stations in the
+published `--sort` order (three groups by `optimal_transport_clustering` of longitude and latitude, then lexsort
+by group, longitude, latitude; more than 5 stations).
+Amendment 5, erratum 2, hash (18 November 2026). The commit that merges PR #66 is
+5880ff1756a898497070bffd1d7c9bde5a751437 on main. Its diff against its first parent 73cc0f6 is the reviewed change
+only (independent review at 267e03b; the head 3034e18 adds main's PR #69 and nothing of its own):
+`experiments/exploratory/COMPARATORS/eqnet2_stage1.py` (new), erratum 2 in this card, tests in
+`tests/test_associate.py` and the CHANGELOG, 242 lines added and none removed. The Hi-net amplitude factor of item
+(c) is still to be recorded. Every EQNet2 trial reads the whole tuning partition (Ridgecrest and Hi-net sets, the
+data of the other comparators), so no EQNet2 trial starts before that factor line is merged.
+Amendment 5, erratum 2, Hi-net factor (23 November 2026; item (c), recorded before any Hi-net record enters EQNet2
+stage 1; measured, not read from any result). The Hi-net sets are not in counts: their source SAC files (Match&Locate2
+example, `realdata/MatchLocate2/example/Trace/20120902`, 7 stations N.ATKH, INWH, NAZH, ONIH, THTH, TSTH, YNZH; `idep`
+IVEL) are velocity in nm/s. Check on the device: one raw minute of Hi-net (network 0101, 2012-09-02 03:47 JST, HinetPy
+0.13.0, win32 parsed in Python) and its channel table `01_01_20120902.euc.ch` (LSB 1.023e-7 V, gain 0 dB, sensitivity
+156.5 to 181.8 V/(m/s) per channel), converted with each channel's own factor LSB / (S 10^(G/20)) times 1e9, match
+the SAC at lag 0 on all 21 channels with transfer gain 1.000 and coherence 1.00 between 3 and 5 Hz. So the factor
+from the sets' units to um/s is one shared value, 1e-3, for every Hi-net channel (`--scale hinet_2012=1e-3`).
+Declared, changes no criterion: (1) the SAC are band-limited, not broadband (transfer 0.41 at 1.95 Hz, 0.50 at 8 Hz;
+a zero-phase 4-pole 2-8 Hz band-pass of the converted counts reproduces them, correlation 0.998 median; the exact
+filter is a fit, not documented in the source), so EQNet2, like every comparator and the model, reads Hi-net velocity
+in about 2-8 Hz, while the published loader removes the full response; (2) the SAC times are JST (UTC+9), as is the
+local catalogue they are scored against; (3) the SAC carry no sensor depth (`stdp`), so the frame depth of the 7
+borehole stations is 0. Raw files stay on the device (NIED policy) and are not in the repository. EQNet2 trials may
+start after this line is merged.
+
+## Amendment 6 (station terms; to be anchored as `reg/ATLAS-0/amendment-6`)
+Task ATLAS-0, amendment 6 (16 November 2026), written after the exploratory runs of T420-CEILING (PR #47) and of
+ST-RETUNE (PR #53), and before any tuning trial with station terms. The registered text, amendments 1 to 5, every
+ledger and every frozen configuration are kept unchanged; these items add to them.
+
+1. Station terms as a fixed preprocessing step. For a network with an independent calibration set, static
+   per-station, per-phase terms are subtracted from the picks before association
+   (`ttmt.associate.pipeline.run_pipeline`, argument `terms`), the same file for every method of the comparator set
+   and for the model.
+   - Ridgecrest: SCSN analyst picks of 9 to 15 July 2019 (days 190-196) from the SCEDC public bucket, selection of
+     `tools/fetch_scedc_phases.py` (type eq, M >= 1.5, box 35.45-36.15 N, 117.95-117.25 W): 3133 events, 135 102
+     picks, SHA-256 of `events.csv` aa87e042b84b47ad8a998b09816401ae92dba57966a051cf895d97bc20a061ed and of
+     `picks.csv` 90a2146a986958ba4e341436d398411220d9037272b8fbfe48ee323e5ad860ff. Estimator
+     `ttmt.associate.station_terms.from_catalogue` against the frame's model (Hadley-Kanamori): pick weight >= 0.5,
+     epicentral distance <= 60 km, |residual| < 3 s, at least 30 picks per term, median; a missing term takes the
+     median of its phase. Terms file `experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019.json`, SHA-256
+     1ba1719e07a6193ca490009a7d488efba8469a881d7007bdd91a50360ab898bc (22 terms, 677 to 2627 picks each).
+   - Hi-net: no independent calibration set is available; no terms for any method, the model included.
+   - Alto Tiberina: no terms for any method, the model included (no calibration set was sought; it is not part of
+     the tuning partition).
+   A network gains terms later only by a further amendment, before any run on it.
+2. Ledger and budget. 60 trials per method (PyOcto, GaMMA; HARPA under amendment 5) from `seeds.tuning_seeds(60)`
+   over the registered spaces (amendments 1, 4 and 5), on the tuning partition of amendment 1, item 4, with the
+   objective of amendment 1, item 2. Every trial goes to `tuning_ledger_a6.csv`; the ledger module refuses any other
+   ledger for a trial with terms and refuses a trial without terms in that one (`ledger.require_ledger`). A smoke run
+   of the first 3 trials of each method comes first; its rows stay in the ledger and count in the 60. The best trial
+   of each method is frozen as `frozen/<method>_a6.json`, next to the existing frozen files, which stay.
+   HARPA's trials with terms also go to `tuning_ledger_a6.csv`, and none may run before amendment 5 is anchored and
+   its 60 trials without terms are in `tuning_ledger_a5.csv` (`ledger.require_ledger` refuses them until then).
+3. Use against the model. Each comparator runs with whichever of its two frozen configurations (without terms, and
+   with terms under this amendment) has the higher tuning objective; an exact tie keeps the configuration without
+   terms. The choice for each comparator is fixed and recorded in the card before any read-partition run. This can
+   only raise the bar of ADR-0008. The model has a single configuration: terms on wherever an independent set exists
+   (item 1), off elsewhere. It is not chosen among options.
+4. Reporting. Results are reported per network. On Hi-net no method is corrected, the misfit of the comparators'
+   1-D model is large there (PyOcto with oracle picks reaches 0.50 isolated recall), and the model is built to
+   tolerate timing misfit, so leaving Hi-net uncorrected favours the model structurally: an advantage on Hi-net alone
+   is not claimed as a gain without this caveat.
+5. One search. This retuning is run once. If neither PyOcto nor GaMMA gains at least 0.01 in the tuning objective
+   over its frozen value, the result is recorded as negative and the line closes: no second search space, no other
+   estimate of the terms and no further retuning with terms for the comparators.
+
+Disclosure. Known when this was written: the tuned objectives of PyOcto (0.2589) and GaMMA amendment 4 (0.2356).
+The exploratory results of T420-CEILING on the tuning partition: terms estimated from the injected sources failed
+their acceptance criterion (Hi-net isolated recall with oracle picks 0.54, needed 0.85), and with PhaseNet picks no
+estimate or tolerance tried raised PyOcto above its frozen recall in T. The ST-RETUNE checks at the frozen PyOcto
+configuration: with the terms of 9 July alone, T 0.202 and C 0.328 against 0.206 and 0.311; with the terms of this
+amendment, T 0.215 and C 0.348; so a result of "no change" for PyOcto is a likely outcome. Days 190-196 were the
+development days of M2-GP (PR #46) and days 197-203 its confirmation days; that use was for the model's own station
+terms and involved no comparator. The M2-GP fetch of 9 November held 3095 events and 133 952 picks; the bucket has
+since gained 38 events, and the hashes of item 1 fix the set used here. The three selection values (weight >= 0.5,
+distance <= 60 km, at least 30 picks) were set when the one-day check was written, before any association result
+with catalogue terms existed; no other values were tried, and the repository cannot prove the order because they
+entered in the same commit as that check. The S term of TOW2 (-0.33 s, 677 picks) is the median of two groups of
+residuals (about -0.54 s, 439 picks, and +0.77 s, 238 picks), so it is not a static delay; it is kept because the
+rule was fixed before it was seen, and it is 1 of 22 terms.
+
+Freeze: `ttmt.associate.station_terms`, `ttmt.associate.pipeline`, `ttmt.associate.ledger`, `ttmt.associate.tune`,
+`experiments/exploratory/COMPARATORS/tune_cli.py`, the terms file of item 1 and their tests
+(`tests/test_associate.py`, `tests/test_detectability.py`); environment as amendment 4.
+
+Owner approval. On 14 November 2026 the owner approved retuning the comparators with station terms under an
+amendment ("apruebo todo lo demás"). On 15 November 2026 (09:17 Bogotá) the owner approved the pending steps,
+which the project coordinator reads as approval of this amendment: "verifica y apruebo todo lo que haya que
+hacer". The anchoring and the tag remain the owner's own actions.
+
+Choice under amendment 6, item 3 (17 November 2026, from `results/st_retune/retune_a6.json`; recorded before any
+read-partition run). PyOcto: configuration with terms, `frozen/phasenet+pyocto_a6.json` (trial 57, objective 0.2814
+against 0.2589 without terms). GaMMA: configuration with terms, `frozen/phasenet+gamma_a6.json` (trial 46, objective
+0.2838 against 0.2356 under amendment 4). Item 5: both gain at least 0.01, so the line of station terms for the
+comparators stays open. Terms apply to Ridgecrest only (item 1); Hi-net and Alto Tiberina run without terms for every
+method.
