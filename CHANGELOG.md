@@ -5,6 +5,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
+  `E f_s ≤ √6` of Propositions AB.C.1 and AA.9.5 (`GaussSecondMoment.lean`). The transformed components are
+  uncorrelated by a sign-flip symmetry of the white noise, each has second moment `≤ 1`, so `E f_s² ≤ dim F` and
+  `E f_s ≤ √(dim F)`. The AB.C.1 tail now needs no mean hypothesis (`abc1_tail_six`, `dim F ≤ 6`). Controls in
+  `formal/TTMT/Controls6.lean`, including tightness of the second-moment bound.
 - Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
   sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
   Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
