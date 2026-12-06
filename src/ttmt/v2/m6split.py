@@ -28,7 +28,7 @@ from .m6 import _free_station, _place, _resp_full, _Resp, onset_candidates, sele
 
 NONCONV = [0]                                   # isolated fits that hit max_rounds (M6-SPLIT2b)
 JOINT_TS = [False]                              # M6-SPLIT-EST fix: search S block times jointly with the splitting
-N_TS = 17                                       # S-time candidates per block (anchor +- bound) in the joint search
+N_TS = 17                                       # joint search: N_TS + 8 S-time candidates (anchor - bound - dmax .. + bound)
 DMAX_S = 0.2                                    # largest split delay (s), fixed by the design
 PHI_GRID = np.arange(12) * np.pi / 12           # fast-axis angle grid (15 degrees)
 N_DELTA = 9                                     # delay grid 0 .. DMAX on N_DELTA points

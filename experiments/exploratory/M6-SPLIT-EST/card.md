@@ -128,3 +128,26 @@ events each:
 - with 1 event, SNR 100, it recovers about 0.56-0.69. With one event, a station whose S polarisation lies near
   either axis has no information on the splitting (a known null of splitting estimates). So checks 1 and 3 may fail
   for that reason, not for a defect. The declared reading does not change for it.
+
+## Result of part 3 (run once at f665dde, reviewed as fit to run, 6 December 2026; `fix_out.txt` unchanged)
+1. Positive control with the fix: 0.571 (pass mark 0.95). **FAILS** (0.302 before the fix).
+2. Negative control with the fix: 0.100 (pass mark 0.90). **FAILS**, and worse than before the fix (0.234).
+3. Recovery with the fix, 1 event, new seeds: 258/800 = 0.323 (pass mark 0.80). **FAILS** (0.209 before the fix,
+   on the old seeds).
+- **Decision, as declared: arm iii does not run.**
+- Descriptive:
+  - With 10 events per station (the setting of arm iii), the fix recovers 757 of 800 = 0.946 (stations with
+    delta >= 0.05 s: 0.944). Without it, on the old seeds, the rate was 0.124.
+  - RSS check, final RSS against the fit started at the truth: 20 of 100 events are worse with 1 event (median
+    -52.5), and 93 of 100 with 10 events (median +962.8). With 10 events the splitting is recovered, but the joint
+    optimum over tensors and times is still not reached.
+- Reading (hypothesis, not tested):
+  - With one event, the splitting is often unidentifiable. When the S polarisation is near the fast or the slow axis,
+    any phi and delta fit equally well. The joint search, which now really searches, then takes noise-driven
+    values, which is why the negative control got worse.
+  - With several events of different polarisations the splitting is identifiable, and the fix recovers it.
+  - The stratification by the angle between the S polarisation and the axes, suggested in review, would test this.
+    It is not run here.
+- No record of the M6-SPLIT line changes. The next step is the owner's.
+- Rules: 14 and 16 (thresholds and seeds as declared, no change after seeing data), 39, 40 (both controls run and
+  reported), 28 (attempt kept).
