@@ -22,7 +22,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   Hi-net passes (median near 0.904 against noise 0.167, n 10 records); Ridgecrest is not evaluable (0 noise windows:
   no 10 s window lies more than 30 s from every true origin: largest gap between origins 38.5-43.3 s, edge stretches
   1.6 / 10.1 s; `COMPARATORS/eqnet2_signal_gaps.py` and `_out.txt`). In Hi-net the one noise window per record is the
-  record's last 10 s (46.7 s after the last origin). By
+  record's last 10 s (45.5-46.7 s after the last origin), so its pass rests on 10 edge windows only and is weaker
+  evidence than the near side. Wiring controls in `COMPARATORS/eqnet2_stage1_controls_out.txt`. By
   the declared stop rule stage 2 is not run; another noise window needs an owner-approved amendment (rule 14).
 
 ## 2026-11-27
