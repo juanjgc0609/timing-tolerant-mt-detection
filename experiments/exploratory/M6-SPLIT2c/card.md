@@ -81,7 +81,8 @@ Jobs: i and w 1881 s; iii controls 3335 s; iii pairs 2838 s (each under 2 h). No
   (M6-SPLIT2) and 114 (M6-SPLIT2b) to 16. The audit's fixes removed most of the failure, as the oracle predicted.
 - What remains (hypothesis, not tested): the oracle with the true splitting gives 0 of 20 above 23.8. The remaining
   false splits of iii therefore come from estimating the splitting, not from the model.
-- Next, as declared: iii fails validity, so the pre-calibrated variant with the fixes is declared next
-  (M6-SPLIT3b). G-M6a does not run with any arm yet.
+- Next: the card foresaw the pre-calibrated variant (M6-SPLIT3b) if iii failed validity. After the known-truth
+  audit (`M6-SPLIT-AUDIT`, which shows that the splitting estimator does not recover the truth), nothing is declared
+  until the owner decides the next step. G-M6a does not run with any arm yet.
 - Rules: 39 and 40 as in the note above (pre-check oracle and no-splitting negative controls passed; arm i and the
   true pairs as positive controls); 14 (no threshold relaxed); 28 (attempt recorded, the earlier four unchanged).
