@@ -1,0 +1,8 @@
+M6-SPLIT-EST2 part step1; 10 events per station, 100 repetitions; numpy 2.5.3
+INSTRUMENT: noise-free truth-start relative RSS max 1.0e-11 (5 events on nodes) -> ok
+RSS check: final RSS above the truth start (rel tol 1e-6) in 17/100 events (median final - truth start -219.6); step-1 criterion <= 5: FAILS
+recovery (0.02 s, 15 deg): 771/800 = 0.964 (descriptive); delta >= 0.05 s: 0.972; median delta err 0.005 s, median phi err 1.7 deg
+  stratum mean|sin 2(psi - phi)| in [0.0, 0.4]: 7 stations, recovery 0.571 (descriptive)
+  stratum mean|sin 2(psi - phi)| in [0.4, 0.7]: 597 stations, recovery 0.960 (descriptive)
+  stratum mean|sin 2(psi - phi)| in [0.7, 1.0]: 196 stations, recovery 0.990 (descriptive)
+2217 s

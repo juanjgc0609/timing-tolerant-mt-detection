@@ -60,3 +60,16 @@ All with the fix, 10 isolated events per station sharing the station splitting, 
 
 Rules: 14, 16 (new seeds after a fix), 21 (review before running), 28 (all attempts kept), 39 (known truth),
 40 (instrument check, positive and negative controls), 43.
+
+## Result of step 1 (run once at 4a496b9, reviewed as fit to run, 6 December 2026; `step1_out.txt` unchanged)
+- Instrument: noise-free truth-start relative RSS 1.0e-11, ok.
+- **Search criterion: final RSS above the truth start in 17 of 100 events (pass mark 5). FAILS.** Without the fix,
+  93 of 100 on the same seeds; the median (final - truth start) moves from +962.8 to -219.6.
+- Descriptive (seeds spent): recovery 771/800 = 0.964; median delta error 0.005 s, median phi error 1.7 degrees.
+  By stratum of mean |sin 2(psi - phi)|: [0, 0.4) 7 stations, 0.571; [0.4, 0.7) 597, 0.960; [0.7, 1] 196, 0.990.
+- **Decision, as declared: step 2 (recovery, positive and negative controls) and arm iii do not run.** The result
+  goes to the supervisor; the next step is the owner's.
+- Reading (hypothesis, not tested): the fix removes most of the search failures, but a remainder stays in 17 % of
+  events. With 10 events the splitting is still recovered at 0.964 on these seeds; the RSS gap may come from block
+  times or tensors, not from the splitting. Not diagnosed here.
+- Rules: 14, 16, 21 (reviewed before running), 28 (attempt kept), 39, 40 (instrument check), 43.

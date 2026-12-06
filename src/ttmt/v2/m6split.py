@@ -557,7 +557,8 @@ def adcg_loop(E, MFn, q, kmax, lag, statistic=RANK_DEFAULT, reader=None, thr=Non
     fixed_split (audit): (phi, dl in samples) held in mode "fixed" instead of the isolated-event estimate.
     free_atom_start (audit fix, 23 Nov 2026): passed to ``free_one_event`` as atom_start.
     joint_ts (M6-SPLIT-EST2 fix): splitting searched jointly with the S block times (JOINT_TS, TS_WIDE 8), and the
-    isolated events' estimate made in three steps, ``estimate_iso_split`` (estimate, re-acquire times, estimate)."""
+    isolated events' estimate made in three steps, ``estimate_iso_split`` (estimate, re-acquire times, estimate).
+    Note: every call sets the module flags JOINT_TS and TS_WIDE from joint_ts (review of 4a496b9)."""
     JOINT_TS[0], TS_WIDE[0] = bool(joint_ts), (8.0 if joint_ts else 0.0)
     reader = reader or default_reader(kernel.dt)
     resp = _Resp(kernel)
