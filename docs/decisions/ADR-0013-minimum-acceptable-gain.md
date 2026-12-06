@@ -1,7 +1,8 @@
 # ADR-0013: Minimum acceptable gain in T (more than 2 points), next to the 5-point target of ADR-0011
 
 Date: 20 November 2026. Status: accepted by the owner (see "Approval"). Written before any P1 number exists.
-Number taken from the ledger of the master plan (§11; ADR-0012 is reserved for the FE-FIX front-end change).
+Number taken from the ledger of the master plan (§11; ADR-0012 is the weighted operator of the FE-FIX line,
+`ADR-0012-weighted-operator.md`, merged in PR #73).
 
 ## Context
 
