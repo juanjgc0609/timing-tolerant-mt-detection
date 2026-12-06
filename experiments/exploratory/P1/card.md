@@ -19,7 +19,9 @@ and neither is done. The tables below are written so that the same script can se
   (C includes the isolated events). Waveforms through `ttmt.synth.sets.SetReader(set_id, "tune")`; truth and picker
   probabilities through the tuning manifests (`ttmt.associate.tune.load_manifest`).
 - The read partition and every reserved window are not touched. P1 is a re-read of a development set already seen by
-  the comparators' tuning; it is recorded as such in the data-use ledger (rule 28).
+  the comparators' tuning. Ledger row (rule 28), added to `docs/DATA_USE_LEDGER.md` by the commit that records the
+  run: "P1 | tuning partition b60d99b3 (50 records) | read by our arms for the first time; comparators re-run frozen |
+  development number, not a claim | `experiments/exploratory/P1/card.md`".
 - Runs on the owner's laptop, from the main checkout, outputs committed from there (rule 42).
 
 ## Methods
@@ -40,9 +42,11 @@ than 30 s; the owner decides). "Best comparator" is the one with the highest rec
   the gate score min(s, gain) of M6.
 - Operator G: straight-ray homogeneous (registered) **unless the owner adopts the 1-D ray operator (RAY1D) before P1
   runs**. The choice is written in this card by commit before the first run of an arm and never after.
-- S splitting: M6 base, without splitting, **unless M6-SPLIT-EST2 passes and the arm-(iii) run of the M6 thread passes
-  its validity gate before P1 runs**; then a third arm, D-split, is added and reported next to D. The primary arm D
-  stays the base model either way.
+- S splitting: M6 base, without splitting. A third arm, D-split, is added **only if, before P1 runs, the M6 thread's
+  10-event re-declaration of the estimator checks (owner's choice of 6 December 2026, after M6-SPLIT-EST part 3 failed
+  its three one-event checks) passes all its checks, and the arm-(iii) run that follows passes its validity gate**.
+  D-split is descriptive only: it never enters Δ_T or "the better of our two arms", so the selection optimism stays the
+  two-arm one that ADR-0011 item 3 declares.
 
 ## Endpoint and reading (fixed now)
 
@@ -57,14 +61,21 @@ Reading, in the four zones of ADR-0013 item 2 (ambition targets, rule 36; no row
 
 | Result (better arm) | Reading | Proposal to the owner |
 |:--|:--|:--|
-| Δ_T ≥ 0.05 and Δ_C ≥ −0.05 | target met | branch 1: consolidate, freeze, then block F |
-| 0.02 < Δ_T < 0.05 and Δ_C ≥ −0.05 | director's minimum met, target not met | the line continues (ADR-0013 item 6); the claim is stated at the size measured |
+| Δ_T ≥ 0.05 | target met | branch 1: consolidate, freeze, then block F |
+| 0.02 < Δ_T < 0.05 | director's minimum met, target not met | the line continues (ADR-0013 item 6); the claim is stated at the size measured |
 | 0 < Δ_T ≤ 0.02, interval excludes 0 | real effect below the minimum | owner decides with the numbers |
 | Δ_T ≤ 0.02 and interval includes 0, or Δ_T ≤ 0 | clear failure of this pilot | stage-loss table of our arms (P-3, the STAGE-LOSS script) before any decision; pivots by stage (resolution: block M; reading: T4.16; proposal: M3) |
-| any Δ_T, Δ_C < −0.05 | C drops below the comparator by more than the margin | validity of ADR-0008 H2 at risk; reported first; arm S kept for C |
 
-The +0.05 and +0.02 are ambition targets. The validity conditions are: the budget of 30 per hour, the hit rule, the
-frozen comparators reproducing their numbers, and this card committed before the run. If one fails, nothing is read.
+The +0.05 and +0.02 are ambition targets (rule 36). No further model variant is tried to lift Δ_T before the owner's
+decision (ADR-0011 item 4).
+
+**Validity conditions** (rule 36; not negotiated after the data; if one fails, nothing is read and the failure is
+reported first): the budget of 30 false detections per hour; the hit rule; the frozen comparators reproducing their
+numbers (control 1); this card committed before the run; the duplicator control (control 4); and **non-inferiority in
+C** of the better arm against the best comparator with the margin 0.05 of ADR-0008, read in this pilot on the point
+estimate (Δ_C ≥ −0.05), with the one-sided ADR-0008 test at 0.025 reported next to it as descriptive (n_C = 305 has
+little power for it). The non-inferiority condition is a pilot screen, not the ADR-0008 H2 test, which is decided only
+on data not used for tuning.
 
 ## Power (rule 30; an estimate, not measured)
 
@@ -80,20 +91,26 @@ them (SAP v0.3 §9).
    recall_T and recall_C exactly (STAGE-LOSS reproduced PyOcto and GaMMA to the last digit). If not, stop (rule 26).
 2. **Negative, arm S:** with the M6 test switched off, arm S equals the best comparator bit for bit (same detections,
    same objective).
-3. **Positive, arm D, known truth:** on the isolated targets of the 5 smoke records, recall in C of arm D is at least
+3. **Positive, arm S, known truth:** on generator pairs at 0.1-1 s with known truth (the runner's test, B3), the M6
+   test switched on splits at least the share M6-CAL measured at the same separations, minus 0.10; and on the smoke
+   records, arm S splits at least one detection that the comparator merged over a true T pair. If not, the runner is
+   diagnosed before any T number is read.
+4. **Positive, arm D, known truth:** on the isolated targets of the 5 smoke records, recall in C of arm D is at least
    the best comparator's minus 0.05. If it fails, the reader or the engine is diagnosed with known truth before any T
    number is read (rule 39); the failure is recorded, not tuned away.
-4. **Negative, atlas:** the duplicator of the best comparator (ADR-0008 item 3) is scored; it must not reach the
-   comparator's recall in T. If it does, the hit rule is rewarding duplication and nothing is read.
-5. **Negative, noise:** our arms' false-detection rate at the operating point equals the budget by construction; the
-   count of detections above the operating point on the event-free blocks is reported per arm.
+5. **Negative, atlas:** the duplicator of the best comparator is scored with the criterion of ADR-0008 item 3: the
+   metric fails if the duplicator gains recall in T over the comparator by the one-sided test of ADR-0008 item 5 at
+   0.025. If it fails, the hit rule rewards duplication and nothing is read.
+6. **Negative, noise (descriptive):** the operating point sets the false-detection rate to the budget by construction,
+   and the partition holds only one 300 s noise block per set, too little for a test; the count of detections above
+   the operating point in event-free stretches is reported per arm and per comparator, with no pass criterion.
 
 ## Procedure
 
 1. P-0: this card, reviewed (independent review of its commit) before any run.
 2. Runners of arm D and arm S (pre-P1 checklist B2, B3), each with its own known-truth test on generator records
    in the cloud, reviewed and merged.
-3. P-1 smoke: 5 records fixed now, the first five of the manifest order with k = 8 (`run_name` sort); controls 1-3
+3. P-1 smoke: 5 records fixed now, the first five of the manifest order with k = 8 (`run_name` sort); controls 1-4
    must pass.
 4. P-2: the 50 records, once. P-3: stage-loss table of our arms. P-4: reading by the table above, written with its
    numbers and intervals; the owner chooses the branch.
