@@ -100,3 +100,41 @@ def test_joint_time_search_recovers_a_known_splitting_noise_free():
         res[on] = int(np.sum(np.abs(iso[0][1][0]["dl"] - dl) * K.dt <= 0.02))
     assert res[True] >= 7, res
     assert res[False] < 7, res
+
+
+def test_reacquire_repairs_a_gross_onset_misread_noise_free():
+    """M6-SPLIT-EST2 fix: noise-free windows with a known splitting, one P onset misread by 1 s. The three-step
+    estimate (estimate, re-acquire times, estimate) repairs it: its relative RSS is at least 10 times lower than the
+    estimate alone, which is bounded to 2 samples around the misread."""
+    E, _Y, atoms, _iso, resp, frames = _setup()
+    r = np.random.default_rng(12)
+    phi, dl = r.uniform(0, np.pi, E.ns), r.uniform(0.08, 0.2, E.ns) / K.dt
+    nt = _Y.shape[-1]
+    windows = []
+    for w in range(4):
+        a = ms._copy_atoms(atoms)[0]
+        a.update(m=r.normal(size=6), phi=phi.copy(), dl=dl.copy())
+        Yw = ms.model([a], E.G, (E.ns, 3, nt), resp, frames)
+        b = ms._copy_atoms([a])[0]
+        b.update(phi=np.zeros(E.ns), dl=np.zeros(E.ns), anchor=a["T"].copy(), bound=np.full(a["T"].shape, 2.0))
+        if w == 0:
+            b["T"][0, 3] += 16.0                                # P onset misread by 1 s at station 3
+            b["anchor"] = b["T"].copy()
+        windows.append((Yw, [b]))
+    dmax = ms.DMAX_S / K.dt
+    tot = sum(float((Yw * Yw).sum()) for Yw, _ in windows)
+    res = {}
+    for fix in (False, True):
+        iso = ms.copy_iso(windows)
+        ms.JOINT_TS[0], ms.TS_WIDE[0] = True, 8.0
+        try:
+            for (Yw, aw) in iso:
+                ms.fit_tensors(Yw, aw, E.G, resp, frames)
+            if fix:
+                ms.estimate_iso_split(iso, E.G, resp, frames, dmax)
+            else:
+                ms.joint_refit(np.zeros_like(windows[0][0]), [], E.G, resp, frames, "station", dmax, iso=iso)
+        finally:
+            ms.JOINT_TS[0], ms.TS_WIDE[0] = False, 0.0
+        res[fix] = ms.iso_rss(iso, E.G, resp, frames) / tot
+    assert res[True] * 10 < res[False], res

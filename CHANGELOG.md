@@ -5,6 +5,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- M6-SPLIT-EST (exploratory, simulation): the splitting estimator had a search defect; the joint search of
+  splitting and S times (JOINT_TS) fails the three declared 1-event checks (positive 0.571, negative 0.100, recovery
+  0.323) and recovers 0.946 with 10 events. Search fix for gross onset misreads (`m6split.estimate_iso_split`,
+  `adcg_loop(joint_ts=True)`, default off) with a unit test that fails without it. M6-SPLIT-EST2 declared: step-1
+  search criterion, then recovery and both controls with 10 events on new seeds, before any arm iii run.
 - M6-SPLIT-AUDIT (exploratory, simulation; rules 39 and 40): known-truth audit of the S-splitting constraint.
   Recovery of a known splitting fails (0.209 of stations within 0.02 s and 15 degrees, pass mark 0.80; worse with
   10 isolated events); oracle negative control 7 of 200 (the model with the true splitting does not invent pairs);

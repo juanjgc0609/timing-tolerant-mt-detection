@@ -29,6 +29,7 @@ from .m6 import _free_station, _place, _resp_full, _Resp, onset_candidates, sele
 NONCONV = [0]                                   # isolated fits that hit max_rounds (M6-SPLIT2b)
 JOINT_TS = [False]                              # M6-SPLIT-EST fix: search S block times jointly with the splitting
 N_TS = 17                                       # joint search: N_TS + 8 S-time candidates (anchor - bound - dmax .. + bound)
+TS_WIDE = [0.0]                                 # extra half-width (samples) of the S-time search (M6-SPLIT-EST2)
 DMAX_S = 0.2                                    # largest split delay (s), fixed by the design
 PHI_GRID = np.arange(12) * np.pi / 12           # fast-axis angle grid (15 degrees)
 N_DELTA = 9                                     # delay grid 0 .. DMAX on N_DELTA points
@@ -142,7 +143,13 @@ def refine_block_times(Y, atoms, G, resp, frames):
                 if len(cands) > 1:
                     a["anchor"][b, i] = min(cands, key=cost)
                 t0, bd = a["anchor"][b, i], a["bound"][b, i]
-                t_new = minimize_scalar(cost, bounds=(t0 - bd, t0 + bd), method="bounded",
+                if bd > 2.0:                                    # wide bound (M6-SPLIT-EST2): coarse grid first
+                    grid = np.r_[np.arange(t0 - bd, t0 + bd + 1e-9, 0.5), a["T"][b, i]]
+                    tc = min(grid, key=cost)
+                    lo_, hi_ = max(t0 - bd, tc - 0.5), min(t0 + bd, tc + 0.5)
+                else:
+                    lo_, hi_ = t0 - bd, t0 + bd
+                t_new = minimize_scalar(cost, bounds=(lo_, hi_), method="bounded",
                                         options={"xatol": 1e-3}).x
                 _block(M[i], a, b, i, g[b, i], a["T"][b, i], resp, frames, -1.0)
                 a["T"][b, i] = float(t_new)
@@ -214,6 +221,32 @@ def _set_iso(iso, i, ph, dl):
             a["phi"][i], a["dl"][i] = ph, dl
 
 
+def reacquire_times(iso, G, resp, frames, wide=24.0, rounds=2):
+    """M6-SPLIT-EST2: block times of the isolated events searched over anchor +- wide samples (coarse grid, then a
+    bounded search), with the current splitting, then re-anchored with the usual 2-sample bound. Repairs gross onset
+    misreads (> 0.5 s) that a 2-sample bound cannot leave."""
+    for Yw, aw in (iso or []):
+        for a in aw:
+            a["bound"] = np.full(a["T"].shape, float(wide))
+        for _ in range(rounds):
+            fit_tensors(Yw, aw, G, resp, frames)
+            refine_block_times(Yw, aw, G, resp, frames)
+        fit_tensors(Yw, aw, G, resp, frames)
+        for a in aw:
+            a["anchor"] = a["T"].copy()
+            a["bound"] = np.full(a["T"].shape, 2.0)
+
+
+def estimate_iso_split(iso, G, resp, frames, dmax, rounds=3, wide=24.0):
+    """M6-SPLIT-EST2: the station splitting from isolated events with the joint search: estimate, re-acquire every
+    block time over +- wide samples at that splitting (gross onset misreads), estimate again. Needs JOINT_TS on."""
+    Y0 = np.zeros_like(iso[0][0])
+    joint_refit(Y0, [], G, resp, frames, "station", dmax, rounds, iso=iso)
+    reacquire_times(iso, G, resp, frames, wide=wide)
+    joint_refit(Y0, [], G, resp, frames, "station", dmax, rounds, iso=iso)
+    return iso
+
+
 def refit_iso(iso, G, resp, frames):
     """tensors and block times of the isolated events at the current splitting (in place)."""
     for Yw, aw in (iso or []):
@@ -250,7 +283,9 @@ def _joint_station(i, wins, dmax, resp, frames):
         Pf, Ps, _ = _proj(frames(a["gi"]), i, ph)
         gf, gs = Pf @ g, Ps @ g
         t0, bd = float(a["anchor"][1, i]), float(a["bound"][1, i])
-        cands = np.r_[t0 + np.linspace(-bd - dmax, bd, N_TS + 8), float(a["T"][1, i])]   # down to -delta_max
+        wd = TS_WIDE[0]
+        nc = N_TS + 8 + int(round(4 * 2 * wd))                  # same 0.25-sample step over the wider span
+        cands = np.r_[t0 + np.linspace(-bd - dmax - wd, bd + wd, nc), float(a["T"][1, i])]   # down to -delta_max
         nt = base.shape[-1]
         lo = max(0, int(np.floor(cands.min())) - H - 1)
         hi = min(nt, int(np.ceil(cands.max() + dl)) + H + 2)
@@ -500,7 +535,7 @@ def iso_rss(iso, G, resp, frames):
 def adcg_loop(E, MFn, q, kmax, lag, statistic=RANK_DEFAULT, reader=None, thr=None, near_km=10.0, near_s=1.5,
               bound_read=2.0, bound_unread=4.0, rounds=3, cand_half=8, kernel=LEGACY_KERNEL, mode="station",
               dmax_s=DMAX_S, iso_windows=None, converge_iso_fits=False, fixed_split=None,
-              free_atom_start=False):
+              free_atom_start=False, joint_ts=False):
     """``ttmt.v2.m6.adcg_loop`` with splitting estimated inside the joint fit and inside the one-event alternative
     (mode "station": shared per station; "event": free per atom, descriptive). Atoms carry phi, dl (samples).
     mode "fixed" (M6-SPLIT3): the splitting is estimated once from iso_windows and then held fixed in both hypotheses.
@@ -510,7 +545,10 @@ def adcg_loop(E, MFn, q, kmax, lag, statistic=RANK_DEFAULT, reader=None, thr=Non
     converge_iso_fits (M6-SPLIT2b): the isolated events are refitted to convergence before the loop and at the end of
     each hypothesis (same rule in both), so the pair gain does not compare unequally converged nuisance fits.
     fixed_split (audit): (phi, dl in samples) held in mode "fixed" instead of the isolated-event estimate.
-    free_atom_start (audit fix, 23 Nov 2026): passed to ``free_one_event`` as atom_start."""
+    free_atom_start (audit fix, 23 Nov 2026): passed to ``free_one_event`` as atom_start.
+    joint_ts (M6-SPLIT-EST2 fix): splitting searched jointly with the S block times (JOINT_TS, TS_WIDE 8), and the
+    isolated events' estimate made in three steps, ``estimate_iso_split`` (estimate, re-acquire times, estimate)."""
+    JOINT_TS[0], TS_WIDE[0] = bool(joint_ts), (8.0 if joint_ts else 0.0)
     reader = reader or default_reader(kernel.dt)
     resp = _Resp(kernel)
     frames = Frames(E.XN, E.STA)
@@ -531,7 +569,10 @@ def adcg_loop(E, MFn, q, kmax, lag, statistic=RANK_DEFAULT, reader=None, thr=Non
                 a_.update(anchor=a_["T"].copy(), bound=np.full(a_["T"].shape, bound_read), phi=np.zeros(ns),
                           dl=np.zeros(ns))
             iso.append((np.asarray(Yw, float), aw))
-        _a, _R, _r = joint_refit(Y, [], E.G, resp, frames, "station", dmax, rounds, iso=iso)
+        if joint_ts:
+            estimate_iso_split(iso, E.G, resp, frames, dmax, rounds)
+        else:
+            _a, _R, _r = joint_refit(Y, [], E.G, resp, frames, "station", dmax, rounds, iso=iso)
         if converge_iso_fits:
             for _ in range(10):                                # alternate splitting and converged refits
                 before = iso_rss(iso, E.G, resp, frames)
