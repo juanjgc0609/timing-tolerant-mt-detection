@@ -67,3 +67,28 @@ tests it.
 
 ## Cost
 Smoke test on seed 999 only (1 event 1 s, 10 events 9 s per event). Each job is under 2 h.
+
+## Result (run once at d3ea78d, 6 December 2026, numpy 2.5.3; `diag_out.txt` and `ctrl_out.txt` are unchanged)
+- **Instrument.** Both checks pass. The noise-free truth-start fit gives a relative RSS of 1.0e-11. The recovery
+  reproduces M6-SPLIT-AUDIT part 1: 167 of 800 with 1 event, 99 of 800 with 10 events.
+- **Reading: SEARCH** (a defect, to be fixed), on the 1-event line and on the 10-event line.
+  - With 1 event, the fit started at the truth has the lower total RSS in 72 of 100 events (median -58.2).
+  - With 10 events it has the lower total RSS in 100 of 100 (median -4019).
+  - The search therefore misses an optimum that exists.
+- **The cost function is not the problem.** The profile minimum at the truth-start state falls at the truth at 0.695
+  of stations with 1 event and at 1.000 with 10 events. More data makes the cost sharper. At the estimator's final
+  state the profile is off the truth (0.224 and 0.244), because the block times have already moved: the S block time
+  sits +0.023 s (median) from the true S arrival.
+- Truth-start block times at the 2-sample bound: 40 of 1600 with 1 event, 485 of 16000 with 10 events.
+- **Controls: both FAIL**, as a search defect predicts.
+  - Positive control (SNR 100, delta >= 0.1 s): 0.302 of stations recovered, against the pass mark of 0.95.
+  - Negative control (no splitting): 0.234 of stations with delta <= 0.02 s, against the pass mark of 0.90. The
+    median estimated delta is 0.040 s.
+- Next, by the card's part 3:
+  - a fix of the search: splitting and S block times searched jointly, not in alternation;
+  - a unit test that fails without the fix;
+  - the controls repeated;
+  - M6-SPLIT-AUDIT part 1 repeated on the new seeds 20261191 and 20261194 (>= 0.80);
+  - only then, one run of arm iii.
+- Rules: 39 (known truth), 40 (instrument checks plus positive and negative controls), 16 (new seeds for the
+  post-fix check), 14 (no threshold changed).
