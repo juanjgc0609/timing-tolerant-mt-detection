@@ -1,0 +1,31 @@
+M6-SPLIT-EST part diag; part-1 seeds 20261161/20261164, controls 20261181/20261182; profile grid 48 x 41; numpy 2.5.3
+INSTRUMENT: noise-free truth-start relative RSS max 1.0e-11 (5 events on nodes) -> ok
+
+1 event(s), 100 events x 8 stations = 800 stations
+  estimate within tolerance (0.02 s, 15 deg): 167/800 = 0.209
+  INSTRUMENT: recovery count 167/800 (M6-SPLIT-AUDIT part 1: (167,)) -> reproduces
+  profile minimum within tolerance, estimator's final state (descriptive): 179/800 = 0.224
+  PROFILE MINIMUM within tolerance, truth-start state (reading): 556/800 = 0.695
+  truth-start block times at the 2-sample bound: 40 of 1600
+  cost at truth < cost at estimate (search): 31/800 = 0.039; median (ce - ct) -27.52
+  estimate above the profile minimum by > 1e-6 rel: 609/800; median gap 0.282
+  stations where the estimate misses but the profile minimum is right: 40; where the profile minimum itself is off the truth: 621
+  TOTAL RSS, fit started at the truth (true times, true splitting held) minus the estimate: median -58.24; truth lower in 72/100 events = 0.720
+  S block time minus true S arrival at the estimate: median +0.023 s; correlation with true delta minus estimated delta +0.11
+  off-truth profile minima: median |dl_min - dl| 0.045 s, dl_min = 0 at 0, median phi err 30.5 deg; median (ct - cmin) 53.79
+  reading (card.md): SEARCH
+
+10 event(s), 100 events x 8 stations = 800 stations
+  estimate within tolerance (0.02 s, 15 deg): 99/800 = 0.124
+  INSTRUMENT: recovery count 99/800 (M6-SPLIT-AUDIT part 1: (98, 99)) -> reproduces
+  profile minimum within tolerance, estimator's final state (descriptive): 195/800 = 0.244
+  PROFILE MINIMUM within tolerance, truth-start state (reading): 800/800 = 1.000
+  truth-start block times at the 2-sample bound: 485 of 16000
+  cost at truth < cost at estimate (search): 16/800 = 0.020; median (ce - ct) -398.67
+  estimate above the profile minimum by > 1e-6 rel: 782/800; median gap 30.462
+  stations where the estimate misses but the profile minimum is right: 97; where the profile minimum itself is off the truth: 605
+  TOTAL RSS, fit started at the truth (true times, true splitting held) minus the estimate: median -4019.01; truth lower in 100/100 events = 1.000
+  S block time minus true S arrival at the estimate: median +0.022 s; correlation with true delta minus estimated delta +0.14
+  off-truth profile minima: median |dl_min - dl| 0.049 s, dl_min = 0 at 8, median phi err 5.1 deg; median (ct - cmin) 780.05
+  reading (card.md): SEARCH
+385 s

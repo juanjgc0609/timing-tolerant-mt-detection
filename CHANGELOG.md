@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-06
+
+- M6-SPLIT-AUDIT (exploratory, simulation; rules 39 and 40): known-truth audit of the S-splitting constraint.
+  Recovery of a known splitting fails (0.209 of stations within 0.02 s and 15 degrees, pass mark 0.80; worse with
+  10 isolated events); oracle negative control 7 of 200 (the model with the true splitting does not invent pairs);
+  oracle positive control loses 8 of 160 near pairs (0.050, fails at the edge). Reading: the remaining failures lie in
+  the estimator of the splitting; it is to be diagnosed before any negative is recorded.
+
 ## 2026-11-27
 
 - WHITEN-REVIEW re-run with the ADR-0012 code (`WHITEN_Q=adr0012`, `ttmt.radiation.node_operators` with weights
@@ -15,6 +23,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-24
 
+- M6-SPLIT2c (exploratory, simulation): the S-splitting constraint after the audit of 23 November, which found that
+  `m6split.free_one_event` mis-fitted the one-event alternative under splitting (fix `atom_start`, default off,
+  test in `tests/test_m6split.py`) and a linear-interpolation delay in the split generator (exact delay in
+  `gen_fix.py`). Window-only arm: 5 of 200 control scenes split (passes), recall 123 against 145 of 160, AUC 0.870
+  (fails). Arm shared with isolated events: 16 of 200 (fails), 134 of 160, AUC 0.927. M6-SPLIT2, M6-SPLIT3 and
+  M6-SPLIT2b (21-22 November) stay recorded as run.
 - AUDIT-NEG (`experiments/exploratory/AUDIT-NEG/`): retroactive audit of the recorded negatives under rule 39, with
   known-truth positive and negative controls (9 controls, 13 criteria, all pass) and a classification table. N-1 is
   contaminated by the whitening defect of PR #68. R0, R1 and the G-M5b reading of ACAP are contaminated too, and C18a
@@ -83,6 +97,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-20
 
+- M6-SPLIT (exploratory, simulation; director's request of 20 November): S-wave splitting as a constraint inside
+  the M6 joint fit, per station (phi_i, delta_i <= 0.2 s, common to all atoms, in both hypotheses;
+  `src/ttmt/v2/m6split.py`). Declared before the run, run once. Validity fails: 24 of 200 single-source control
+  scenes split (limit 12); near-pair recall 0.744 against 0.894 without splitting (cost 0.150, the boundary of the
+  "useful" zone); AUC 0.885 (< 0.90). Split data without the constraint: 39 of 200, 0.613, 0.740. G-M6a does not
+  run with this model.
 - WHITEN-REVIEW (`experiments/exploratory/WHITEN-REVIEW`, card declared before running, commit 1c9f0ef): code audit
   of every result the whitening mismatch of PR #68 could touch. Affected: R0, R1, C18 b-j, G-M5b Ridgecrest. Not
   affected: C18a and G-M1a (per-station readings, no subspace), the M6 simulations (equal noise sd), Task 2M.

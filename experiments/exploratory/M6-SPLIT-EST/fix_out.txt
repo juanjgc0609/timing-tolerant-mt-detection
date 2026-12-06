@@ -1,0 +1,8 @@
+M6-SPLIT-EST part fix; part-1 seeds 20261161/20261164, controls 20261181/20261182; profile grid 48 x 41; numpy 2.5.3
+PART 3, fix JOINT_TS (joint search of splitting and S block times)
+positive control with the fix: 0.571 (pass >= 0.95: FAILS)
+negative control with the fix: 0.100 (pass >= 0.90: FAILS)
+recovery with the fix, 1 event(s), new seeds (criterion): 258/800 = 0.323 (pass >= 0.80: FAILS); delta >= 0.05 s: 0.346; RSS check (final <= truth start): 20 of 100 events worse, median (final - truth start) -52.5
+recovery with the fix, 10 event(s), new seeds (descriptive): 757/800 = 0.946; delta >= 0.05 s: 0.944; RSS check (final <= truth start): 93 of 100 events worse, median (final - truth start) 962.8
+DECISION (card.md): arm iii DOES NOT RUN
+486 s
