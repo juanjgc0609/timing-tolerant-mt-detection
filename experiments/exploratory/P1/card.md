@@ -39,7 +39,8 @@ than 30 s; the owner decides). "Best comparator" is the one with the highest rec
 - **Arm D (full detector):** M0 + M1 reader with the onset prior + M6 joint refit and test.
 - Common to both: weighted operator of ADR-0012 in its general form (M0 full 3x3 noise covariance per station, its
   inverse square root applied to the data and to the operator alike; with a diagonal covariance it is the
-  `weights = 1 / sd` rule of ADR-0012), band unchanged (owner, 18 November 2026), the 1-D velocity model of each record's manifest, the same station terms as the comparators (amendment 6 item 1),
+  `weights = 1 / sd` rule of ADR-0012), band unchanged (owner, 18 November 2026), the 1-D velocity model of each
+  record's manifest, the same station terms as the comparators (amendment 6 item 1),
   the gate score min(s, gain) of M6.
 - Arm D configuration: the values of `ArmDConfig` (`src/ttmt/p1/arm_d.py`, PR #88) as merged are frozen; the smoke
   run (P-1) and the full run (P-2) use the same values, unchanged. Changing one is a new card.
