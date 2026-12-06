@@ -42,7 +42,8 @@ than 30 s; the owner decides). "Best comparator" is the one with the highest rec
   `weights = 1 / sd` rule of ADR-0012), band unchanged (owner, 18 November 2026), the 1-D velocity model of each
   record's manifest, the same station terms as the comparators (amendment 6 item 1),
   the gate score min(s, gain) of M6.
-- Arm D configuration: the values of `ArmDConfig` (`src/ttmt/p1/arm_d.py`, PR #88) as merged are frozen; the smoke
+- Arm D configuration: the values of `ArmDConfig` (`src/ttmt/p1/arm_d.py`, PR #88) as merged are frozen, except
+  `operator`, which follows the operator bullet below (fixed by commit before the first run of an arm); the smoke
   run (P-1) and the full run (P-2) use the same values, unchanged. Changing one is a new card.
 - Operator G: straight-ray homogeneous (registered) **unless the owner adopts the 1-D ray operator (RAY1D) before P1
   runs**. The choice is written in this card by commit before the first run of an arm and never after.
