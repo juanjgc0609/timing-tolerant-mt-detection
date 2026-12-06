@@ -113,6 +113,9 @@ them (SAP v0.3 §9).
 6. **Negative, noise (descriptive):** the operating point sets the false-detection rate to the budget by construction,
    and the partition holds only one 300 s noise block per set, too little for a test; the count of detections above
    the operating point in event-free stretches is reported per arm and per comparator, with no pass criterion.
+7. **Saturation of arm D (descriptive):** in the smoke run and in P-2, per record, the number of windows whose
+   kmax-th atom has a gate score at or above the operating-point threshold (with thr = −inf every window fills its
+   kmax atoms, so the raw count says nothing). No pass criterion; a high count is reported next to the endpoint.
 
 ## Procedure
 
