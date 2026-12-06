@@ -1,0 +1,5 @@
+M6-SPLIT-AUDIT part 3 (fix True); seeds 20261161/20261162/20261163/20261164; exact slow-S delay; thr 23.8; numpy 1.26.4
+pairs arm i: 0.10s 30/40, 0.25s 35/40, 0.50s 40/40, 1.00s 40/40; pooled 145/160
+pairs arm orc: 0.10s 24/40, 0.25s 38/40, 0.50s 36/40, 1.00s 39/40; pooled 137/160
+positive control, oracle: recall lost 8 of 160 against arm i (+0.0500) -> FAILS (within 0.05)
+359 s
