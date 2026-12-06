@@ -144,3 +144,5 @@
 'TTMT.Controls5.max_tail_sharp_needs_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TTMT.Controls5.max_tail_sharp_needs_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TTMT.Controls5.max_tail_sharp_needs_p_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TTMT.Controls5.stein_unit_needs_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TTMT.Controls5.mgf_le_needs_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]

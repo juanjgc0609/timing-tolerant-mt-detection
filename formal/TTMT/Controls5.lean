@@ -13,7 +13,9 @@ ONE hypothesis and shows that the conclusion fails on an explicit configuration.
 control instantiates the theorem.
 
 Hypotheses with a negative control:
-- `stein_real`: `g` Lipschitz (the step function `1_{x ≥ 0}`).
+- `stein_real` and `stein_unit`: `g` Lipschitz (the step function `1_{x ≥ 0}`, on `E = ℝ`, `u = 1`
+  for `stein_unit`).
+- `mgf_le`: `F` 1-Lipschitz (`F = 10x`, `λ = 1`).
 - `gaussian_concentration_sharp`: `F` 1-Lipschitz (`F = 10x`), `t ≥ 0` (`t = −1`).
 - `max_lipschitz_tail_sharp`: each `f_s` 1-Lipschitz (`10x`), means `≤ μ₀` (`f ≡ 5`),
   `p > 0` (`p = 0`).
@@ -21,10 +23,11 @@ Hypotheses with a negative control:
 Not needed for the conclusion (kept for the proof): `‖u‖ = 1` in `stein_unit` (`stein_vec`
 holds for any vector).
 
-Tightness: for `F(x) = x` on `ℝ` the bound `mgf_le` is an equality, so the constant `1/2` cannot
-be improved.
+Tightness: for `F(x) = x` on `ℝ` the bound `mgf_le` is an equality, so the constant `1/2` of the
+MGF bound cannot be improved (optimality of the tail constant is not formalized).
 
-Positive controls: Stein for the identity on `ℝ`; the norm on `ℝ³` (concentration); two
+Positive controls: Stein for the identity on `ℝ` and for a linear functional on `ℝ³`
+(`stein_vec`); the norm on `ℝ³` (concentration); two
 readings on `ℝ³` (tail of the maximum); a one-block instance of `abc1_tail_sharp`.
 
 Exempt, with the reason: `cov_exp_le` and `mgf_le_of_bounded` (intermediate steps; their
@@ -94,6 +97,19 @@ theorem stein_needs_lipschitz :
   rw [h] at hle
   linarith [exp_pos (-12.5)]
 
+/-- Positive control for `stein_vec`: `g = ⟪a, ·⟫` on `ℝ³`. -/
+example (a v : EuclideanSpace ℝ (Fin 3)) :
+    ∫ w, inner ℝ v w * (innerSL ℝ a) w ∂stdGaussian (EuclideanSpace ℝ (Fin 3)) =
+      ∫ w, fderiv ℝ (innerSL ℝ a) w v ∂stdGaussian (EuclideanSpace ℝ (Fin 3)) :=
+  stein_vec (innerSL ℝ a).lipschitzWith v
+
+/-- Negative control for `stein_unit`, Lipschitz dropped: the step function on `E = ℝ`, `u = 1`. -/
+theorem stein_unit_needs_lipschitz :
+    ¬ (∫ w, inner ℝ (1 : ℝ) w * step w ∂stdGaussian ℝ = ∫ w, fderiv ℝ step w 1 ∂stdGaussian ℝ) := by
+  have e : ∀ w : ℝ, inner ℝ (1 : ℝ) w = w := fun w => by simp
+  simp only [e, fderiv_apply_one_eq_deriv, stdGaussian_real]
+  exact stein_needs_lipschitz
+
 /-! ### Sharp Gaussian concentration -/
 
 /-- Positive control: the Euclidean norm on `ℝ³`. -/
@@ -108,6 +124,15 @@ theorem mgf_le_tight (l : ℝ) :
   have := congrFun (mgf_fun_id_gaussianReal (μ := 0) (v := 1)) l
   rw [mgf] at this
   rw [this]; congr 1; push_cast; ring
+
+/-- Negative control for `mgf_le`, 1-Lipschitz dropped: `F = 10x`, `λ = 1`; the left side is
+`e^{50}`, the right side `e^{1/2}`. -/
+theorem mgf_le_needs_lipschitz :
+    ¬ (∫ x, exp (1 * (10 * x)) ∂stdGaussian ℝ ≤
+      exp (1 * ∫ x, 10 * x ∂stdGaussian ℝ + 1 ^ 2 / 2)) := by
+  simp only [one_mul]
+  rw [mgf_le_tight, integral_const_mul, integral_id_real, not_le, exp_lt_exp]
+  norm_num
 
 /-- Negative control, 1-Lipschitz dropped: `F = 10x` on `ℝ`, `t = 10`. -/
 theorem concentration_sharp_needs_lipschitz :

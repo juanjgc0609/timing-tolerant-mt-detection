@@ -148,3 +148,5 @@ import TTMT
 #print axioms TTMT.Controls5.max_tail_sharp_needs_lipschitz
 #print axioms TTMT.Controls5.max_tail_sharp_needs_mean
 #print axioms TTMT.Controls5.max_tail_sharp_needs_p_pos
+#print axioms TTMT.Controls5.stein_unit_needs_lipschitz
+#print axioms TTMT.Controls5.mgf_le_needs_lipschitz
