@@ -278,4 +278,187 @@ theorem cov_exp_le {F : E → ℝ} (hF : LipschitzWith 1 F) {M l : ℝ} (hM : �
     _ ≤ ∫ θ in Ioc 0 (π / 2), cos θ * l * ∫ x, G x ∂γ := hS4
     _ = l * ∫ x, G x ∂γ := hS5
 
+/-! ### The moment generating function and the sharp tail -/
+
+/-- `exp(λF)` is integrable for every `λ` and every 1-Lipschitz `F`. -/
+lemma integrable_exp_lipschitz {F : E → ℝ} (hF : LipschitzWith 1 F) (l : ℝ) :
+    Integrable (fun x => exp (l * F x)) (stdGaussian E) := by
+  set m := ∫ y, F y ∂stdGaussian E
+  have h := (lintegral_exp_centered_le hF l).trans (lintegral_exp_diff_le hF l)
+  have hFc := hF.continuous
+  have hi : Integrable (fun x => exp (l * (F x - m))) (stdGaussian E) :=
+    ⟨by fun_prop, (hasFiniteIntegral_iff_ofReal (ae_of_all _ fun _ => (exp_pos _).le)).mpr
+      (h.trans_lt ENNReal.ofReal_lt_top)⟩
+  convert hi.const_mul (exp (l * m)) using 1
+  funext x; rw [← exp_add]; ring_nf
+
+lemma hasDerivAt_mgf {F : E → ℝ} (hF : LipschitzWith 1 F) {M : ℝ} (hM : ∀ x, |F x| ≤ M)
+    (l₀ : ℝ) :
+    HasDerivAt (fun l => ∫ x, exp (l * F x) ∂(stdGaussian E))
+      (∫ x, exp (l₀ * F x) * F x ∂(stdGaussian E)) l₀ := by
+  have hFc := hF.continuous
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := stdGaussian E)
+    (F := fun l x => exp (l * F x)) (F' := fun l x => exp (l * F x) * F x) (x₀ := l₀)
+    (bound := fun _ => exp ((|l₀| + 1) * M) * M) (Metric.ball_mem_nhds l₀ one_pos)
+    (Eventually.of_forall fun l => by fun_prop) (integrable_exp_lipschitz hF l₀)
+    (by fun_prop) (ae_of_all _ fun x l hl => ?_) (integrable_const _)
+    (ae_of_all _ fun x l _ => ?_)
+  · exact h.2
+  · have hl' : |l| ≤ |l₀| + 1 := by
+      have := Metric.mem_ball.mp hl
+      rw [Real.dist_eq] at this
+      have h2 := abs_sub_abs_le_abs_sub l l₀
+      linarith
+    rw [norm_mul, Real.norm_eq_abs, abs_of_pos (exp_pos _), Real.norm_eq_abs]
+    refine mul_le_mul (exp_le_exp.mpr ?_) (hM x) (abs_nonneg _) (exp_pos _).le
+    calc l * F x ≤ |l * F x| := le_abs_self _
+      _ = |l| * |F x| := abs_mul _ _
+      _ ≤ (|l₀| + 1) * M := mul_le_mul hl' (hM x) (abs_nonneg _) (by positivity)
+  · have := ((hasDerivAt_id l).mul_const (F x)).exp
+    simpa using this
+
+/-- **Sharp moment generating function bound, bounded case.** -/
+theorem mgf_le_of_bounded {F : E → ℝ} (hF : LipschitzWith 1 F) {M : ℝ} (hM : ∀ x, |F x| ≤ M)
+    {l : ℝ} (hl : 0 ≤ l) :
+    ∫ x, exp (l * F x) ∂(stdGaussian E) ≤
+      exp (l * ∫ x, F x ∂(stdGaussian E) + l ^ 2 / 2) := by
+  set γ := stdGaussian E
+  set m := ∫ x, F x ∂γ
+  set φ : ℝ → ℝ := fun l => ∫ x, exp (l * F x) ∂γ with hφ
+  have hpos : ∀ l, 0 < φ l := fun l => integral_exp_pos (integrable_exp_lipschitz hF l)
+  set h : ℝ → ℝ := fun l => log (φ l) - l * m - l ^ 2 / 2 with hh
+  have hder : ∀ l, HasDerivAt h ((∫ x, exp (l * F x) * F x ∂γ) / φ l - m - l) l := by
+    intro l
+    have h1 := ((hasDerivAt_mgf hF hM l).log (hpos l).ne').sub
+      (((hasDerivAt_id l).mul_const m).add ((hasDerivAt_pow 2 l).div_const 2))
+    convert h1 using 1
+    · funext y; simp only [hh, hφ, id, Pi.sub_apply, Pi.add_apply]; ring
+    · simp; ring
+  have hanti : AntitoneOn h (Ici 0) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun l _ => (hder l).continuousAt.continuousWithinAt)
+      (fun l _ => (hder l).differentiableAt.differentiableWithinAt) fun l hl => ?_
+    rw [interior_Ici] at hl
+    rw [(hder l).deriv]
+    have hc := cov_exp_le hF hM (le_of_lt hl)
+    have hp := hpos l
+    rw [sub_sub, sub_nonpos, div_le_iff₀ hp]
+    simp only [hφ] at hp ⊢
+    linarith
+  have h0 : h 0 = 0 := by simp [hh, hφ]
+  have hle : h l ≤ 0 := h0 ▸ hanti (self_mem_Ici) hl hl
+  have : log (φ l) ≤ l * m + l ^ 2 / 2 := by simp only [hh] at hle; linarith
+  exact (log_le_iff_le_exp (hpos l)).mp this
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [BorelSpace E] in
+lemma trunc_bounds {F : E → ℝ} {n : ℝ} (hn : 0 ≤ n) (x : E) :
+    |max (min (F x) n) (-n)| ≤ n ∧ |max (min (F x) n) (-n)| ≤ |F x| := by
+  have a1 := neg_abs_le (F x)
+  have a2 := le_abs_self (F x)
+  constructor
+  · rw [abs_le]; constructor
+    · exact le_max_right _ _
+    · exact max_le (min_le_right _ _) (by linarith)
+  · rw [abs_le]; constructor
+    · refine le_max_of_le_left (le_min (by linarith) (by linarith))
+    · exact max_le ((min_le_left _ _).trans a2) (by linarith [abs_nonneg (F x)])
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [BorelSpace E] in
+lemma trunc_eq {F : E → ℝ} {n : ℝ} {x : E} (hn : |F x| ≤ n) :
+    max (min (F x) n) (-n) = F x := by
+  rw [abs_le] at hn
+  rw [min_eq_left hn.2, max_eq_left hn.1]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+lemma exp_mul_le_add {a l : ℝ} {b : ℝ} (hl : 0 ≤ l) (hab : |b| ≤ |a|) :
+    exp (l * b) ≤ exp (l * a) + exp (-l * a) := by
+  have h1 : l * b ≤ l * |a| := mul_le_mul_of_nonneg_left ((le_abs_self b).trans hab) hl
+  rcases abs_cases a with ⟨ha, _⟩ | ⟨ha, _⟩
+  · rw [ha] at h1
+    linarith [exp_le_exp.mpr h1, exp_pos (-l * a)]
+  · rw [ha] at h1
+    have : l * b ≤ -l * a := by linarith
+    linarith [exp_le_exp.mpr this, exp_pos (l * a)]
+
+/-- **Sharp moment generating function bound.** For `F` 1-Lipschitz and `λ ≥ 0`,
+`E e^{λF} ≤ e^{λ E F + λ²/2}` under the standard Gaussian measure. -/
+theorem mgf_le {F : E → ℝ} (hF : LipschitzWith 1 F) {l : ℝ} (hl : 0 ≤ l) :
+    ∫ x, exp (l * F x) ∂(stdGaussian E) ≤
+      exp (l * ∫ x, F x ∂(stdGaussian E) + l ^ 2 / 2) := by
+  set γ := stdGaussian E
+  set Fn : ℕ → E → ℝ := fun n x => max (min (F x) n) (-n) with hFn
+  have hFc := hF.continuous
+  have hlip : ∀ n : ℕ, LipschitzWith 1 (Fn n) := fun n => (hF.min_const _).max_const _
+  have hbd : ∀ n : ℕ, ∀ x, |Fn n x| ≤ n := fun n x => (trunc_bounds (Nat.cast_nonneg n) x).1
+  have hdom : ∀ n : ℕ, ∀ x, |Fn n x| ≤ |F x| := fun n x => (trunc_bounds (Nat.cast_nonneg n) x).2
+  have hev : ∀ x, ∀ᶠ n : ℕ in atTop, Fn n x = F x := fun x => by
+    obtain ⟨N, hN⟩ := exists_nat_ge |F x|
+    filter_upwards [eventually_ge_atTop N] with n hn
+    exact trunc_eq (hN.trans (by exact_mod_cast hn))
+  have hFnc : ∀ n, Continuous (Fn n) := fun n => (hlip n).continuous
+  -- convergence of the moment generating functions
+  have t1 : Tendsto (fun n => ∫ x, exp (l * Fn n x) ∂γ) atTop (𝓝 (∫ x, exp (l * F x) ∂γ)) := by
+    refine tendsto_integral_of_dominated_convergence (fun x => exp (l * F x) + exp (-l * F x))
+      (fun n => by have := hFnc n; fun_prop)
+      ((integrable_exp_lipschitz hF l).add (integrable_exp_lipschitz hF (-l)))
+      (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
+    · rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
+      exact exp_mul_le_add hl (hdom n x)
+    · exact tendsto_const_nhds.congr' ((hev x).mono fun n hn => by simp only; rw [hn])
+  have t2 : Tendsto (fun n => ∫ x, Fn n x ∂γ) atTop (𝓝 (∫ x, F x ∂γ)) := by
+    refine tendsto_integral_of_dominated_convergence (fun x => |F x|)
+      (fun n => (hFnc n).aestronglyMeasurable) (integrable_of_lipschitz hF).abs
+      (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
+    · rw [Real.norm_eq_abs]; exact hdom n x
+    · exact tendsto_const_nhds.congr' ((hev x).mono fun n hn => hn.symm)
+  have t3 : Tendsto (fun n => exp (l * ∫ x, Fn n x ∂γ + l ^ 2 / 2)) atTop
+      (𝓝 (exp (l * ∫ x, F x ∂γ + l ^ 2 / 2))) :=
+    (continuous_exp.tendsto _).comp (((t2.const_mul l).add_const _))
+  exact le_of_tendsto_of_tendsto' t1 t3 fun n => mgf_le_of_bounded (hlip n) (hbd n) hl
+
+/-- **Gaussian concentration for Lipschitz functions, sharp constant.** For the standard
+Gaussian measure on a finite-dimensional real inner product space and a 1-Lipschitz `F`,
+`P(F ≥ E F + t) ≤ exp(−t²/2)` for every `t ≥ 0`. -/
+theorem gaussian_concentration_sharp {F : E → ℝ} (hF : LipschitzWith 1 F) {t : ℝ}
+    (ht : 0 ≤ t) :
+    (stdGaussian E).real {x | ∫ y, F y ∂stdGaussian E + t ≤ F x} ≤ exp (-t ^ 2 / 2) := by
+  set γ := stdGaussian E
+  set m := ∫ y, F y ∂γ
+  have hFc := hF.continuous
+  have hi : Integrable (fun x => exp (t * (F x - m))) γ := by
+    convert (integrable_exp_lipschitz hF t).const_mul (exp (-t * m)) using 1
+    funext x; rw [← exp_add]; ring_nf
+  have hM : ∫⁻ x, ENNReal.ofReal (exp (t * (F x - m))) ∂γ ≤ ENNReal.ofReal (exp (t ^ 2 / 2)) := by
+    rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ => (exp_pos _).le)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h := mgf_le hF ht
+    have e : ∫ x, exp (t * (F x - m)) ∂γ = exp (-t * m) * ∫ x, exp (t * F x) ∂γ := by
+      rw [← integral_const_mul]; congr 1; funext x; rw [← exp_add]; ring_nf
+    rw [e]
+    calc exp (-t * m) * ∫ x, exp (t * F x) ∂γ ≤ exp (-t * m) * exp (t * m + t ^ 2 / 2) :=
+          mul_le_mul_of_nonneg_left h (exp_pos _).le
+      _ = exp (t ^ 2 / 2) := by rw [← exp_add]; ring_nf
+  have hfm : AEMeasurable (fun x => ENNReal.ofReal (exp (t * (F x - m)))) γ := by
+    have : Measurable fun x => ENNReal.ofReal (exp (t * (F x - m))) := by fun_prop
+    exact this.aemeasurable
+  have hMk := mul_meas_ge_le_lintegral₀ hfm (ENNReal.ofReal (exp (t * t)))
+  have hsub : {x | m + t ≤ F x} ⊆
+      {x | ENNReal.ofReal (exp (t * t)) ≤ ENNReal.ofReal (exp (t * (F x - m)))} := by
+    intro x hx
+    simp only [Set.mem_ofPred_eq] at hx ⊢
+    exact ENNReal.ofReal_le_ofReal (exp_le_exp.mpr (by nlinarith))
+  have key : ENNReal.ofReal (exp (t * t)) * γ {x | m + t ≤ F x} ≤
+      ENNReal.ofReal (exp (t ^ 2 / 2)) :=
+    (le_trans (by gcongr) hMk).trans hM
+  have key' := ENNReal.toReal_mono ENNReal.ofReal_ne_top key
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (exp_pos _).le,
+    ENNReal.toReal_ofReal (exp_pos _).le, ← measureReal_def] at key'
+  have hexp : exp (t ^ 2 / 2) = exp (t * t) * exp (-t ^ 2 / 2) := by
+    rw [← exp_add]; ring_nf
+  rw [hexp] at key'
+  exact le_of_mul_le_mul_left key' (exp_pos _)
+
 end TTMT
