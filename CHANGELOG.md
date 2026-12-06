@@ -7,6 +7,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 - WHITEN-REVIEW re-run with the ADR-0012 code (`WHITEN_Q=adr0012`, `ttmt.radiation.node_operators` with weights
   1 / scale): the four per-subnet outputs and `out_analyse.txt` are identical to the recorded ones; no number changes.
+- Formal proofs in Lean 4, fourth set (`formal/`, 111 results, standard axioms only): Gaussian concentration for
+  1-Lipschitz functions on any finite-dimensional inner product space by the Maurey–Pisier rotation argument
+  (`gaussian_concentration`, constant `2/π²` instead of the sharp `1/2`), the maximal inequality for sub-Gaussian
+  variables, and the full tail of Proposition AB.C.1 (`abc1_tail`, factor `π/2` in both terms; `E f_s ≤ μ₀` is a
+  hypothesis). Controls in `formal/TTMT/Controls4.lean`.
 
 ## 2026-11-24
 
