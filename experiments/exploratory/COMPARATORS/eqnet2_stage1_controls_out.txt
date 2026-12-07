@@ -1,0 +1,15 @@
+# EQNet2 stage 1, wiring controls (laptop, 2026-12-06T16:22Z; stage 1 itself ran 2026-12-06 04:38 UTC at d908bf6)
+## torch.cuda.is_available() (expected True)
+2.13.0+cu130 True
+## sha256 of the checkpoint (expected 1547df1b...55a1, environments/gpu_weights.sha256)
+1547df1b83961729c9ee35796fbcc3514d6f74c99fc789c4b591f58256d255a1
+1547df1b83961729c9ee35796fbcc3514d6f74c99fc789c4b591f58256d255a1  eqnet2/eqnet_base_noprompt_v0.pth
+## EQNet clone HEAD (expected 40a48ed1)
+40a48ed1d9e8bc53fe7283c9c96bb8be535c3395
+## extra deps importable
+datasets 5.2.0 geographiclib 2.1 lmdb 3.0.0
+## negative control: scores with the Hi-net manifest only and no --scale (expected refusal, exit 1, no eqnet2 output written)
+eqnet2 files before: 10
+C:/Users/juanj/ttmt/tune/ss_hinet_2012_egf_v1/tune_phasenet.json: no --scale for hinet_2012 (factor from the set's units to um/s)
+exit 1
+eqnet2 files after: 10

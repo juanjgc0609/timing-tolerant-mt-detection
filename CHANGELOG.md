@@ -16,12 +16,29 @@ Dated record of changes to the project's process, code and documents. Results ar
   5 km (the one source 1.1 km from the axis is excluded), and the default `ArmDConfig` hits 3 of 3 (64 s). The
   `ArmDConfig` values are frozen from this entry; `meta` reports atoms per window, windows at kmax and the gate scores of every atom of each window (pads included). Not run on any
   tuning record; the P1 card (PR #86) governs the configuration.
+- P1 card (`experiments/exploratory/P1/card.md`, task P-0), declared before any run and before the runners of our
+  arms exist: arms S and D, frozen comparators, endpoint and four-zone reading of ADR-0011/ADR-0013, power estimate,
+  six controls (rule 40), validity conditions incl. non-inferiority in C, what depends on the RAY1D and S-splitting decisions. Nothing has been run.
 - Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
   sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
   Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
   (`GaussSharp.lean`), without the Ornstein–Uhlenbeck semigroup. The tail of Proposition AB.C.1 now holds as written,
   without the factor `π/2` (`abc1_tail_sharp`, `GaussMaxSharp.lean`; `E f_s ≤ μ₀` is still a hypothesis). The
   `2/π²` results of 2026-11-27 are kept. Controls in `formal/TTMT/Controls5.lean`, including tightness of the MGF constant `1/2`.
+- RAY1D measure stage run on the laptop (`experiments/exploratory/RAY1D/measure.json`, `measure_out.txt`; commit
+  d908bf6, env `ttmt`, Python 3.12, 2 min CPU). Controls of rules 39-40 pass in both sets. Gain of the median of m
+  (CAP6), G_ray over straight G: Hi-net +13.8 % [95 % -4.3, +53.0] (n 49 targets, 10 realisations), Ridgecrest
+  +16.5 % [+2.8, +37.4] (n 61, 10). f_g difference: Hi-net +0.089 [+0.081, +0.099], Ridgecrest -0.010 [-0.038,
+  +0.033]. The zone is read by the supervisor.
+- EQNet2 stage 1 run on the laptop (checkpoint `eqnet_base_noprompt_v0`, sha 1547df1b, EQNet clone 40a48ed1;
+  scales ridgecrest 1e6, hinet 1e-3; 10 + 10 tune records, about 1.5 s each). Wiring controls and the negative
+  control (no `--scale` for Hi-net is refused) pass. Signal check (`COMPARATORS/eqnet2_signal_check_out.json`):
+  Hi-net passes (median near 0.904 against noise 0.167, n 10 records); Ridgecrest is not evaluable (0 noise windows:
+  no 10 s window lies more than 30 s from every true origin: largest gap between origins 38.5-43.3 s, edge stretches
+  1.6 / 10.1 s; `COMPARATORS/eqnet2_signal_gaps.py` and `_out.txt`). In Hi-net the one noise window per record is the
+  record's last 10 s (45.5-46.7 s after the last origin), so its pass rests on 10 edge windows only and is weaker
+  evidence than the near side. Wiring controls in `COMPARATORS/eqnet2_stage1_controls_out.txt`. By
+  the declared stop rule stage 2 is not run; another noise window needs an owner-approved amendment (rule 14).
 
 ## 2026-11-27
 

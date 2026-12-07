@@ -1,0 +1,39 @@
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+ss_hinet_2012_egf_v1: n 49 targets in 10 realisations
+  m median: ray 0.296 vs straight 0.260 (ray+free surface 0.321, descriptive); ratio of medians - 1 = +13.8% [95 % -4.3%, +53.0%]  (main)
+  m_nocap median: ray 0.001 vs straight 0.001 (ray+free surface 0.001, descriptive); ratio of medians - 1 = -4.6% [95 % -24.4%, +33.3%]  (descriptive)
+  f_g median: ray 0.309 vs straight 0.220 (ray+free surface 0.494); difference +0.089 [95 % +0.081, +0.099]
+  f_an median: ray 0.140 vs straight 0.109 (ray+free surface 0.386); difference +0.031 [95 % -0.001, +0.061]
+  f_emp median 0.092 (does not depend on G; descriptive anchor)
+  rays with p*v > 1 (sine clipped): 0 of 686, in 0 targets
+  control +, made with ray G (n 49): wiring check, noise-free f_g with the same G 1.000; median m gain +10.0% [95 % +1.8%, +18.9%] -> passes (median f_g >= 0.99 and median gain > 0)
+  control -, made with straight G (n 49): wiring check, noise-free f_g with the same G 1.000; median m gain -9.3% [95 % -16.8%, -5.6%] -> passes (median f_g >= 0.99 and median gain <= 0)
+ss_ridgecrest_2019_egf_v1: n 61 targets in 10 realisations
+  m median: ray 0.610 vs straight 0.524 (ray+free surface 0.605, descriptive); ratio of medians - 1 = +16.5% [95 % +2.8%, +37.4%]  (main)
+  m_nocap median: ray 3.091 vs straight 2.649 (ray+free surface 3.102, descriptive); ratio of medians - 1 = +16.7% [95 % -10.2%, +30.1%]  (descriptive)
+  f_g median: ray 0.290 vs straight 0.300 (ray+free surface 0.268); difference -0.010 [95 % -0.038, +0.033]
+  f_an median: ray 0.178 vs straight 0.169 (ray+free surface 0.145); difference +0.009 [95 % -0.003, +0.033]
+  f_emp median 0.070 (does not depend on G; descriptive anchor)
+  rays with p*v > 1 (sine clipped): 0 of 1342, in 0 targets
+  control +, made with ray G (n 61): wiring check, noise-free f_g with the same G 1.000; median m gain +18.0% [95 % +5.8%, +35.2%] -> passes (median f_g >= 0.99 and median gain > 0)
+  control -, made with straight G (n 61): wiring check, noise-free f_g with the same G 1.000; median m gain -10.8% [95 % -23.1%, -5.5%] -> passes (median f_g >= 0.99 and median gain <= 0)
+zones (card; read by the supervisor): m gain >= +20 % in both sets / between, or only one set / <= 0 in both; polarisation (f_g, median difference ray - straight): >= 0.20 supported, < 0.05 not
