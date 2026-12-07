@@ -5,6 +5,17 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- P1 arm D runner (pre-P1 checklist B2), `ttmt.p1.arm_d`: raw waveforms and picker probabilities of one record to
+  `Detections`. Registered front end and matched filter, M0 whitening of data and operators with the same matrices
+  (ADR-0012 in general form), onset engine on the record's 1-D model, M1 prior reader, M6 joint refit and test
+  (thr -inf, near 10 km), gate score min(s, pair gain), windows of 6 s origin-time core with 3 s pads.
+  `run_tuning_record` reads a tuning-manifest record through `SetReader(set_id, "tune")`. Known-truth tests on
+  generated records (`tests/test_p1_arm_d.py`, in CI): the positive control hits 3 of 3 isolated sources (scores 241-305,
+  false detections at most 11), noise only gives no detection, picks of the sources over noise-only waveforms score at
+  most 4.3 (lowest true hit 241), mirrored station coordinates hit none of the sources whose mirror image is farther than
+  5 km (the one source 1.1 km from the axis is excluded), and the default `ArmDConfig` hits 3 of 3 (64 s). The
+  `ArmDConfig` values are frozen from this entry; `meta` reports atoms per window, windows at kmax and the gate scores of every atom of each window (pads included). Not run on any
+  tuning record; the P1 card (PR #86) governs the configuration.
 - P1 card (`experiments/exploratory/P1/card.md`, task P-0), declared before any run and before the runners of our
   arms exist: arms S and D, frozen comparators, endpoint and four-zone reading of ADR-0011/ADR-0013, power estimate,
   six controls (rule 40), validity conditions incl. non-inferiority in C, what depends on the RAY1D and S-splitting decisions. Nothing has been run.
