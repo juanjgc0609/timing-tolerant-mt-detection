@@ -136,7 +136,10 @@ def main(argv=None):
                 continue
             z = np.load(root / files[lab])
             rec_sc = score(sig + noise)
-            print(f"  re-scored record vs stage-1 scores: max |diff| {np.abs(rec_sc['score'] - z['score']).max():.2e}")
+            dmax = float(np.abs(rec_sc["score"] - z["score"]).max())
+            print(f"  re-scored record vs stage-1 scores: max |diff| {dmax:.2e}")
+            if dmax > 1e-4:
+                raise SystemExit("wiring control (ii) fails: re-scored record differs from stage 1")
             sd = 1.4826 * np.median(np.abs(noise - np.median(noise, -1, keepdims=True)), -1, keepdims=True)
             gauss = rng_g.standard_normal(noise.shape) * sd
             pos_sc = score(sig + gauss)
