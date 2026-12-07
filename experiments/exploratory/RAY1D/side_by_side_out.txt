@@ -1,0 +1,22 @@
+ss_hinet_2012_egf_v1: n 49 targets in 10 realisations, same targets and stations for every operator
+  m (CAP6, main)
+    straight G                           median 0.260 [95 % 0.126, 0.365]
+    G_ray                                median 0.296 [95 % 0.146, 0.517]
+    G_ray + free surface (descriptive)   median 0.321 [95 % 0.215, 0.411]
+    share of targets with G_ray > straight: 0.898 [95 % 0.840, 0.959]
+  m without cap (descriptive)
+    straight G                           median 0.001 [95 % 0.000, 0.002]
+    G_ray                                median 0.001 [95 % 0.000, 0.001]
+    G_ray + free surface (descriptive)   median 0.001 [95 % 0.000, 0.004]
+    share of targets with G_ray > straight: 0.714 [95 % 0.551, 0.854]
+ss_ridgecrest_2019_egf_v1: n 61 targets in 10 realisations, same targets and stations for every operator
+  m (CAP6, main)
+    straight G                           median 0.524 [95 % 0.469, 0.645]
+    G_ray                                median 0.610 [95 % 0.525, 0.756]
+    G_ray + free surface (descriptive)   median 0.605 [95 % 0.572, 0.721]
+    share of targets with G_ray > straight: 0.639 [95 % 0.529, 0.746]
+  m without cap (descriptive)
+    straight G                           median 2.649 [95 % 1.381, 3.744]
+    G_ray                                median 3.091 [95 % 1.894, 3.573]
+    G_ray + free surface (descriptive)   median 3.102 [95 % 2.096, 5.039]
+    share of targets with G_ray > straight: 0.656 [95 % 0.545, 0.767]
