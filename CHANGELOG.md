@@ -3,6 +3,13 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-07
+
+- P1 arm S runner (pre-P1 checklist B3), `ttmt.p1.arm_s`: the comparator's detections plus the M6 "one against
+  two" test on each (seeds at the detections, second atom near the tested one, ADCG move step, thr 23.8 of M6-CAL
+  step 3, continuous relocation of split atoms). Known-truth tests (merged pairs split, isolated not split, test off
+  = comparator bit for bit); control 3 of the P1 card declared in `experiments/exploratory/P1-ARM-S/card.md`.
+
 ## 2026-12-06
 
 - P1 arm D runner (pre-P1 checklist B2), `ttmt.p1.arm_d`: raw waveforms and picker probabilities of one record to
