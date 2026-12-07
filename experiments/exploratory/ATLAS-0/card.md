@@ -602,3 +602,15 @@ The noise block is the same noise the records carry, at no data cost; it is the 
 Approval: given by the owner on 7 December 2026, 01:37 UTC, in the project chat, in his words: "Apruebo la enmienda
 7. Pero no. eh, si alguna cosa retomamos la original, pero pues todo depende." (He may return to the original rule
 depending on the outcome; that is his decision.) The run follows.
+
+Result of amendment 7 (7 December 2026, 01:38 UTC; `COMPARATORS/eqnet2_signal_noiseblock_out.txt` and `.json`).
+**Fails in both sets**, as registered: Ridgecrest near 0.940 against block maximum 0.957; Hi-net near 0.904 against
+0.938 (30 windows each; descriptive: window-maximum median 0.883 and 0.723, q95 0.943 and 0.928, share of windows
+above near 0.17 and 0.23). The wiring control (no `--scale` is refused) passes. Stage 2 of EQNet2 is not run.
+Rule 39 audit (`COMPARATORS/eqnet2_noiseblock_audit.py`, `_out.txt`): on the record and on its noise block alone the
+window maxima agree where no injected event is near (Hi-net windows 27-29, 17-37 s from every origin: 0.075, 0.314,
+0.167 on both), so the scoring is consistent. The cause is the design of this amendment: the tune noise blocks are
+not free of earthquakes. They hold 8 (Ridgecrest, 2100-2400 s) and 14 (Hi-net, 0-300 s) catalogued real events,
+which are true origins of the records (the edge stretches 1.6 s and 2.6 s of the gap table are the first catalogued
+events), and EQNet2 scores them high, as it should. This premise was not checked before the amendment was written
+(process error). The choice of a new noise reference, or a return to the original rule, is the owner's.
