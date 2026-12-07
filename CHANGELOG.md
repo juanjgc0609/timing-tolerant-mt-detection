@@ -9,8 +9,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
   0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
   0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
-- ATLAS-0 amendment 7 (draft, owner's approval pending): EQNet2 signal check with the tune noise block as the noise
-  reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Nothing run with it.
+- ATLAS-0 amendment 7 (draft, owner's approval pending): EQNet2 signal check with the largest score of the tune
+  noise block as the noise reference (changed from the median of window maxima after review); script `COMPARATORS/eqnet2_signal_noiseblock.py`. Nothing run with it.
 
 ## 2026-12-06
 

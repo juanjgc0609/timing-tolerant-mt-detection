@@ -2,10 +2,10 @@
 
 Per set: EQNet2 scores (same checkpoint, scale, station order and frame as stage 1) on the real noise block that the
 set's tune realisations are built on (no injection; `SetReader.arrays(label)[1]`, tune partition only). Noise
-statistic: the median over the block's non-overlapping 10 s windows of each window's largest score (over stations and
-samples). Near statistic: as `eqnet2_signal_check.py` (median over the tune records of the largest score within
-+-3 s of a true origin). The set passes if near > noise. Descriptive: the block's largest score, the 95th percentile
-of the window maxima and the share of windows whose maximum exceeds the near statistic.
+statistic: the block's largest score over stations and samples (the maximum over its non-overlapping 10 s windows;
+with one shared block per set this is the recorded rule's median over records of each record's maximum). Near statistic: as `eqnet2_signal_check.py` (median over the tune records of the largest score within
++-3 s of a true origin). The set passes if near > noise. Descriptive: the median and the 95th percentile of the window
+maxima and the share of windows whose maximum exceeds the near statistic.
 Usage: python eqnet2_signal_noiseblock.py tune_eqnet2.json [...] --checkpoint PTH --eqnet-path DIR
        --scale ridgecrest_2019=1e6 --scale hinet_2012=1e-3 [--out JSON]      exit 1 if a set does not pass
 """
@@ -63,10 +63,10 @@ def main(argv=None):
             sc = EQ.annotate(model, device, noise[order], lld[order], float(rd.truth(lab).t0))
             wmax.append(window_maxima(sc["score"], float(sc["dt"])))
         wmax = np.concatenate(wmax)
-        noise_med = float(np.median(wmax))
+        noise = float(wmax.max())
         r = dict(set_id=man["set_id"], noise_blocks=blocks, n_windows=int(wmax.size), median_near=near,
-                 median_noise_windows=noise_med, passes=bool(np.isfinite(near) and near > noise_med),
-                 block_max=float(wmax.max()), q95_noise_windows=float(np.quantile(wmax, 0.95)),
+                 noise_block_max=noise, passes=bool(np.isfinite(near) and near > noise),
+                 median_noise_windows=float(np.median(wmax)), q95_noise_windows=float(np.quantile(wmax, 0.95)),
                  share_windows_above_near=float(np.mean(wmax > near)))
         res.append(r)
     print(json.dumps(res, indent=1))
