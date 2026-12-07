@@ -45,8 +45,12 @@ def job_pair(args):
 
 def job_neg(args):
     kind, c = args
-    srcs, Y, q = C._scene((SEED, 7 if kind == "C1" else 8, c), kind, True)
-    seeds = [(np.asarray(s[0]), float(s[1])) for s in srcs]
+    srcs, Y, q = C._scene((SEED, {"C1": 7, "C3": 8, "C1s": 9}[kind], c), "C3" if kind == "C3" else "C1", True)
+    seeds = [(np.asarray(s[0], float), float(s[1])) for s in srcs]
+    if kind == "C1s":                    # seed displaced inside LOC+T: radius U[0, 3] km, time N(0, 0.2 s)
+        r = np.random.default_rng([SEED, 9, c, 1])
+        ang, rad = r.uniform(0, 2 * np.pi), r.uniform(0.0, 3.0)
+        seeds = [(x + rad * np.array([np.cos(ang), np.sin(ang), 0.0]), t + r.normal(0.0, 0.2)) for x, t in seeds]
     rs = [split_one(C.E, Y, q, C.LAG, seeds, j, CFG) for j in range(len(seeds))]
     return any(r["split"] for r in rs)
 
@@ -67,7 +71,7 @@ def main():
                   f"{np.median([o[2] for o in out if o[2] is not None]):.1f}", flush=True)
         print(f"CONTROL 3, generator part (pair recall): {'PASSES' if ok_all else 'FAILS'}", flush=True)
         ok_neg = True
-        for kind, ref in (("C1", "6/200"), ("C3", "10/200")):
+        for kind, ref in (("C1", "6/200"), ("C3", "10/200"), ("C1s", "none")):
             k = sum(pool.map(job_neg, [(kind, c) for c in range(NNEG)], chunksize=1))
             hi = C.cp(k, NNEG)[1]
             ok_neg &= hi <= 0.10
