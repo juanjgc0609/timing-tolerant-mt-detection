@@ -607,22 +607,40 @@ Result of amendment 7 (7 December 2026, 01:38 UTC; `COMPARATORS/eqnet2_signal_no
 **Fails in both sets**, as registered: Ridgecrest near 0.940 against block maximum 0.957; Hi-net near 0.904 against
 0.938 (30 windows each; descriptive: window-maximum median 0.883 and 0.723, q95 0.943 and 0.928, share of windows
 above near 0.17 and 0.23). The wiring control (no `--scale` is refused) passes. Stage 2 of EQNet2 is not run.
-Rule 39 audit, corrected after the review of e11177a (7 December 2026). (a) `COMPARATORS/eqnet2_noiseblock_audit.py`
-(`_out.txt`): record and noise block agree exactly only far from injected events (Hi-net windows 27-29); elsewhere,
-even more than 5 s from every origin, they differ by up to 0.54 (Ridgecrest) and 0.44 (Hi-net). EQNet2 scores 4096-
-sample (41 s) windows with moving normalisation, so a window's score depends on what else is in its input; the first
-draft's "scoring is consistent" was wrong and is withdrawn. (b) Known-truth control `COMPARATORS/eqnet2_context_control.py`
-(`_out.txt`; first tune record of each set, seed 20261207): Gaussian noise with the block's per-channel sd scores
-low (window-maximum median 0.106 / 0.077, max 0.334 / 0.372, Ridgecrest / Hi-net) and the same at 100 times the
-amplitude; one injected target alone scores 0.960 / 0.949 in its window and 0.036 elsewhere; on the Gaussian noise
-the Ridgecrest target keeps 0.946 against 0.094 elsewhere (the Hi-net one, snr_med 2.7, drops to 0.088); the noise
-block alone scores high (median 0.883 / 0.723), and adding one event changes far windows (Hi-net median 0.723 to
-0.660), confirming context dependence. Catalogued events inside the blocks, printed by the control: 8 (Ridgecrest,
-2100-2400 s) and 14 (Hi-net, 0-300 s); they are true origins of the records. Reading: EQNet2 separates an event
-from Gaussian noise of the same level, and the high scores of the noise blocks come from their content (catalogued
-and likely uncatalogued events), not from amplitude scaling; context dependence is real but does not turn Gaussian
-noise into high scores. Not shown: which part of the block's high scores is uncatalogued seismicity and which is
-non-Gaussian noise. Process error: the premise of the amendment (an earthquake-free block) was not measured before
-it was written. The choice of a new noise reference, or a return to the original rule, is the owner's; any candidate
-(for example continuous data before the sequence) is first checked with this control and a count of catalogued
-events.
+Rule 39 audit, second correction after the review of 1f745fd (7 December 2026); it replaces the paragraph written
+after the review of e11177a.
+(a) `COMPARATORS/eqnet2_noiseblock_audit.py` (`_out.txt`): record and noise block agree exactly only far from
+injected events (Hi-net windows 27-29); elsewhere, even more than 5 s from every origin, they differ by up to 0.54
+(Ridgecrest) and 0.44 (Hi-net), and the full record lowers far windows (Hi-net median 0.723 on the block, 0.504 on the
+record). EQNet2 scores 41 s windows with moving normalisation, so a window's score depends on what else is in its
+input. "Scoring is consistent" (e11177a) is withdrawn.
+(b) Caveat, for this amendment and for any isolated noise reference (option A included): the near statistic is
+computed in the record's context (many injected events, which change the scores around them) and is compared with a
+reference scored in isolation. The bias of that comparison has unknown sign and size: in the record the real block's
+far windows go down (above), while injected signals on Gaussian noise push far windows up in Ridgecrest (median 0.502
+against 0.091 without them, 2 windows) and leave them unchanged in Hi-net (0.065 against 0.062, 5 windows).
+(c) Known-truth control `COMPARATORS/eqnet2_context_control.py` (`_out.txt`; first tune record of each set, seed
+20261207). Gaussian noise uses the robust sd (1.4826 MAD) of the block: the plain sd, used in the first run
+(`_plainsd_out.txt`), is inflated by the block's events (Hi-net: 62 times the robust sd), and there the Hi-net event
+was 1.6 times the noise sd and invisible; with the robust sd it is 101 times (Ridgecrest 152). Results, Ridgecrest /
+Hi-net: Gaussian noise alone, window-maximum median 0.098 / 0.068 (max 0.467 / 0.482), the same at 100 times the
+amplitude; the chosen event alone 0.960 / 0.949 in its window and 0.036 elsewhere; on the Gaussian noise 0.955 /
+0.932; with every other injected signal of the record on the same noise 0.955 / 0.931, so this event's own score does
+not depend on the context; the noise block alone 0.883 / 0.723. The chosen events are the targets farthest from any
+other origin, which is 8.3 s (Ridgecrest) and 1.4 s (Hi-net): no target is isolated. Catalogued events inside the
+blocks, printed: 8 (2100-2400 s) and 14 (0-300 s), all true origins of the records.
+Reading: EQNet2 separates an event from Gaussian noise at the blocks' noise floor, an event's own score is stable
+against context, and the high scores of the noise blocks come from their content (catalogued and probably
+uncatalogued events), not from amplitude scaling. Context dependence affects the windows without events and is not
+small. Not shown: the split of the blocks' high scores between uncatalogued events and non-Gaussian noise.
+Process error: the premise of the amendment (an earthquake-free block) was not measured before it was written.
+
+Proposal for the owner (draft; not part of the approved amendment 7; nothing run with it): a reference in the same
+context. For every injected target e of the tune records (catalogued real events excluded), near_e = largest score
+within +-3 s of its origin on the record (stage-1 scores) and ref_e = largest score in the same +-3 s on the record's
+noise block alone, which holds the same real background; the two differ only by the injected signals. The check
+passes if the median over targets of near_e - ref_e is > 0 and the 2.5th percentile of a bootstrap by record
+(10 000 resamples, seed 20261207) is > 0. Positive control: the same on Gaussian noise at the robust sd with all
+injected signals (must pass); negative control: ref_e against the block shifted by 150 s (must not pass). It answers
+whether EQNet2 responds to the injected events over the real background, at no data cost; the context of near_e
+still includes the other injected events.
