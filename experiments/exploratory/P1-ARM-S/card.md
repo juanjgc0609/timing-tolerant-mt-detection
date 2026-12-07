@@ -29,6 +29,10 @@ before any run on tuning records (changing one after a P1 number is seen is a ne
 **Owner's approval (7 December 2026, 01:39 UTC, project chat: "Sí, lo apruebo"):** the design change below (move
 step and relocation) and the false-split criterion (C1, C3, C1s; CP upper bound <= 0.10) are approved as written
 at 77772e6.
+Owner's clarification (7 December 2026, 01:39:44 UTC): <= 0.10 is the target. A bound slightly above it is reported
+as a near miss (rule 36), not discarded automatically: the rate with its interval, and what arm S gains or loses in
+recall T and C, go to the owner, who decides. Written into this card after `run_ctrl.py` was started (01:39 UTC) and
+before any of its output was read; the pass mark itself is unchanged.
 
 **Design change against the P1 card (review of 9ff1e73, item 1; approved by the owner).** The
 move step and the continuous relocation are not in the P1 card's "Arm S" paragraph. The move step makes the
