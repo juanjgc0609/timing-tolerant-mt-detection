@@ -3,7 +3,8 @@
 Per set: EQNet2 scores (same checkpoint, scale, station order and frame as stage 1) on the real noise block that the
 set's tune realisations are built on (no injection; `SetReader.arrays(label)[1]`, tune partition only). Noise
 statistic: the block's largest score over stations and samples (the maximum over its non-overlapping 10 s windows;
-with one shared block per set this is the recorded rule's median over records of each record's maximum). Near statistic: as `eqnet2_signal_check.py` (median over the tune records of the largest score within
+at least as strict as the recorded rule's median over records of each record's maximum, since every record
+shares the one block). Near statistic: as `eqnet2_signal_check.py` (median over the tune records of the largest score within
 +-3 s of a true origin). The set passes if near > noise. Descriptive: the median and the 95th percentile of the window
 maxima and the share of windows whose maximum exceeds the near statistic.
 Usage: python eqnet2_signal_noiseblock.py tune_eqnet2.json [...] --checkpoint PTH --eqnet-path DIR

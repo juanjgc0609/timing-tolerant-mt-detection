@@ -577,9 +577,10 @@ Change (replaces the noise side of that check for both sets; the near side, the 
    Hi-net `noise_00000.0.npz`; 300 s each, tune partition, no injection), scored by EQNet2 with the stage-1
    checkpoint, scale, station order and frame. No read-partition block and no new data are touched.
 2. Noise statistic: the largest score over the whole block (stations and samples), that is, the maximum over its 30
-   non-overlapping 10 s windows. This keeps the structure of the recorded rule (largest score over the noise windows
-   of a record, then the median over records): here all tune records of a set share the one block, so the median
-   over records is that block's maximum, and the statistic is at least as strict as any per-window summary.
+   non-overlapping 10 s windows. It follows the structure of the recorded rule (largest score over the noise windows
+   of a record, then the median over records) and is at least as strict: all tune records of a set share the one
+   block, each record's noise windows would be a part of it, so their median over records cannot exceed the block's
+   maximum; it is also at least as strict as any per-window summary.
    The set passes if the near statistic of the recorded check (median over the 10 tune records of the largest score
    within +-3 s of a true origin: Ridgecrest 0.940, Hi-net 0.904) exceeds it. Script
    `COMPARATORS/eqnet2_signal_noiseblock.py`, exit 1 if a set does not pass.
@@ -590,7 +591,7 @@ Change (replaces the noise side of that check for both sets; the near side, the 
    can only raise the noise side; if the check fails for that reason it is reported as failed and the owner decides
    (no change of the statistic after the run).
 4. Controls (rule 40): positive, the near statistic of the injected records (recorded); negative, the noise block
-   itself, whose median window maximum must stay below the near statistic for the check to pass; wiring, the script
+   itself, whose largest score must stay below the near statistic for the check to pass; wiring, the script
    refuses a set without `--scale`.
 
 Alternatives considered. (a) Continuous data before the 2019 sequence at the same stations: a new download, other
