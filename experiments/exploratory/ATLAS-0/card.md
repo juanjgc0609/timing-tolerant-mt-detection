@@ -641,7 +641,7 @@ check of the rebuild). A reference in the same context, counterfactual per targe
    within +-3 s of e's origin on the record; ref_e = the same on the counterfactual record without e's own signal
    (record - s_e), scored the same way. d_e = near_e - ref_e. Script `COMPARATORS/eqnet2_same_context.py`.
 2. Rebuild of s_e. The set's injection is re-run with the anchored seed of each realisation and the inputs of
-   `tools/build_semisynth.py`, capturing each event's scaled waveform. Wiring control (i), run on 2 records per set:
+   `tools/build_semisynth.py`, capturing each event's scaled waveform. Wiring control (i), run on 2 records per set (`COMPARATORS/eqnet2_same_context_wiring_out.txt`):
    the rebuilt waveforms sum to the stored signal within a relative max error of 3.0e-8 to 5.0e-8 and the origin
    times agree exactly (threshold 1e-5, else the run stops). Wiring control (ii), at run time: the record re-scored
    by the script against the stage-1 scores (max absolute difference printed; must be <= 1e-4).
