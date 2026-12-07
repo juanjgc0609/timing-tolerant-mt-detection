@@ -51,7 +51,7 @@ dtau 0.10 s >= 0.55, 0.25 s >= 0.70, 0.50 s >= 0.90, 1.00 s >= 0.90. Seed 202612
   M6-BIAS), mismatched pulses, every true source given as a comparator detection at the truth; a scene with any
   split is a false-split scene. Third block (re-review of 5a64076, rule 40): 200 one-source scenes (C1s, key
   (SEED, 9, c)) with the comparator detection displaced inside the LOC+T tolerance, epicentre by a radius U[0, 3] km
-  in a uniform direction and origin by N(0, 0.2 s), as a real comparator's location error. Pass: the 95 %
+  in a uniform direction and origin by N(0, 0.2 s) clipped to +-0.5 s, as a real comparator's location error. Pass: the 95 %
   Clopper-Pearson upper bound <= 0.10 in ALL THREE (the pass rule of M6-CAL step 3). References: M6-CAL step 3
   fresh controls 6/200 (C1) and 10/200 (C3); none for C1s. The exploration (seed 999, C1)
   gave 2/20. If it fails, arm S does not enter P1 at thr 23.8; recalibrating thr would be a new card.

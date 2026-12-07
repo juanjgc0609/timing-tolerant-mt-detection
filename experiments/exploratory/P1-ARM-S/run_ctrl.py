@@ -47,10 +47,11 @@ def job_neg(args):
     kind, c = args
     srcs, Y, q = C._scene((SEED, {"C1": 7, "C3": 8, "C1s": 9}[kind], c), "C3" if kind == "C3" else "C1", True)
     seeds = [(np.asarray(s[0], float), float(s[1])) for s in srcs]
-    if kind == "C1s":                    # seed displaced inside LOC+T: radius U[0, 3] km, time N(0, 0.2 s)
+    if kind == "C1s":                    # seed displaced inside LOC+T: radius U[0, 3] km, time N(0, 0.2 s) clipped to +-0.5 s
         r = np.random.default_rng([SEED, 9, c, 1])
         ang, rad = r.uniform(0, 2 * np.pi), r.uniform(0.0, 3.0)
-        seeds = [(x + rad * np.array([np.cos(ang), np.sin(ang), 0.0]), t + r.normal(0.0, 0.2)) for x, t in seeds]
+        seeds = [(x + rad * np.array([np.cos(ang), np.sin(ang), 0.0]), t + float(np.clip(r.normal(0.0, 0.2), -0.5, 0.5)))
+                 for x, t in seeds]
     rs = [split_one(C.E, Y, q, C.LAG, seeds, j, CFG) for j in range(len(seeds))]
     return any(r["split"] for r in rs)
 
