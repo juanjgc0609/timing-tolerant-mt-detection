@@ -599,4 +599,6 @@ noise conditions and a new data-use entry, for the same question. (b) Shorter gu
 origin): a looser rule chosen after seeing the gaps. (c) Dropping the check: no positive control of the signal.
 The noise block is the same noise the records carry, at no data cost; it is the simplest choice that keeps the rule.
 
-Approval: pending (rule 14; the owner decides). Nothing is run with this rule until then.
+Approval: given by the owner on 7 December 2026, 01:37 UTC, in the project chat, in his words: "Apruebo la enmienda
+7. Pero no. eh, si alguna cosa retomamos la original, pero pues todo depende." (He may return to the original rule
+depending on the outcome; that is his decision.) The run follows.
