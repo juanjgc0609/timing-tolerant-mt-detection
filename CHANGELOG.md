@@ -5,6 +5,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
+  `E f_s ≤ √6` of Propositions AB.C.1 and AA.9.5 (`GaussSecondMoment.lean`). The transformed components are
+  uncorrelated by a sign-flip symmetry of the white noise, each has second moment `≤ 1`, so `E f_s² ≤ dim F` and
+  `E f_s ≤ √(dim F)`. The AB.C.1 tail now needs no mean hypothesis (`abc1_tail_six`, `dim F ≤ 6`). Controls in
+  `formal/TTMT/Controls6.lean`, including tightness of the second-moment bound.
 - P1 arm D runner (pre-P1 checklist B2), `ttmt.p1.arm_d`: raw waveforms and picker probabilities of one record to
   `Detections`. Registered front end and matched filter, M0 whitening of data and operators with the same matrices
   (ADR-0012 in general form), onset engine on the record's 1-D model, M1 prior reader, M6 joint refit and test
