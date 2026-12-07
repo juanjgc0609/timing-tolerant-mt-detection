@@ -159,6 +159,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-17
 
+- `FE-FIX` (owner's choice of 17 November "Arreglar antes del piloto"): card and script. Step 1 (geometry only): no
+  block with S-P < 0.75 s, P/S overlap is not the cause of the chain loss. Step 2 declared (chain element by element;
+  supervisor's check of Q from diag(1/sd) G); cloud part: real geometry and model with sd = 1 give 0.999 / 0.998.
+  Step 2 on the laptop (24b2e4a): only the per-station sd normalisation with an unweighted Q lowers f (0.705 / 0.771);
+  with Q of diag(1/sd) G, f is 0.999 in both sets.
+  Step 3 on the laptop (7f1cc44): band chosen by detection margin, 0.5-6 Hz at 100 Hz without Ricker; against the
+  weighted R1 reference, Hi-net +112 % [-9 %, +261 %] (passes by the rule), Ridgecrest -17 % [-48 %, +9 %] (no gain;
+  reading check 0.18 < 0.4, flagged). gdiagw (N-1 with weights): f_emp 0.078 / 0.060.
+  Merged as a record (owner, 6 December): its conclusion entered the model through ADR-0012 (PR #73); the band is
+  unchanged and nothing else runs in FE-FIX.
 - EQNet2 stage 1 on the tuning partition: `experiments/exploratory/COMPARATORS/eqnet2_stage1.py scores` writes the
   network scores of every tuning record and `tune_eqnet2.json` with the inputs of EQNet2's published continuous run
   (E, N, Z at 100 Hz; amplitude in um/s through a required per-dataset `--scale`; station longitude and latitude by
