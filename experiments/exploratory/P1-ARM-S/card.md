@@ -23,11 +23,21 @@ before any run on tuning records (changing one after a P1 number is seen is a ne
   the lattice step (3 km) and origin grid (0.125 s) are too coarse for pairs 3 km apart. Both keep the comparator's
   score, so the ranking of the comparator's detections is unchanged; the gains go to meta.
 - `test=False` returns the comparator's detections bit for bit (control 2 of the P1 card).
+- Scoring (review of 9ff1e73, item 2): arm S is scored with the comparator's s_j only. The pair gain decides the
+  split and nothing else; it is not a score, and the gate score min(s, gain) of arm D is not used in arm S.
+
+**Design change against the P1 card (review of 9ff1e73, item 1; needs the owner's approval, drafted for him).** The
+move step and the continuous relocation are not in the P1 card's "Arm S" paragraph. The move step makes the
+two-event fit better than M6-CAL's loop does, so at the same thr 23.8 the test is more liberal than in M6-CAL; that
+is why the false-split criterion below is added. Proposed text for the P1 card: "Arm S runner: `ttmt.p1.arm_s` as
+declared in `experiments/exploratory/P1-ARM-S/card.md` (seeds at the detections, second atom near the tested one,
+ADCG move step, thr 23.8, continuous relocation of split atoms; scored with the comparator's score). It enters P1
+only if control 3 and the false-split criterion of that card pass."
 
 Unit tests (`tests/test_p1_arm_s.py`, seed 20261207, criteria declared before the first run; generated records of
 `tests/test_p1_arm_d.py`): merged pairs at dtau 0.5 s, 3 km, hit 0 of 6 sources as given and >= 4 of 6 after arm S
 (result: 6 of 6); isolated sources seeded at the truth are never split (result: 0 of 3); test off = comparator bit
-for bit. All three passed at their first run.
+for bit. All three passed at their first run. A fourth (test on, thr +inf) added after review.
 
 ## Control 3, generator part (`run_ctrl.py`, not yet run)
 The P1 card's control 3: on the generator of M6-CAL step 3 (its engine and lattice; near stratum, SNR 12, mismatched
@@ -36,11 +46,17 @@ recall of arm S (test passes and the two atoms hit both sources under `m6.hits_l
 relocation, as M6-CAL scored) is, per separation, at least M6-CAL step 3's m6 near-pair recall minus 0.10:
 dtau 0.10 s >= 0.55, 0.25 s >= 0.70, 0.50 s >= 0.90, 1.00 s >= 0.90. Seed 20261207 (new; M6-CAL used 20261110),
 20 pairs per separation (as M6-CAL).
-- Negative, descriptive (no pass mark in the P1 card): 60 one-source scenes seeded at the truth; false splits
-  counted. Reference: M6-CAL step 3 fresh one-source control 6/200. The exploration gave 2/20, higher than M6-CAL:
-  the move step optimises the two-event fit further, so the 23.8 threshold, calibrated for the M6 loop, may let more
-  false splits through in arm S. Reported next to P1; a high count weighs on arm S's recall in C.
+- **False-split criterion (review of 9ff1e73, item 3; PROPOSED, needs the owner's approval before the run).**
+  200 one-source scenes (C1) and 200 scenes with neighbours (C3: target + overlapping neighbour + isolated source,
+  M6-BIAS), mismatched pulses, every true source given as a comparator detection at the truth; a scene with any
+  split is a false-split scene. Pass: the 95 % Clopper-Pearson upper bound <= 0.10 in BOTH (the pass rule of M6-CAL
+  step 3). References: M6-CAL step 3 fresh controls 6/200 (C1) and 10/200 (C3). The exploration (seed 999, C1)
+  gave 2/20. If it fails, arm S does not enter P1 at thr 23.8; recalibrating thr would be a new card.
+- Negative (review item 4): with the test on and thr = +inf, arm S returns the comparator's detections bit for bit
+  (`test_on_with_infinite_threshold_returns_the_comparator_bit_for_bit`).
 - If the generator part fails, the runner is diagnosed before any T number is read (P1 card).
-- Run once after independent review of this commit: `python run_ctrl.py > ctrl_out.txt` (about 5 min, 4 cores).
+- Run once, only after the owner approves items 1 and 3 and an independent review of the commit that declares them:
+  `python run_ctrl.py > ctrl_out.txt` (about 15 min, 4 cores). Control 3 passes only if the pair recall AND the
+  false-split criterion pass.
 
 Rules: 14, 16, 21, 39, 40, 41 (CHANGELOG shared with #86/#88), 43.

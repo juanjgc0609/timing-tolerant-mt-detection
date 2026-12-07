@@ -16,7 +16,9 @@ end, M0, engine and onset evidence: ``ttmt.p1.arm_d``):
    the other seeds refitted (``m6.free_one_event_joint``): gain = rss_one - rss_two, as in ``m6.adcg_loop``.
 4. Split if gain > thr. Detection j is then replaced by the two atoms (node locations; origins on the engine grid
    corrected by the median offset of their refined block times, ``origin_shift``); both keep the
-   comparator's score s_j, so the ranking of the comparator's detections is unchanged. The gains go to meta.
+   comparator's score s_j, so the ranking of the comparator's detections is unchanged. Arm S is scored with s_j
+   only: the gain decides the split and nothing else (it is not a score, and min(s, gain) is not used here). The
+   gains go to meta.
 
 ``thr`` defaults to 23.8, the operating threshold of M6-CAL step 3 (near_km 10), the configuration the P1 card's
 control 3 refers to. ``test=False`` returns the comparator's detections unchanged (control 2 of the card).

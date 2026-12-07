@@ -6,6 +6,8 @@ detection at the pair's midpoint (epicentre and origin); the merged detections h
 hits at least 4 of the 6 sources.
 Negative (a): three isolated sources, each given as a comparator detection at the truth: no detection is split.
 Negative (b), control 2 of the P1 card: with the test off, arm S returns the comparator's detections bit for bit.
+Negative (c), review of 9ff1e73: with the test ON and thr = +inf (the whole path runs, no split can pass), arm S
+returns the comparator's detections bit for bit, on the merged-pair record of the positive test.
 """
 import numpy as np
 import pytest
@@ -70,3 +72,13 @@ def test_off_returns_the_comparator_bit_for_bit(world):
     out = ArmS(world["arm"], ArmSConfig(test=False)).run(raw, 0.0, prob, 1.0 / FS, 0.0, det)
     assert np.array_equal(out.t, det.t) and np.array_equal(out.xyz, det.xyz) and np.array_equal(out.s, det.s)
     assert out.meta["tests"] == []
+
+
+def test_on_with_infinite_threshold_returns_the_comparator_bit_for_bit(world):
+    rng = np.random.default_rng([SEED, 3])
+    src = _pairs(rng)
+    raw, prob = _record(rng, world["STA"], world["model"], src)
+    det = _det([((src[2 * k][0] + src[2 * k + 1][0]) / 2, (src[2 * k][1] + src[2 * k + 1][1]) / 2) for k in range(3)])
+    out = ArmS(world["arm"], ArmSConfig(thr=np.inf)).run(raw, 0.0, prob, 1.0 / FS, 0.0, det)
+    assert len(out.meta["tests"]) == 3 and all(m["gain"] is not None and not m["split"] for m in out.meta["tests"])
+    assert np.array_equal(out.t, det.t) and np.array_equal(out.xyz, det.xyz) and np.array_equal(out.s, det.s)
