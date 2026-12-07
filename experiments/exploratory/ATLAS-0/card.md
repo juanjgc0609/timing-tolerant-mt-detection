@@ -607,10 +607,22 @@ Result of amendment 7 (7 December 2026, 01:38 UTC; `COMPARATORS/eqnet2_signal_no
 **Fails in both sets**, as registered: Ridgecrest near 0.940 against block maximum 0.957; Hi-net near 0.904 against
 0.938 (30 windows each; descriptive: window-maximum median 0.883 and 0.723, q95 0.943 and 0.928, share of windows
 above near 0.17 and 0.23). The wiring control (no `--scale` is refused) passes. Stage 2 of EQNet2 is not run.
-Rule 39 audit (`COMPARATORS/eqnet2_noiseblock_audit.py`, `_out.txt`): on the record and on its noise block alone the
-window maxima agree where no injected event is near (Hi-net windows 27-29, 17-37 s from every origin: 0.075, 0.314,
-0.167 on both), so the scoring is consistent. The cause is the design of this amendment: the tune noise blocks are
-not free of earthquakes. They hold 8 (Ridgecrest, 2100-2400 s) and 14 (Hi-net, 0-300 s) catalogued real events,
-which are true origins of the records (the edge stretches 1.6 s and 2.6 s of the gap table are the first catalogued
-events), and EQNet2 scores them high, as it should. This premise was not checked before the amendment was written
-(process error). The choice of a new noise reference, or a return to the original rule, is the owner's.
+Rule 39 audit, corrected after the review of e11177a (7 December 2026). (a) `COMPARATORS/eqnet2_noiseblock_audit.py`
+(`_out.txt`): record and noise block agree exactly only far from injected events (Hi-net windows 27-29); elsewhere,
+even more than 5 s from every origin, they differ by up to 0.54 (Ridgecrest) and 0.44 (Hi-net). EQNet2 scores 4096-
+sample (41 s) windows with moving normalisation, so a window's score depends on what else is in its input; the first
+draft's "scoring is consistent" was wrong and is withdrawn. (b) Known-truth control `COMPARATORS/eqnet2_context_control.py`
+(`_out.txt`; first tune record of each set, seed 20261207): Gaussian noise with the block's per-channel sd scores
+low (window-maximum median 0.106 / 0.077, max 0.334 / 0.372, Ridgecrest / Hi-net) and the same at 100 times the
+amplitude; one injected target alone scores 0.960 / 0.949 in its window and 0.036 elsewhere; on the Gaussian noise
+the Ridgecrest target keeps 0.946 against 0.094 elsewhere (the Hi-net one, snr_med 2.7, drops to 0.088); the noise
+block alone scores high (median 0.883 / 0.723), and adding one event changes far windows (Hi-net median 0.723 to
+0.660), confirming context dependence. Catalogued events inside the blocks, printed by the control: 8 (Ridgecrest,
+2100-2400 s) and 14 (Hi-net, 0-300 s); they are true origins of the records. Reading: EQNet2 separates an event
+from Gaussian noise of the same level, and the high scores of the noise blocks come from their content (catalogued
+and likely uncatalogued events), not from amplitude scaling; context dependence is real but does not turn Gaussian
+noise into high scores. Not shown: which part of the block's high scores is uncatalogued seismicity and which is
+non-Gaussian noise. Process error: the premise of the amendment (an earthquake-free block) was not measured before
+it was written. The choice of a new noise reference, or a return to the original rule, is the owner's; any candidate
+(for example continuous data before the sequence) is first checked with this control and a count of catalogued
+events.
