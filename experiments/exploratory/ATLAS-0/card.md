@@ -561,3 +561,35 @@ against 0.2589 without terms). GaMMA: configuration with terms, `frozen/phasenet
 0.2838 against 0.2356 under amendment 4). Item 5: both gain at least 0.01, so the line of station terms for the
 comparators stays open. Terms apply to Ridgecrest only (item 1); Hi-net and Alto Tiberina run without terms for every
 method.
+
+## Amendment 7 (draft, 7 December 2026; needs the owner's approval before any run; to be anchored as `reg/ATLAS-0/amendment-7`)
+EQNet2 signal check: noise reference. Written after the stage-1 run of 6 December 2026, whose check could not be
+evaluated in Ridgecrest, and before any EQNet2 score on a noise-only block has been computed or read.
+
+What failed. The positive signal check of the laptop runbook (`comparadores-corridas/corridas-portatil-eqnet2-harpa.md`,
+step 1; script `COMPARATORS/eqnet2_signal_check.py`) takes noise windows of 10 s more than 30 s from every true
+origin inside the tune records. Ridgecrest has none (0 windows in 10 records; largest gap between origins 38.5-43.3
+s), and Hi-net has exactly one per record, the record's last 10 s (`COMPARATORS/eqnet2_signal_gaps_out.txt`). The
+rule cannot be read in Ridgecrest and rests on 10 edge windows in Hi-net. Stage 2 was not run.
+
+Change (replaces the noise side of that check for both sets; the near side, the stop rule and everything else stay):
+1. Noise reference: the real noise block each set's tune realisations are built on (Ridgecrest `noise_02100.0.npz`,
+   Hi-net `noise_00000.0.npz`; 300 s each, tune partition, no injection), scored by EQNet2 with the stage-1
+   checkpoint, scale, station order and frame. No read-partition block and no new data are touched.
+2. Noise statistic: the median over the block's non-overlapping 10 s windows (30 per set) of each window's largest
+   score over stations and samples. The set passes if the near statistic of the recorded check (median over the 10
+   tune records of the largest score within +-3 s of a true origin: Ridgecrest 0.940, Hi-net 0.904) exceeds it.
+   Script `COMPARATORS/eqnet2_signal_noiseblock.py`, exit 1 if a set does not pass.
+3. Descriptive, not in the rule: the block's largest score, the 95th percentile of the window maxima and the share of
+   windows above the near statistic. The noise blocks are real continuous data and may hold small uncatalogued
+   events, which can only raise the noise side (the change is not easier to pass for that reason).
+4. Controls (rule 40): positive, the near statistic of the injected records (recorded); negative, the noise block
+   itself, whose median window maximum must stay below the near statistic for the check to pass; wiring, the script
+   refuses a set without `--scale`.
+
+Alternatives considered. (a) Continuous data before the 2019 sequence at the same stations: a new download, other
+noise conditions and a new data-use entry, for the same question. (b) Shorter guard (for example 10 s from every
+origin): a looser rule chosen after seeing the gaps. (c) Dropping the check: no positive control of the signal.
+The noise block is the same noise the records carry, at no data cost; it is the simplest choice that keeps the rule.
+
+Approval: pending (rule 14; the owner decides). Nothing is run with this rule until then.
