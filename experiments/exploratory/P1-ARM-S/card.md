@@ -26,7 +26,11 @@ before any run on tuning records (changing one after a P1 number is seen is a ne
 - Scoring (review of 9ff1e73, item 2): arm S is scored with the comparator's s_j only. The pair gain decides the
   split and nothing else; it is not a score, and the gate score min(s, gain) of arm D is not used in arm S.
 
-**Design change against the P1 card (review of 9ff1e73, item 1; needs the owner's approval, drafted for him).** The
+**Owner's approval (7 December 2026, 01:39 UTC, project chat: "Sí, lo apruebo"):** the design change below (move
+step and relocation) and the false-split criterion (C1, C3, C1s; CP upper bound <= 0.10) are approved as written
+at 77772e6.
+
+**Design change against the P1 card (review of 9ff1e73, item 1; approved by the owner).** The
 move step and the continuous relocation are not in the P1 card's "Arm S" paragraph. The move step makes the
 two-event fit better than M6-CAL's loop does, so at the same thr 23.8 the test is more liberal than in M6-CAL; that
 is why the false-split criterion below is added. Proposed text for the P1 card: "Arm S runner: `ttmt.p1.arm_s` as
@@ -46,7 +50,7 @@ recall of arm S (test passes and the two atoms hit both sources under `m6.hits_l
 relocation, as M6-CAL scored) is, per separation, at least M6-CAL step 3's m6 near-pair recall minus 0.10:
 dtau 0.10 s >= 0.55, 0.25 s >= 0.70, 0.50 s >= 0.90, 1.00 s >= 0.90. Seed 20261207 (new; M6-CAL used 20261110),
 20 pairs per separation (as M6-CAL).
-- **False-split criterion (review of 9ff1e73, item 3; PROPOSED, needs the owner's approval before the run).**
+- **False-split criterion (review of 9ff1e73, item 3; approved by the owner, 7 December 2026).**
   200 one-source scenes (C1) and 200 scenes with neighbours (C3: target + overlapping neighbour + isolated source,
   M6-BIAS), mismatched pulses, every true source given as a comparator detection at the truth; a scene with any
   split is a false-split scene. Third block (re-review of 5a64076, rule 40): 200 one-source scenes (C1s, key
