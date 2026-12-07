@@ -1,0 +1,180 @@
+"""EQNet2 signal check in the same context (ATLAS-0 card, proposal after amendment 7; draft, needs the owner's approval).
+
+Per injected target e of the tune records: near_e = largest EQNet2 score within +-3 s of its origin on the record;
+ref_e = the same on the counterfactual record without e's own injected signal (record - s_e). s_e is rebuilt by
+re-running the set's injection (`tools/build_semisynth.py` inputs, anchored seed of the realisation) and capturing
+each event's scaled waveform; the rebuild must reproduce the stored signal (wiring control).
+Controls (rule 40), all with the same counterfactual:
+  wiring    (i) sum of the rebuilt event waveforms = stored sig (max abs error / max abs sig <= 1e-5) and rebuilt origin
+            times = stored truth; (ii) the record re-scored here = the stage-1 scores (max abs difference printed).
+  positive  all injected signals on Gaussian noise at the block's robust sd (1.4826 MAD, seed 20261207): near and ref
+            as above on that background (must pass).
+  negative  near and ref read at the target's time shifted circularly by 150 s within the 300 s record (the shifted
+            window holds neither s_e nor its absence; must not pass).
+Targets within +-3 s of a catalogued event of the block are excluded from the rule and reported (count and the
+statistic with them, descriptive).
+Usage: python eqnet2_same_context.py tune_eqnet2.json [...] --checkpoint PTH --eqnet-path DIR --scale ...
+       [--only-wiring] [--records N] [--out JSON]
+"""
+import argparse, importlib.util, json, sys
+from pathlib import Path
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+NEAR_S, SHIFT_S, SEED, B = 3.0, 150.0, 20261207, 10000
+
+
+def _mod(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _egf_kw():
+    """EGF_KW of tools/build_semisynth.py, read from its source (importing it calls pin_blas after numpy)."""
+    import ast
+    tree = ast.parse((ROOT / "tools/build_semisynth.py").read_text())
+    node = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "EGF_KW")
+    return ast.literal_eval(node.value)
+
+
+def rebuild(set_id, ds, rd, lab):
+    """(event waveforms list, origin times) of one realisation, by re-running the anchored injection."""
+    from ttmt.synth import inject as INJ, realdata as RD
+    from ttmt.atlas import seeds as SEEDS
+    egf_kw = _egf_kw()
+    key = (set_id,)
+    if key not in rebuild.cache:
+        rec = RD.load_record(ds)
+        atoms, atom_ids = RD.template_candidates(rec)
+        lib = RD.egf_library(rec, **egf_kw[ds])
+        rebuild.cache[key] = (rec, [INJ.Source.from_egf(g, rec.fs) for g in lib], atoms, atom_ids)
+    rec, src, atoms, atom_ids = rebuild.cache[key]
+    r = next(x for x in rd.man["realisations"] if x["label"] == lab)
+    a, b = r["block"]
+    seed = SEEDS.realisation_rng(set_id, r["block_index"], r["r"])
+    cap, orig = [], INJ.radiated_vectors
+
+    def spy(w, *k, **kw):
+        cap.append(np.array(w, copy=True))
+        return orig(w, *k, **kw)
+    INJ.radiated_vectors = spy
+    try:
+        sig, _n, truth = INJ.realise(rec, (a, b), src, seed, INJ.config(None), atoms, atom_ids, lab)
+    finally:
+        INJ.radiated_vectors = orig
+    return cap, np.asarray(truth.t, float)[:len(cap)], sig
+
+
+rebuild.cache = {}
+
+
+def near_max(score, dt, t0, t):
+    s = np.asarray(score, float).max(axis=0)
+    tt = t0 + dt * np.arange(s.size)
+    m = np.abs(tt - t) <= NEAR_S
+    return float(s[m].max()) if m.any() else float("nan")
+
+
+def boot(d, groups, rng):
+    labs = sorted(set(groups))
+    by = {l: [x for x, g in zip(d, groups) if g == l] for l in labs}
+    bs = [np.median(np.concatenate([by[labs[i]] for i in rng.choice(len(labs), len(labs))])) for _ in range(B)]
+    return float(np.median(d)), float(np.quantile(bs, 0.025)), float(np.quantile(bs, 0.975))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("manifests", nargs="+")
+    ap.add_argument("--checkpoint", required=True)
+    ap.add_argument("--eqnet-path", required=True)
+    ap.add_argument("--scale", action="append", default=[])
+    ap.add_argument("--only-wiring", action="store_true")
+    ap.add_argument("--records", type=int, default=None)
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args(argv)
+    from ttmt.synth.sets import SetReader
+    from ttmt import datasets as DS
+    scales = dict((k, float(v)) for k, v in (s.split("=") for s in a.scale))
+    if not a.only_wiring:
+        st1 = _mod("eqnet2_stage1", HERE / "eqnet2_stage1.py")
+        sys.path.insert(0, a.eqnet_path)
+        from ttmt.associate import eqnet2_assoc as EQ
+        model, device = EQ.load_model(a.checkpoint, a.eqnet_path, None)
+    rng_g = np.random.default_rng(SEED)
+    res = []
+    for path in a.manifests:
+        man = json.load(open(path))
+        ds = {r["dataset"] for r in man["records"]}.pop()
+        rd = SetReader(man["set_id"], "tune", verify="fingerprint")
+        root = Path(path).resolve().parent
+        files = {r["label"]: r["eqnet2"] for r in man["records"]}
+        labs = sorted(files)[:a.records]
+        cat = [e["t"] for e in {"ridgecrest_2019": DS.RIDGECREST, "hinet_2012": DS.HINET}[ds].read_catalogue()]
+        if not a.only_wiring:
+            lld = st1.lonlat_depth(rd.man["xyz"], st1.dataset_centre(ds))
+            order = [rd.man["stations"].index(c) for c in man["eqnet2"]["station_order"]]
+
+            def score(x):
+                return EQ.annotate(model, device, (x * scales[ds]).astype(np.float32)[order], lld[order], t0)
+        rows = []
+        for lab in labs:
+            sig, noise = rd.arrays(lab)
+            tr = rd.truth(lab)
+            t0, fs = float(tr.t0), float(rd.man["fs"])
+            dur = sig.shape[-1] / fs
+            evs, t_ev, sig_re = rebuild(man["set_id"], ds, rd, lab)
+            err = float(np.abs(np.sum(evs, axis=0) - sig).max() / np.abs(sig).max())
+            dt_err = float(np.abs(t_ev - np.asarray(tr.t, float)[:len(evs)]).max()) if evs else 0.0
+            print(f"{lab}: {len(evs)} injected events rebuilt, sum vs stored sig rel. max error {err:.2e}, "
+                  f"origin times max |diff| {dt_err:.2e} s -> {'ok' if err <= 1e-5 and dt_err < 1e-9 else 'FAIL'}")
+            if err > 1e-5 or dt_err >= 1e-9:
+                raise SystemExit("wiring control fails: the rebuild does not reproduce the stored set")
+            if a.only_wiring:
+                continue
+            z = np.load(root / files[lab])
+            rec_sc = score(sig + noise)
+            print(f"  re-scored record vs stage-1 scores: max |diff| {np.abs(rec_sc['score'] - z['score']).max():.2e}")
+            sd = 1.4826 * np.median(np.abs(noise - np.median(noise, -1, keepdims=True)), -1, keepdims=True)
+            gauss = rng_g.standard_normal(noise.shape) * sd
+            pos_sc = score(sig + gauss)
+            dt = float(rec_sc["dt"])
+            for e in range(len(evs)):
+                if not tr.target[e]:
+                    continue
+                te = float(t_ev[e])
+                near_cat = any(abs(te - c) <= NEAR_S for c in cat)
+                ref_sc = score(sig - evs[e] + noise)
+                posref = score(sig - evs[e] + gauss)
+                ts = t0 + ((te - t0 + SHIFT_S) % dur)
+                rows.append(dict(label=lab, event=e, t=te, near_catalogue=near_cat,
+                                 near=near_max(rec_sc["score"], dt, t0, te), ref=near_max(ref_sc["score"], dt, t0, te),
+                                 pos_near=near_max(pos_sc["score"], dt, t0, te),
+                                 pos_ref=near_max(posref["score"], dt, t0, te),
+                                 neg_near=near_max(rec_sc["score"], dt, t0, ts),
+                                 neg_ref=near_max(ref_sc["score"], dt, t0, ts)))
+        if a.only_wiring:
+            continue
+        rng = np.random.default_rng(SEED)
+        out = {"set_id": man["set_id"], "n_targets": len(rows),
+               "n_near_catalogue": int(sum(r["near_catalogue"] for r in rows))}
+        use = [r for r in rows if not r["near_catalogue"]]
+        g = [r["label"] for r in use]
+        for k, (n_, r_) in {"main": ("near", "ref"), "positive": ("pos_near", "pos_ref"),
+                            "negative": ("neg_near", "neg_ref")}.items():
+            d = np.array([r[n_] - r[r_] for r in use])
+            out[k] = dict(zip(("median", "lo95", "hi95"), boot(d, g, rng)))
+        d_all = np.array([r["near"] - r["ref"] for r in rows])
+        out["main_with_catalogue_descriptive"] = dict(zip(("median", "lo95", "hi95"),
+                                                         boot(d_all, [r["label"] for r in rows], rng)))
+        out["rows"] = rows
+        res.append(out)
+        print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))
+    if a.out and res:
+        Path(a.out).write_text(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    main()

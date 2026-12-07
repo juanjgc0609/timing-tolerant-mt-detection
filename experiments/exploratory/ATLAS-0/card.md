@@ -635,12 +635,32 @@ uncatalogued events), not from amplitude scaling. Context dependence affects the
 small. Not shown: the split of the blocks' high scores between uncatalogued events and non-Gaussian noise.
 Process error: the premise of the amendment (an earthquake-free block) was not measured before it was written.
 
-Proposal for the owner (draft; not part of the approved amendment 7; nothing run with it): a reference in the same
-context. For every injected target e of the tune records (catalogued real events excluded), near_e = largest score
-within +-3 s of its origin on the record (stage-1 scores) and ref_e = largest score in the same +-3 s on the record's
-noise block alone, which holds the same real background; the two differ only by the injected signals. The check
-passes if the median over targets of near_e - ref_e is > 0 and the 2.5th percentile of a bootstrap by record
-(10 000 resamples, seed 20261207) is > 0. Positive control: the same on Gaussian noise at the robust sd with all
-injected signals (must pass); negative control: ref_e against the block shifted by 150 s (must not pass). It answers
-whether EQNet2 responds to the injected events over the real background, at no data cost; the context of near_e
-still includes the other injected events.
+Proposal for the owner, amendment 7b (draft; revised after the review of 98e28be; nothing run with it but the wiring
+check of the rebuild). A reference in the same context, counterfactual per target.
+1. Statistic. For every injected target e of the 10 + 10 tune records: near_e = largest EQNet2 score (over stations)
+   within +-3 s of e's origin on the record; ref_e = the same on the counterfactual record without e's own signal
+   (record - s_e), scored the same way. d_e = near_e - ref_e. Script `COMPARATORS/eqnet2_same_context.py`.
+2. Rebuild of s_e. The set's injection is re-run with the anchored seed of each realisation and the inputs of
+   `tools/build_semisynth.py`, capturing each event's scaled waveform. Wiring control (i), run on 2 records per set:
+   the rebuilt waveforms sum to the stored signal within a relative max error of 3.0e-8 to 5.0e-8 and the origin
+   times agree exactly (threshold 1e-5, else the run stops). Wiring control (ii), at run time: the record re-scored
+   by the script against the stage-1 scores (max absolute difference printed; must be <= 1e-4).
+3. Rule, per set. Passes if the median of d_e is >= 0.10 and the 2.5th percentile of a bootstrap by record (10 000
+   resamples, seed 20261207) is > 0. Why 0.10: the score lies in [0, 1]; a window of Gaussian noise at the blocks'
+   floor scores 0.07-0.10 at the median and up to 0.47, and an injected event alone 0.95-0.96 (context control), so
+   the gap the check is meant to see is about 0.5; 0.10 is a fifth of it and asks that the injected event change the
+   score by a usable amount, not only in sign. This is a design choice, not a measurement; the owner may choose
+   instead to ask only whether EQNet2 responds (median > 0 with the bootstrap bound > 0).
+4. Targets near catalogued events. Targets within +-3 s of a catalogued event of the block are excluded from the rule
+   (a real event in the same window makes ref_e high by construction) and reported with the statistic including
+   them, descriptive. Counted before any score: Ridgecrest 5 of 118 targets, Hi-net 56 of 111 (the rule uses 113 and
+   55).
+5. Controls (rule 40), with the same counterfactual. Positive: all injected signals on Gaussian noise at the block's
+   robust sd (1.4826 MAD, seed 20261207); near and ref as in item 1 (must pass the same rule). Negative: near and ref
+   read at the target's time shifted by 150 s, circularly within the 300 s record (t0 + ((t - t0 + 150) mod 300)),
+   on the same two scored arrays; must not pass (median of d below 0.10 or bootstrap bound <= 0). If a control fails,
+   the main result is not read.
+6. Cost: about 2 inferences per target and 2 per record (about 500 of 1-2 s on the GPU), run after the HARPA trials
+   or between them, never during a trial whose wall time enters a ledger.
+The context caveat of (b) shrinks but does not vanish: ref_e keeps the other injected and real events, so the
+comparison isolates e's own contribution, which is what the check asks.
