@@ -849,7 +849,8 @@ identical to the exhaustive search), not a pruning gain over the moment-tensor c
 
 ## 9. Note on the working method
 
-During development **sixty-two errors** were documented (E1 to E62): three of claims in the text
+During development **sixty-two errors** were documented (E1 to E62; the register has since grown to E66, see
+`docs/artifact_manifest_and_error_log.md`, and the breakdown below covers E1 to E62): three of claims in the text
 pointed out by the fourth independent audit (E40, "certificate" used for a statistic that is not one;
 E41, a declared dependence removed together with the arms that measure it without reporting it; E42, the real test G1'
 without an arm for the polarisation assumption that the real data contradict), thirty of experimental

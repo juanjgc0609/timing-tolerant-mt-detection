@@ -3,6 +3,18 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-25
+
+- Cohesion audit (rule 5) of the thesis, README, executive summary and OSF draft against `main`; no result, threshold or
+  criterion changes. Thesis: error count E1 to E66 (E65, E66 described in Section 9); draft note dated with the state of
+  the whitening defect (E66, ADR-0012, PR #68 merged as a record, R1 not re-run, so the marks stay); Section 4 cites the
+  Lean check of Proposition AB.C.1 (sharp constant and `E f_s ≤ √6`, formal bound 14.59) with the director's review
+  pending (rule 31); Section 8 adds the amendment-6 comparators (PyOcto 0.2814, GaMMA 0.2838, optimistic best of 60),
+  HARPA a5 and the declared, not run, pilot P1. README: register E1-E66 and the R0/R1 whitening-review note. Executive
+  summary: the register now reaches E66 (its breakdown still covers E1 to E62). OSF draft: SAP v0.3 items approved by
+  the owner on 21 November (ADR-0013 zones descriptive, 2-hour blocks rule, 37-hour condition), ATLAS-0 amendments 5
+  and 6 with the a5 and a6 ledger hashes, ADR-0013 attached; the commit of the optional registration is a gap again.
+
 ## 2026-12-06
 
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
