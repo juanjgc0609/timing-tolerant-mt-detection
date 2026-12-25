@@ -685,3 +685,13 @@ check of the rebuild). A reference in the same context, counterfactual per targe
    or between them, never during a trial whose wall time enters a ledger.
 The context caveat of (b) shrinks but does not vanish: ref_e keeps the other injected and real events, so the
 comparison isolates e's own contribution, which is what the check asks.
+
+Approval of amendment 7b: given by the owner on 25 December 2026, 21:55 UTC, in this thread, in his words: "de acuerdo
+a mis reglas y a lo que te he dicho, obviamente sin ser exageradamente estricto, pero tampoco tan flexible, elige qué
+se debe hacer en este caso. Y pues el 0.10 puede, es una probabilidad. Como bien lo dijiste, no está demostrado de que
+no se pueda alcanzar. Así que intentemos alcanzarlo. Ya si no, pues hacemos lo que propones." Reading, fixed before
+the run: the rule of item 3 stands as written (0.10 is the target to reach; it is not shown to be out of reach). The
+decision for the near outcome is taken in advance by the owner: if a set gives near (bound > 1e-4, median < 0.10),
+EQNet2 is read as fed correctly for that set, the report says that the goal of 0.10 is not met and gives the median
+with its interval, and stage 2 goes on. fail stops stage 2 for that set and opens a rule-39 audit. If a control fails,
+nothing is read.

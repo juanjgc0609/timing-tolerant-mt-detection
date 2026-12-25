@@ -14,7 +14,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
   Rule-39 audit: the noise blocks hold catalogued events (8 and 14) and EQNet2 scores depend on context
   (`eqnet2_noiseblock_audit.py`, `eqnet2_context_control.py`, outputs committed); "scoring is consistent" withdrawn.
-- ATLAS-0 amendment 7b (draft, owner's approval pending; nothing run but the wiring check of the rebuild):
+- ATLAS-0 amendment 7b (approved by the owner 25 December 2026, 21:55 UTC, his words in the card; near -> EQNet2
+  read as fed correctly with the goal reported as not met; nothing run yet but the wiring check of the rebuild):
   counterfactual same-context reference per target (`COMPARATORS/eqnet2_same_context.py`). After the review of
   33a4bcc: three outcomes of rule 36 (validity = bootstrap bound > 1e-4, goal = median d >= 0.10, near -> owner);
   0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
