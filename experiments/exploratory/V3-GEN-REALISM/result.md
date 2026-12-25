@@ -9,7 +9,8 @@ diagnóstico añadidos: las filas registradas salen idénticas bit a bit y el in
 
 1,752 de los 2,491 aislados de D-3; 20,905 bloques (evento, estación, fase con pick de analista). Los 739 restantes
 (días 07-25 a 07-30, los más activos) se quedaron sin tramo de ruido tranquilo de 150 s sin usar con las 11 estaciones
-completas: el guion no reutiliza tramos. Queda sesgo hacia los días menos activos; se declara.
+completas: el guion no reutiliza tramos, una regla que no estaba en la ficha. Se declara como desviación 1 en
+`card.md`, con la regla para cubrir esos días en la repetición (ruido del día vecino).
 
 ## Lectura según la ficha (registrada)
 
@@ -23,6 +24,13 @@ completas: el guion no reutiliza tramos. Queda sesgo hacia los días menos activ
 
 Por la regla de la ficha, con el control positivo fallado "el arnés tiene un error y no se lee nada más". **V-3 de
 Ridgecrest no tiene veredicto válido tal como se registró.**
+
+**Qué decide la zona.** El fallo del control positivo está solo en la desviación de residuos (medida 2). Para la
+medida 1 (tasa de picks) el mismo control positivo pasa (|Δ tasa| ≤ 0.003 en todas las celdas) y el negativo baja la
+tasa como se espera, y la tasa no depende de cómo se interpola el pico. Así que la medida 1 es fiable tal como se
+registró, y con ella sola Ridgecrest cae en **Falla**: tres celdas fuera, dos por más de 1.5 veces la tolerancia
+(2.73 y 1.73). El cambio a pico sub-muestra solo afecta a la medida 2 y **no cambia la zona**. Las cifras de las
+medidas 2 y 3 de la tabla son **descriptivas; el control positivo de la medida 2 falló**.
 
 ## Auditoría (regla 39; diagnóstico posterior, no cambia lo anterior)
 
@@ -50,8 +58,8 @@ Ridgecrest no tiene veredicto válido tal como se registró.**
 
 ## Decisión del dueño (regla 14)
 
-El cambio del pick a sub-muestra se hace después de ver datos y necesita visto bueno. Con ese cambio, Ridgecrest queda
-en "Falla" por la medida 1 (tres celdas fuera, dos de ellas por más de 1.5 veces la tolerancia). La ficha dice: las
+El cambio del pick a sub-muestra se hace después de ver datos y necesita visto bueno; solo afecta a la medida 2. La
+zona ya la fija la medida 1: Ridgecrest queda en "Falla". La ficha dice: las
 cifras de M6 y del generador se etiquetan "solo simulación", se corrige el generador y se repite una vez con semilla
 nueva. Propuesta de corrección [hipótesis hasta repetir]: la SNR de ficha cuenta también el ruido propio de la EGF
 escalada (o el generador limita la escala para que el ruido propio quede por debajo de una fracción fija del nuevo).

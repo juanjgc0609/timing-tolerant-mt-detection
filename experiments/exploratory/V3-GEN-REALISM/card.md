@@ -96,6 +96,16 @@ de cualquiera de las dos redes (en Ridgecrest solo se había leído el catálogo
   generador). La medida 2 debe salir fuera de [0.5, 2] en P. Si no, la prueba no detecta un defecto de tiempos y no
   vale.
 
+## Desviaciones (regla 14)
+
+- **Desviación 1 (25 de diciembre, declarada después de la corrida).** La ficha dice "todos los que pasen se usan (sin
+  tope)", pero el guion añadía una regla que no estaba escrita: no reutilizar un tramo de ruido. Con ella, 739 de los
+  2,491 aislados (30 %) se quedaron sin tramo libre, todos de 07-25 a 07-30, los días más activos. La razón era que dos
+  eventos no compartieran el mismo ruido. El efecto es un sesgo hacia días menos activos, justo el régimen de los pares
+  solapados (regla 35). Para la repetición, y antes de correr: si un día no tiene tramo libre, el ruido se toma del día
+  vecino más cercano (primero el anterior, luego el siguiente), con la misma semilla y sin reutilizar tramos. Ningún
+  evento queda fuera por falta de ruido.
+
 ## Uso de datos (regla 28)
 
 Los aislados de D-3 son datos de desarrollo nuevos. Lo que se use para corregir el generador si V-3 falla no sirve
