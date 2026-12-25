@@ -1,0 +1,19 @@
+# Output of: python experiments/exploratory/GCAL/run.py count --out experiments/exploratory/GCAL/count.json
+# commit 9059cda, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, started 2026-12-25T22:34:41Z. Run once.
+Traceback (most recent call last):
+  File "C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py", line 448, in <module>
+    {"controls": controls_stage, "count": count_stage, "select": select_stage, "confirm": confirm_stage}[a.stage](a)
+  File "C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py", line 353, in count_stage
+    rec = RD.load_record(man["dataset"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\src\ttmt\synth\realdata.py", line 85, in load_record
+    centre = ds.frame()
+             ^^^^^^^^^^
+  File "C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\src\ttmt\datasets.py", line 200, in frame
+    c = [e for e in self.read_jma() if self.cal[0] <= e["t"] < self.cal[1]]
+                    ^^^^^^^^^^^^^^^
+  File "C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\src\ttmt\datasets.py", line 177, in read_jma
+    for line in open(os.path.join(self.data, "catalog.dat")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '\\home\\claude\\realdata\\MatchLocate2\\example\\catalog.dat'
+# exit 1, ended 2026-12-25T22:34:43Z
