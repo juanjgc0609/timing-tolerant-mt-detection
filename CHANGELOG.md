@@ -280,7 +280,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   so the recorded SHA-256 matches the file on Windows. First run kept in `run1_before_fix/`.
 - Real data: checksums of the laptop downloads (NN StationXML for the Antelope Valley and Bodie discs, ComCat
   M >= 5.5 2010-2026, QTM Ridgecrest) in `data/manifests/laptop_meta_2026-11-15.tsv`; download scripts
-  `tools/data/laptop_fetch.py` and `tools/data/hinet_jma_fetch.py` (JMA phase readings, waits for the NIED account).
+  `tools/data/laptop_fetch.py` and `tools/data/hinet_jma_fetch.py` (JMA phase readings; the NIED account is active).
 - Thesis: the [pending #45] mark and the draft note removed after PR #45 merged. The G-M5c sentence now says it
   failed on the noise of both 2M seeds (three days: 101231; 100210-11), not on one day.
 - Comparators added after registration 1 (T4.17, PR #51; no registered number changes). HARPA (Nat. Commun.
