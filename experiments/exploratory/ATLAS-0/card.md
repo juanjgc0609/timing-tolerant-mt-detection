@@ -450,6 +450,45 @@ published code: the adapter caps the candidate events per window at the top K = 
 `metrics_continuous.py` (40a48ed1, lines 583, 590 and 605) takes K = int((t[-1] - t[0]) / 5) on the grid
 t = arange(t0, t1, DT) over the span of candidate and pick times. EQNet2 trials may start after this line is merged.
 
+Amendment 5, erratum 2 (17 November 2026; EQNet2 inputs, recorded before any EQNet2 trial; declares, changes no
+registered criterion). The EQNet2 run script is `experiments/exploratory/COMPARATORS/eqnet2_stage1.py`, fixed by the
+commit that merges PR #66 into main (its hash is added to this line by the next card change, before the first EQNet2
+trial). It calls the adapter of a080a66 unchanged and writes to `tuning_ledger_a5.csv` through `ttmt.associate.tune.run`;
+no file frozen at the amendment-6 tag changes. Its input choices, all fixed before any partition was read:
+(a) windows: the adapter's 4096 samples (40.96 s at 100 Hz) with half overlap (hop 2048 samples), each output
+sample (0.16 s) taken from the window in which it is most central; the published mseed command runs patches of up
+to 360000 samples, so a 300 s tuning record would be one window; (b) components E, N, Z at 100 Hz, as the sets;
+(c) amplitude in micrometres per second, as the published loader (m/s times 1e6), through one factor per dataset:
+1e6 for the Ridgecrest sets, which are in m/s by a scalar sensitivity per channel (`stations.csv` "response",
+flat band of the HH broadband sensors; the published loader removes the full response); the factor of the Hi-net
+sets (counts) and its source (instrument sensitivity per station from the Hi-net channel table, or one shared value)
+are recorded below this line before any Hi-net record enters stage 1; (d) station longitude and latitude from the
+frame by inverting `ttmt.datasets.Dataset.to_xy` about the dataset centre, depth the frame's z; (e) stations in the
+published `--sort` order (three groups by `optimal_transport_clustering` of longitude and latitude, then lexsort
+by group, longitude, latitude; more than 5 stations).
+Amendment 5, erratum 2, hash (18 November 2026). The commit that merges PR #66 is
+5880ff1756a898497070bffd1d7c9bde5a751437 on main. Its diff against its first parent 73cc0f6 is the reviewed change
+only (independent review at 267e03b; the head 3034e18 adds main's PR #69 and nothing of its own):
+`experiments/exploratory/COMPARATORS/eqnet2_stage1.py` (new), erratum 2 in this card, tests in
+`tests/test_associate.py` and the CHANGELOG, 242 lines added and none removed. The Hi-net amplitude factor of item
+(c) is still to be recorded. Every EQNet2 trial reads the whole tuning partition (Ridgecrest and Hi-net sets, the
+data of the other comparators), so no EQNet2 trial starts before that factor line is merged.
+Amendment 5, erratum 2, Hi-net factor (23 November 2026; item (c), recorded before any Hi-net record enters EQNet2
+stage 1; measured, not read from any result). The Hi-net sets are not in counts: their source SAC files (Match&Locate2
+example, `realdata/MatchLocate2/example/Trace/20120902`, 7 stations N.ATKH, INWH, NAZH, ONIH, THTH, TSTH, YNZH; `idep`
+IVEL) are velocity in nm/s. Check on the device: one raw minute of Hi-net (network 0101, 2012-09-02 03:47 JST, HinetPy
+0.13.0, win32 parsed in Python) and its channel table `01_01_20120902.euc.ch` (LSB 1.023e-7 V, gain 0 dB, sensitivity
+156.5 to 181.8 V/(m/s) per channel), converted with each channel's own factor LSB / (S 10^(G/20)) times 1e9, match
+the SAC at lag 0 on all 21 channels with transfer gain 1.000 and coherence 1.00 between 3 and 5 Hz. So the factor
+from the sets' units to um/s is one shared value, 1e-3, for every Hi-net channel (`--scale hinet_2012=1e-3`).
+Declared, changes no criterion: (1) the SAC are band-limited, not broadband (transfer 0.41 at 1.95 Hz, 0.50 at 8 Hz;
+a zero-phase 4-pole 2-8 Hz band-pass of the converted counts reproduces them, correlation 0.998 median; the exact
+filter is a fit, not documented in the source), so EQNet2, like every comparator and the model, reads Hi-net velocity
+in about 2-8 Hz, while the published loader removes the full response; (2) the SAC times are JST (UTC+9), as is the
+local catalogue they are scored against; (3) the SAC carry no sensor depth (`stdp`), so the frame depth of the 7
+borehole stations is 0. Raw files stay on the device (NIED policy) and are not in the repository. EQNet2 trials may
+start after this line is merged.
+
 ## Amendment 6 (station terms; to be anchored as `reg/ATLAS-0/amendment-6`)
 Task ATLAS-0, amendment 6 (16 November 2026), written after the exploratory runs of T420-CEILING (PR #47) and of
 ST-RETUNE (PR #53), and before any tuning trial with station terms. The registered text, amendments 1 to 5, every
@@ -515,3 +554,10 @@ Owner approval. On 14 November 2026 the owner approved retuning the comparators 
 amendment ("apruebo todo lo demás"). On 15 November 2026 (09:17 Bogotá) the owner approved the pending steps,
 which the project coordinator reads as approval of this amendment: "verifica y apruebo todo lo que haya que
 hacer". The anchoring and the tag remain the owner's own actions.
+
+Choice under amendment 6, item 3 (17 November 2026, from `results/st_retune/retune_a6.json`; recorded before any
+read-partition run). PyOcto: configuration with terms, `frozen/phasenet+pyocto_a6.json` (trial 57, objective 0.2814
+against 0.2589 without terms). GaMMA: configuration with terms, `frozen/phasenet+gamma_a6.json` (trial 46, objective
+0.2838 against 0.2356 under amendment 4). Item 5: both gain at least 0.01, so the line of station terms for the
+comparators stays open. Terms apply to Ridgecrest only (item 1); Hi-net and Alto Tiberina run without terms for every
+method.

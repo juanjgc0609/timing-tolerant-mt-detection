@@ -1,0 +1,20 @@
+[
+ {
+  "set_id": "ss_ridgecrest_2019_egf_v1",
+  "n_records": 10,
+  "n_near": 10,
+  "n_noise": 0,
+  "median_near": 0.9395590424537659,
+  "median_noise": NaN,
+  "passes": false
+ },
+ {
+  "set_id": "ss_hinet_2012_egf_v1",
+  "n_records": 10,
+  "n_near": 10,
+  "n_noise": 10,
+  "median_near": 0.9044138789176941,
+  "median_noise": 0.16730528324842453,
+  "passes": true
+ }
+]
