@@ -23,6 +23,11 @@ from ttmt.ray_operator import ray_operator
 ATT_GRID = tuple(itertools.product((0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0), (0.0, 0.1, 0.2, 0.4, 0.8, 1.6),
                                    (0.0, 0.1, 0.2, 0.4, 0.8, 1.6), (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0)))
 
+# GCAL section 13 (declared before running): the wider grid of variant C4g; a strict superset of ATT_GRID
+ATT_GRID_WIDE = tuple(itertools.product((0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0),
+                                        (0.0, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4), (0.0, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4),
+                                        (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0)))
+
 
 def base(kind, src, STA, model):
     if kind == "straight":

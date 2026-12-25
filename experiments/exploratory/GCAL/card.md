@@ -193,3 +193,32 @@ n 49. Ridgecrest: +28.1 % [+2.2, +47.8], n 61. Las demás: C1 −0.8 %, C2 +5.4 
 Con α 0.05 bilateral y 80 %, para la meta de +20 % hacen falta unos 57 eventos con la media del log, y unos 90 con el
 cociente de medianas (eficiencia ~0.64). Con 15 eventos solo se detectaba un efecto de alrededor de +34 %, justo lo
 observado, así que el resultado es compatible con la meta pero no la demuestra.
+
+## 13. Mejoras de C4, elegidas solo en tune (declarado 2026-12-25, antes de correr nada de esta sección)
+
+Motivo: el dueño quiere el mejor modelo posible. La confirmación ampliada (si el dueño la aprueba) debe medir una
+candidata **congelada antes**; si después se eligiera una mejora, harían falta otros eventos nuevos. Los 15 eventos de
+Ridgecrest ya vistos en la sección 12 no cuentan en ninguna confirmación nueva. Nada de esta sección mira esos 15 eventos
+ni la muestra ampliada.
+
+Variantes (cada una cambia una sola cosa de C4; C5 las junta). Todas son hipótesis:
+- **C4g, rejilla más amplia** (`ATT_GRID_WIDE`, superconjunto de `ATT_GRID`): a 0-4, b_P y b_S hasta 6.4 s⁻¹, r hasta 64.
+  Motivo: en la sección 12, b_P = 1.6 y r = 16 quedaron en el borde de la rejilla en los dos conjuntos.
+- **C4e, más filas de calibración**: las fuentes EGF leídas de su propio registro (`realdata.egf_library` con los
+  `egf_kwargs` del conjunto, la misma llamada que construyó los conjuntos), una fila por fuente, con ruido in situ. Así
+  entran las fuentes que solo se inyectaron en pares (Hi-net 8 en lugar de 6; Ridgecrest 12 en lugar de 9). Para cada
+  objetivo se deja fuera su fuente, como siempre.
+- **C4t, retardos por estación en la lectura**: un retardo P y S por estación, la mediana de (llegada observada −
+  predicha) en las filas de calibración sin la fuente del objetivo, sumado a los tiempos predichos del objetivo y del
+  ruido. Así se acerca a lo que hará el brazo D, que lee con términos de estación.
+- **C5**: C4e + C4g + C4t.
+
+Medida: la etapa `select2` (portátil, por la lectura de los registros), en tune, todos los objetivos con snr_med ≥ 5,
+m frente al **mismo rayo 1-D sin retardos** de la sección 5 (es la línea base registrada); el rayo con retardos se da
+como descriptivo. Se congela la variante de mayor min(ganancia Hi-net, ganancia Ridgecrest); si varias quedan a ≤ 0.02,
+la más simple en el orden C4, C4g, C4t, C4e, C5. Con cinco variantes sobre los mismos 110 objetivos hay optimismo de
+selección; por eso la cifra de tune no se informa como confirmación, solo elige.
+
+Controles: los de la nube (sección 7) siguen valiendo para los ajustes; la exclusión de fuentes del registro se
+comprueba igual (la etapa se detiene si la biblioteca EGF no da exactamente las fuentes del conjunto). Comprobación de
+código en la nube: `select2 --no-egf --sets ss_ridgecrest_2019_egf_v1` (sin biblioteca EGF, no congela nada).

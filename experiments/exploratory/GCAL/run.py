@@ -70,12 +70,28 @@ class Cal:
     def __init__(self, STA, model, w):
         self.STA, self.model, self.w, self.ns = STA, model, w, len(STA)
         self.rows = []                                      # (source, x, v)
+        self.delays = []                                    # (source, (ns, 2) observed - predicted arrival, s)
         self._G = {}
 
-    def add(self, source, x, v):
+    def add(self, source, x, v, delay=None):
         n = float(np.linalg.norm(v))
         if n > 0 and np.isfinite(n):
             self.rows.append((source, np.asarray(x, float), v / n))
+            if delay is not None:
+                self.delays.append((source, np.asarray(delay, float)))
+
+    def terms(self, exclude=None):
+        """(ns, 2) per-station P and S delays: median over the calibration rows whose source is not `exclude` of the
+        observed minus predicted arrival; 0 where no row has the arrival (section 13, variant C4t)."""
+        d = [x for s, x in self.delays if s != exclude]
+        if not d:
+            return np.zeros((self.ns, 2))
+        with np.errstate(all="ignore"):
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                t = np.nanmedian(np.stack(d), axis=0)
+        return np.nan_to_num(t)
 
     def G(self, kind, x):
         key = (kind,) + tuple(np.round(x, 6))
@@ -83,7 +99,7 @@ class Cal:
             self._G[key] = self.w[:, None] * GC.base(kind, x, self.STA, self.model)
         return self._G[key]
 
-    def fit(self, exclude=None):
+    def fit(self, exclude=None, grid=GC.ATT_GRID):
         """the calibrated parameters of C2, C3 and C4 from every row whose source is not `exclude`."""
         r = [x for x in self.rows if x[0] != exclude]
         Gs = [self.G("ray_fs", x) for _s, x, _v in r]
@@ -91,7 +107,7 @@ class Cal:
         D = [np.linalg.norm(self.STA - x, axis=1) for _s, x, _v in r]
         T = [_tt(self.model, x, self.STA) for _s, x, _v in r]
         c2 = GC.fit_gains(Gs, vs, self.ns, ridge=RIDGE)
-        p3 = GC.fit_attenuation(Gs, vs, D, T)
+        p3 = GC.fit_attenuation(Gs, vs, D, T, grid)
         A = [GC.attenuation_rows(d, t, p3)[:, None] * G for G, d, t in zip(Gs, D, T)]
         c4 = GC.fit_gains(A, vs, self.ns, ridge=RIDGE)
         return {"c2": c2, "p3": p3, "c4": c4, "n_rows": len(r), "n_sources": len({s for s, _x, _v in r})}
@@ -128,7 +144,32 @@ def _tune_cal(rd, STA, model, sd, w):
             if not truth.target[e] or truth.pair[e] >= 0:
                 continue
             v = N.read_at_best(R, truth.arr_t_obs[e], truth.t0).reshape(-1)
-            cal.add(truth.meta["targets"][e]["source"], truth.xyz[e], v)
+            d = np.asarray(truth.arr_t_obs[e], float) - (truth.t[e] + _tt(model, truth.xyz[e], STA).T)
+            cal.add(truth.meta["targets"][e]["source"], truth.xyz[e], v, d)
+    return cal
+
+
+def _egf_cal(rd, STA, model, sd, w):
+    """section 13, variant C4e: calibration rows from the recorded EGF sources themselves (realdata.egf_library with
+    the set's egf_kwargs, the same call that built the set), one row per source, read at its own picks with in-situ
+    noise; every source of the set gives a row, including those injected only in pairs."""
+    from ttmt.synth import realdata as RD
+    N = n1()
+    rec = RD.load_record(rd.man["dataset"])
+    if list(rec.codes) != list(rd.man["stations"]):
+        sys.exit("station order of the record differs from the manifest: stop")
+    ids = set(rd.man["source_meta"]["ids"])
+    cal = Cal(STA, model, w)
+    for g in RD.egf_library(rec, **rd.man["source_meta"].get("egf_kwargs", {})):
+        if g.id not in ids:
+            continue
+        R = N.matched(N.pre16(g.wave)) / sd[:, None, None]
+        v = N.read_at_best(R, g.arr, g.t_cut).reshape(-1)
+        cal.add(g.id, g.xyz, v, np.asarray(g.arr, float) - (g.t + _tt(model, g.xyz, STA).T))
+    found = {s for s, _x, _v in cal.rows}
+    if found != ids:
+        sys.exit(f"{rd.man['dataset']}: EGF library gives {len(found)} of {len(ids)} sources (missing "
+                 f"{sorted(ids - found)}): stop")
     return cal
 
 
@@ -308,6 +349,77 @@ def split_sources(dataset, catalogue, sources):
     return kept, excluded
 
 
+VARIANTS = ("C4", "C4g", "C4e", "C4t", "C5")         # section 13: C4 as chosen; wider grid; EGF-library rows;
+                                                     # station delays in the read; all three together
+
+
+def select2_stage(a):
+    """section 13 (declared before running): improvements of C4 measured on tune only, leaving the target's source
+    out, against the same plain 1-D ray (no delays) as section 5; one variant is frozen for the next confirmation."""
+    N = n1()
+    rows = []
+    for sid in a.sets:
+        rd, STA, model, _noise, mfn, keep, sd, Vn, w = _setup(sid)
+        o_n = np.arange(Vn.shape[1], dtype=float)
+        cal_t = _tune_cal(rd, STA, model, sd, w)
+        cal_e = cal_t if a.no_egf else _egf_cal(rd, STA, model, sd, w)       # --no-egf: cloud code check only
+        fits = {}
+        for lab in rd.labels:
+            sig, _n = rd.arrays(lab)
+            truth = rd.truth(lab)
+            N.check_station_order(rd, truth)
+            snr_med = np.nanmedian(truth.snr, axis=1)
+            R = (N.matched(N.pre16(sig)) + mfn * keep) / sd[:, None, None]
+            Vs = N.peak_vectors(R)
+            for e in range(len(truth.t)):
+                if not (truth.target[e] and np.isfinite(snr_med[e]) and snr_med[e] >= SNR_MIN):
+                    continue
+                src = truth.meta["targets"][e]["source"]
+                if src not in fits:
+                    fits[src] = {"t": cal_t.fit(exclude=src), "tg": cal_t.fit(exclude=src, grid=GC.ATT_GRID_WIDE),
+                                 "e": cal_e.fit(exclude=src), "eg": cal_e.fit(exclude=src, grid=GC.ATT_GRID_WIDE),
+                                 "terms_t": cal_t.terms(exclude=src), "terms_e": cal_e.terms(exclude=src)}
+                F = fits[src]
+                x = truth.xyz[e]
+                tt = _tt(model, x, STA)
+                o_t = np.array([(truth.t[e] - truth.t0) * 16.0])
+                r = {"set_id": sid, "label": lab, "event": int(e), "source": src}
+                base_ops = cal_t.ops(x, F["t"])
+                r.update(_margins({"ray": base_ops["ray"], "C4": base_ops["C4"]}, Vs, o_t, tt, Vn, o_n))
+                r["C4g"] = _margins({"k": cal_t.ops(x, F["tg"])["C4"]}, Vs, o_t, tt, Vn, o_n)["k"]
+                r["C4e"] = _margins({"k": cal_e.ops(x, F["e"])["C4"]}, Vs, o_t, tt, Vn, o_n)["k"]
+                ttd = tt + F["terms_t"].T
+                m_t = _margins({"ray": base_ops["ray"], "C4": base_ops["C4"]}, Vs, o_t, ttd, Vn, o_n)
+                r["C4t"], r["ray_t"] = m_t["C4"], m_t["ray"]
+                ttd = tt + F["terms_e"].T
+                r["C5"] = _margins({"k": cal_e.ops(x, F["eg"])["C4"]}, Vs, o_t, ttd, Vn, o_n)["k"]
+                r["share|C5"] = GC.top_station_share(basis(cal_e.ops(x, F["eg"])["C4"]), len(STA))
+                rows.append(r)
+        print(f"{sid}: {sum(x['set_id'] == sid for x in rows)} tune targets; tune calibration {len(cal_t.rows)} rows, "
+              f"EGF-library calibration {len(cal_e.rows)} rows; delays (all rows, EGF) P "
+              f"{np.round(cal_e.terms()[:, 0], 2).tolist()} S {np.round(cal_e.terms()[:, 1], 2).tolist()}")
+    summ = {}
+    for sid in a.sets:
+        r = [x for x in rows if x["set_id"] == sid]
+        summ[sid] = _boot(r, VARIANTS + ("ray_t",), "label", SEED_BOOT)
+        for k, q in summ[sid].items():
+            print(f"  {sid} {k:6s} m median {q['median']:.3f}; vs plain 1-D ray {q['gain']:+.1%} "
+                  f"[95 % {q['ci95'][0]:+.1%}, {q['ci95'][1]:+.1%}]; improved in {q['share_improved']:.0%}"
+                  + ("  (descriptive)" if k == "ray_t" else ""))
+    score = {k: min(summ[s][k]["gain"] for s in a.sets) for k in VARIANTS}
+    best = max(score.values())
+    order = ("C4", "C4g", "C4t", "C4e", "C5")        # ties within 0.02 -> the simplest change from C4
+    frozen = next(k for k in order if score[k] >= best - TIE)
+    print("section 13 score (smaller of the two sets' gains vs the plain 1-D ray):",
+          {k: round(v, 4) for k, v in score.items()})
+    if sorted(a.sets) != sorted(SETS) or a.no_egf:
+        print("partial run or code check without the EGF library: nothing frozen")
+        frozen = None
+    else:
+        print(f"frozen for the next confirmation: {frozen}")
+    json.dump({"rows": rows, "summary": summ, "score": score, "frozen": frozen}, open(a.out, "w"), indent=1)
+
+
 def _new_events(rec, sources):
     """catalogued events usable for confirmation (card): inside EGF-role or tune noise blocks with the whole read
     window, not an injected source, isolated by ISO."""
@@ -443,6 +555,9 @@ if __name__ == "__main__":
     c = sub.add_parser("controls"); c.add_argument("--out", default="controls.json")
     c = sub.add_parser("count"); c.add_argument("--out", default="count.json")
     c = sub.add_parser("select"); c.add_argument("--out", default="select.json"); c.add_argument("--sets", nargs="+", default=SETS)
+    c = sub.add_parser("select2"); c.add_argument("--out", default="select2.json"); c.add_argument("--sets", nargs="+", default=SETS)
+    c.add_argument("--no-egf", action="store_true")
     c = sub.add_parser("confirm"); c.add_argument("--select", default="select.json"); c.add_argument("--out", default="confirm.json")
     a = p.parse_args()
-    {"controls": controls_stage, "count": count_stage, "select": select_stage, "confirm": confirm_stage}[a.stage](a)
+    {"controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
+     "confirm": confirm_stage}[a.stage](a)
