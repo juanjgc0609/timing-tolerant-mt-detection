@@ -1,0 +1,48 @@
+# Experiment card: M6-SPLIT-EST3. Known-truth audit of the 17/100 remainder of M6-SPLIT-EST2 step 1
+
+Stage: S1, declared 25 December 2026 before any run. Asked for by the owner (7 December 2026, 01:37 UTC: "verifica
+que no sea un error de implementación. Y pues ver qué se puede lograr aún así") and relayed on 25 December
+("Continúa"). Simulation only, in the cloud. **No recorded result or criterion changes:** M6-SPLIT-EST2 step 1 stays
+FAILED (17/100, pass mark 5) and nothing here re-scores it.
+
+## Part 1. Is the remainder an implementation error? (`PART=ctrl`, then `PART=diag`)
+Same seeds, scenes, fix flags and estimator as EST2 step 1 (recovery 20261191, splitting 20261194; 100 repetitions of
+10 events, 8 stations). These seeds are spent: everything in part 1 is descriptive.
+
+One asymmetry is suspected before running (from reading the code, a hypothesis): the truth-start fit is converged
+(`converge_iso`, up to 30 rounds), while the final estimate leaves `estimate_iso_split` after a fixed number of rounds.
+The step-1 check may then compare a converged fit with an unconverged one (the same family as the M6-SPLIT2b defect).
+
+For each repetition whose final RSS is above the truth start (relative tolerance 1e-6), in this order:
+- **A, convergence**: the final state, converged with its own splitting, is no longer above the truth start. Reading:
+  the check compared unequal fits; not an estimator defect.
+- **B, splitting**: not A, but the final state with the true splitting substituted, converged, is no longer above.
+  Reading: the splitting estimate is in the wrong place (search or identifiability of the splitting).
+- **C, nuisance basin**: neither. Reading: block times or tensors sit in another basin. Reported with the largest
+  |T - T_true| in samples (beyond 24 = outside the re-acquisition range).
+
+Controls (rule 40), run first on 5 repetitions; part 1 counts only if both pass:
+- Negative: the truth-start fit classified against itself must be "not worse".
+- Positive: the truth-start fit with one P block time moved by +40 samples (beyond +-24), converged with the 2-sample
+  bound, must be classed C with largest time error >= 38 samples.
+
+Declared readings: if A covers at least 12 of the 17, the step-1 check had a measurement asymmetry (rule 39) and the
+remainder is not an estimator defect. A corrected check (final state converged before comparing) would be a new
+criterion: it goes to the owner and, if approved, is measured on new seeds (rule 16), never re-scored on these. If B
+or C dominate, the remainder is a search or identifiability limit; its size, its link to splitting recovery, and the
+times involved are reported.
+
+## Part 2. What arm iii gives anyway (exploratory, declared now, run only after part 1 and its review)
+The owner asked what can be achieved even with the remainder. Arm iii of M6-SPLIT2c with `joint_ts=True`, once, on new
+seeds (to be fixed in the commit that adds the run script, before its run), with the M6-SPLIT2c measures: false splits
+of 200 controls with the Clopper-Pearson interval (limit 12/200 recorded for reference), near-pair recall against arm
+i with its interval, AUC. **Labelled exploratory**: by the decision of EST2 it is not the declared arm iii attempt and
+cannot pass any gate; it gives the effect size the owner decides on (rule 36). Cost about 2 h on 4 cores, justified
+only after part 1 says whether a cheaper fix comes first.
+
+## Runs
+`PART=ctrl python run.py > ctrl_out.txt`, then `PART=diag python run.py > diag_out.txt` (about 40 min, 4 cores).
+Each once.
+
+Rules: 14 (no criterion changed), 16 (spent seeds descriptive; new seeds for anything confirmatory), 21, 28 (attempt
+in the ledger), 36, 39, 40, 43.
