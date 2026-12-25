@@ -18,8 +18,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   counterfactual same-context reference per target (`COMPARATORS/eqnet2_same_context.py`). After the review of
   33a4bcc: three outcomes of rule 36 (validity = bootstrap bound > 1e-4, goal = median d >= 0.10, near -> owner);
   0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
-  score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring` (laptop run
-  pending, rule 17); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
+  score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring`, run on the
+  laptop at 3a46f3a (`eqnet2_same_context_counts_out.txt`: 5/118 and 56/111, every record contributes); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
 
 ## 2026-12-06
 

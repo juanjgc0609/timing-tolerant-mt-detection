@@ -670,11 +670,10 @@ check of the rebuild). A reference in the same context, counterfactual per targe
 4. Targets near catalogued events. Targets within +-3 s of a catalogued event of the block are excluded from the rule
    (a real event in the same window makes ref_e high by construction) and reported with the statistic including
    them, descriptive. Counted before any score: Ridgecrest 5 of 118 targets, Hi-net 56 of 111 (the rule uses 113 and
-   55). Trace (rule 17): those counts were made on the laptop with no committed script or output.
-   `COMPARATORS/eqnet2_same_context.py --only-wiring` now prints, per record and before any score, the targets, those
-   near the catalogue and those used; its output on all 10 + 10 records (`eqnet2_same_context_counts_out.txt`) needs the
-   laptop (sets and catalogues live there) and replaces the figures above if they differ. Until then they are not cited.
-   The run also prints the targets used per record, to confirm that all 10 records of each set still contribute.
+   55). Trace (rule 17): `COMPARATORS/eqnet2_same_context.py --only-wiring` at 3a46f3a on the laptop, output
+   `COMPARATORS/eqnet2_same_context_counts_out.txt` (scores nothing), confirms both counts and the wiring control (i)
+   on all 10 + 10 records (rebuild relative max error <= 5.75e-8, origin times identical). Every record still
+   contributes: Ridgecrest 9-14 targets used per record, Hi-net 4-7.
 5. Controls (rule 40), with the same counterfactual. Positive: all injected signals on Gaussian noise at the block's
    robust sd (1.4826 MAD, seed 20261207); near and ref as in item 1 (must pass the same rule). Negative: near and ref
    read at the target's time shifted by 150 s, circularly within the 300 s record (t0 + ((t - t0 + 150) mod 300)),
