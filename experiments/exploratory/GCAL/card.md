@@ -112,7 +112,7 @@ pasan en el conjunto, y n ≥ 15 eventos nuevos; si no, el conjunto es solo desc
 cota inferior del IC > 0 a "pasa" y se precisó el caso mixto (un conjunto ≤ 0 y el otro > 0 → "cerca"). Se hizo
 después de ver la mitad Ridgecrest de `select` en tune (C4 +28.1 % [+2.2, +47.8]) y antes de correr la mitad Hi-net
 y la confirmación. Razón: con n ≈ 15 un +20 % puntual puede tener un IC que cruza 0 (sección 8). El cambio solo
-endurece el criterio. Necesita visto bueno del dueño.
+endurece el criterio. **Aprobado por el dueño el 2026-12-25 a las 17:00 (Bogotá), en la tarjeta: "Aprobar el criterio más estricto".**
 
 Descriptivos: las otras candidatas, el recto, la cuota de la estación principal, la fracción de eventos que mejoran,
 f_an. Si la selección en tune no da ninguna candidata por encima del rayo, la confirmación se corre igual y se lee así.
