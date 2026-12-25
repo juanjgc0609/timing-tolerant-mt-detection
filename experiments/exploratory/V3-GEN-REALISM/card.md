@@ -78,9 +78,13 @@ registro de desarrollo ni el de evaluación (se fija en el guion y se anota ante
   20261128) se informa al lado.
 
 **Controles (regla 40), antes de que cuente la cifra real:**
-- Positivo: brazo inyectado sobre ruido cero (solo la EGF, desplazada sub-muestra). Debe dar |Δ tasa| ≤ 0.02 en cada
-  celda juzgada, cociente de desviaciones en [0.9, 1.1] y |Δ f_an_w| ≤ 0.02. Si no, el arnés tiene un error y no se
-  lee nada más.
+- Positivo: la EGF se re-inyecta en su propio registro, del que antes se resta en su sitio (fondo = registro real −
+  EGF con su ventana), con el desplazamiento sub-muestra del generador y la llegada movida en la misma cantidad. La
+  respuesta se conoce: es el mismo evento sobre el mismo ruido. Debe dar |Δ tasa| ≤ 0.02 en cada celda juzgada,
+  cociente de desviaciones en [0.9, 1.1] y |Δ f_an_w| ≤ 0.02. Si no, el arnés tiene un error y no se lee nada más.
+  (Cambio del 25 de diciembre, antes de leer ninguna forma de onda: la primera versión ponía la EGF sobre ruido
+  cero; PhaseNet normaliza cada ventana y el relleno con ceros cambia su entrada fuera de la EGF, así que el control
+  podía fallar por una razón ajena al arnés.)
 - Negativo: brazo inyectado con error de tiempo por estación de 0.3 s (desviación típica; `timing_event_sd` del
   generador). La medida 2 debe salir fuera de [0.5, 2] en P. Si no, la prueba no detecta un defecto de tiempos y no
   vale.
