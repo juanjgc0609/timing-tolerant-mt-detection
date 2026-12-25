@@ -11,6 +11,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   positive and negative controls (`experiments/exploratory/V3-GEN-REALISM/`), criterion copied from the supervision
   note of 20 November without change. Hi-net script for the laptop (`tools/data/hinet_isolated_fetch.py`; the JMA
   record layout must be checked by eye on the real file before use).
+- V-3 Ridgecrest result (`experiments/exploratory/V3-GEN-REALISM/result.md`): 1,752 events; the positive control
+  fails on the P residual spread (pick read on the 0.01 s grid; with a sub-sample peak it passes, post hoc), so the run
+  has no valid verdict as registered. Injected pick rate is lower in the low SNR bands (P <= 5: -0.27); the injected
+  record's own SNR is 0.69 of the real one (the EGF keeps its own noise under the new noise). Injected timing and
+  f_an_w agree. Owner decides on the declared sub-sample change and the generator fix.
 
 ## 2026-12-06
 
