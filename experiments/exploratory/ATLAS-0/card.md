@@ -583,3 +583,6 @@ at 0d49579 and resumed at trial 4: no row lost or duplicated (rows 0-3 present o
 stopped after 18 s (wiring control (ii)), the relaunch came while GCAL (#93) was still running; GCAL used the CPU from
 22:35:10 to 22:36:46 UTC, inside trial 4. The objective of a trial does not depend on timing (seeded, serial HARPA), so
 only the wall_s of trial 4 is affected, by at most about 100 s; it is reported as such and not used for any rule.
+Second pause (same approval), for amendment 7b attempt 2 (#89, 116e414): stopped at 22:58:57 UTC, one second after
+trial 4 wrote its row (objective 0.0595, 1430 s); relaunched at 23:08:40 UTC at 0d49579, after every job of the gap had
+ended, resuming at trial 5 (rows 0-4 present once). No overlap.
