@@ -24,6 +24,7 @@ are not repeated here; none has happened.
 | M6-CAL set A (seed 20261115) | M6-CAL step 4 | calibration of route A | used for calibration | `M6-CAL/card.md` |
 | M6-CAL set B (seed 20261116) | M6-CAL step 5 (and a 4-scene smoke run) | one confirmation of route B: AUC 0.980 | **spent** | `M6-CAL/card.md` |
 | tune partition b60d99b3d0bbbbfa (semisynthetic EGF sets `ss_ridgecrest_2019_egf_v1`, `ss_hinet_2012_egf_v1`; 50 records, n_T 223, n_C 305) | comparator tuning (ledgers a1-a6), STAGE-LOSS, STAGE-LOSS-B1, T420-CEILING, N1-STACK, N2-REPICK, FE-FIX | tuning and diagnosis only | tuning data: any number read on it is optimistic for every method alike; never a confirmatory number | `COMPARATORS/README.md`; each card |
+| Ridgecrest 2019, isolated events of 2019-07-25 to 08-08 (D-3; 2,491 events with SNR_med >= 8, `data/cards/ridgecrest_2019_isolated_d3.md`) | V3-GEN-REALISM (25 Dec 2026) | generator realism V-3 (all events, one run with seed 20261225; controls on the same events) | development data, used once for V-3; a repeat after a generator fix uses new noise windows and a new seed and says the events are the same | `V3-GEN-REALISM/card.md` |
 | Reserved confirmatory windows (PR #50; Kīlauea 2024 replaces Antelope Valley and Bodie; Magna 2020 spare) | nobody | — | sealed, never read | `data/reserved/reservation.json` |
 
 Open items: (1) the pilot P1 reads the tune partition again; its card must say that P1 is a tuning-partition number.
@@ -47,4 +48,5 @@ Counts as the cards state them. "Not stated" means the card does not give a coun
 | N1-STACK | 2 runs (uncapped, then the v2 statistic after a decision taken after seeing data) | negative (instrument not valid for N-1) | learning log 16 Nov; PR #63 |
 | N2-REPICK | 1 | low zone, parked | PR #60 |
 | FE-FIX | step 1, step 2, step 3 (bands: not stated here, see `fe-fix/card.md`) | weights fix only; band unchanged | PR #68 |
+| V3-GEN-REALISM | 1 run (arms real, inj, pos, neg; interface fixed in the card before data, 2 declared card changes before any waveform) | pending | `V3-GEN-REALISM/card.md` |
 | WHITEN-REVIEW | 1 (2 arms x 2 statistics, declared) | uncapped: defect does not explain the R0 failure (+0.011); registered capped: explains part (+0.079, to about chance); neither separates after the fix | this PR |
