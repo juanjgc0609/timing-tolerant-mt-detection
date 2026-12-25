@@ -78,20 +78,21 @@ parecen a los reales. Las afirmaciones sobre tiempos y sobre f no dependen del d
 
 | Resultado o PR | Usa | Efecto | Clase |
 |:--|:--|:--|:--|
-| Comparadores a1-a6 (GaMMA 0.2838, PyOcto 0.2814), HARPA a5/a6 (#92), EQNet2 7b (#89), STAGE-LOSS | partición tune de los conjuntos EGF | todos los métodos ven los mismos datos: la comparación sigue siendo justa (regla 26), pero los recall absolutos son de datos más ruidosos que lo que dice su SNR | **etiqueta** ("SNR de ficha sobreestima la del registro, ×~1/0.69 en Ridgecrest"); el orden entre métodos solo cambiaría si el defecto les afecta distinto [hipótesis, sin medir] |
+| Comparadores a1-a6 (GaMMA 0.2838, PyOcto 0.2814), HARPA a5/a6 (#92), EQNet2 7b (#89), STAGE-LOSS | partición tune de los conjuntos EGF | todos los métodos ven los mismos datos: la comparación sigue siendo justa (regla 26), pero los recall absolutos son de datos más ruidosos que lo que dice su SNR | **etiqueta si el defecto afecta igual a todos los métodos [hipótesis]; conclusión si no**. Lo cerraría comparar el orden de los métodos en los conjuntos fk (sin el defecto) frente a los EGF, o repetir con el generador corregido |
 | ATLAS-0, celdas por SNR_med | SNR de ficha | cada objetivo está en una celda más alta de la que le toca por su registro | **etiqueta** del eje SNR; cambia de conclusión cualquier frase que nombre un umbral de SNR ("falla por debajo de SNR X") |
 | T420-CEILING (techo de detectabilidad, SNR de red 6.61 para p = 0.5) | SNR de ficha de los objetivos | el techo se calcula con una SNR más alta que la real del registro, así que es optimista | **conclusión**: el techo hay que recalcularlo con la SNR corregida |
 | FE-FIX, RAY1D, GCAL (#93) | objetivos EGF de tune con snr_med ≥ 5 | la población real está a snr ≥ ~3.5. Los márgenes absolutos m quedan bajos por el ruido extra; los cocientes emparejados (G_ray / recto, GCAL +28 %) usan los mismos objetivos en los dos brazos | **etiqueta** del filtro y de los márgenes absolutos; los cocientes no deberían cambiar de signo [hipótesis] |
 | N1-STACK, N2-REPICK | conjuntos EGF | igual que FE-FIX | **etiqueta** |
-| P1 (piloto, brazo D #88, brazo S #90) | partición tune EGF | número de extremo a extremo sobre datos más ruidosos que lo etiquetado; los comparadores tienen la misma condición | **etiqueta** si se compara con los comparadores en la misma partición; **conclusión** si se cita un recall absoluto o un umbral de SNR |
-| M6 (JOINT, CAL, BIAS, THEORY, M6A-REALNOISE, SPLIT) | señal analítica o fk con ruido gaussiano o real | sin ruido propio en la fuente: el defecto no aplica | **etiqueta** "solo simulación" por la regla de la ficha (V-3 falla), sin cambio de cifra |
+| P1 (piloto, brazo D #88, brazo S #90) | partición tune EGF | número de extremo a extremo sobre datos más ruidosos que lo etiquetado. El defecto mete ruido en la propia plantilla y V-3 midió que golpea a PhaseNet en SNR baja (P ≤ 5: −0.27); el detector propio, sin picks, puede reaccionar distinto, y eso no está medido. La ganancia en T de ADR-0013 vive justo en SNR baja y pares solapados | **etiqueta si el defecto afecta igual a los dos brazos [hipótesis]; conclusión si no**. Lo cerraría correr P1 también en los conjuntos fk y ver si la diferencia frente a los comparadores cambia, o repetir con el generador corregido. Un recall absoluto o un umbral de SNR citado: **conclusión** |
+| M6 (JOINT, CAL, BIAS, THEORY, M6A-REALNOISE, SPLIT) | señal analítica o fk con ruido gaussiano o real | sin ruido propio en la fuente: el defecto no aplica | **etiqueta** "solo simulación" por la regla de la ficha (V-3 falla), sin cambio de cifra. La etiqueta tiene además otra razón ya medida: FE-FIX encontró que el G analítico de rayo recto explica poco de las señales reales (f_emp 0.060-0.078). Por eso M6 la conserva aunque V-3 pase tras la corrección |
 | Cálculo de potencia (n por SNR) | SNR de ficha | el tamaño de muestra por franja de SNR está desplazado | **conclusión** cuando se rehaga la potencia formal (regla 30) |
 
 **Qué cambiaría la conclusión de verdad.** (1) Cualquier umbral o techo en unidades de SNR (T420, frases de la tesis
 del tipo "a SNR X"). (2) Una ventaja nuestra que dependa del régimen de SNR baja: en datos reales ese régimen es menos
 ruidoso que el etiquetado, así que la ventaja medida en semisintético podría no trasladarse [hipótesis; la cerraría
-la compuerta de dominio CR-05 de V-REAL o la repetición de V-3 con el generador corregido]. El resto cambia solo de
-etiqueta.
+la compuerta de dominio CR-05 de V-REAL o la repetición de V-3 con el generador corregido]. (3) La diferencia entre
+métodos (comparadores, P1), si el defecto no afecta igual a todos [hipótesis; prueba barata: fk frente a EGF]. El
+resto cambia solo de etiqueta.
 
 **Pendientes (regla 19), sin tocar hasta que decida el dueño:** README de T420-CEILING y COMPARATORS, ficha de
 ATLAS-0 (nota en el eje SNR), fichas de FE-FIX, RAY1D, P1 y GCAL (nota del filtro snr_med ≥ 5), tesis y plan donde
