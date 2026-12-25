@@ -1,0 +1,65 @@
+"""GCAL card: calibrated radiation operators (ttmt.gcal), known-truth tests."""
+import numpy as np
+
+import ttmt.gcal as GC
+from ttmt.radiation import basis
+from ttmt.synth.realdata import pred_model
+
+RNG = np.random.default_rng(7)
+STA = np.c_[RNG.uniform(-30, 30, (8, 2)), np.zeros(8)]
+MODEL = pred_model("ridgecrest_2019")
+
+
+def _events(n, fac=None, rng=None):
+    rng = rng or np.random.default_rng(11)
+    Gs, vs = [], []
+    for _ in range(n):
+        x = np.r_[rng.uniform(-8, 8, 2), rng.uniform(2, 12)]
+        G = GC.base("ray_fs", x, STA, MODEL)
+        Gs.append(G)
+        vs.append((fac if fac is not None else 1.0) * (G @ rng.normal(size=6)))
+    return Gs, vs
+
+
+def test_gains_recover_known_truth():
+    c = np.repeat(np.exp(np.random.default_rng(3).normal(0, 0.5, 16)), 3)
+    Gs, vs = _events(12, c)
+    ch = GC.fit_gains(Gs, vs, len(STA))
+    assert np.corrcoef(np.log(np.abs(ch[::3])), np.log(c[::3]))[0, 1] > 0.99
+    Gt, vt = _events(1, c, np.random.default_rng(99))
+    assert GC.frac(basis(ch[:, None] * Gt[0]), vt[0]) > 0.999
+
+
+def test_no_gains_stay_at_one_with_and_without_ridge():
+    Gs, vs = _events(10)
+    for ridge in (0.0, 0.1):
+        assert np.max(np.abs(GC.fit_gains(Gs, vs, len(STA), ridge=ridge) - 1)) < 1e-6
+
+
+def test_attenuation_rows_and_grid_recovery():
+    x = np.array([1.0, 2.0, 6.0])
+    d = np.linalg.norm(STA - x, axis=1)
+    tt = np.stack([d / 6.0, d / 3.5])
+    r = GC.attenuation_rows(d, tt, (1.0, 0.2, 0.4, 4.0))
+    assert r.shape == (6 * len(STA),) and abs(np.mean(r * r) - 1) < 1e-12
+    assert np.allclose(GC.attenuation_rows(d, tt, (0.0, 0.0, 0.0, 1.0)), 1.0)
+    p = (1.5, 0.4, 0.2, 2.0)
+    Gs, vs, D, T = [], [], [], []
+    rng = np.random.default_rng(5)
+    for _ in range(6):
+        y = np.r_[rng.uniform(-8, 8, 2), rng.uniform(2, 12)]
+        dy = np.linalg.norm(STA - y, axis=1); ty = np.stack([dy / 6.0, dy / 3.5])
+        G = GC.base("ray_fs", y, STA, MODEL)
+        Gs.append(G); D.append(dy); T.append(ty)
+        vs.append(GC.attenuation_rows(dy, ty, p) * (G @ rng.normal(size=6)))
+    ph = GC.fit_attenuation(Gs, vs, D, T)
+    assert all(GC.frac(basis(GC.attenuation_rows(d_, t_, ph)[:, None] * G), v) > 0.999
+               for G, v, d_, t_ in zip(Gs, vs, D, T))
+
+
+def test_top_station_share_bounds():
+    G = GC.base("ray", np.array([0.0, 0.0, 8.0]), STA, MODEL)
+    s = GC.top_station_share(basis(G), len(STA))
+    assert 1 / len(STA) - 1e-12 <= s <= 1.0
+    one = np.zeros_like(G); one[0:3, :3] = np.eye(3); one[3 * len(STA):3 * len(STA) + 3, 3:] = np.eye(3)
+    assert abs(GC.top_station_share(basis(one), len(STA)) - 1.0) < 1e-12

@@ -1,0 +1,152 @@
+# GCAL: operador de señal calibrado sobre el rayo 1-D (ficha, escrita antes de medir)
+
+Fecha: 2026-12-25. Hilo "Buscar un modelo de señal superior al rayo 1-D". Pedido del dueño (2026-12-25, sus palabras):
+"busquemos otra alternativa a esos dos que sea superior, y si no, pues podemos hacer como una medio combinación de lo
+que sirvió, y ya en última instancia pues el rayo [1-D] ... debe ser lo mejor posible ... Siempre buscar alternativas
+que sean mejores."
+
+Estado: ficha y código. Nada de esto entra al modelo sin ADR con visto bueno del dueño. `ArmDConfig` no se toca.
+
+## 1. Punto de partida (cifras ya registradas)
+
+RAY1D (`../RAY1D/card.md`, `measure_out.txt`), margen m = S_mt del objetivo / cuantil 0.999 del ruido, CAP6, Q pesado:
+Hi-net n = 49 (10 realizaciones), mediana recto 0.260, 1-D 0.296 (+13.8 % [−4.3, +53.0]); Ridgecrest n = 61,
+recto 0.524, 1-D 0.610 (+16.5 % [+2.8, +37.4]). f_g (fracción de la onda empírica en el subespacio) 0.22 → 0.31 y
+0.30 → 0.29. Con los dos operadores el objetivo típico queda por debajo del cuantil 0.999 del ruido.
+
+## 2. Diagnóstico (exploratorio, sobre datos ya mirados; no sostiene ninguna afirmación)
+
+Datos: los ficheros de verdad de la partición tune (solo lectura). Los 49 + 61 objetivos son reinyecciones de solo
+**7 fuentes EGF en Hi-net y 12 en Ridgecrest**; la unidad independiente es el evento fuente, no el objetivo. Vector g
+de cada fuente: el vector de velocidad 2-20 Hz en el pico de energía tras cada llegada (`inject.radiated_vectors`).
+Todo con validación cruzada dejando fuera el evento (LOO). Guiones y salidas en `diag/` (dN.py → dN_out.txt,
+`TTMT_WORK_ROOT` apuntando a la carpeta de trabajo). En Hi-net, sin ruido en la nube, f va sin pesar.
+
+| Pregunta | Medida | Hi-net (7) | Ridgecrest (12) | Guion |
+|:--|:--|:--|:--|:--|
+| ¿Falla la geometría del rayo? | techo de polarización: cualquier amplitud por llegada, P a lo largo del rayo 1-D, S perpendicular | 0.76 | 0.67 | d1 |
+| Operador actual | f mediana recto / 1-D / 1-D con superficie libre | 0.34 / 0.34 / 0.55 | 0.14 / 0.14 / 0.21 | d2 |
+| ¿Polaridades? | oráculo de signos libres por llegada (1-D + s.l.) | 0.72 | 0.39 | d2 |
+| ¿Amplitudes por estación? | ganancias por estación y fase aprendidas en los otros eventos (LOO) | 0.89 | 0.56 | d2, d3 |
+| Lo mismo, pesado por 1/sd | g pesado (como f_g de RAY1D) | sin ruido | 0.32 → 0.61 | d7, d8 |
+| Ley de atenuación global (4 parámetros) | LOO, pesado en Ridgecrest | 0.88 | 0.55 | d7, d8 |
+| Lectura real del modelo (0.5-6 Hz, 16 Hz) | v sin ruido en los tiempos verdaderos; 1-D+s.l. → +ganancias LOO | sin ondas | 0.15 → 0.37 | d5 |
+| Subespacio empírico de los vecinos | k = 2, LOO; f·q₆/q_k (corrige el umbral por dimensión) | 0.81 (1.32) | 0.32 (0.52) | d3 |
+| Híbrido 1-D calibrado ∪ empírico k = 1 | f (corregido) | 0.90 (0.83) | 0.62 (0.57) | d3 |
+
+Lectura del diagnóstico (hechos medidos en 19 eventos, exploratorios):
+1. La geometría del rayo no es el cuello de botella: con las direcciones del 1-D, un modelo con amplitudes libres
+   explicaría ~0.7 de la energía; el operador explica 0.2-0.5. Lo que falta son **amplitudes**: relación S/P (las
+   ganancias aprendidas dan S/P 3-15 veces la del operador), decaimiento con la distancia y efecto de sitio.
+2. La **superficie libre** ayuda sin calibrar nada (Hi-net 0.34 → 0.55); en RAY1D era solo descriptiva.
+3. Corregir amplitudes con eventos **distintos** del evaluado duplica f en Ridgecrest y la sube a ~0.9 en Hi-net,
+   sin añadir dimensiones (el umbral de ruido no sube). Una ley física con 4 parámetros globales logra casi lo mismo.
+4. El subespacio empírico solo compite en Hi-net, cuyos 7 eventos están a 0.1-0.6 km entre sí: sirve para ese nido y
+   no se traslada a otras ubicaciones; en Ridgecrest (0.8-5 km) pierde. Ampliar el subespacio no compensa su umbral.
+5. Riesgo visto: las correcciones concentran el subespacio en 1-2 estaciones (cuota de la estación principal 0.3 →
+   0.5) y en S (d6). Puede ser óptimo en SNR, pero acerca el detector a uno de pocas estaciones (transitorios
+   locales, peor localización). Por eso la medida que decide es m en la cadena completa con ruido real, no f.
+6. Las ganancias en Hi-net con 7 eventos casi coubicados están mal condicionadas (control d4: un evento cae de 0.58 a
+   0.36). La regularización hacia 1 (ridge 0.1) se fija aquí por ese motivo.
+
+## 3. Literatura y competidores (resumen; ampliar en la vigilancia)
+
+- Detectores de subespacio con funciones de Green sintéticas de forma de onda completa (Song et al., MIT, "full-
+  waveform detector") y empíricos (Barrett y Beroza 2014, "An empirical approach to subspace detection"; Harris
+  2006): lo empírico rinde cerca del evento maestro y se degrada con la distancia, como en el punto 4.
+- Correcciones de amplitud por estación en inversiones de tensor de eventos pequeños (p. ej. CAP de Tan y
+  Helmberger; esquemas locales con términos de estación). Las ganancias de C2 son la idea estándar, que se adopta
+  citándola.
+- Hi-net: la orientación horizontal de los sensores en pozo tiene errores conocidos (NIED, Shiomi). Las ganancias por
+  componente (d2, "per comp") lo absorberían en parte; quedan fuera como candidata (sobreajuste con 7 eventos).
+- Competidores: GaMMA y PyOcto asocian por tiempos (GaMMA puede usar amplitud con una ley de atenuación); HARPA y
+  EQNet2 no usan un operador de radiación. Ninguno modela la polarización: la ventaja propia está en el subespacio
+  MT, y su calidad depende de este operador.
+
+## 4. Candidatas (fijadas ahora; todas mantienen las 6 columnas del tensor)
+
+Código en `src/ttmt/gcal.py` (pruebas en `tests/test_gcal.py`). Bases: recto y rayo 1-D (RAY1D). Candidatas:
+- **C1**: rayo 1-D con superficie libre (`ray_operator(..., free_surface=True)`), sin parámetros.
+- **C2**: C1 × una ganancia real por estación y fase, común a todos los eventos, por mínimos cuadrados alternados con
+  los tensores libres, ridge 0.1 hacia 1 (`fit_gains`).
+- **C3**: C1 × ley global d^−a·exp(−b_fase·T) y relación S/P r: 4 parámetros en la rejilla fija `ATT_GRID`
+  (a 0-3, b_P y b_S 0-1.6 s⁻¹, r 0.25-16), el punto de mayor f media (`fit_attenuation`).
+- **C4**: C3 y luego ganancias de C2 sobre C3 (combinación de lo que sirvió).
+Orden por número de parámetros: C1 < C3 < C2 < C4. Todo se ajusta en el espacio pesado por 1/sd (ADR-0012), sobre
+vectores leídos con la cadena operativa (pre16, filtro adaptado, pico de energía, `read_at_best`).
+
+Descartadas ahora, con su razón: subespacio empírico e híbridos (punto 4; quedan como opción local del nido de
+Hi-net); ganancias por componente o rotaciones (sobreajuste con 7-12 eventos); funciones de Green de forma de onda
+completa (el techo de polarización muestra que el problema es de amplitudes; se reconsideran si C1-C4 fallan).
+
+## 5. Datos y separación (regla 16)
+
+- **Calibración**: las fuentes EGF de la partición tune (objetivos individuales, sin pareja, leídos sin ruido). Es el
+  único uso de estos datos ya mirados.
+- **Selección** (`select`, partición tune): para cada objetivo tune con snr_med ≥ 5 se calibra **sin su evento fuente**
+  (todas sus reinyecciones fuera) y se mide m de las seis variantes. Elige una sola candidata: la de mayor
+  min(ganancia Hi-net, ganancia Ridgecrest) frente al rayo 1-D; si dos quedan a ≤ 0.02, la de menos parámetros.
+- **Confirmación** (`confirm`): eventos del catálogo **nuevos**, nunca usados como fuente ni medidos con ningún
+  operador: en los mismos registros de desarrollo, dentro de bloques egf o tune con toda la ventana [t − 30, t + 60] s,
+  sin tocar bloques read, aislados (ningún evento con M ≥ M − 1 en [t − 4, t + 15] s), ≥ 6 llegadas con pick AIC y
+  snr_med ≥ 5. Calibración con todas las fuentes tune. Ruido de referencia: el bloque tune enmascarado, como RAY1D.
+  Nada se elige con estos eventos. No se leen ventanas reservadas (los registros son los de desarrollo).
+- No se usa la ventana de Ridgecrest del hilo de realismo del generador (2019-07-25 a 08-08).
+
+## 6. Criterio (escrito antes de medir; regla 36)
+
+Estadístico confirmatorio, por conjunto: cociente de medianas de m, candidata elegida / rayo 1-D, − 1, con IC 95 %
+por remuestreo de eventos (10 000, semilla 20261228). Validez (no negociable): los dos controles de la sección 7
+pasan en el conjunto, y n ≥ 15 eventos nuevos; si no, el conjunto es solo descriptivo.
+- **Pasa (meta)**: ≥ +20 % en los dos conjuntos → se propone un ADR para adoptar la candidata antes de P1.
+- **Cerca**: entre 0 y +20 %, o solo un conjunto → efecto útil menor; decide el dueño con las cifras.
+- **Falla**: ≤ 0 en los dos conjuntos con los controles pasando → negativo registrado; lo siguiente es probar las
+  descartadas (sección 4) o un tercer conjunto, y el rayo 1-D queda como última instancia, como pidió el dueño.
+Descriptivos: las otras candidatas, el recto, la cuota de la estación principal, la fracción de eventos que mejoran,
+f_an. Si la selección en tune no da ninguna candidata por encima del rayo, la confirmación se corre igual y se lee así.
+
+## 7. Controles (reglas 39 y 40)
+
+- **Nube, verdad conocida** (`run.py controls`, hecho: PASA, `controls.json`): geometría y modelo reales de cada
+  conjunto, 12 eventos de calibración y uno fuera, tensores aleatorios, sd falsos. Positivos: eventos con ganancias
+  conocidas (C2 recupera f ≥ 0.99 y correlación de ganancias ≥ 0.95), con una ley de la rejilla (C3 f = 1.00) y con
+  las dos (C4 f ≥ 0.99). Negativo: sin nada que calibrar, ganancias = 1 y ninguna candidata pierde (f = 1.00).
+  Nota de proceso: la primera versión de este control mezclaba en un mismo grupo eventos con y sin ley (una verdad
+  imposible de ajustar) y "falló"; se corrigió el diseño del control antes de tocar datos.
+- **Portátil, en la confirmación**: por cada evento nuevo, un evento sintético en su ubicación y origen, hecho con la
+  candidata elegida calibrada (+) o con el rayo 1-D (−), sobre el ruido enmascarado y escalado al ‖v‖ del evento. Pasa
+  si la ganancia mediana de la candidata frente al rayo es > 0 en el + y ≤ 0 en el −.
+
+## 8. Potencia (regla 30)
+
+De RAY1D, la dispersión del log del cociente emparejado de m entre operadores es 0.26 (Hi-net) y 0.40 (Ridgecrest);
+para operadores calibrados se supone 0.6. Con α = 0.05 bilateral y 80 %: n = ((1.96 + 0.84)·σ/δ)². Para la meta
+(+20 %, δ = 0.18) hacen falta 40-90 eventos; con n = 15 se detectan efectos de +34 % (σ 0.4) a +54 % (σ 0.6). El
+diagnóstico sugiere efectos en f de ×1.7-2.6, pero el paso de f a m no está medido. La etapa `count` dice cuántos
+eventos hay antes de medir nada; si son pocos, una zona "cerca" no informa y se dirá así. Fuente de más eventos si
+hace falta: otras horas de Ridgecrest (SCEDC, red CI, alcanzable desde la nube) en una ventana nueva declarada.
+
+## 9. Riesgos y criterio de pivote (regla 6)
+
+| Riesgo | Prob. | Impacto | Mitigación | Pivote |
+|:--|:--|:--|:--|:--|
+| La mejora de f no llega a m (lectura, CAP6, ruido) | media | alto | m en la cadena completa es la medida | falla en los dos → descartadas de la sección 4 |
+| Concentración en pocas estaciones (transitorios) | media | medio | cuota de la estación principal informada; ruido real en el umbral | cuota > 0.6 y falsas alarmas al alza → ridge mayor por ficha nueva |
+| Ganancias que aprenden el mecanismo del nido (Hi-net) | media | medio | ridge 0.1; C3 con 4 parámetros como alternativa | C2/C4 ganan en tune pero no en confirmación → C3 o C1 |
+| Pocos eventos nuevos | media | medio | `count` antes | < 15 → otra hora de Ridgecrest |
+| Hi-net sin otra región | alta | medio | regla 35: datos del asesor del director | registrado en el plan |
+
+## 10. Orden de ejecución en el portátil (cuando HARPA termine o en paralelo, son minutos de CPU)
+
+```
+cd <checkout>; git pull; set TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work
+python experiments/exploratory/GCAL/run.py count   --out experiments/exploratory/GCAL/count.json
+python experiments/exploratory/GCAL/run.py select  --out experiments/exploratory/GCAL/select.json
+python experiments/exploratory/GCAL/run.py confirm --select experiments/exploratory/GCAL/select.json --out experiments/exploratory/GCAL/confirm.json
+```
+Cada salida se guarda en git en la misma rama antes de leer la zona (regla 42), con la consola en `*_out.txt`.
+
+## 11. Límites
+
+Rayo de alta frecuencia en 1-D; las ganancias son de los registros de desarrollo y habría que recalibrarlas por red;
+la verdad de los eventos nuevos es el catálogo (ubicación y origen), con picks AIC propios.
