@@ -703,7 +703,7 @@ the record to float32 and then multiplies by the scale (float32 product under nu
 in float64 and then cast, so about a quarter of the input samples differ by one float32 unit (checked offline on random
 data). Fix (implementation, the rule is unchanged): the 7b script uses the stage-1 cast order. Measurement that closes
 it before any rerun, `COMPARATORS/eqnet2_score_repro.py` (first tune record of each set; stage-1 path twice, f46d9d0
-path, deterministic cuDNN without TF32 twice; positive control S1 = S1, sensitivity reference scale x 1.001); its
+path, deterministic cuDNN without TF32 twice; positive control S1 = S1, sensitivity reference: noise of 1e-2 robust sd added; a global rescaling is not used because EQNet2 normalises amplitude); its
 reading is written in the script before the run. Only reading R-a (stage-1 path reproduces the stored scores within
 1e-6, the f46d9d0 path does not) lets the 7b run go on, with tolerance and EPS unchanged at 1e-4; R-b (GPU
 non-determinism) or any other reading stops, and a tolerance derived from the measured noise would be a declared

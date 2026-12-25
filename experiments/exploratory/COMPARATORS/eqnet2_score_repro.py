@@ -7,8 +7,9 @@ Scorings per record: S1, S2 = stage-1 path twice, default flags; C = the f46d9d0
 D1, D2 = stage-1 path twice with TF32 off and deterministic cuDNN (run last, flags stay set). Each is compared with
 the stored stage-1 scores Z and with the others: max |diff| of the score and of the per-sample maximum over stations
 (the quantity near_e and ref_e read).
-Controls (rule 40): positive, S1 against itself = 0; sensitivity reference, the stage-1 path with the scale times 1.001
-(a real input change of 0.1 %), whose difference must exceed every repeat difference.
+Controls (rule 40): positive, S1 against itself = 0; sensitivity reference P, the stage-1 input plus Gaussian noise
+of 1e-2 times each channel's robust sd (1.4826 MAD; seed 20261225), a small real input change (EQNet2 normalises
+amplitude, so a global rescaling would not do); its difference must exceed every repeat difference and |C - Z|.
 Reading, written before the run:
   R-a  |S1 - Z| <= 1e-6, |S1 - S2| <= 1e-6 and |C - Z| > 1e-6: cause (a). The fix (already in the script, stage-1
        cast order) makes control (ii) compare identical inputs; tolerance 1e-4 unchanged. The 7b run may go on.
@@ -30,6 +31,12 @@ def _mod(name, path):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
+
+
+def perturb(w, rel=1e-2, seed=20261225):
+    """w plus Gaussian noise of rel times each channel's robust sd (float32)."""
+    sd = 1.4826 * np.median(np.abs(w - np.median(w, -1, keepdims=True)), -1, keepdims=True)
+    return (w + np.random.default_rng(seed).standard_normal(w.shape) * rel * sd).astype(np.float32)
 
 
 def dm(a, b):
@@ -70,7 +77,7 @@ def main(argv=None):
         print(f"{lab}: inputs stage-1 vs f46d9d0 path, max |diff| {float(np.abs(stage1 - old).max()):.3e} "
               f"(max |x| {float(np.abs(stage1).max()):.3e}), dtype {stage1.dtype}/{old.dtype}")
         jobs.append((lab, lambda w, l=lld[order], t=t0: EQ.annotate(model, device, w, l, t), stage1, old, z,
-                     (np.asarray(x, np.float32) * (scales[ds] * 1.001))[order]))
+                     perturb(stage1)))
     res = {}
     for lab, f, stage1, old, z, pert in jobs:
         res[lab] = dict(S1=f(stage1), S2=f(stage1), C=f(old), P=f(pert), Z=z)
