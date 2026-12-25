@@ -561,3 +561,17 @@ against 0.2589 without terms). GaMMA: configuration with terms, `frozen/phasenet
 0.2838 against 0.2356 under amendment 4). Item 5: both gain at least 0.01, so the line of station terms for the
 comparators stays open. Terms apply to Ridgecrest only (item 1); Hi-net and Alto Tiberina run without terms for every
 method.
+
+HARPA under amendment 6 (25 December 2026). Ledger `tuning_ledger_a6.csv`. Trials 0-2 are the smoke of 7 December
+2026, run at a10e0af, HARPA 7adf666, environment `ttmt-gpu`: trial 0 ok (objective 0.1890), trial 1 ok (0.1179), trial 2
+error ("ValueError: min() iterable argument is empty"). Trials 3-59 run at 0d49579 (branch
+`claude/project-thread-y1s6fd`, PR #92), started 25 December 2026, 21:45 UTC on the laptop; the code column of each row
+says which. 0d49579 changes only the error path of `ttmt.associate.harpa_assoc`: HARPA 0.1.0 fails in
+`utils.reindex_picks_and_events` when no slice associates an event, and the wrapper now returns no detections there.
+Trials that return events take the same path in both commits, so trials 0 and 1 are kept. Trial 2 stays in the ledger
+as an error and spends its place in the budget, as item 2 says. Re-running it under 0d49579 would be a deviation that
+needs the owner's approval (rules 14 and 20). Until then, the same configuration is run under 0d49579 into a separate
+check ledger (`ATLAS-0/harpa_a6_trial2_check.csv`: rows 0 and 1 copied from the smoke, row 2 new; not read by any rule), so the cost of the defect is
+measured. Result (25 December 2026, 22:04 UTC, 1112 s, code 0d49579): objective 0.0098 (recall T 0.000, C 0.020, n 223 and 305), far below the best of a5 (0.188) and of the a6 smoke (0.189), so the defect did not change which configuration is best in a5 or in a6 so far. The same defect cost trial 2 of `tuning_ledger_a5.csv` (17 November
+2026, same configuration: `as_min_picks` 7, `pk_threshold` 0.27). That error was not diagnosed when HARPA a5 was frozen
+(objective 0.188, 59 successful trials of 60), and it stays an error there.

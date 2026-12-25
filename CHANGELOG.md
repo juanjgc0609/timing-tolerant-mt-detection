@@ -12,7 +12,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   trial 2 of the a5 ledger and of the a6 smoke (same configuration, `as_min_picks` 7, `pk_threshold` 0.27). Tests:
   random picks with no event behind them give no detection and, without the mapping, reproduce the library error
   (positive control); errors elsewhere, other types or a non-empty catalog are still raised (negative control). The
-  path taken when HARPA returns events is unchanged.
+  path taken when HARPA returns events is unchanged. HARPA a6 trials 3-59 run at 0d49579, declared in the ATLAS-0 card; trial 2 stays an error in the ledger, and its configuration rerun under the fix into a separate check ledger (ATLAS-0/harpa_a6_trial2_check.csv) gives objective 0.0098, below the best of a5 (0.188), so the defect changed no choice.
 
 ## 2026-12-06
 
