@@ -1,0 +1,19 @@
+# Output of: python experiments/exploratory/COMPARATORS/eqnet2_same_context.py <T>/tune/ss_ridgecrest_2019_egf_v1/tune_eqnet2.json <T>/tune/ss_hinet_2012_egf_v1/tune_eqnet2.json --checkpoint <T>/eqnet2/eqnet_base_noprompt_v0.pth --eqnet-path <T>/eqnet2/EQNet --scale ridgecrest_2019=1e6 --scale hinet_2012=1e-3 --out experiments/exploratory/COMPARATORS/eqnet2_same_context_out.json
+# commit f46d9d0, env ttmt-gpu, laptop, started 2026-12-25T22:34:43Z; <T> = C:/Users/juanj/ttmt. Amendment 7b, run once.
+Stage 0, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0000
+Stage 0, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0136
+Stage 1, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0273
+Stage 1, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0409
+Stage 2, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0545
+Stage 2, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0682
+Stage 2, Layer 2, Window Size: [16, 16], Stochastic Depth Prob: 0.0818
+Stage 2, Layer 3, Window Size: [16, 16], Stochastic Depth Prob: 0.0955
+Stage 2, Layer 4, Window Size: [16, 16], Stochastic Depth Prob: 0.1091
+Stage 2, Layer 5, Window Size: [16, 16], Stochastic Depth Prob: 0.1227
+Stage 3, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.1364
+Stage 3, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.1500
+ss_ridgecrest_2019_egf_v1_02100.0_000: 12 injected events rebuilt, sum vs stored sig rel. max error 2.99e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 0, used 12
+  re-scored record vs stage-1 scores: max |diff| 1.15e-04
+wiring control (ii) fails: re-scored record differs from stage 1
+# exit 1, ended 2026-12-25T22:35:01Z
