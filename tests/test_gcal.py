@@ -63,3 +63,26 @@ def test_top_station_share_bounds():
     assert 1 / len(STA) - 1e-12 <= s <= 1.0
     one = np.zeros_like(G); one[0:3, :3] = np.eye(3); one[3 * len(STA):3 * len(STA) + 3, 3:] = np.eye(3)
     assert abs(GC.top_station_share(basis(one), len(STA)) - 1.0) < 1e-12
+
+
+def _gcal_run():
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "experiments/exploratory/GCAL/run.py"
+    spec = importlib.util.spec_from_file_location("gcal_run", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_source_exclusion_positive_and_negative():
+    """review B (rules 16, 40): every injected source is excluded, and a format mismatch stops the run."""
+    import pytest
+    R = _gcal_run()
+    cat = [{"t": 182.54}, {"t": 300.0}, {"t": 619.8201}]
+    kept, ex = R.split_sources("ridgecrest_2019", cat, ["ridgecrest_2019:182.54", "ridgecrest_2019:619.82"])
+    assert ex == {"ridgecrest_2019:182.54", "ridgecrest_2019:619.82"} and kept == [{"t": 300.0}]
+    with pytest.raises(SystemExit):                       # wrong format: the source would leak as a new event
+        R.split_sources("ridgecrest_2019", cat, ["ridgecrest_2019:182.5", "ridgecrest_2019:619.82"])
+    with pytest.raises(SystemExit):                       # a source absent from the catalogue
+        R.split_sources("ridgecrest_2019", cat, ["ridgecrest_2019:999.00"])

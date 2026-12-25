@@ -82,14 +82,18 @@ completa (el techo de polarización muestra que el problema es de amplitudes; se
 ## 5. Datos y separación (regla 16)
 
 - **Calibración**: las fuentes EGF de la partición tune (objetivos individuales, sin pareja, leídos sin ruido). Es el
-  único uso de estos datos ya mirados.
+  único uso de estos datos ya mirados. Las fuentes que solo se inyectaron en pares no dan fila de calibración: en
+  tune quedan 9 de 12 fuentes en Ridgecrest (22 filas) y 6 de 7 en Hi-net. Los objetivos evaluados en `select` vienen
+  de 11 fuentes en Ridgecrest (las 12 menos una sin objetivos con snr_med ≥ 5).
 - **Selección** (`select`, partición tune): para cada objetivo tune con snr_med ≥ 5 se calibra **sin su evento fuente**
   (todas sus reinyecciones fuera) y se mide m de las seis variantes. Elige una sola candidata: la de mayor
   min(ganancia Hi-net, ganancia Ridgecrest) frente al rayo 1-D; si dos quedan a ≤ 0.02, la de menos parámetros.
 - **Confirmación** (`confirm`): eventos del catálogo **nuevos**, nunca usados como fuente ni medidos con ningún
   operador: en los mismos registros de desarrollo, dentro de bloques egf o tune con toda la ventana [t − 30, t + 60] s,
   sin tocar bloques read, aislados (ningún evento con M ≥ M − 1 en [t − 4, t + 15] s), ≥ 6 llegadas con pick AIC y
-  snr_med ≥ 5. Calibración con todas las fuentes tune. Ruido de referencia: el bloque tune enmascarado, como RAY1D.
+  snr_med ≥ 5. Calibración con todas las fuentes tune. Control de la exclusión (revisión B, reglas 16 y 40): cada
+  fuente inyectada tiene que aparecer en el catálogo con el mismo identificador y quedar excluida; si falta una, la
+  corrida se detiene (`split_sources`, prueba positiva y negativa en `tests/test_gcal.py`). Ruido de referencia: el bloque tune enmascarado, como RAY1D.
   Nada se elige con estos eventos. No se leen ventanas reservadas (los registros son los de desarrollo).
 - No se usa la ventana de Ridgecrest del hilo de realismo del generador (2019-07-25 a 08-08).
 
@@ -98,10 +102,18 @@ completa (el techo de polarización muestra que el problema es de amplitudes; se
 Estadístico confirmatorio, por conjunto: cociente de medianas de m, candidata elegida / rayo 1-D, − 1, con IC 95 %
 por remuestreo de eventos (10 000, semilla 20261228). Validez (no negociable): los dos controles de la sección 7
 pasan en el conjunto, y n ≥ 15 eventos nuevos; si no, el conjunto es solo descriptivo.
-- **Pasa (meta)**: ≥ +20 % en los dos conjuntos → se propone un ADR para adoptar la candidata antes de P1.
-- **Cerca**: entre 0 y +20 %, o solo un conjunto → efecto útil menor; decide el dueño con las cifras.
+- **Pasa (meta)**: ≥ +20 % en los dos conjuntos **y cota inferior del IC 95 % > 0 en los dos** → se propone un ADR
+  para adoptar la candidata antes de P1.
+- **Cerca**: todo lo demás que no sea "falla": entre 0 y +20 %; ≥ +20 % con un IC que llega a 0; o un conjunto ≤ 0 y
+  el otro > 0 → efecto útil menor o no demostrado; decide el dueño con las cifras.
 - **Falla**: ≤ 0 en los dos conjuntos con los controles pasando → negativo registrado; lo siguiente es probar las
   descartadas (sección 4) o un tercer conjunto, y el rayo 1-D queda como última instancia, como pidió el dueño.
+**Cambio declarado (regla 14), 2026-12-25, tras la revisión independiente del PR #93:** se añadió la condición de la
+cota inferior del IC > 0 a "pasa" y se precisó el caso mixto (un conjunto ≤ 0 y el otro > 0 → "cerca"). Se hizo
+después de ver la mitad Ridgecrest de `select` en tune (C4 +28.1 % [+2.2, +47.8]) y antes de correr la mitad Hi-net
+y la confirmación. Razón: con n ≈ 15 un +20 % puntual puede tener un IC que cruza 0 (sección 8). El cambio solo
+endurece el criterio. Necesita visto bueno del dueño.
+
 Descriptivos: las otras candidatas, el recto, la cuota de la estación principal, la fracción de eventos que mejoran,
 f_an. Si la selección en tune no da ninguna candidata por encima del rayo, la confirmación se corre igual y se lee así.
 
@@ -116,6 +128,10 @@ f_an. Si la selección en tune no da ninguna candidata por encima del rayo, la c
 - **Portátil, en la confirmación**: por cada evento nuevo, un evento sintético en su ubicación y origen, hecho con la
   candidata elegida calibrada (+) o con el rayo 1-D (−), sobre el ruido enmascarado y escalado al ‖v‖ del evento. Pasa
   si la ganancia mediana de la candidata frente al rayo es > 0 en el + y ≤ 0 en el −.
+
+- **Negativo más exigente, no incluido (revisión D, hipótesis):** calibrar con eventos hechos con C1 sobre ruido real y
+  comprobar que C2 o C4 no ganan fuera de muestra. Mediría el sobreajuste de las ganancias con ruido real. Queda como
+  trabajo siguiente si la confirmación pasa.
 
 ## 8. Potencia (regla 30)
 

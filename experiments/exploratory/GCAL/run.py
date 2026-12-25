@@ -262,8 +262,9 @@ def select_stage(a):
                 r.update(_margins(ops, Vs, np.array([(truth.t[e] - truth.t0) * 16.0]), tt, Vn, o_n))
                 r.update({f"share|{k}": GC.top_station_share(basis(G), len(STA)) for k, G in ops.items()})
                 rows.append(r)
-        print(f"{sid}: {sum(r['set_id'] == sid for r in rows)} tune targets, {len(fits)} sources, "
-              f"{len(cal.rows)} calibration rows")
+        print(f"{sid}: {sum(r['set_id'] == sid for r in rows)} tune targets from {len(fits)} sources; calibration "
+              f"{len(cal.rows)} rows from {len({x[0] for x in cal.rows})} sources (sources injected only in pairs "
+              f"give no calibration row)")
     summ = {}
     for sid in a.sets:
         r = [x for x in rows if x["set_id"] == sid]
@@ -285,6 +286,28 @@ def select_stage(a):
     json.dump({"rows": rows, "summary": summ, "score": score, "chosen": chosen}, open(a.out, "w"), indent=1)
 
 
+def source_key(dataset, t):
+    """identifier of a catalogued event, the same as realdata.egf_library ids (the sets' source_meta ids)."""
+    return f"{dataset}:{t:.2f}"
+
+
+def split_sources(dataset, catalogue, sources):
+    """(kept catalogue events, excluded source ids). Stops when any injected source is not found in the catalogue:
+    a format or rounding mismatch would otherwise let a source enter the confirmation as a new event (review B)."""
+    sources = set(sources)
+    kept, excluded = [], set()
+    for e in catalogue:
+        k = source_key(dataset, e["t"])
+        if k in sources:
+            excluded.add(k)
+        else:
+            kept.append(e)
+    if excluded != sources:
+        raise SystemExit(f"{dataset}: {len(excluded)} of {len(sources)} sources found and excluded in the catalogue "
+                         f"(missing {sorted(sources - excluded)}): stop")
+    return kept, excluded
+
+
 def _new_events(rec, sources):
     """catalogued events usable for confirmation (card): inside EGF-role or tune noise blocks with the whole read
     window, not an injected source, isolated by ISO."""
@@ -292,11 +315,11 @@ def _new_events(rec, sources):
     split = RD.tune_read_split(rec)
     ok_blocks = [bl for bl, role in split if role in ("egf", "tune")]
     read_blocks = [bl for bl, role in split if role == "read"]
+    kept, excluded = split_sources(rec.dataset, rec.catalogue, sources)
+    print(f"  {rec.dataset}: {len(excluded)} of {len(set(sources))} injected sources excluded from the new events")
     out = []
-    for e in rec.catalogue:
+    for e in kept:
         t = e["t"]
-        if f"{rec.dataset}:{t:.2f}" in sources:
-            continue
         a, b = t - WIN[0], t + WIN[1]
         if not any(x <= a and b <= y for x, y in ok_blocks):
             continue
@@ -409,8 +432,8 @@ def confirm_stage(a):
               f"{np.median([x['share|' + chosen] for x in r_s]):.2f}")
         if len(r_s) < N_MIN:
             print(f"  fewer than {N_MIN} events: descriptive only (card)")
-    print(f"zones (card): {chosen} vs ray >= +20 % in both sets with n >= {N_MIN} and both controls passing -> ADR "
-          "proposal; between 0 and +20 %, or one set -> owner decides; <= 0 in both -> negative (controls passing)")
+    print(f"zones (card): {chosen} vs ray >= +20 % AND lower 95 % bound > 0 in both sets, n >= {N_MIN}, both controls "
+          "passing -> ADR proposal; <= 0 in both (controls passing) -> negative; anything else -> near, owner decides")
     json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
 
 
