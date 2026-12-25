@@ -1,0 +1,22 @@
+ss_ridgecrest_2019_egf_v1_02100.0_000: 20 origins, scores 2100.0..2399.8 s, largest inner gap 42.0 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_001: 19 origins, scores 2100.0..2399.8 s, largest inner gap 43.3 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_002: 21 origins, scores 2100.0..2399.8 s, largest inner gap 39.3 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_003: 20 origins, scores 2100.0..2399.8 s, largest inner gap 39.5 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_004: 19 origins, scores 2100.0..2399.8 s, largest inner gap 39.3 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_005: 20 origins, scores 2100.0..2399.8 s, largest inner gap 40.2 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_006: 20 origins, scores 2100.0..2399.8 s, largest inner gap 40.1 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_007: 22 origins, scores 2100.0..2399.8 s, largest inner gap 42.5 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_008: 18 origins, scores 2100.0..2399.8 s, largest inner gap 38.5 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1_02100.0_009: 19 origins, scores 2100.0..2399.8 s, largest inner gap 40.1 s, edge stretches 1.6 / 10.1 s, noise windows 0
+ss_ridgecrest_2019_egf_v1: 0 noise windows in 10 records
+ss_hinet_2012_egf_v1_00000.0_000: 25 origins, scores 0.0..299.8 s, largest inner gap 40.3 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_001: 25 origins, scores 0.0..299.8 s, largest inner gap 38.1 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_002: 26 origins, scores 0.0..299.8 s, largest inner gap 38.5 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_003: 24 origins, scores 0.0..299.8 s, largest inner gap 38.3 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_004: 25 origins, scores 0.0..299.8 s, largest inner gap 38.2 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_005: 25 origins, scores 0.0..299.8 s, largest inner gap 39.0 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_006: 27 origins, scores 0.0..299.8 s, largest inner gap 39.0 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_007: 26 origins, scores 0.0..299.8 s, largest inner gap 39.7 s, edge stretches 2.6 / 45.5 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_008: 25 origins, scores 0.0..299.8 s, largest inner gap 39.2 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1_00000.0_009: 23 origins, scores 0.0..299.8 s, largest inner gap 63.4 s, edge stretches 2.6 / 46.7 s, noise windows 1
+ss_hinet_2012_egf_v1: 10 noise windows in 10 records

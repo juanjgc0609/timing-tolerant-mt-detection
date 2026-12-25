@@ -107,3 +107,17 @@ Las zonas sobre m quedan como estaban escritas.
 - **42 (seguimiento).** `measure.json` y `measure_out.txt` se guardan en git desde el checkout del portátil, en la
   misma rama, antes de leer la zona.
 - **43 (cierre).** Al cerrar, el informe dice qué reglas aplicaron y cómo.
+
+## Corrida de la etapa `measure` (portátil, 6 de diciembre de 2026)
+
+Orden: `python experiments/exploratory/RAY1D/run.py measure --out experiments/exploratory/RAY1D/measure.json`, con
+`TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work`, código en d908bf6 (main), entorno `ttmt` (Python 3.12), 2 min de CPU.
+Salida completa en `measure_out.txt`; filas por objetivo en `measure.json`. Guardados en git antes de leer la zona
+(regla 42). Los cuatro controles (positivo y negativo, en los dos conjuntos) pasan.
+
+| Conjunto | n objetivos (realizaciones) | Ganancia de la mediana de m (CAP6), G_ray / recto − 1 | f_g, G_ray − recto |
+|:--|:--|:--|:--|
+| Hi-net | 49 (10) | +13.8 % [95 %: −4.3 %, +53.0 %] | +0.089 [+0.081, +0.099] |
+| Ridgecrest | 61 (10) | +16.5 % [95 %: +2.8 %, +37.4 %] | −0.010 [−0.038, +0.033] |
+
+Ningún rayo recortado (p·v > 1) en ninguno de los dos conjuntos. La zona la lee el supervisor.
