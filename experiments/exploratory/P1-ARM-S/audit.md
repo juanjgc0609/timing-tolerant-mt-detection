@@ -77,3 +77,16 @@ Run once: `python run_audit.py > audit_out.txt` (about 15 min, 4 cores). Rules: 
 - Error in the declaration (learning register): the clean control used SNR 1e4, where any residual of the nuisance
   fit is multiplied by about 7e5 against thr 23.8; it detects any search failure, not only code defects. It did its
   job (it found one), but its readings were too narrow.
+
+## Step 3 (declared 25 December 2026 after the step-2 follow-up, before its run): `run_audit3.py`
+Known-truth check of the step-2 hypothesis. Instrument (descriptive, before declaring): on clean snapped C3 scene 0,
+the three seeds started at the generator's block times reach RSS 9722 (noise level; C1 snapped scenes give about
+1.27e4), against 35776 as run; and `diag/c1_snapped_out.txt`: C1 snapped clean, moves 2, splits 0/20 (gains median
+-50.9), so with one source the model is exact and the test behaves.
+- Variants: seeds as run, and seeds started at their true block times (oracle; the second atom unchanged), on
+  clean-snapped C3 (40), base C3 (200) and base C1 (200), same scenes. As-run rows must reproduce 35, 27 and 14.
+- Readings fixed now: if the oracle brings clean-snapped C3 to at most 2/40 and base C3 to at most C1's level, the
+  C3 excess is a seed block-time acquisition defect in overlapping scenes (the nuisance search; same family as the
+  M6-SPLIT-EST2 remainder). The fix (wide re-acquisition of seed times, as `m6split.reacquire_times`) is then
+  declared with a test that fails without it and checked on NEW seeds; nothing here is re-scored. If not, keep
+  diagnosing.
