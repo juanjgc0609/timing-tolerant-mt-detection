@@ -30,3 +30,31 @@ implementation error, or the behaviour of the test as designed?
   no threshold is read off them (they are spent seeds; rule 16).
 
 Run once: `python run_audit.py > audit_out.txt` (about 15 min, 4 cores). Rules: 14, 16, 28, 36, 39, 40, 43.
+
+## Result of step 1 (run once, 25 December 2026; `audit_out.txt` unchanged; 2147 s, shared CPU)
+| variant | C1 false-split scenes | C3 false-split scenes | pair recall 0.10 / 0.25 / 0.50 / 1.00 s |
+|:--|--:|--:|:--|
+| base (instrument) | 14/200 [0.039, 0.115] | 27/200 [0.091, 0.190] | 0.60 / 0.80 / 0.95 / 1.00 (card) |
+| nomove | 5/200 [0.008, 0.057] | 12/200 [0.031, 0.102] | 0.05 / 0.05 / 0.00 / 0.00 |
+| match | 0/200 [0, 0.018] | 15/200 [0.043, 0.121] | 0.75 / 0.85 / 0.95 / 1.00 |
+| clean (matched, SNR 1e4) | 0/40 [0, 0.088] | **11/40 [0.146, 0.439]** | not run |
+- Instrument: base reproduces 14 and 27 exactly.
+- Split atoms sit on the true source (median 1.0 km, 0.05-0.06 s; both within 5 km in 0.98-1.00 of atoms): the
+  second atom fits the same event, not noise elsewhere.
+- C1: the false splits need both the move step and the pulse mismatch (0/200 with matched pulses, 5/200 without
+  moves). The move step is needed for recall (0.00-0.05 without it).
+- **Negative control of the implementation: FAILS in C3** (11/40 with noise about 0). By the reading fixed before the
+  run, an implementation defect is to be diagnosed before anything else. Note (written after seeing it): the premise
+  "the one-event alternative contains the truth" holds for the tested source, but the OTHER seeds stay on lattice
+  nodes, so at SNR 1e4 their off-node misfit is large; step 2 tests whether that, or the 3-round alternation of the
+  one-event fit, is the cause.
+
+## Step 2 (declared 25 December 2026 after step 1, before its run): `run_audit2.py`, the 40 clean C3 scenes
+- as run: must reproduce 11/40 (instrument).
+- conv: the one-event alternative alternated 30 rounds instead of 3. If the splits vanish, the null was not
+  converged: a code defect, fixed by converging it (same family as the M6-SPLIT2b defect).
+- snapped: same scenes with every true source moved to its nearest lattice node (same random stream). If the splits
+  vanish here but not in conv, the cause is the lattice misfit of the neighbours, which the extra atom absorbs
+  while the null leaves it unexplained: a known limit of the test's null in neighbour scenes (design question), and
+  the clean control was ill-posed for C3 (the error is in the control, and it goes to the learning register).
+- Neither: the defect is elsewhere; keep diagnosing (rule 39), no negative recorded.
