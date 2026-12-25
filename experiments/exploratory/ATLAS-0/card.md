@@ -695,3 +695,16 @@ decision for the near outcome is taken in advance by the owner: if a set gives n
 EQNet2 is read as fed correctly for that set, the report says that the goal of 0.10 is not met and gives the median
 with its interval, and stage 2 goes on. fail stops stage 2 for that set and opens a rule-39 audit. If a control fails,
 nothing is read.
+
+Run of 7b at f46d9d0 (25 December 2026, 22:35 UTC, laptop; `COMPARATORS/eqnet2_same_context_out.txt`): **stopped by
+wiring control (ii)** on the first record (max |diff| 1.15e-4 against the stage-1 scores, tolerance 1e-4), as
+registered; not repeated, no statistic computed. Cause found in the code (rule 39), not yet measured: stage 1 casts
+the record to float32 and then multiplies by the scale (float32 product under numpy 1.26), the 7b script multiplied
+in float64 and then cast, so about a quarter of the input samples differ by one float32 unit (checked offline on random
+data). Fix (implementation, the rule is unchanged): the 7b script uses the stage-1 cast order. Measurement that closes
+it before any rerun, `COMPARATORS/eqnet2_score_repro.py` (first tune record of each set; stage-1 path twice, f46d9d0
+path, deterministic cuDNN without TF32 twice; positive control S1 = S1, sensitivity reference scale x 1.001); its
+reading is written in the script before the run. Only reading R-a (stage-1 path reproduces the stored scores within
+1e-6, the f46d9d0 path does not) lets the 7b run go on, with tolerance and EPS unchanged at 1e-4; R-b (GPU
+non-determinism) or any other reading stops, and a tolerance derived from the measured noise would be a declared
+change for the owner.

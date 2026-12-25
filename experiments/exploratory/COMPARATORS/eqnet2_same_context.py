@@ -131,7 +131,8 @@ def main(argv=None):
             order = [rd.man["stations"].index(c) for c in man["eqnet2"]["station_order"]]
 
             def score(x):
-                return EQ.annotate(model, device, (x * scales[ds]).astype(np.float32)[order], lld[order], t0)
+                # stage-1 cast order (eqnet2_stage1.py): float32 first, then the scale (float32 product)
+                return EQ.annotate(model, device, (np.asarray(x, np.float32) * scales[ds])[order], lld[order], t0)
         rows = []
         for lab in labs:
             sig, noise = rd.arrays(lab)

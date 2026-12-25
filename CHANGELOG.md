@@ -21,6 +21,10 @@ Dated record of changes to the project's process, code and documents. Results ar
   0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
   score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring`, run on the
   laptop at 3a46f3a (`eqnet2_same_context_counts_out.txt`: 5/118 and 56/111, every record contributes); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
+- Amendment 7b run at f46d9d0 (laptop): stopped by wiring control (ii), max |diff| 1.15e-4 > 1e-4, not repeated.
+  Implementation fix: `eqnet2_same_context.py` scores with the stage-1 cast order (float32, then scale); diagnostic
+  `eqnet2_score_repro.py` (input rounding against GPU non-determinism, reading fixed before the run) decides whether
+  the run may go on.
 
 ## 2026-12-06
 
