@@ -3,6 +3,18 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-25
+
+- GCAL card (`experiments/exploratory/GCAL/card.md`, declared before any measure): search for a signal operator better
+  than the straight and 1-D rays. Exploratory diagnosis on the 19 tune EGF sources (leave one event out, `diag/`):
+  the 1-D ray directions are not the bottleneck (polarisation ceiling 0.76 / 0.67), amplitudes are (S/P, decay with
+  distance, site); free surface helps uncalibrated; station-phase gains learnt on other events double f in Ridgecrest
+  with the same 6 dimensions. Candidates C1-C4 (`src/ttmt/gcal.py`, tests `tests/test_gcal.py`, in CI); cloud
+  known-truth controls pass (`controls.json`). Laptop stages `count`, `select` (tune, leave one source out) and
+  `confirm` (new catalogued events, never read blocks). Cloud code check of the Ridgecrest half of `select`
+  (`select_cloud_ridgecrest_out.txt`): C4 +28.1 % [+2.2, +47.8] over the 1-D ray on 61 tune targets, C1-C3 within
+  ±10 %; no candidate is chosen until both sets run. Not used by the model unless an ADR adopts it.
+
 ## 2026-12-06
 
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
