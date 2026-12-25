@@ -635,7 +635,7 @@ uncatalogued events), not from amplitude scaling. Context dependence affects the
 small. Not shown: the split of the blocks' high scores between uncatalogued events and non-Gaussian noise.
 Process error: the premise of the amendment (an earthquake-free block) was not measured before it was written.
 
-Proposal for the owner, amendment 7b (draft; revised after the review of 98e28be; nothing run with it but the wiring
+Proposal for the owner, amendment 7b (draft; revised after the reviews of 98e28be and 33a4bcc; nothing run with it but the wiring
 check of the rebuild). A reference in the same context, counterfactual per target.
 1. Statistic. For every injected target e of the 10 + 10 tune records: near_e = largest EQNet2 score (over stations)
    within +-3 s of e's origin on the record; ref_e = the same on the counterfactual record without e's own signal
@@ -645,20 +645,42 @@ check of the rebuild). A reference in the same context, counterfactual per targe
    the rebuilt waveforms sum to the stored signal within a relative max error of 3.0e-8 to 5.0e-8 and the origin
    times agree exactly (threshold 1e-5, else the run stops). Wiring control (ii), at run time: the record re-scored
    by the script against the stage-1 scores (max absolute difference printed; must be <= 1e-4).
-3. Rule, per set. Passes if the median of d_e is >= 0.10 and the 2.5th percentile of a bootstrap by record (10 000
-   resamples, seed 20261207) is > 0. Why 0.10: the score lies in [0, 1]; a window of Gaussian noise at the blocks'
-   floor scores 0.07-0.10 at the median and up to 0.47, and an injected event alone 0.95-0.96 (context control), so
-   the gap the check is meant to see is about 0.5; 0.10 is a fifth of it and asks that the injected event change the
-   score by a usable amount, not only in sign. This is a design choice, not a measurement; the owner may choose
-   instead to ask only whether EQNet2 responds (median > 0 with the bootstrap bound > 0).
+3. Rule, per set (rule 36, three outcomes, fixed before the run; revised after the review of 33a4bcc). Bootstrap of
+   the median of d_e by record (10 000 resamples, seed 20261207), over the targets of item 4.
+   - Validity (not renegotiable after the run): the 2.5th percentile is > 1e-4 (EQNet2 responds to the injected
+     signal; 1e-4 is the float32 tolerance of wiring control (ii)).
+   - Goal (ambition): the median of d_e is >= 0.10.
+   - **pass**: validity and goal. **near, useful effect**: validity without goal; the report gives the median and its
+     interval and the owner decides whether EQNet2 is read as fed correctly. **fail**: no validity.
+   - Descriptive, printed with the result: median of ref_e per set, headroom 0.96 - ref_e and relative effect
+     d_e / (0.96 - ref_e) where the headroom is > 0.01 (0.96 = largest score of an event alone in the context
+     control). The relative effect is a hypothesis of the reviewer, not part of the rule.
+   Why 0.10 is only a goal, and figures already seen (rule 14). The first draft (a9be0a2) set median >= 0.10 as the
+   pass rule, justified by a gap of about 0.5 between Gaussian noise at the blocks' floor (window-maximum median
+   0.07-0.10, maximum up to 0.48) and an injected event alone (0.95-0.96). That gap is the wrong floor: the reference
+   here is the real block plus the other injected events, not Gaussian noise. The context control (item (c) above),
+   seen before this rule was written, already gives a one-record proxy of d_e: in the chosen event's window the score
+   with the event on the block against the block alone is 0.954 against 0.923 in Ridgecrest (d about +0.031) and
+   0.828 against 0.876 in Hi-net (d about -0.048); the block's window-maximum median is 0.883 and 0.723, and no score
+   seen in any condition exceeds 0.960. In Ridgecrest the headroom above a typical reference is about 0.08, so a
+   median of 0.10 may be out of reach by the ceiling of the score, whatever EQNet2 does; 0.10 would measure the
+   ceiling. Change: 0.10 goes from the pass rule to the goal, and "responds" (bound > 1e-4) becomes the validity rule
+   that the first draft offered the owner as an alternative. The change is declared here after those figures were
+   seen and needs the owner's approval with the rest of 7b.
 4. Targets near catalogued events. Targets within +-3 s of a catalogued event of the block are excluded from the rule
    (a real event in the same window makes ref_e high by construction) and reported with the statistic including
    them, descriptive. Counted before any score: Ridgecrest 5 of 118 targets, Hi-net 56 of 111 (the rule uses 113 and
-   55).
+   55). Trace (rule 17): those counts were made on the laptop with no committed script or output.
+   `COMPARATORS/eqnet2_same_context.py --only-wiring` now prints, per record and before any score, the targets, those
+   near the catalogue and those used; its output on all 10 + 10 records (`eqnet2_same_context_counts_out.txt`) needs the
+   laptop (sets and catalogues live there) and replaces the figures above if they differ. Until then they are not cited.
+   The run also prints the targets used per record, to confirm that all 10 records of each set still contribute.
 5. Controls (rule 40), with the same counterfactual. Positive: all injected signals on Gaussian noise at the block's
    robust sd (1.4826 MAD, seed 20261207); near and ref as in item 1 (must pass the same rule). Negative: near and ref
    read at the target's time shifted by 150 s, circularly within the 300 s record (t0 + ((t - t0 + 150) mod 300)),
-   on the same two scored arrays; must not pass (median of d below 0.10 or bootstrap bound <= 0). If a control fails,
+   on the same two scored arrays; must give fail (bound <= 1e-4). The positive control must give pass. Known-truth check
+   of the rule code, without data (`COMPARATORS/eqnet2_same_context_rule_check.py`, `_out.txt`): five synthetic cases,
+   all classified as expected. If a control fails,
    the main result is not read.
 6. Cost: about 2 inferences per target and 2 per record (about 500 of 1-2 s on the GPU), run after the HARPA trials
    or between them, never during a trial whose wall time enters a ledger.

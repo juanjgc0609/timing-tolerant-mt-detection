@@ -9,8 +9,17 @@ Dated record of changes to the project's process, code and documents. Results ar
   `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
   0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
   0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
-- ATLAS-0 amendment 7 (draft, owner's approval pending): EQNet2 signal check with the largest score of the tune
-  noise block as the noise reference (changed from the median of window maxima after review); script `COMPARATORS/eqnet2_signal_noiseblock.py`. Nothing run with it.
+- ATLAS-0 amendment 7 (approved by the owner 7 December 2026, 01:37 UTC): EQNet2 signal check with the largest score
+  of the tune noise block as the noise reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Run: **fails in
+  both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
+  Rule-39 audit: the noise blocks hold catalogued events (8 and 14) and EQNet2 scores depend on context
+  (`eqnet2_noiseblock_audit.py`, `eqnet2_context_control.py`, outputs committed); "scoring is consistent" withdrawn.
+- ATLAS-0 amendment 7b (draft, owner's approval pending; nothing run but the wiring check of the rebuild):
+  counterfactual same-context reference per target (`COMPARATORS/eqnet2_same_context.py`). After the review of
+  33a4bcc: three outcomes of rule 36 (validity = bootstrap bound > 1e-4, goal = median d >= 0.10, near -> owner);
+  0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
+  score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring` (laptop run
+  pending, rule 17); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
 
 ## 2026-12-06
 

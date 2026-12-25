@@ -12,7 +12,14 @@ Controls (rule 40), all with the same counterfactual:
   negative  near and ref read at the target's time shifted circularly by 150 s within the 300 s record (the shifted
             window holds neither s_e nor its absence; must not pass).
 Targets within +-3 s of a catalogued event of the block are excluded from the rule and reported (count and the
-statistic with them, descriptive).
+statistic with them, descriptive). The counts of targets, of targets near the catalogue and of targets used are
+printed per record before any score (also with --only-wiring, which scores nothing).
+Rule (rule 36, three outcomes, fixed before the run): validity = bootstrap 2.5th percentile of the median of d > EPS
+(EQNet2 responds to the injected signal; EPS = 1e-4, the float32 tolerance of wiring control (ii)); goal = median of
+d >= GOAL (0.10). pass: validity and goal; near: validity without goal (the owner decides); fail: no validity.
+Positive control must give pass; negative control must give fail. Descriptive: median of ref_e, headroom SMAX - ref_e
+and relative effect d_e / (SMAX - ref_e) where the headroom is > 0.01 (SMAX = 0.96, largest score of an event alone in
+the context control; a hypothesis, not part of the rule).
 Usage: python eqnet2_same_context.py tune_eqnet2.json [...] --checkpoint PTH --eqnet-path DIR --scale ...
        [--only-wiring] [--records N] [--out JSON]
 """
@@ -23,6 +30,12 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 NEAR_S, SHIFT_S, SEED, B = 3.0, 150.0, 20261207, 10000
+EPS, GOAL, SMAX = 1e-4, 0.10, 0.96
+
+
+def outcome(lo, med):
+    """rule 36: pass / near / fail (see the module docstring)."""
+    return "fail" if not lo > EPS else ("pass" if med >= GOAL else "near")
 
 
 def _mod(name, path):
@@ -132,6 +145,10 @@ def main(argv=None):
                   f"origin times max |diff| {dt_err:.2e} s -> {'ok' if err <= 1e-5 and dt_err < 1e-9 else 'FAIL'}")
             if err > 1e-5 or dt_err >= 1e-9:
                 raise SystemExit("wiring control fails: the rebuild does not reproduce the stored set")
+            tt = np.asarray(tr.t, float)[:len(evs)]
+            tg = [e for e in range(len(evs)) if tr.target[e]]
+            n_cat = sum(any(abs(tt[e] - c) <= NEAR_S for c in cat) for e in tg)
+            print(f"  targets {len(tg)}, within +-{NEAR_S:g} s of a catalogued event {n_cat}, used {len(tg) - n_cat}")
             if a.only_wiring:
                 continue
             z = np.load(root / files[lab])
@@ -165,10 +182,22 @@ def main(argv=None):
                "n_near_catalogue": int(sum(r["near_catalogue"] for r in rows))}
         use = [r for r in rows if not r["near_catalogue"]]
         g = [r["label"] for r in use]
+        out["n_used_per_record"] = {l: g.count(l) for l in sorted(set(r["label"] for r in rows))}
         for k, (n_, r_) in {"main": ("near", "ref"), "positive": ("pos_near", "pos_ref"),
                             "negative": ("neg_near", "neg_ref")}.items():
             d = np.array([r[n_] - r[r_] for r in use])
             out[k] = dict(zip(("median", "lo95", "hi95"), boot(d, g, rng)))
+            out[k]["outcome"] = outcome(out[k]["lo95"], out[k]["median"])
+        ok = out["positive"]["outcome"] == "pass" and out["negative"]["outcome"] == "fail"
+        out["controls_ok"] = ok
+        out["result"] = out["main"]["outcome"] if ok else "not read (a control fails)"
+        ref = np.array([r["ref"] for r in use])
+        dm = np.array([r["near"] - r["ref"] for r in use])
+        head = SMAX - ref
+        m = head > 0.01
+        out["descriptive"] = {"median_ref": float(np.median(ref)), "median_headroom": float(np.median(head)),
+                              "n_headroom_le_0.01": int((~m).sum()),
+                              "median_relative_effect": float(np.median(dm[m] / head[m])) if m.any() else None}
         d_all = np.array([r["near"] - r["ref"] for r in rows])
         out["main_with_catalogue_descriptive"] = dict(zip(("median", "lo95", "hi95"),
                                                          boot(d_all, [r["label"] for r in rows], rng)))
