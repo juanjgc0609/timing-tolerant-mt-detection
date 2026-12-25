@@ -63,3 +63,36 @@ zona ya la fija la medida 1: Ridgecrest queda en "Falla". La ficha dice: las
 cifras de M6 y del generador se etiquetan "solo simulación", se corrige el generador y se repite una vez con semilla
 nueva. Propuesta de corrección [hipótesis hasta repetir]: la SNR de ficha cuenta también el ruido propio de la EGF
 escalada (o el generador limita la escala para que el ruido propio quede por debajo de una fracción fija del nuevo).
+
+## Qué depende de la SNR etiquetada del generador (regla 19; solo lectura, nada corregido todavía)
+
+**El defecto.** En los conjuntos EGF (`ss_ridgecrest_2019_egf_v1`, `ss_hinet_2012_egf_v1`) la EGF lleva su propio
+ruido y el generador le suma ruido real nuevo. La SNR de ficha (y SNR_med) solo cuenta el ruido nuevo. A escala 1 el
+registro inyectado tiene 0.69 de la SNR propia del real (Ridgecrest, medido). La escala de las EGF es ≤ 1 con
+mediana ~0.99 (`inject._target_mag`), así que **casi todos los objetivos EGF están en el peor caso**. Los conjuntos
+fk (`*_fk_v1`) y las simulaciones con señal analítica no tienen ruido propio en la fuente: el defecto no los toca.
+Hi-net sin medir: el factor puede ser otro.
+
+**Qué no cambia (medido aquí).** Los tiempos inyectados (medida 2) y la lectura del modelo (f_an_w, medida 3) se
+parecen a los reales. Las afirmaciones sobre tiempos y sobre f no dependen del defecto.
+
+| Resultado o PR | Usa | Efecto | Clase |
+|:--|:--|:--|:--|
+| Comparadores a1-a6 (GaMMA 0.2838, PyOcto 0.2814), HARPA a5/a6 (#92), EQNet2 7b (#89), STAGE-LOSS | partición tune de los conjuntos EGF | todos los métodos ven los mismos datos: la comparación sigue siendo justa (regla 26), pero los recall absolutos son de datos más ruidosos que lo que dice su SNR | **etiqueta** ("SNR de ficha sobreestima la del registro, ×~1/0.69 en Ridgecrest"); el orden entre métodos solo cambiaría si el defecto les afecta distinto [hipótesis, sin medir] |
+| ATLAS-0, celdas por SNR_med | SNR de ficha | cada objetivo está en una celda más alta de la que le toca por su registro | **etiqueta** del eje SNR; cambia de conclusión cualquier frase que nombre un umbral de SNR ("falla por debajo de SNR X") |
+| T420-CEILING (techo de detectabilidad, SNR de red 6.61 para p = 0.5) | SNR de ficha de los objetivos | el techo se calcula con una SNR más alta que la real del registro, así que es optimista | **conclusión**: el techo hay que recalcularlo con la SNR corregida |
+| FE-FIX, RAY1D, GCAL (#93) | objetivos EGF de tune con snr_med ≥ 5 | la población real está a snr ≥ ~3.5. Los márgenes absolutos m quedan bajos por el ruido extra; los cocientes emparejados (G_ray / recto, GCAL +28 %) usan los mismos objetivos en los dos brazos | **etiqueta** del filtro y de los márgenes absolutos; los cocientes no deberían cambiar de signo [hipótesis] |
+| N1-STACK, N2-REPICK | conjuntos EGF | igual que FE-FIX | **etiqueta** |
+| P1 (piloto, brazo D #88, brazo S #90) | partición tune EGF | número de extremo a extremo sobre datos más ruidosos que lo etiquetado; los comparadores tienen la misma condición | **etiqueta** si se compara con los comparadores en la misma partición; **conclusión** si se cita un recall absoluto o un umbral de SNR |
+| M6 (JOINT, CAL, BIAS, THEORY, M6A-REALNOISE, SPLIT) | señal analítica o fk con ruido gaussiano o real | sin ruido propio en la fuente: el defecto no aplica | **etiqueta** "solo simulación" por la regla de la ficha (V-3 falla), sin cambio de cifra |
+| Cálculo de potencia (n por SNR) | SNR de ficha | el tamaño de muestra por franja de SNR está desplazado | **conclusión** cuando se rehaga la potencia formal (regla 30) |
+
+**Qué cambiaría la conclusión de verdad.** (1) Cualquier umbral o techo en unidades de SNR (T420, frases de la tesis
+del tipo "a SNR X"). (2) Una ventaja nuestra que dependa del régimen de SNR baja: en datos reales ese régimen es menos
+ruidoso que el etiquetado, así que la ventaja medida en semisintético podría no trasladarse [hipótesis; la cerraría
+la compuerta de dominio CR-05 de V-REAL o la repetición de V-3 con el generador corregido]. El resto cambia solo de
+etiqueta.
+
+**Pendientes (regla 19), sin tocar hasta que decida el dueño:** README de T420-CEILING y COMPARATORS, ficha de
+ATLAS-0 (nota en el eje SNR), fichas de FE-FIX, RAY1D, P1 y GCAL (nota del filtro snr_med ≥ 5), tesis y plan donde
+citen SNR de semisintéticos (hilo "Poner al día el plan y la tesis"). Responsable: este hilo, tras la decisión.
