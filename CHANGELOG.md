@@ -3,6 +3,17 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-25
+
+- HARPA wrapper (`ttmt.associate.harpa_assoc`): a merged catalog with no event is now "no detections" instead of an
+  error. HARPA 0.1.0 (7adf666) `utils.reindex_picks_and_events` fails in that case (`min()` of no event index, or
+  indexing a `None` catalog when no slice was associated); the wrapper already meant an empty catalog to give an empty
+  result. Only that failure, read from the failing frame's own catalog, is mapped; any other error is raised. It cost
+  trial 2 of the a5 ledger and of the a6 smoke (same configuration, `as_min_picks` 7, `pk_threshold` 0.27). Tests:
+  random picks with no event behind them give no detection and, without the mapping, reproduce the library error
+  (positive control); errors elsewhere, other types or a non-empty catalog are still raised (negative control). The
+  path taken when HARPA returns events is unchanged.
+
 ## 2026-12-06
 
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
