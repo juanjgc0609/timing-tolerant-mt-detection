@@ -1,0 +1,6 @@
+ray      median S_target    33.93  median q999 noise   51.85  median m 0.610
+ray_t    median S_target    29.64  median q999 noise   56.40  median m 0.542
+ray_obs  median S_target    29.71  median q999 noise   52.47  median m 0.560
+C4       median S_target    47.26  median q999 noise   64.45  median m 0.781
+C4_t     median S_target    49.88  median q999 noise   61.64  median m 0.849
+C4_obs   median S_target    44.60  median q999 noise   62.83  median m 0.699

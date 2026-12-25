@@ -183,24 +183,32 @@ def _margins(ops, Vs, o_t, tt, Vn, o_n):
     return out
 
 
-def _boot(rows, keys, unit, seed):
-    """ratio of medians key / 'ray' - 1 with a bootstrap over `unit` (realisation or event)."""
+def _boot(rows, keys, unit, seed, base=None):
+    """ratio of medians key / base[key] - 1 (base 'ray' unless given per key) with a bootstrap over `unit`."""
+    base = base or {}
     rng = np.random.default_rng(seed)
     units = sorted({r[unit] for r in rows})
     by = {u: [r for r in rows if r[unit] == u] for u in units}
     out = {}
-    pts = {k: float(np.median([r[k] for r in rows]) / np.median([r["ray"] for r in rows]) - 1) for k in keys}
+    bk = {k: base.get(k, "ray") for k in keys}             # a key, or a tuple of keys: the largest median of them
+
+    def den(rr, b):
+        b = (b,) if isinstance(b, str) else b
+        return max(np.median([r[x] for r in rr]) for x in b)
+
+    pts = {k: float(np.median([r[k] for r in rows]) / den(rows, bk[k]) - 1) for k in keys}
     bs = {k: [] for k in keys}
     for _ in range(B):
         uu = rng.choice(units, len(units))
         rr = [r for u in uu for r in by[u]]
-        den = np.median([r["ray"] for r in rr])
         for k in keys:
-            bs[k].append(np.median([r[k] for r in rr]) / den - 1)
+            bs[k].append(np.median([r[k] for r in rr]) / den(rr, bk[k]) - 1)
     for k in keys:
-        out[k] = {"gain": pts[k], "ci95": np.quantile(bs[k], [0.025, 0.975]).tolist(),
+        b = (bk[k],) if isinstance(bk[k], str) else bk[k]
+        bb = max(b, key=lambda x: np.median([r[x] for r in rows]))
+        out[k] = {"base": list(b), "gain": pts[k], "ci95": np.quantile(bs[k], [0.025, 0.975]).tolist(),
                   "median": float(np.median([r[k] for r in rows])),
-                  "share_improved": float(np.mean([r[k] > r["ray"] for r in rows]))}
+                  "share_improved": float(np.mean([r[k] > r[bb] for r in rows]))}
     return out
 
 
@@ -392,7 +400,8 @@ def select2_stage(a):
                 m_t = _margins({"ray": base_ops["ray"], "C4": base_ops["C4"]}, Vs, o_t, ttd, Vn, o_n)
                 r["C4t"], r["ray_t"] = m_t["C4"], m_t["ray"]
                 ttd = tt + F["terms_e"].T
-                r["C5"] = _margins({"k": cal_e.ops(x, F["eg"])["C4"]}, Vs, o_t, ttd, Vn, o_n)["k"]
+                m_e = _margins({"ray": base_ops["ray"], "k": cal_e.ops(x, F["eg"])["C4"]}, Vs, o_t, ttd, Vn, o_n)
+                r["C5"], r["ray_te"] = m_e["k"], m_e["ray"]
                 r["share|C5"] = GC.top_station_share(basis(cal_e.ops(x, F["eg"])["C4"]), len(STA))
                 rows.append(r)
         print(f"{sid}: {sum(x['set_id'] == sid for x in rows)} tune targets; tune calibration {len(cal_t.rows)} rows, "
@@ -401,16 +410,27 @@ def select2_stage(a):
     summ = {}
     for sid in a.sets:
         r = [x for x in rows if x["set_id"] == sid]
-        summ[sid] = _boot(r, VARIANTS + ("ray_t",), "label", SEED_BOOT)
-        for k, q in summ[sid].items():
-            print(f"  {sid} {k:6s} m median {q['median']:.3f}; vs plain 1-D ray {q['gain']:+.1%} "
-                  f"[95 % {q['ci95'][0]:+.1%}, {q['ci95'][1]:+.1%}]; improved in {q['share_improved']:.0%}"
-                  + ("  (descriptive)" if k == "ray_t" else ""))
-    score = {k: min(summ[s][k]["gain"] for s in a.sets) for k in VARIANTS}
+        # declared change after the review of 84efcb2 (rules 14, 26): the deciding comparison is with the BEST of the
+        # two 1-D ray readings (larger median of the plain ray and the ray read with the variant's delays); the
+        # comparison with the ray read the same way is descriptive (what the operator alone adds)
+        best = _boot(r, VARIANTS, "label", SEED_BOOT, base={"C4t": ("ray", "ray_t"), "C5": ("ray", "ray_te")})
+        same = _boot(r, VARIANTS, "label", SEED_BOOT, base={"C4t": "ray_t", "C5": "ray_te"})
+        plain = _boot(r, ("ray_t", "ray_te"), "label", SEED_BOOT)
+        summ[sid] = {"vs_best_ray": best, "same_read": same, "rays": plain}
+        for k in VARIANTS:
+            q, p_ = best[k], same[k]
+            print(f"  {sid} {k:6s} m median {q['median']:.3f}; vs best 1-D ray reading {q['base']} "
+                  f"{q['gain']:+.1%} [95 % {q['ci95'][0]:+.1%}, {q['ci95'][1]:+.1%}], improved in "
+                  f"{q['share_improved']:.0%}; vs ray read the same way {p_['gain']:+.1%} (descriptive)")
+        for k in ("ray_t", "ray_te"):
+            q = plain[k]
+            print(f"  {sid} {k:6s} m median {q['median']:.3f}; vs plain ray {q['gain']:+.1%} "
+                  f"[95 % {q['ci95'][0]:+.1%}, {q['ci95'][1]:+.1%}] (descriptive)")
+    score = {k: min(summ[s]["vs_best_ray"][k]["gain"] for s in a.sets) for k in VARIANTS}
     best = max(score.values())
     order = ("C4", "C4g", "C4t", "C4e", "C5")        # ties within 0.02 -> the simplest change from C4
     frozen = next(k for k in order if score[k] >= best - TIE)
-    print("section 13 score (smaller of the two sets' gains vs the plain 1-D ray):",
+    print("section 13 score (smaller of the two sets' gains vs the best 1-D ray reading):",
           {k: round(v, 4) for k, v in score.items()})
     if sorted(a.sets) != sorted(SETS) or a.no_egf:
         print("partial run or code check without the EGF library: nothing frozen")

@@ -223,3 +223,27 @@ selección; por eso la cifra de tune no se informa como confirmación, solo elig
 Controles: los de la nube (sección 7) siguen valiendo para los ajustes; la exclusión de fuentes del registro se
 comprueba igual (la etapa se detiene si la biblioteca EGF no da exactamente las fuentes del conjunto). Comprobación de
 código en la nube: `select2 --no-egf --sets ss_ridgecrest_2019_egf_v1` (sin biblioteca EGF, no congela nada).
+
+**Cambio declarado (reglas 14 y 26), 2026-12-25, tras la revisión de 84efcb2 y antes de correr `select2` en el
+portátil.** La comprobación en la nube (solo Ridgecrest, sin biblioteca EGF) ya se había visto. Las variantes que leen
+con retardos (C4t, C5) se juzgan contra **el mejor de los dos rayos 1-D**: la mayor mediana entre el rayo sin retardos y
+el rayo leído con los mismos retardos (`ray_t`, `ray_te`). Esa es la comparación que decide, porque lo que importa es
+superar a la mejor alternativa. Contra el rayo leído igual se informa aparte, como descriptivo, para saber cuánto aporta
+el operador solo. Para C4, C4g y C4e no cambia nada (leen sin retardos). Este cambio solo hace más exigente la
+comparación. Necesita visto bueno del dueño.
+
+**Por qué los retardos bajan el rayo y suben C4 (regla 39; `diag/d9_delays.py`, Ridgecrest tune, n 61).** Medianas de
+S del objetivo y del cuantil 0.999 del ruido, con la misma lectura en los dos:
+
+| Lectura | rayo: S / q / m | C4: S / q / m |
+|:--|:--|:--|
+| tiempos predichos | 33.9 / 51.9 / 0.610 | 47.3 / 64.5 / 0.781 |
+| con retardos (sin la fuente del objetivo) | 29.6 / 56.4 / 0.542 | 49.9 / 61.6 / 0.849 |
+| en las llegadas observadas verdaderas (oráculo) | 29.7 / 52.5 / 0.560 | 44.6 / 62.8 / 0.699 |
+
+Lectura: leer en las llegadas observadas verdaderas no sube m para ninguno de los dos, así que los tiempos predichos
+del 1-D ya leen cerca del pico de energía, y mover la lectura cambia S y q en ±5-10 %. Las diferencias del rayo con y
+sin retardos (−11 %) y de C4 con y sin retardos (+9 %) son de ese mismo tamaño. No aparece un error de código: S y q se
+mueven con los mismos desplazamientos, y el oráculo de tiempos no da una ganancia sistemática. Por eso la ganancia
+propia de C4t sobre C4 es probablemente ruido de selección (hipótesis), y la regla de decidir contra el mejor rayo la
+pone a prueba.
