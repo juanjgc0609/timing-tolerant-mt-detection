@@ -104,8 +104,9 @@ def phasenet_probs(model, arrays, t_starts, codes):
     return out
 
 
-def pick(prob, t_arr, ph):
-    """(picked, residual) from a probability trace (data, t0, dt) around the labelled arrival."""
+def pick(prob, t_arr, ph, sub=False):
+    """(picked, residual) from a probability trace (data, t0, dt) around the labelled arrival. sub: sub-sample peak
+    by a parabola through the peak and its neighbours (audit diagnostic only, not the card's measure)."""
     data, t0, dt = prob
     a = int(np.ceil((t_arr - HALF[ph] - t0) / dt))
     b = int(np.floor((t_arr + HALF[ph] - t0) / dt)) + 1
@@ -115,7 +116,17 @@ def pick(prob, t_arr, ph):
     k = a + int(np.argmax(data[a:b]))
     if data[k] < THR:
         return False, np.nan
-    return True, t0 + k * dt - t_arr
+    d = 0.0
+    if sub and 0 < k < len(data) - 1:
+        den = data[k - 1] - 2 * data[k] + data[k + 1]
+        d = 0.5 * (data[k - 1] - data[k + 1]) / den if den < 0 else 0.0
+    return True, t0 + (k + d) * dt - t_arr
+
+
+def own_snr(x, t_start, tP):
+    """card SNR of one arm's own record (ns, 3, n): signal and noise both read from that record (audit diagnostic)."""
+    from ttmt.synth.inject import card_snr
+    return card_snr(x, x, FS, tP, t_start)
 
 
 def fan_w(n1, x, t_start, arr, xyz, STA):
@@ -190,7 +201,7 @@ def stage_picks(a):
     from ttmt.synth.inject import _taper
     n = int(LEN * FS)
     used_noise = set()
-    rows, ev_rows = [], []
+    rows, ev_rows, skipped = [], [], []
     events = sorted(iso["isolated"], key=lambda e: e["t"])
     if a.limit:
         events = events[:a.limit]
@@ -203,6 +214,7 @@ def stage_picks(a):
         for s in codes:
             real.append(L.load(s, t0, t0 + LEN))
         if any(x is None for x in real):
+            skipped.append(dict(id=e["id"], reason="real window incomplete"))
             continue
         real = np.array(real)
         # quiet noise window of the same day with all these stations complete (seeded draw, no reuse)
@@ -215,6 +227,7 @@ def stage_picks(a):
                 noise, qa = np.array(arrs), q
                 break
         if noise is None:
+            skipped.append(dict(id=e["id"], reason="no complete quiet noise window left that day"))
             continue
         used_noise.add(qa)
         u = float(rng.uniform(0.0, 1.0))
@@ -252,17 +265,21 @@ def stage_picks(a):
         for k, arm in enumerate(ARMS):
             x, ta, to = arms[arm]
             ev[f"fan_{arm}"] = fan_w(n1, x, ta, to + arr_rel, xyz, STA)
+            osnr = own_snr(x, ta, to + arr_rel[:, 0])
             for i, s in enumerate(codes):
                 for j, ph in enumerate("PS"):
                     if not np.isfinite(arr_rel[i, j]):
                         continue
-                    ok, r = pick(P[(f"{s[:4]}{k}", ph)], to + arr_rel[i, j], ph)
+                    pr = P[(f"{s[:4]}{k}", ph)]
+                    ok, r = pick(pr, to + arr_rel[i, j], ph)
+                    _ok, rs = pick(pr, to + arr_rel[i, j], ph, sub=True)
                     rows.append(dict(id=e["id"], sta=s, ph=ph, arm=arm, snr=float(e["snr"][idx[i]]), picked=bool(ok),
-                                     res=None if not ok else float(r)))
+                                     res=None if not ok else float(r), res_sub=None if not ok else float(rs),
+                                     own_snr=float(osnr[i]) if np.isfinite(osnr[i]) else None))
         ev_rows.append(ev)
         print(f"{ie + 1}/{len(events)} {e['id']} M{e['mag']} ns {len(codes)} fan real {ev['fan_real']:.3f} "
               f"inj {ev['fan_inj']:.3f} pos {ev['fan_pos']:.3f}", flush=True)
-    json.dump(dict(net=a.net, seed_inj=SEED_INJ, thr=THR, half=HALF, rows=rows, events=ev_rows),
+    json.dump(dict(net=a.net, seed_inj=SEED_INJ, thr=THR, half=HALF, rows=rows, events=ev_rows, skipped=skipped),
               open(W / f"v3_picks_{a.net}.json", "w"))
 
 
