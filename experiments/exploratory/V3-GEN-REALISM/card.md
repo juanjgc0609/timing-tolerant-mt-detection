@@ -49,9 +49,16 @@ red queda por debajo de 100, se calibra con los que haya y el intervalo se decla
   Hadley-Kanamori de `realdata.pred_model`. En los aislados reales la señal y el ruido no se separan: el pico se toma
   del registro. Entran los eventos con SNR_med ≥ 8. Todos los que pasen se usan (sin tope).
 
-**Hi-net (portátil; ver "Qué necesita el portátil").** Misma regla con las estaciones H7 del conjunto
-`ss_hinet_2012_egf_v1`, lecturas de fase de JMA como catálogo, una ventana de 14 días de 2012 que no incluya el
-registro de desarrollo ni el de evaluación (se fija en el guion y se anota antes de bajar).
+**Hi-net (portátil; ver "Qué necesita el portátil").** Misma regla con las 7 estaciones del conjunto
+`ss_hinet_2012_egf_v1` (ATKH, INWH, NAZH, ONIH, THTH, TSTH, YNZH), lecturas de fase de JMA como catálogo y llegadas,
+ventana 2012-09-03 00:00 a 2012-09-17 00:00 JST (el día 2 de septiembre, con el registro de desarrollo y el de
+evaluación, queda fuera entero). Con 7 estaciones el mínimo de estaciones con datos es 5 (la misma fracción, 8/11 ≈
+5/7). Unidades: cuentas (la SNR es un cociente, no depende de la unidad).
+
+**Ampliación, una vez y fijada ahora.** Si una red no llega a 100 aislados con la ventana de 14 días, la ventana se
+alarga otros 14 días (Ridgecrest: hasta 2019-08-22; Hi-net: hasta 2012-10-01) con la misma regla. Si aun así no
+llega, se sigue con los que haya y se declara (fila D-3). Añadido el 25 de diciembre, antes de abrir formas de onda
+de cualquiera de las dos redes (en Ridgecrest solo se había leído el catálogo).
 
 ## V-3: detalles de interfaz (fijados antes de los datos)
 
