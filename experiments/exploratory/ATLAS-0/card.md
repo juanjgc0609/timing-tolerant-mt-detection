@@ -575,3 +575,11 @@ check ledger (`ATLAS-0/harpa_a6_trial2_check.csv`: rows 0 and 1 copied from the 
 measured. Result (25 December 2026, 22:04 UTC, 1112 s, code 0d49579): objective 0.0098 (recall T 0.000, C 0.020, n 223 and 305), far below the best of a5 (0.188) and of the a6 smoke (0.189), so the defect did not change which configuration is best in a5 or in a6 so far. The same defect cost trial 2 of `tuning_ledger_a5.csv` (17 November
 2026, same configuration: `as_min_picks` 7, `pk_threshold` 0.27). That error was not diagnosed when HARPA a5 was frozen
 (objective 0.188, 59 successful trials of 60), and it stays an error there.
+
+Pause of the HARPA a6 run (25 December 2026; owner's approval in the thread at 22:15 UTC: "Sí estoy de acuerdo para
+usar ARPA entre ensayos y relanzarlo después"). The run was stopped at 22:34:38 UTC, one second after trial 3 wrote
+its row (objective 0.1111, 1819 s); trial 4 had just started and wrote nothing. It was relaunched at 22:35:02 UTC
+at 0d49579 and resumed at trial 4: no row lost or duplicated (rows 0-3 present once). Overlap: because amendment 7b
+stopped after 18 s (wiring control (ii)), the relaunch came while GCAL (#93) was still running; GCAL used the CPU from
+22:35:10 to 22:36:46 UTC, inside trial 4. The objective of a trial does not depend on timing (seeded, serial HARPA), so
+only the wall_s of trial 4 is affected, by at most about 100 s; it is reported as such and not used for any rule.
