@@ -673,7 +673,7 @@ check of the rebuild). A reference in the same context, counterfactual per targe
    55). Trace (rule 17): `COMPARATORS/eqnet2_same_context.py --only-wiring` at 3a46f3a on the laptop, output
    `COMPARATORS/eqnet2_same_context_counts_out.txt` (scores nothing), confirms both counts and the wiring control (i)
    on all 10 + 10 records (rebuild relative max error <= 5.75e-8, origin times identical). Every record still
-   contributes: Ridgecrest 9-14 targets used per record, Hi-net 4-7.
+   contributes: Ridgecrest 9-14 targets used per record, Hi-net 3-7.
 5. Controls (rule 40), with the same counterfactual. Positive: all injected signals on Gaussian noise at the block's
    robust sd (1.4826 MAD, seed 20261207); near and ref as in item 1 (must pass the same rule). Negative: near and ref
    read at the target's time shifted by 150 s, circularly within the 300 s record (t0 + ((t - t0 + 150) mod 300)),
