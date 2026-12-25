@@ -58,3 +58,22 @@ Run once: `python run_audit.py > audit_out.txt` (about 15 min, 4 cores). Rules: 
   while the null leaves it unexplained: a known limit of the test's null in neighbour scenes (design question), and
   the clean control was ill-posed for C3 (the error is in the control, and it goes to the learning register).
 - Neither: the defect is elsewhere; keep diagnosing (rule 39), no negative recorded.
+
+## Result of step 2 (run once, 25 December 2026; `audit2_out.txt` unchanged; 531 s)
+- Instrument: as run reproduces 11/40 (same scenes).
+- conv (null alternated 30 rounds): 9/40. Convergence of the one-event alternative is not the cause.
+- snapped (sources on lattice nodes): **35/40**, more, not fewer. The neighbours' off-node misfit is not the cause.
+- **Neither reading fixed before the run applies; the defect is not located yet. By rule 39 no negative is
+  recorded for arm S.**
+- Follow-up, descriptive (`diag/`, scripts and outputs committed):
+  - `diag/rel_resid_out.txt`: with sources snapped and seeded at the truth, the first joint fit of the seeds
+    (lattice, before any second atom) leaves noise-level RSS in all 5 C1 scenes and in 3 of 5 C3 scenes, but
+    relative RSS 7.2e-4 and 1.4e-2 in C3 scenes 2 and 3: the joint fit of overlapping seeds can end far from the
+    truth even when the model contains it exactly. Hypothesis: a block-time search failure in overlapping scenes
+    (onset anchors read on the neighbour's arrival, 2-4 sample bounds), the same family as the M6-SPLIT-EST2
+    remainder; the extra atom then repairs that misfit and the gain counts it as a second event.
+  - `diag/one_scene_2_1.txt`: in snapped scene 2 every seed splits, each with its second atom 1.5 km from it.
+  - `diag/stuck_out.txt`: not informative (off-node sources at SNR 1e4 leave large residuals in every scene).
+- Error in the declaration (learning register): the clean control used SNR 1e4, where any residual of the nuisance
+  fit is multiplied by about 7e5 against thr 23.8; it detects any search failure, not only code defects. It did its
+  job (it found one), but its readings were too narrow.
