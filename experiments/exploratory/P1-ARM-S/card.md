@@ -71,3 +71,17 @@ dtau 0.10 s >= 0.55, 0.25 s >= 0.70, 0.50 s >= 0.90, 1.00 s >= 0.90. Seed 202612
   false-split criterion pass.
 
 Rules: 14, 16, 21, 39, 40, 41 (CHANGELOG shared with #86/#88), 43.
+
+## Result of control 3 (run once, 25 December 2026, at efaa87d + main merged; `ctrl_out.txt` unchanged)
+The first start of `run_ctrl.py` (7 December 2026, 01:39 UTC) was cut by the usage limit and left no output in the
+repository; no part of it was read. This is the same declared run, same seed (20261207), code and configuration,
+started again once. Runtime 554 s on 4 cores; numpy 2.5.3.
+- **Pair recall (generator part): PASSES** at every separation: 0.60 / 0.80 / 0.95 / 1.00 at dtau 0.10 / 0.25 /
+  0.50 / 1.00 s (marks 0.55 / 0.70 / 0.90 / 0.90; 20 pairs each).
+- **False-split criterion: FAILS.** C1 14/200 = 0.070, 95 % CP [0.039, 0.115]; C3 27/200 = 0.135 [0.091, 0.190];
+  C1s 14/200 = 0.070 [0.039, 0.115]. Target: upper bound <= 0.10 in all three.
+- Reading by the owner's three zones (rule 36): C1 and C1s are near misses (upper bound 0.115, point 0.070); C3 fails
+  clearly (upper bound 0.190, point 0.135; its lower bound 0.091 is close to the target). References: M6-CAL step 3
+  6/200 (C1) and 10/200 (C3) at the same thr, without the move step.
+- **Decision, as declared:** control 3 does not pass, so arm S does not enter P1 at thr 23.8 as it stands. Before
+  this is recorded as a negative, a known-truth audit (rule 39) is declared in `audit.md` here.
