@@ -31,7 +31,9 @@ from ..atlas.schema import Detections
 from ..kernel import LEGACY as KERNEL
 from ..v2.loop import RANK_DEFAULT, default_reader, refine_times
 from ..v2.m1 import read_vectors
-from ..v2.m6 import _Resp, free_one_event_joint, joint_refit, model, onset_candidates
+from scipy.optimize import minimize_scalar
+
+from ..v2.m6 import _Resp, _place, fit_tensors, free_one_event_joint, joint_refit, model, onset_candidates
 from .arm_d import ArmD, onset_evidence, front_end
 from ..v2.m0 import noise_covariance, whiten
 
@@ -48,6 +50,8 @@ class ArmSConfig:
     test: bool = True                     # False: the comparator's detections, unchanged (control 2)
     moves: int = 2                        # move rounds of the pair (ADCG local step) after the split
     relocate: bool = True                 # split atoms located from their refined block times (``relocate``)
+    reacquire: float = 0.0                # P1-ARM-S-AUDIT fix: seed block times searched over +- reacquire samples
+                                          # after the first joint fit (0 = off, the reviewed behaviour of efaa87d)
 
 
 def _atom(E, Y, q_on, gi, tj, lagT, cfg, kernel):
@@ -116,6 +120,44 @@ def relocate(a, t_abs, STA, model, lag_s, terms=None, dt=KERNEL.dt):
     return np.array([p[0], p[1], p[2]]), float(p[3])
 
 
+def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2):
+    """P1-ARM-S-AUDIT fix: every block time of the seed atoms searched over anchor +- wide samples (grid of half a
+    sample on the residual without that block, then a bounded search of +-0.5 sample), the other blocks fixed,
+    ``rounds`` sweeps with closed-form tensors in between; the anchors move to the new times and the bounds are kept.
+    In overlapping scenes the onset reads can anchor a seed's block on a neighbour's arrival, and the 2-4 sample
+    bounds of ``joint_refit`` cannot leave it (step 3 of the audit: seeds at the true times remove the false splits).
+    In place."""
+    ns, _, nt = Y.shape
+    for _ in range(rounds):
+        fit_tensors(Y, atoms, G, resp)
+        M = model(atoms, G, Y.shape, resp)
+        for a in atoms:
+            g = (G[a["gi"]] @ a["m"]).reshape(2, ns, 3)
+            for b in range(2):
+                for i in range(ns):
+                    if not np.any(g[b, i]):
+                        continue
+                    base = Y[i] - M[i]
+                    _place(base, g[b, i], a["T"][b, i], resp, +1.0)
+                    t0 = float(a["anchor"][b, i])
+
+                    def cost(t):
+                        tmp = np.zeros((3, nt))
+                        _place(tmp, g[b, i], t, resp)
+                        d = base - tmp
+                        return float((d * d).sum())
+                    grid = np.r_[np.arange(t0 - wide, t0 + wide + 1e-9, 0.5), a["T"][b, i]]
+                    tc = float(min(grid, key=cost))
+                    t_new = minimize_scalar(cost, bounds=(tc - 0.5, tc + 0.5), method="bounded",
+                                            options={"xatol": 1e-3}).x
+                    if cost(t_new) > cost(tc):
+                        t_new = tc
+                    _place(M[i], g[b, i], a["T"][b, i], resp, -1.0)
+                    a["T"][b, i] = a["anchor"][b, i] = float(t_new)
+                    _place(M[i], g[b, i], a["T"][b, i], resp, +1.0)
+    return atoms
+
+
 def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=None, kernel=KERNEL):
     """seeds: [(x (3,), tau window seconds)] of the comparator detections in the window; j: the one tested.
     Returns dict(split, gain, atoms=[seed j atom, new atom] or None)."""
@@ -137,6 +179,9 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
             onset_candidates(q[:, b], E.tpred[gi, tj, b], cfg.cand_half))] for b in range(2)]
         atoms.append(a)
     atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
+    if cfg.reacquire > 0:
+        reacquire_seeds(Y, atoms, E.G, resp, cfg.reacquire)
+        atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
     mask = _near_cells(E, seeds[j][0], seeds[j][1], cfg.near_km, cfg.near_s)
     mask[cells[j][0]] = False
     for k, (x, tau) in enumerate(seeds):

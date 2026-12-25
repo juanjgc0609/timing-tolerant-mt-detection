@@ -90,3 +90,24 @@ the three seeds started at the generator's block times reach RSS 9722 (noise lev
   M6-SPLIT-EST2 remainder). The fix (wide re-acquisition of seed times, as `m6split.reacquire_times`) is then
   declared with a test that fails without it and checked on NEW seeds; nothing here is re-scored. If not, keep
   diagnosing.
+
+## Result of step 3 (run once, 25 December 2026; `audit3_out.txt` unchanged; 1878 s, shared CPU)
+| block | as run | seeds at the true block times |
+|:--|--:|--:|
+| clean-snapped C3 (40) | 35/40 [0.732, 0.958] | **0/40** [0, 0.088] |
+| base C3 (200) | 27/200 [0.091, 0.190] | 18/200 [0.054, 0.139] |
+| base C1 (200) | 14/200 [0.039, 0.115] | 14/200 [0.039, 0.115] |
+- Instrument: the as-run rows reproduce 35, 27 and 14.
+- **Defect located (rule 39):** with an exact model and no noise, the seed block times of overlapping events end up
+  to about 4 samples off (P blocks mostly; `diag/` follow-up on exploration seed 999) and the second atom repairs
+  that misfit; seeds started at the true times remove every clean false split.
+- **But it explains only part of the realistic failure.** At SNR 12 with mismatched pulses the oracle takes C3 from
+  27 to 18 of 200 (9 scenes), and C1 not at all. The reading fixed before the run ("base C3 at most C1's level")
+  holds only approximately (18 against 14). The rest is the design: the move step lets two atoms on one source fit
+  a mismatched pulse (step 1: 0/200 in C1 with matched pulses).
+- Even with perfect seed times, the false-split target (upper bound <= 0.10) would be a near miss in C1 (0.115) and
+  C3 (0.139). So control 3 stays FAILED as recorded; arm S at thr 23.8 is not a negative of the idea either, because
+  its threshold was calibrated (M6-CAL) for a different, weaker search.
+- Fix attempt for the seed times (`ArmSConfig.reacquire`, `reacquire_seeds`, default off): a +-24-sample search on
+  exploration seed 999 repairs part (clean C3 7 to 5 of 8) but makes some weak P blocks jump to other events'
+  arrivals (-10 to -28 samples). Not adopted; development continues before any declared check.
