@@ -136,7 +136,11 @@ hace falta: otras horas de Ridgecrest (SCEDC, red CI, alcanzable desde la nube) 
 | Pocos eventos nuevos | media | medio | `count` antes | < 15 → otra hora de Ridgecrest |
 | Hi-net sin otra región | alta | medio | regla 35: datos del asesor del director | registrado en el plan |
 
-## 10. Orden de ejecución en el portátil (cuando HARPA termine o en paralelo, son minutos de CPU)
+## 10. Orden de ejecución en el portátil
+
+Se corre **entre ensayos de HARPA o cuando terminen, nunca durante un ensayo cronometrado**: la ficha de EQNet2
+(punto 6) registra el tiempo de cada ensayo de HARPA, y GCAL usa varios minutos de CPU que lo alterarían. Las tres
+órdenes son seguidas y no necesitan GPU.
 
 ```
 cd <checkout>; git pull; set TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work
