@@ -191,7 +191,7 @@ n 49. Ridgecrest: +28.1 % [+2.2, +47.8], n 61. Las demás: C1 −0.8 %, C2 +5.4 
 
 **Potencia observada (regla 30).** La dispersión del log del cociente C4/rayo por evento es 0.49 en Ridgecrest (n 15).
 Con α 0.05 bilateral y 80 %, para la meta de +20 % hacen falta unos 57 eventos con la media del log, y unos 90 con el
-cociente de medianas (eficiencia ~0.64). Con 15 eventos y σ 0.49 el efecto detectable es de **+42 % o más**
+cociente de medianas (eficiencia ~0.64). Con 15 eventos y σ 0.49 el efecto detectable es de **+42 % o más** con la media del log (**+55 %** con el cociente de medianas)
 (δ = 2.8 · 0.49 / √15 = 0.354), por encima del +34 % observado: el resultado es compatible con la meta pero la muestra
 no tenía potencia para demostrarla. (Corregido tras la revisión del PR #93: la primera versión decía +34 %.)
 
