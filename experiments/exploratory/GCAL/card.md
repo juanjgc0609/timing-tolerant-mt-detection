@@ -170,3 +170,26 @@ Cada salida se guarda en git en la misma rama antes de leer la zona (regla 42), 
 
 Rayo de alta frecuencia en 1-D; las ganancias son de los registros de desarrollo y habría que recalibrarlas por red;
 la verdad de los eventos nuevos es el catálogo (ubicación y origen), con picks AIC propios.
+
+## 12. Corrida y lectura (portátil, 2026-12-25, commit 9059cda; salidas en 4f8bee9)
+
+Salidas: `count_out.txt`, `select_out.txt`, `confirm_out.txt` y sus JSON. El primer intento se detuvo porque faltaba
+`TTMT_DATA_ROOT` y no calculó nada (`count_out_attempt1_no_data_root.txt`). Las 8 fuentes de Hi-net y las 12 de
+Ridgecrest quedaron excluidas de los eventos nuevos (control B).
+
+**Selección (tune, dejando fuera la fuente):** se eligió C4, con puntuación 0.2806. Hi-net: C4 +70.6 % [+9.5, +175.2],
+n 49. Ridgecrest: +28.1 % [+2.2, +47.8], n 61. Las demás: C1 −0.8 %, C2 +5.4 %, C3 +7.0 % (mínimo de los dos conjuntos).
+
+**Confirmación (eventos nuevos), lectura según las secciones 6 y 8:**
+- **Hi-net: n = 1** (9 eventos aislados en bloques permitidos; solo 1 con ≥ 6 picks y snr_med ≥ 5). Hace falta
+  n ≥ 15, así que **no se lee**: Hi-net no confirma nada. El único evento da C4/rayo = 1.04, como dato suelto.
+- **Ridgecrest: n = 15** (el mínimo). C4 frente al rayo 1-D: **+34.4 % [95 %: −7.6, +91.5]**, mejora en el 67 % de los
+  eventos. Controles: + +123 % (pasa), − −79 % (pasa). La cuota de la estación principal es 0.43, frente a 0.29 del rayo.
+- **Zona: "cerca".** La estimación puntual supera la meta, pero la cota inferior del IC no es > 0, y Hi-net no tiene
+  muestra válida. Decide el dueño (regla 36). No es un negativo ni un "pasa".
+- Descriptivo (Ridgecrest): C2 +31.2 % [−13.6, +99.0]; C3 +10.8 %; C1 +0.5 %; recto −8.6 %.
+
+**Potencia observada (regla 30).** La dispersión del log del cociente C4/rayo por evento es 0.49 en Ridgecrest (n 15).
+Con α 0.05 bilateral y 80 %, para la meta de +20 % hacen falta unos 57 eventos con la media del log, y unos 90 con el
+cociente de medianas (eficiencia ~0.64). Con 15 eventos solo se detectaba un efecto de alrededor de +34 %, justo lo
+observado, así que el resultado es compatible con la meta pero no la demuestra.
