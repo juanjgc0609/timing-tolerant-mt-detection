@@ -708,3 +708,25 @@ reading is written in the script before the run. Only reading R-a (stage-1 path 
 1e-6, the f46d9d0 path does not) lets the 7b run go on, with tolerance and EPS unchanged at 1e-4; R-b (GPU
 non-determinism) or any other reading stops, and a tolerance derived from the measured noise would be a declared
 change for the owner.
+
+Run of 7b, attempt 2 at 116e414 (25 December 2026, laptop; `COMPARATORS/eqnet2_score_repro_out.txt`,
+`eqnet2_same_context_out.txt`, `.json`). Diagnostic: VERDICT R-a (stage-1 path reproduces the stored scores exactly,
+repeat and deterministic differences 0; the f46d9d0 path differs by 1.1e-4 / 7.7e-5; sensitivity reference 1.9e-2 /
+8.6e-2). Wiring control (ii) then 0 on all 20 records. **Controls fail, so nothing is read** as registered:
+positive Ridgecrest -0.0012 [-0.0072, +0.0011] (fail), Hi-net +0.078 [+0.017, +0.168] (near, required pass);
+negative 0 [0, 0] in both (fail, as required). The main statistic is not read and nothing is concluded about EQNet2;
+stage 2 does not start.
+Rule-39 audit (25 December 2026, from the stored rows, no new run). Hypothesis H, from the code: EQNet2's score is an
+event-centre score per station in station time; the origin is peak time minus EQNet2's travel time tt (how stage 2
+reads it, `eqnet2_assoc.candidates`). The signal check, amendment 7 and 7b all read the score within +-3 s of the true
+origin in station time, which misses every station whose peak comes more than 3 s after the origin. Evidence in the
+stored rows: for targets with no other target within 6 s, the positive control's d is -0.020 in Ridgecrest (n 22)
+and +0.505 in Hi-net (n 25); Ridgecrest stations lie 16-44 km from the frame origin, Hi-net 12-30 km, so in Hi-net
+the nearest stations peak within 3 s and in Ridgecrest almost none do. Not yet measured: the lag of the peaks and
+the origin error of EQNet2's tt. `COMPARATORS/eqnet2_frame_check.py` measures them on isolated targets (no other origin
+within 10 s), on the stored scores (no inference) and on clean signals over Gaussian noise (one inference per
+record); its reading (H supported / refuted / unresolved) and controls are written in it before the run. If H is
+supported, 7, 7b and the first signal check share an implementation error (wrong time frame), the failures stay
+recorded as such, and the fix is to read the score in EQNet2's origin frame; the rule of 7b is not changed.
+Process error: the statistic was written without checking how EQNet2 places its score in time, although the
+adapter's docstring says it.

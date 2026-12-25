@@ -25,6 +25,10 @@ Dated record of changes to the project's process, code and documents. Results ar
   Implementation fix: `eqnet2_same_context.py` scores with the stage-1 cast order (float32, then scale); diagnostic
   `eqnet2_score_repro.py` (input rounding against GPU non-determinism, reading fixed before the run) decides whether
   the run may go on.
+- Amendment 7b attempt 2 at 116e414 (laptop): diagnostic R-a, wiring (ii) 0 on 20 records; positive control fails
+  (Ridgecrest -0.0012, Hi-net +0.078), so nothing is read and stage 2 does not start. Rule-39 audit: the checks read
+  EQNet2's station-time score at the origin instead of at origin + travel time (hypothesis, supported by the stored
+  rows); `eqnet2_frame_check.py` (reading fixed before the run) measures it.
 
 ## 2026-12-06
 
