@@ -12,6 +12,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-06
 
+- Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
+  `E f_s ≤ √6` of Propositions AB.C.1 and AA.9.5 (`GaussSecondMoment.lean`). The transformed components are
+  uncorrelated by a sign-flip symmetry of the white noise, each has second moment `≤ 1`, so `E f_s² ≤ dim F` and
+  `E f_s ≤ √(dim F)`. The AB.C.1 tail now needs no mean hypothesis (`abc1_tail_six`, `dim F ≤ 6`). Controls in
+  `formal/TTMT/Controls6.lean`, including tightness of the second-moment bound.
 - P1 arm D runner (pre-P1 checklist B2), `ttmt.p1.arm_d`: raw waveforms and picker probabilities of one record to
   `Detections`. Registered front end and matched filter, M0 whitening of data and operators with the same matrices
   (ADR-0012 in general form), onset engine on the record's 1-D model, M1 prior reader, M6 joint refit and test
@@ -23,12 +28,29 @@ Dated record of changes to the project's process, code and documents. Results ar
   5 km (the one source 1.1 km from the axis is excluded), and the default `ArmDConfig` hits 3 of 3 (64 s). The
   `ArmDConfig` values are frozen from this entry; `meta` reports atoms per window, windows at kmax and the gate scores of every atom of each window (pads included). Not run on any
   tuning record; the P1 card (PR #86) governs the configuration.
+- P1 card (`experiments/exploratory/P1/card.md`, task P-0), declared before any run and before the runners of our
+  arms exist: arms S and D, frozen comparators, endpoint and four-zone reading of ADR-0011/ADR-0013, power estimate,
+  six controls (rule 40), validity conditions incl. non-inferiority in C, what depends on the RAY1D and S-splitting decisions. Nothing has been run.
 - Formal proofs in Lean 4, fifth set (`formal/`, 147 results, standard axioms only): Gaussian concentration with the
   sharp constant, `P(F ≥ E F + t) ≤ e^{−t²/2}` for 1-Lipschitz `F` (`gaussian_concentration_sharp`), proved through
   Stein's identity (`GaussStein.lean`) and the covariance inequality `Cov(e^{λF}, F) ≤ λ E e^{λF}` obtained by rotation
   (`GaussSharp.lean`), without the Ornstein–Uhlenbeck semigroup. The tail of Proposition AB.C.1 now holds as written,
   without the factor `π/2` (`abc1_tail_sharp`, `GaussMaxSharp.lean`; `E f_s ≤ μ₀` is still a hypothesis). The
   `2/π²` results of 2026-11-27 are kept. Controls in `formal/TTMT/Controls5.lean`, including tightness of the MGF constant `1/2`.
+- RAY1D measure stage run on the laptop (`experiments/exploratory/RAY1D/measure.json`, `measure_out.txt`; commit
+  d908bf6, env `ttmt`, Python 3.12, 2 min CPU). Controls of rules 39-40 pass in both sets. Gain of the median of m
+  (CAP6), G_ray over straight G: Hi-net +13.8 % [95 % -4.3, +53.0] (n 49 targets, 10 realisations), Ridgecrest
+  +16.5 % [+2.8, +37.4] (n 61, 10). f_g difference: Hi-net +0.089 [+0.081, +0.099], Ridgecrest -0.010 [-0.038,
+  +0.033]. The zone is read by the supervisor.
+- EQNet2 stage 1 run on the laptop (checkpoint `eqnet_base_noprompt_v0`, sha 1547df1b, EQNet clone 40a48ed1;
+  scales ridgecrest 1e6, hinet 1e-3; 10 + 10 tune records, about 1.5 s each). Wiring controls and the negative
+  control (no `--scale` for Hi-net is refused) pass. Signal check (`COMPARATORS/eqnet2_signal_check_out.json`):
+  Hi-net passes (median near 0.904 against noise 0.167, n 10 records); Ridgecrest is not evaluable (0 noise windows:
+  no 10 s window lies more than 30 s from every true origin: largest gap between origins 38.5-43.3 s, edge stretches
+  1.6 / 10.1 s; `COMPARATORS/eqnet2_signal_gaps.py` and `_out.txt`). In Hi-net the one noise window per record is the
+  record's last 10 s (45.5-46.7 s after the last origin), so its pass rests on 10 edge windows only and is weaker
+  evidence than the near side. Wiring controls in `COMPARATORS/eqnet2_stage1_controls_out.txt`. By
+  the declared stop rule stage 2 is not run; another noise window needs an owner-approved amendment (rule 14).
 
 ## 2026-11-27
 
@@ -144,6 +166,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-17
 
+- `FE-FIX` (owner's choice of 17 November "Arreglar antes del piloto"): card and script. Step 1 (geometry only): no
+  block with S-P < 0.75 s, P/S overlap is not the cause of the chain loss. Step 2 declared (chain element by element;
+  supervisor's check of Q from diag(1/sd) G); cloud part: real geometry and model with sd = 1 give 0.999 / 0.998.
+  Step 2 on the laptop (24b2e4a): only the per-station sd normalisation with an unweighted Q lowers f (0.705 / 0.771);
+  with Q of diag(1/sd) G, f is 0.999 in both sets.
+  Step 3 on the laptop (7f1cc44): band chosen by detection margin, 0.5-6 Hz at 100 Hz without Ricker; against the
+  weighted R1 reference, Hi-net +112 % [-9 %, +261 %] (passes by the rule), Ridgecrest -17 % [-48 %, +9 %] (no gain;
+  reading check 0.18 < 0.4, flagged). gdiagw (N-1 with weights): f_emp 0.078 / 0.060.
+  Merged as a record (owner, 6 December): its conclusion entered the model through ADR-0012 (PR #73); the band is
+  unchanged and nothing else runs in FE-FIX.
 - EQNet2 stage 1 on the tuning partition: `experiments/exploratory/COMPARATORS/eqnet2_stage1.py scores` writes the
   network scores of every tuning record and `tune_eqnet2.json` with the inputs of EQNet2's published continuous run
   (E, N, Z at 100 Hz; amplitude in um/s through a required per-dataset `--scale`; station longitude and latitude by
