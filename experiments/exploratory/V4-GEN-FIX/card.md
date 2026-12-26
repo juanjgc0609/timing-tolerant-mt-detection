@@ -1,0 +1,96 @@
+# V4-GEN-FIX: generador con EGF de SNR alta, validado con datos nuevos (reglas 14, 24, 35, 36, 40)
+
+Ficha escrita el 26 de diciembre de 2026, **antes de bajar o abrir ninguna forma de onda** de la ventana nueva.
+Origen: V-3 quedó en **Falla** en Ridgecrest (repetición 0971412: P ≤ 5, −0.183). El diagnóstico descriptivo
+(`../V3-GEN-REALISM/result.md`, 81448ff) atribuye el 71 % de la brecha a la mezcla de SNR dentro de la franja.
+La etiqueta inyectada vale 0.68 veces la SNR real del mismo bloque, y que eso venga del ruido doble es una hipótesis.
+El dueño eligió el 26 de diciembre (tarjeta, 05:36 UTC) **"Arreglar y validar con datos nuevos"**. Hasta que esta
+ficha pase, toda cifra del generador sigue siendo "solo simulación" y P1 no la usa.
+
+## Qué cambia en el generador (el arreglo que se valida)
+
+- Solo se usan como fuente EGF con **SNR de red propia ≥ 32** (SNR_med de ficha en su propio registro). Se llevan a
+  la SNR objetivo con una escala c ≤ 0.25. Así su ruido propio queda atenuado por c: la desviación del ruido total
+  sube como mucho un 3 % (√(1 + c²)).
+- La escala se resuelve con la etiqueta corregida (`label_snr` con `egf_noise_in_snr`, ya revisada en ccb383c), de
+  modo que la SNR_med de etiqueta del evento inyectado sea igual a la objetivo.
+- Todo lo demás del generador queda igual: ventana de EGF [origen − 5, origen + 35] s, `_taper` 0.5 s, `_shift`
+  sub-muestra y suma sobre ruido real.
+- Código: opción `egf_min_own_snr` (por defecto apagada, para que los conjuntos congelados no cambien) en
+  `ttmt.synth.inject`, con tests de verdad conocida. Se escriben **antes** de bajar los datos nuevos.
+
+## Criterio
+
+**Medidas, tolerancias y zonas: las de V-3, copiadas sin cambio** (`../V3-GEN-REALISM/card.md`, "Criterio"):
+1. Tasa de picks |inyectado − real| ≤ 0.10 por fase y franja (≤ 5, 5-15, > 15).
+2. Cociente de desviaciones robustas del residuo en [0.5, 2].
+3. |Δ mediana f_an_w| ≤ 0.10.
+
+Zonas: Pasa (las tres dentro), Cerca (una fuera por menos de 1.5 veces su tolerancia; decide el dueño) y Falla. El
+juicio va sobre la estimación puntual, con el intervalo al lado (10 000 remuestreos de eventos, semilla 20261128).
+Pick, PhaseNet, medida 2 y medida 3: idénticos a "V-3: detalles de interfaz". Pick sub-muestra como en la repetición.
+
+**Lo único que cambia frente a V-3, declarado (regla 14).** En V-3 el brazo inyectado re-inyectaba el mismo evento a
+escala 1. Aquí eso es imposible: el arreglo exige bajar la escala de una EGF fuerte, y un evento débil no tiene su
+versión fuerte. Por eso el brazo inyectado es lo que el generador fabricará de verdad:
+- Para cada evento real e de la ventana nueva se elige como fuente un evento donante d del conjunto D-3 ya leído
+  (07-25 a 08-08). El donante debe cumplir tres condiciones:
+  - SNR_med propia ≥ 32.
+  - Estar en el mismo grupo de estaciones leídas que e.
+  - Ser el más cercano a e en hipocentro, con ≤ 3 km en horizontal y ≤ 3 km en profundidad.
+  Un donante se usa como mucho 3 veces, y el sorteo usa la semilla 20261228.
+- La escala del donante deja su SNR_med de etiqueta igual a la SNR_med real de e. El donante se suma sobre ruido
+  tranquilo de la ventana nueva en las mismas estaciones.
+- Las franjas se asignan por bloque: el real por su SNR real y el inyectado por su etiqueta. Como el donante está cerca
+  y la escala iguala la SNR_med, se espera que la mezcla dentro de cada franja se parezca. Esto es una **hipótesis**:
+  la mezcla por subfranjas (0-2, 2-3, 3-4, 4-5) y la brecha reponderada se informan como diagnóstico, pero **el juicio
+  va sobre la franja tal como la define el criterio**, sin reponderar.
+- Si e no tiene donante que cumpla, e queda fuera de los dos brazos y se cuenta.
+
+## Datos nuevos (D-3 ampliación, ya declarada en `../V3-GEN-REALISM/card.md`)
+
+- Ridgecrest, red CI, las 11 estaciones HH del conjunto, ventana **2019-08-08 00:00 a 2019-08-22 00:00 UTC**.
+  Ninguna lectura previa la ha tocado. La reserva sellada lista Ridgecrest 2019 (CI) como desarrollo, y
+  `ttmt.registry.check_read` se ejecuta antes de bajar nada.
+- Regla de aislados idéntica a D-3: ±30 s, 30 km, ≥ 8 estaciones completas en [t − 60, t + 90] y SNR_med ≥ 8.
+- **Ruido**: tramos de 150 s sin ningún origen del catálogo a ±60 s y con las 11 estaciones completas, dentro de la
+  ventana nueva. Antes de leer ninguna forma de onda se cuenta la oferta frente a la demanda (registro de
+  aprendizaje, 26-12), usando el catálogo y la disponibilidad de ficheros. Si no alcanza, un tramo se reutiliza como
+  mucho 2 veces, con sorteo y declaración. Ningún evento queda fuera por falta de ruido sin declararlo.
+- Hi-net: el criterio pide dos redes. Esta ficha cubre solo Ridgecrest, y su mejor salida es "Pasa en Ridgecrest". La
+  segunda red espera la frase del dueño para el portátil.
+
+## Potencia (regla 30; calculada antes de los datos)
+
+Para una celda (fase, franja) con n bloques por brazo y tasa p ≈ 0.68, el error típico de la diferencia es
+≈ √(2p(1 − p)/n). En la repetición de V-3, el error de bootstrap coincidió con el binomial (efecto de diseño ≈ 1).
+Con n = 150:
+- error típico 0.054;
+- si la brecha verdadera es 0, P(|Δ̂| ≤ 0.10) = 0.94;
+- si la brecha verdadera es −0.05 (el resto medido en V-3), la probabilidad es 0.82.
+
+**Mínimo: 150 bloques reales en cada celda ≤ 5 (P y S).** En la repetición, P ≤ 5 tuvo 387 bloques en 1754 eventos,
+y S ≤ 5 tuvo 667.
+- Si alguna celda ≤ 5 queda por debajo de 150, la ventana se amplía una sola vez, hasta el 2019-09-05. Esa decisión se
+  toma solo con los recuentos, antes de correr PhaseNet.
+- Si aun así queda corta, la celda se juzga igual y se informa su potencia.
+- Las celdas con menos de 10 bloques no se juzgan, como en V-3.
+
+## Controles (regla 40), antes de que cuente la cifra real
+
+- **Positivo (identidad del arnés)**: el registro real se re-inyecta en su propio sitio, como en V-3. Tolerancias:
+  |Δ tasa| ≤ 0.02, cociente en [0.9, 1.1] y |Δ f_an_w| ≤ 0.02.
+- **Positivo (escala, verdad conocida)**: en los tests y antes de la corrida, un donante escalado sobre ruido conocido
+  debe dar una SNR_med de etiqueta dentro de ±2 % de la objetivo, y el ruido total debe quedar ≤ 3 % por encima del
+  nuevo.
+- **Negativo**: error de tiempo N(0, 0.3 s) por estación en el brazo inyectado. La medida 2 en P debe salir de
+  [0.5, 2].
+
+Si un control falla, el informe sella las medidas reales y no se lee nada más.
+
+## Semillas y salidas
+
+- Inyección y donantes: 20261228. Bootstrap: 20261128.
+- Salidas en `out/`: informe, picks comprimidos y manifiesto de eventos con donante, escala y tramo de ruido. Las
+  formas de onda crudas no van al repositorio.
+- Una sola corrida. Si falla, no hay repetición sin una decisión nueva del dueño.
