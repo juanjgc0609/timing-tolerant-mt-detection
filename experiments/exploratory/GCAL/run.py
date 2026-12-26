@@ -633,7 +633,7 @@ def _variant(var, cal_t, cal_e, F, x, tt):
     raise SystemExit(f"unknown frozen variant {var}: stop")
 
 
-def _kstate(fc, var):
+def _kstate(fc, var, sid=RC_SET):
     """everything that depends on the matched filter, built with a Ricker of fc Hz (card 17.4): noise reference, sd,
     weights, tune (and EGF) calibration and its fits. fc 2.0 is kernel.LEGACY."""
     from ttmt.kernel import Kernel, LEGACY
@@ -642,7 +642,7 @@ def _kstate(fc, var):
     old = N.matched
     N.matched = lambda d16, K=K: K.matched(d16)[0]
     try:
-        rd, STA, model, noise, mfn, keep, sd, Vn, w = _setup(RC_SET)
+        rd, STA, model, noise, mfn, keep, sd, Vn, w = _setup(sid)
         cal_t = _tune_cal(rd, STA, model, sd, w)
         cal_e = _egf_cal(rd, STA, model, sd, w) if var in ("C4e", "C5") else cal_t
     finally:
@@ -712,6 +712,32 @@ def confirm_ext_stage(a):
                          f"{sorted(need - set(listed) - absent)[:5]}: stop")
     print(f"day files: {len(need & set(listed))} of {len(need)} needed verified; {len(need & absent)} absent at SCEDC "
           "(missing_day_files.txt)")
+    def items():
+        for e in sample:
+            te = float(e["origin_utc_epoch"])
+            a0 = te - WIN[0]
+            d = datetime.fromtimestamp(te, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+            seg = np.zeros((len(names), 3, int(round((WIN[0] + WIN[1]) * 100))))
+            have = np.zeros(len(names), bool)
+            for i, s in enumerate(names):
+                xs = RI.load_station(Path(a.work), d, s, a0, te + WIN[1])
+                if xs is not None:
+                    seg[i] = xs / sens[i][:, None]            # counts -> m/s, as datasets.Ridgecrest.load_waveforms
+                    have[i] = True
+            X, Y = DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre)
+            yield e["scsn_id"], te, float(e["mag"]), np.array([float(X), float(Y), float(e["depth_km"])]), seg, have
+
+    _ext_measure(a, var, S, STA, model, items(), "scsn_id", n_elig, "Ridgecrest")
+
+
+def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
+    """the registered statistic, descriptive rows and +/- controls of confirm_ext (sections 15, 17.4), shared by the
+    Ridgecrest and Hi-net readings; items yields (id, origin epoch, M, x, seg on [t - WIN[0], t + WIN[1]], have)."""
+    from ttmt.synth import realdata as RD
+    from ttmt.synth import inject as INJ
+    N = n1()
+    Sc, Sr, S2 = S[a.cand_fc], S[a.ray_fc], S[2.0]
+    names = list(range(len(STA)))
     crng = np.random.default_rng(SEED_CTRL)
     rows, ctrl, dropped = [], [], []
     o_t = np.array([WIN[0] * 16.0])
@@ -720,19 +746,8 @@ def confirm_ext_stage(a):
         Gv, ttv, ttr = _variant(var, st["cal_t"], st["cal_e"], st["F"], x, tt)
         return Gv, ttv, ttr, st["cal_t"].ops(x, st["F"]["t"])["ray"]
 
-    for e in sample:
-        te = float(e["origin_utc_epoch"])
+    for uid, te, mag, x, seg, have in items:
         a0 = te - WIN[0]
-        d = datetime.fromtimestamp(te, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-        seg = np.zeros((len(names), 3, int(round((WIN[0] + WIN[1]) * 100))))
-        have = np.zeros(len(names), bool)
-        for i, s in enumerate(names):
-            xs = RI.load_station(Path(a.work), d, s, a0, te + WIN[1])
-            if xs is not None:
-                seg[i] = xs / sens[i][:, None]                # counts -> m/s, as datasets.Ridgecrest.load_waveforms
-                have[i] = True
-        X, Y = DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre)
-        x = np.array([float(X), float(Y), float(e["depth_km"])])
         tt = _tt(model, x, STA)
         arr = np.full((len(names), 2), np.nan)
         for i in np.flatnonzero(have):
@@ -740,14 +755,14 @@ def confirm_ext_stage(a):
         tp = np.where(np.isfinite(arr[:, 0]), arr[:, 0], te + tt[0])
         snr = np.where(have, INJ.card_snr(seg, seg, 100.0, tp, a0), np.nan)
         if not (np.isfinite(arr).sum() >= 6 and np.nanmedian(snr) >= SNR_MIN):
-            dropped.append(e["scsn_id"]); continue
+            dropped.append(uid); continue
         p16 = N.pre16(seg)
         R = {fc: st["mf"](p16) / st["sd"][:, None, None] for fc, st in S.items()}
         V = {fc: N.peak_vectors(R[fc]) for fc in S}
         Gv, ttv, ttr, _ = ops_at(Sc, x, tt)
         _, _, ttr_r, Gr = ops_at(Sr, x, tt)
         Gv2, ttv2, ttr2, Gr2 = ops_at(S2, x, tt)
-        r = {"scsn_id": e["scsn_id"], "t": te, "M": float(e["mag"]), "n_sta": int(have.sum()),
+        r = {ukey: uid, "t": te, "M": mag, "n_sta": int(have.sum()),
              "snr_med": float(np.nanmedian(snr))}
         r["cand"] = _margins({"k": Gv}, V[a.cand_fc], o_t, ttv, Sc["Vn"], Sc["o_n"])["k"]
         r["ray"] = _margins({"k": Gr}, V[a.ray_fc], o_t, tt, Sr["Vn"], Sr["o_n"])["k"]
@@ -776,7 +791,7 @@ def confirm_ext_stage(a):
                 v0 = N.read_at_best(R0, t_c + ttm.T, 0.0).reshape(-1)
                 k = np.sqrt(max(float(v @ v), 1e-300) / max(float(v0 @ v0), 1e-300))
                 m[fc] = N.peak_vectors(k * R0 + s2["mfn"] * s2["keep"] / s2["sd"][:, None, None])
-            ctrl.append({"scsn_id": e["scsn_id"], "made": made,                   # same base as the statistic
+            ctrl.append({ukey: uid, "made": made,                   # same base as the statistic
                          "ray": _margins({"k": Gr}, m[a.ray_fc], oc, tt, Sr["Vn"], Sr["o_n"])["k"],
                          "ray_d": (_margins({"k": Gr}, m[a.ray_fc], oc, ttr_r, Sr["Vn"], Sr["o_n"])["k"]
                                    if ttr_r is not None else None),
@@ -786,12 +801,12 @@ def confirm_ext_stage(a):
             "ray_fc": a.ray_fc}
     bases = ("ray", "ray_d") if var in ("C4t", "C5") else ("ray",)        # variants read with delays (_variant)
     if len(rows) >= 2:
-        summ["primary"] = _boot(rows, ("cand",), "scsn_id", SEED_BOOT, base={"cand": bases})["cand"]
+        summ["primary"] = _boot(rows, ("cand",), ukey, SEED_BOOT, base={"cand": bases})["cand"]
         summ["descriptive"] = {
-            "frozen@2_vs_same_base": _boot(rows, (var + "@2",), "scsn_id", SEED_BOOT, base={var + "@2": bases})[var + "@2"],
-            "frozen@2_vs_ray@2": _boot(rows, (var + "@2",), "scsn_id", SEED_BOOT,
+            "frozen@2_vs_same_base": _boot(rows, (var + "@2",), ukey, SEED_BOOT, base={var + "@2": bases})[var + "@2"],
+            "frozen@2_vs_ray@2": _boot(rows, (var + "@2",), ukey, SEED_BOOT,
                                        base={var + "@2": ("ray@2", "ray_d@2")})[var + "@2"],
-            "cand_vs_ray_read_same_way": _boot(rows, ("cand",), "scsn_id", SEED_BOOT, base={"cand": "ray_d"})["cand"]}
+            "cand_vs_ray_read_same_way": _boot(rows, ("cand",), ukey, SEED_BOOT, base={"cand": "ray_d"})["cand"]}
 
         def _ctl(m):
             c = [x for x in ctrl if x["made"] == m]
@@ -803,7 +818,7 @@ def confirm_ext_stage(a):
         q = summ["primary"]
         print(f"  {var} ({a.cand_fc} Hz) vs best 1-D ray reading ({a.ray_fc} Hz) {q['base']}: {q['gain']:+.1%} "
               f"[95 % {q['ci95'][0]:+.1%}, {q['ci95'][1]:+.1%}], improved in {q['share_improved']:.0%} "
-              "(PRIMARY, Ridgecrest only)")
+              f"(PRIMARY, {label} only)")
         for k, q in summ["descriptive"].items():
             print(f"  {k}: {q['gain']:+.1%} [95 % {q['ci95'][0]:+.1%}, {q['ci95'][1]:+.1%}] (descriptive)")
         print(f"  controls: + {cs['chosen']:+.1%} ({'passes' if cs['chosen'] > 0 else 'FAILS'}), "
@@ -813,8 +828,116 @@ def confirm_ext_stage(a):
     if len(rows) < N_MIN:
         print(f"  fewer than {N_MIN} usable events: descriptive only (card section 6)")
     summ["valid_n"] = len(rows) >= N_MIN
-    print("Ridgecrest reading only; the pass / near / fail verdict waits for Hi-net (section 6)")
+    print(f"{label} reading only; the pass / near / fail verdict needs both sets (section 6)")
     json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
+
+HN_SET = "ss_hinet_2012_egf_v1"
+HN_STATIONS = ["ATKH", "INWH", "NAZH", "ONIH", "THTH", "TSTH", "YNZH"]   # tools/data/hinet_isolated_fetch.py
+HN_WIN0 = -60.0                                       # V-3 window start (fetch tool WIN[0]); the files hold 150 s
+UNIT_RATIO = (0.1, 10.0)                              # section 16: same order of magnitude as the tune noise
+
+
+def hinet_sample(isolated, exclude_epochs=(), seed=SEED_EXT, n=N_EXT):
+    """section 16 sample: the V-3 isolated list (fetch tool stage snr), gcal half recomputed from the JMA id (a row
+    whose split field differs stops the run), >= PICKS_MIN JMA picks at the 7 stations (P and S counted apart),
+    snr_med >= SNR_MIN, not within 1 s of an excluded origin; sorted by id, then n drawn without replacement with
+    default_rng(seed). Returns (sample rows, number eligible)."""
+    ex = np.asarray(sorted(exclude_epochs), float)
+    elig = []
+    for e in isolated:
+        if d3_split(e["id"]) != e["split"]:
+            raise SystemExit(f"event {e['id']}: split field {e['split']} differs from the declared rule: stop")
+        if e["split"] != "gcal":
+            continue
+        if ex.size and np.min(np.abs(ex - float(e["t"]))) < 1.0:
+            continue
+        npk = sum(len(v) for k, v in e["picks"].items() if k in HN_STATIONS)
+        if npk >= PICKS_MIN and float(e["snr_med"]) >= SNR_MIN:
+            elig.append(e)
+    elig.sort(key=lambda e: e["id"])
+    k = min(n, len(elig))
+    idx = np.sort(np.random.default_rng(seed).choice(len(elig), k, replace=False))
+    out = [elig[i] for i in idx]
+    if any(d3_split(e["id"]) != "gcal" for e in out):                       # rule 40: never reached by construction
+        raise SystemExit("a sampled event is outside the gcal half: stop")
+    return out, len(elig)
+
+
+def hinet_window(W, e, listed):
+    """(7, 3, n) E, N, U on [t - WIN[0], t + WIN[1]) from the V-3 window file of event e, in the fetch tool's units,
+    and the stations with a complete trace. The file must be listed in windows.sha256 with the same hash."""
+    import hashlib
+    t0w = float(e["t"]) + HN_WIN0
+    f = Path(W) / "win" / f"win_{int(round(t0w))}.npz"
+    if not f.exists():
+        return None, None
+    if listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest():
+        raise SystemExit(f"{f.name}: missing from windows.sha256 or hash differs: stop")
+    z = np.load(f)
+    if list(z["codes"]) != HN_STATIONS or abs(float(z["t0"]) - t0w) > 1e-3:
+        raise SystemExit(f"{f.name}: station codes or start time differ from the fetch tool: stop")
+    k0 = int(round((float(e["t"]) - WIN[0] - t0w) * 100.0))
+    n = int(round((WIN[0] + WIN[1]) * 100.0))
+    seg = np.asarray(z["data"], float)[:, :, k0:k0 + n]
+    if seg.shape[-1] != n:
+        raise SystemExit(f"{f.name}: shorter than the read window: stop")
+    have = np.isfinite(seg).all(axis=(1, 2))
+    return np.where(np.isfinite(seg), seg, 0.0), have
+
+
+def confirm_ext_hinet_stage(a):
+    """sections 16 and 16.1: the confirm_ext statistic on the gcal half of the V-3 Hi-net isolated events (laptop
+    download, raw files outside the repository), each method with its matched filter chosen on Hi-net tune."""
+    from ttmt import datasets as DS
+    N = n1()
+    W = Path(a.work)
+    var = json.load(open(a.select2))["frozen"]
+    if not var:
+        raise SystemExit("select2 froze nothing: stop")
+    iso = json.load(open(W / "isolated.json"))
+    if iso["rule"].get("split") != "d3-split-v1":
+        raise SystemExit("isolated.json was not built with the d3-split-v1 rule: stop")
+    listed = dict(reversed(ln.split("  ", 1)) for ln in (W / "windows.sha256").read_text().split("\n") if ln)
+    t0_tune = __import__("obspy").UTCDateTime(DS.HINET.t0_utc).timestamp
+    seen = [t0_tune + r["t"] for r in json.load(open(a.confirm))["rows"] if r["set_id"] == HN_SET]
+    sample, n_elig = hinet_sample(iso["isolated"], seen, n=a.n)
+    print(f"sample: {len(sample)} of {n_elig} eligible gcal-half Hi-net events; frozen variant {var}; matched filter "
+          f"candidate {a.cand_fc} Hz, 1-D ray {a.ray_fc} Hz")
+    S = {fc: _kstate(fc, var, HN_SET) for fc in sorted({2.0, a.cand_fc, a.ray_fc})}
+    rd, STA, model = S[2.0]["rd"], S[2.0]["STA"], S[2.0]["model"]
+    names = list(rd.man["stations"])
+    if names != HN_STATIONS:
+        raise SystemExit("station order of the set differs from the fetch tool: stop")
+    rec_end = t0_tune + DS.HINET.eval[1]                 # whole tune record (cal + eval), 2012-09-02
+    if any(t0_tune - 60.0 <= float(e["t"]) <= rec_end + 60.0 for e in sample):
+        raise SystemExit("a sampled event falls inside the tune record (EGF sources): stop")
+    centre = DS.HINET.frame()
+    xy = np.array([[float(v) for v in DS.HINET.to_xy(iso["stations"][s][0], iso["stations"][s][1], centre)]
+                   for s in names])
+    if np.max(np.hypot(*(xy - STA[:, :2]).T)) > 0.5:
+        raise SystemExit("station coordinates of the NIED list differ from the set by more than 0.5 km: stop")
+    tune_rms = np.median(np.std(N.pre16(S[2.0]["noise"]), axis=-1))
+    checked = []
+
+    def items():
+        for e in sample:
+            seg, have = hinet_window(W, e, listed)
+            if seg is None:
+                continue
+            if not checked:                               # section 16: units, on the first file read
+                pre = N.pre16(seg[have])[:, :, : int(25 * 16)]
+                ratio = float(np.median(np.std(pre, axis=-1)) / tune_rms)
+                print(f"unit check: pre-origin noise RMS / tune noise RMS = {ratio:.3g}")
+                if not UNIT_RATIO[0] <= ratio <= UNIT_RATIO[1]:
+                    raise SystemExit("units differ from the tune record (section 16): stop and declare")
+                checked.append(ratio)
+            X, Y = DS.HINET.to_xy(float(e["lat"]), float(e["lon"]), centre)
+            m = e.get("mag")
+            yield e["id"], float(e["t"]), float(m) if m is not None else float("nan"), \
+                np.array([float(X), float(Y), float(e["dep"])]), seg, have
+
+    _ext_measure(a, var, S, STA, model, items(), "id", n_elig, "Hi-net")
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
@@ -829,6 +952,9 @@ if __name__ == "__main__":
     c.add_argument("--confirm", default="confirm.json"); c.add_argument("--work", required=True)
     c.add_argument("--out", default="confirm_ext.json"); c.add_argument("--n", type=int, default=N_EXT)
     c.add_argument("--cand-fc", type=float, default=2.0); c.add_argument("--ray-fc", type=float, default=2.0)
+    c.add_argument("--set", choices=["ridgecrest", "hinet"], default="ridgecrest")
     a = p.parse_args()
-    {"confirm_ext": confirm_ext_stage, "controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
+    if a.stage == "confirm_ext" and a.set == "hinet":
+        a.stage = "confirm_ext_hinet"
+    {"confirm_ext": confirm_ext_stage, "confirm_ext_hinet": confirm_ext_hinet_stage, "controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
      "confirm": confirm_stage}[a.stage](a)

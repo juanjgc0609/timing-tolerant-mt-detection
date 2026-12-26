@@ -28,6 +28,9 @@ Dated record of changes to the project's process, code and documents. Results ar
   `confirm` (new catalogued events, never read blocks). Cloud code check of the Ridgecrest half of `select`
   (`select_cloud_ridgecrest_out.txt`): C4 +28.1 % [+2.2, +47.8] over the 1-D ray on 61 tune targets, C1-C3 within
   ±10 %; no candidate is chosen until both sets run. Not used by the model unless an ADR adopts it.
+- GCAL Hi-net reading (card §16.1, declared before any Hi-net download is read): `confirm_ext --set hinet` on the
+  V-3 isolated list (gcal half), each method with its filter chosen on Hi-net tune; shared core `_ext_measure`
+  (Ridgecrest smoke identical before/after); unit test `test_hinet_sample_and_window`; laptop smoke script.
 - GCAL laptop run (commit 9059cda, outputs 4f8bee9): `select` chose C4 (Hi-net +70.6 % [+9.5, +175.2], Ridgecrest
   +28.1 % [+2.2, +47.8] over the 1-D ray, tune). Confirmation on new catalogued events: Hi-net n = 1 (below n 15, not
   read); Ridgecrest n = 15, C4 +34.4 % [-7.6, +91.5], controls pass. Zone "near" (card §6): the owner decides.

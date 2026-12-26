@@ -387,9 +387,22 @@ Orden, en el portátil, entre ensayos de HARPA:
    `D10_SETS=ss_hinet_2012_egf_v1 D10_FCS=2.0,2.5,3.0,3.5,4.0,4.5,5.0,6.0 D10_OUT=diag/d10_hinet_pulse.json
    python diag/d10_pulse.py > diag/d10_hinet_pulse_out.txt`, con los dos TTMT_*_ROOT. El máximo de la mediana de m
    fija cand_fc y ray_fc de Hi-net. Si un máximo cae en el borde (6 Hz), se para y se declara.
-4. **Medida:** hace falta un modo Hi-net de `confirm_ext` (lector de la descarga de V-3 y unidades de la sección 16).
-   Ese modo aún **no está escrito**: se escribe, se prueba con la humo de tune y se revisa antes del paso 2 `waves`.
-   La orden quedará `python run.py confirm_ext --set hinet --n 150 --cand-fc <paso 3> --ray-fc <paso 3>`.
+4. **Medida** (modo Hi-net de `confirm_ext`, `confirm_ext_hinet_stage`, mismo núcleo `_ext_measure` que Ridgecrest),
+   después de `waves` y `snr` del guion de V-3, desde `experiments/exploratory/GCAL`:
+   `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc <paso 3>
+   --ray-fc <paso 3> --out confirm_ext_hinet.json > confirm_ext_hinet_out.txt`.
+   Paradas declaradas, además de las de 15.1: el `isolated.json` no se construyó con d3-split-v1; un archivo de
+   ventana no está en `windows.sha256` o su hash difiere; los códigos o el inicio de la ventana difieren del guion;
+   el orden de estaciones del conjunto difiere; las coordenadas de la lista NIED difieren del conjunto en más de
+   0.5 km; un evento cae dentro del registro tune del 2012-09-02; y la comprobación de unidades: el cociente entre el
+   RMS de ruido previo al origen y el del tune, en el primer archivo, debe estar en [0.1, 10].
+   Recuento de picks: lecturas P y S de JMA en las 7 estaciones, contadas por separado.
+   El código se separó en un núcleo común sin cambiar Ridgecrest: con la prueba de humo tune a 4.5/4.0, antes
+   (7587449) y después, filas, controles y resumen salen idénticos (`diag/smoke_refactor_equivalence.json`). Las
+   pruebas unitarias están en `tests/test_gcal.py::test_hinet_sample_and_window`. No hay prueba de humo de Hi-net en
+   la nube porque sus ondas tune solo están en el portátil. Antes del paso 4, en el portátil, se corre la humo de tune de Hi-net
+   (`SMOKE_FC=<paso 3> python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`).
+   Esa prueba arma archivos V-3 falsos con objetivos tune y debe terminar sin parada, con los dos controles pasando.
 
 ## 17. Exploración: frecuencia del pulso del filtro adaptado (declarado 2026-12-26, antes de correr; solo tune)
 

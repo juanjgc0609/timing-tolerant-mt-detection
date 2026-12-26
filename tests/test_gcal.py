@@ -112,3 +112,51 @@ def test_widened_sample_split_and_exclusions():
     bad[j]["split"] = "gcal"                              # a v3 event labelled gcal must stop the run
     with pytest.raises(SystemExit):
         R.ext_sample(bad, pk, excl, n=50)
+
+
+def test_hinet_sample_and_window(tmp_path):
+    """card section 16.1 (rules 16, 40): Hi-net sample on the V-3 list (split recomputed from the JMA id, a split field
+    that disagrees stops, JMA picks counted at the 7 stations, excluded origins never enter, fixed draw), and the
+    window reader (the read slice, missing traces, a hash or start-time mismatch stops)."""
+    import hashlib
+    import pytest
+    R = _gcal_run()
+    st = R.HN_STATIONS
+    ev = []
+    for k in range(300):
+        i = f"jma:2012090{3 + k % 7}{k:08d}"
+        ev.append({"id": i, "t": 1.3466e9 + 200 * k, "lat": 35.0, "lon": 137.0, "dep": 5.0, "mag": 1.0,
+                   "snr_med": 9.0, "split": R.d3_split(i), "picks": {s: {"P": 1.0, "S": 2.0} for s in st[:3]}})
+    ev[0]["picks"] = {s: {"P": 1.0} for s in st[:5]}                 # 5 picks: out
+    ev[1]["picks"]["XXXX"] = {"P": 1.0}                              # foreign station does not count: still 6
+    ex = [ev[2]["t"] + 0.4]
+    s1, n1 = R.hinet_sample(ev, ex, n=40)
+    s2, _ = R.hinet_sample(ev, ex, n=40)
+    gc = [e for e in ev if e["split"] == "gcal"]
+    drop = {ev[0]["id"], ev[2]["id"]} & {e["id"] for e in gc}
+    assert n1 == len(gc) - len(drop) and len(s1) == 40 and s1 == s2
+    assert all(e["split"] == "gcal" for e in s1) and not drop & {e["id"] for e in s1}
+    bad = [dict(e) for e in ev]
+    j = next(k for k, e in enumerate(bad) if e["split"] == "v3")
+    bad[j]["split"] = "gcal"
+    with pytest.raises(SystemExit):
+        R.hinet_sample(bad, ex, n=40)
+    # window reader
+    e = s1[0]
+    t0w = e["t"] + R.HN_WIN0
+    (tmp_path / "win").mkdir()
+    data = np.arange(7 * 3 * 15000, dtype=float).reshape(7, 3, 15000)
+    data[4, 1, 3100] = np.nan                                         # one incomplete station
+    f = tmp_path / "win" / f"win_{int(round(t0w))}.npz"
+    np.savez_compressed(f, data=data, t0=t0w, codes=np.array(st))
+    listed = {f.name: hashlib.sha256(f.read_bytes()).hexdigest()}
+    seg, have = R.hinet_window(tmp_path, e, listed)
+    k0 = int(round((-R.WIN[0] - R.HN_WIN0) * 100))
+    assert seg.shape == (7, 3, 9000) and np.array_equal(seg[0], data[0, :, k0:k0 + 9000])
+    assert list(have) == [True] * 4 + [False] + [True] * 2 and np.isfinite(seg).all()
+    with pytest.raises(SystemExit):                                   # hash mismatch
+        R.hinet_window(tmp_path, e, {f.name: "0" * 64})
+    np.savez_compressed(f, data=data, t0=t0w + 1.0, codes=np.array(st))
+    with pytest.raises(SystemExit):                                   # start time differs
+        R.hinet_window(tmp_path, e, {f.name: hashlib.sha256(f.read_bytes()).hexdigest()})
+    assert R.hinet_window(tmp_path, dict(e, t=e["t"] + 7.0), listed) == (None, None)   # no file: skipped
