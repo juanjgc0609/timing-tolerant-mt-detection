@@ -72,6 +72,11 @@ def run(kname, fc, cfgs, scenes):
         for c, cfg in cfgs.items():
             r = AS.split_one(E, Y, qs, d.lag, [seed], 0, cfg)
             out[c].append(("single" if kind == "single" else info, r["gain"], r["split"]))
+            if AUDIT and kind == "pair" and r["atoms"]:
+                for k, (a, b) in enumerate(zip(atoms, r["atoms"])):
+                    print(f"  audit atom {k}: truth node {a['gi']} found node {b['gi']} "
+                          f"({float(np.linalg.norm(E.XN[a['gi']] - E.XN[b['gi']])):.1f} km), "
+                          f"max |T found - T truth| {float(np.max(np.abs(b['T'] - a['T']))):.1f} samples", flush=True)
             print(f"{kname} {c} {kind} ratio {info[1]:.3f} (model energies {ens[0]:.3g}, {ens[-1]:.3g}): gain {r['gain']}, "
                   f"split {r['split']}", flush=True)
     res = {}
@@ -93,6 +98,7 @@ def run(kname, fc, cfgs, scenes):
 
 
 ORACLE = "oracle" in sys.argv
+AUDIT = "audit" in sys.argv          # print found vs true atoms (descriptive, rule 39)
 
 
 def main():
@@ -106,6 +112,9 @@ def main():
             "A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True)}
     if ORACLE:
         run("K2", 2.0, {}, pairs)
+        return
+    if AUDIT:
+        run("K2", 2.0, {"null": base["null"]}, [x for x in pairs if x[0] == "pair" and x[1][0] == T3.STRATA[0]])
         return
     ref = run("K2", 2.0, {"null": base["null"]}, pairs)
     if not ref["null"]:

@@ -506,3 +506,22 @@ this redo.
     split if gain > thr = 23.8 (`arm_s.split_one`), so the threshold is in absolute whitened units. At scene
     energies of 1e6-1e9 that threshold is tiny, and any misfit of the two-atom search shows as a huge negative
     gain.
+
+### D5 audit (rule 39; `diag/egf_d5_oracle_out.txt`, `diag/egf_d5_atoms_out.txt`): a search defect of arm S
+- **Oracle start** (K2, near pairs, model-class truth, real noise): the gain is >= 0 in 26/26 pairs (min 4.3e4).
+  The single events give -9 to -1,704, the free one-event fit being the richer class. **The model separates
+  every pair at the truth.** The arm's own search gives 0/8 in [0.3, 1], so the failure is in the search.
+- **Where** (the 8 [0.3, 1] pairs): the first atom always lands on the true node, with times within 0-14.5
+  samples. The second atom never does: it lands 9.5-12.4 km away, at the edge of the `near_km` 10 region, with
+  times 54-82 samples off.
+  - Hypothesis: the second atom is chosen by the arg-max of the detection statistic on the residual, and at real
+    SNR the residual of the first atom's imperfect times dominates the score. The move step and the refits never
+    get back to the true cell.
+  - It matches the clean-control failures of ARM-S-CAL (seed block times), now with lattice-class truth.
+- **Fix proposed, NOT run, waits review** (`ArmSConfig.second_topk`, default 0 = current behaviour).
+  - The second atom is chosen among the k = 20 best-scoring cells of the region by the two-atom RSS after
+    `joint_refit`, not by the score alone.
+  - Unit test (`tests/test_p1_arm_s.py`): a noise-free lattice pair whose second source is not the arg-max cell
+    must be found with the fix and missed without it.
+  - Then the D5 check is rerun as declared, with the K2 reference first and the negative control.
+- **Bearing on P1: none.** Arm S is out of P1, and arm D does not use this step.
