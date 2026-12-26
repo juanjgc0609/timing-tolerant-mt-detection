@@ -1,0 +1,16 @@
+# Output of: python experiments/exploratory/ST-RETUNE/tow2_s_term.py terms <scedc_dir> --out experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019_tow2fix.json
+# cloud, 2026-12-26; <scedc_dir> = tools/fetch_scedc_phases.py OUT 190 196 (events.csv aa87e042..., picks.csv 90a2146a..., as registered)
+wiring: rebuilt terms vs registered, max |diff| 6.0e-04 s, pick counts equal
+  CCC   S: registered +0.9014 (n 1176), plausible +0.9565 (n 804)
+  CLC   S: registered +0.1654 (n 968), plausible +0.1749 (n 784)
+  JRC2  S: registered +0.3460 (n 1904), plausible +0.3649 (n 1623)
+  LRL   S: registered +0.2015 (n 1329), plausible +0.1969 (n 1146)
+  MPM   S: registered +0.1223 (n 1847), plausible +0.1275 (n 1647)
+  SLA   S: registered +0.3585 (n 1075), plausible +0.3742 (n 696)
+  SRT   S: registered +1.0332 (n 892), plausible +1.0496 (n 804)
+  TOW2  S: registered -0.3289 (n 677), plausible +0.7585 (n 202)
+  WBM   S: registered +0.5158 (n 1826), plausible +0.5401 (n 1507)
+  WCS2  S: registered +0.2252 (n 2068), plausible +0.2308 (n 1637)
+  WRC2  S: registered +0.3338 (n 2324), plausible +0.3620 (n 1766)
+positive control (other stations move < 0.1 s): max move 0.055 -> ok; negative control (TOW2 keeps < half): 202/677 -> ok
+TOW2 S term: -0.3289 -> +0.7585 (median of plausible S picks); written terms_ridgecrest_2019_tow2fix.json
