@@ -740,3 +740,24 @@ Written before any new Hi-net event is read.
   `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc 4.5 --ray-fc 3.0
   --out confirm_ext_hinet_45.json > confirm_ext_hinet_45_out.txt`.
   It reuses the same events (same seed), so it reads no extra data.
+
+### 19.4 Hi-net: fixed sequence instead of Holm (coordinator 2026-12-26 21:54 UTC, before any new Hi-net event is read; replaces the Holm rule of 19.3)
+
+- T1 (C4t at 2 Hz vs the best 1-D ray at 3.0 Hz) is tested exactly as the owner approved (§19.2): two-sided 95 % CI,
+  section 6 rule, α unchanged.
+- T2 (C4t at 4.5 Hz vs the same ray) is tested at the same α **only if T1 passes**. Otherwise T2 is descriptive.
+  The fixed sequence keeps the family-wise error at α and leaves T1 untouched.
+- `p_one_sided` stays in the outputs as information only. The third laptop order of 19.3 is unchanged.
+
+### 19.5 Smoke unit stop (543121a): first probe and the second one
+
+- First probe (9badb42, tune label 0, event 6): units are consistent.
+  - Window ratio as run.py 1.38; both banded 1.42; both unbanded 1.41.
+  - The tune noise loses only 3 % to the 2-8 Hz band, so the tune arrays are already in that band (§16.2 holds).
+  - The noise has no zeros; the signal array is 51 % zeros (no injected wave there), as expected.
+  - So the 0.00516 of event 3 is not a unit or band mismatch in general. Its cause is not known yet.
+- Second probe (`diag/hinet_unit_probe2.py`, read-only):
+  - It rebuilds the smoke's windows with the smoke's own code. For every window it prints the stage's ratio, the
+    raw and banded pre-origin std per station, the zero fraction, and the tune noise std on the same samples.
+  - Dry run in the cloud with the fakes passes (`HN_PROBE_FAKE=1`).
+  - The control (0.1 to 10) is not touched.
