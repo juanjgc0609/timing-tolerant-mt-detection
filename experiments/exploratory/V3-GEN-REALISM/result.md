@@ -140,3 +140,41 @@ EGF. Dos explicaciones posibles, sin probar:
 
 Las cerrarían una V-3 con la etiqueta medida en las tres componentes o una V-3 a escala reducida (EGF de SNR alta
 llevadas a SNR baja, con su ruido propio atenuado). Las dos son pruebas nuevas, con ficha propia.
+
+## Diagnóstico de la franja P ≤ 5 (descriptivo, 26 de diciembre de 2026; regla 1)
+
+No cambia la lectura de arriba: la zona sigue siendo **Falla** y no hay más repeticiones. Solo usa salidas ya
+escritas, sin leer ninguna forma de onda. Guion `diag_repeat.py`, semilla 20261227 (bootstrap por eventos, 2,000
+remuestreos), salida `out/diag_repeat_ridgecrest.txt` (reproducible byte a byte).
+
+**Causa principal [hecho medido]: la mezcla de SNR dentro de la franja.** Con ruido doble (el propio de la EGF más el
+nuevo), la etiqueta corregida es 0.68 veces la SNR real del mismo bloque (mediana; cuartiles 0.49 y 0.84), cerca del
+1/√2 que da duplicar la varianza del ruido. La etiqueta registra esa pérdida sin error, pero llena la franja ≤ 5 de
+casos más débiles: SNR media 3.24 en inyectado frente a 3.98 en real, y el 14 % de los casos inyectados está en (0, 2]
+frente al 0.8 % real. Si se repondera la tasa inyectada con la mezcla real de subfranjas (0-2, 2-3, 3-4, 4-5), la
+brecha pasa de −0.183 [−0.225, −0.136] a −0.053 [−0.100, −0.004]. La mezcla explica el 71 % de la brecha.
+
+**Resto [hecho medido; causa = hipótesis]:** queda un déficit pequeño y sistemático del inyectado a igual etiqueta,
+también fuera de la franja ≤ 5: −0.051 [−0.082, −0.020] en (5, 7], −0.020 en (7, 10], −0.013 en (10, 15]. Encaja con las
+dos hipótesis de la sección anterior (ruido doble en las horizontales, que la etiqueta Z no ve, o una forma distinta
+del ruido sumado). Por tiempo de llegada P, después de reponderar: −0.16 con tP < 5 s, −0.09 con 5-8 s y +0.06 con
+≥ 8 s (muestras reales pequeñas en los extremos, n 90 y 89).
+
+**Causas descartadas [hecho medido o por construcción]:**
+- El taper no toca la P: la EGF empieza 5 s antes del origen y el taper dura 0.5 s, así que ninguna P cae en él.
+- El día del ruido no importa: tasa ≤ 5 de 0.497 con ruido del mismo día (n 811) y 0.510 con ruido vecino (n 504).
+- Los 737 eventos sin ruido faltan en los dos brazos por igual, así que no crean la brecha inyectado − real. Solo
+  sesgan la muestra contra los días más activos (desviación 2).
+- El ruido inyectado no es más fuerte: su desviación es 0.94-0.97 veces la del ruido propio del evento.
+
+**Qué significa para P1 y los comparadores [hipótesis hasta que una ficha nueva lo pruebe]:**
+- En las franjas de SNR > 5, la tasa de picks inyectada queda dentro de la tolerancia (P 5-15 −0.028, > 15 −0.000;
+  S todas ≤ 0.008). Esos rangos son utilizables, con un déficit residual de 1 a 5 puntos que conviene declarar.
+- En SNR ≤ 5 de etiqueta, el generador da menos picks que la realidad. Para un método basado en picks, como los
+  comparadores, eso subestima su rendimiento en sismos débiles. El efecto sobre nuestro método y sobre la ganancia
+  sigue sin medir; la prueba que lo cerraría es la comparación en los conjuntos fk ya descrita arriba.
+
+**Arreglo posible del generador [hipótesis]:** usar solo EGF con SNR propia alta (por ejemplo ≥ 20 en su ventana) y
+llevarlas a la SNR objetivo bajando la escala. Así el ruido propio, atenuado por la escala, se vuelve despreciable
+frente al nuevo, y la etiqueta y la mezcla dentro de cada franja se parecen a las del dato real. Validarlo exige una
+ficha nueva y datos que V-3 no haya leído (Hi-net, o la ampliación declarada de Ridgecrest del 08-08 al 08-22).

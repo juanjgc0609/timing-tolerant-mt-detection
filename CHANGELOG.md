@@ -5,6 +5,9 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- V-3 repeat diagnosis (descriptive, `experiments/exploratory/V3-GEN-REALISM/diag_repeat.py`, seed 20261227): 71 % of
+  the P <= 5 pick-rate gap is the SNR mix inside the band (double noise puts injected cases lower; reweighted gap
+  -0.053 [-0.100, -0.004]); a small residual deficit remains at equal label up to SNR 15. Zone stays Falla.
 - Generator fix (V-3, owner's choice of 25 December): option `egf_noise_in_snr` of `ttmt.synth.inject` (`label_snr`,
   `solve_scale`) counts the noise an EGF carries under its own event in the card SNR; frozen sets unchanged (option off
   by default); known-truth tests `tests/test_v3_gen_fix.py`. V-3 repeat on Ridgecrest (seed 20261226, sub-sample
