@@ -120,3 +120,17 @@ def test_planned_self_pair_keeps_one_source_and_sources_are_recorded():
         assert a == b                                                # K_mec = 0 pairs survive the substitution
     # the source actually used is in the truth, so per-source counts (ARM-S-EGF) are taken after substitution
     assert set(src) <= {"clean", "clean2"}
+
+
+def test_self_pair_whose_first_member_was_substituted():
+    # the planned source is the weak EGF (index 0) for both members: the first is substituted by the nearest clean
+    # one, and the second must take that same substitute (not search again from the weak one)
+    srcs = _three()
+    srcs[2].xyz = np.array([50.0, 0.0, 5.0])                         # clean2 far away: never the nearest substitute
+    cfg = dict(PAIRS, p_self=1.0)
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), srcs, 4, cfg)
+    src = [m["source"] for m in t.meta["targets"]]
+    pr = t.pair[t.target]
+    pairs = [[src[i] for i in np.flatnonzero(pr == p)] for p in set(pr.tolist())]
+    assert pairs and all(a == b for a, b in pairs)
+    assert "weak" not in src

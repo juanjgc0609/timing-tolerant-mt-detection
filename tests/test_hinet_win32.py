@@ -89,3 +89,25 @@ def test_window_array_is_in_nm_s_and_placed_in_time(tmp_path):
     i = F.STATIONS.index("ATKH")
     assert np.allclose(arr[i, 2], x[150:350] * ct["2A1B"]["factor_nm_s"])
     assert np.isnan(arr[i, 0]).all() and np.isnan(arr[F.STATIONS.index("INWH")]).all()
+
+
+def _ref_case(seed=5, n=6000, pad=20):
+    from scipy.signal import butter, sosfiltfilt
+    x = np.random.default_rng(seed).standard_normal(n + 2 * pad) * 1e3
+    ref = sosfiltfilt(butter(4, [2.0, 8.0], "bandpass", fs=100.0, output="sos"), x)   # like the reference SAC
+    return x[pad:pad + n], ref
+
+
+def test_unit_gain_is_one_against_an_already_filtered_reference():
+    import hinet_isolated_fetch as F
+    ours, ref = _ref_case()
+    lag, g, cc = F.unit_gain(ours, ref)
+    assert lag == 0 and abs(g - 1) < 0.005 and cc > 0.9
+
+
+def test_unit_gain_detects_a_wrong_factor_and_a_shift():
+    import hinet_isolated_fetch as F
+    ours, ref = _ref_case()
+    assert abs(F.unit_gain(1.1 * ours, ref)[1] - 1.1) < 0.006         # negative control: 10 % factor error seen
+    lag, g, _ = F.unit_gain(ours, np.roll(ref, 3))
+    assert lag == 3 and abs(g - 1) < 0.01                              # a 3-sample offset is reported, not absorbed

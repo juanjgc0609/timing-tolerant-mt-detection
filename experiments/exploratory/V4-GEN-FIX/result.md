@@ -114,12 +114,13 @@ Intentos hasta ahora con este criterio: 3 corridas (V-3 el 25-12, la repetición
 **Tamaño y potencia, con la cobertura real** (`plan_confirm.py`, salida `out/plan_confirm.txt`; usa la misma función
 `choose_donor` que la corrida, sobre la ventana de V4). El efecto de diseño ya no se supone en ×1.2: se midió en V4
 como la desviación bootstrap (por grupos de donante) de la brecha reponderada en bloques comunes dividida por la
-fórmula del plan. Sale 0.91 en P y 1.08 en S.
+fórmula del plan. Sale 0.91 en P y 1.08 en S con 3 usos. Con 10 usos los grupos crecen. En el lado real, eso infla el
+efecto en 1.05 (P) y 1.07 (S), así que el efecto para el plan queda en 0.95 y 1.16.
 
 | Límite de usos | Eventos con donante | Bloques comunes ≤ 5 (P / S) | Potencia conjunta de las dos celdas ≤ 5 con brecha −0.05 |
 |:--|:--|:--|:--|
 | 3 | 32 % | 148 / 159 | 0.70 |
-| 10 | 63 % | 256 / 347 | 0.84 |
+| 10 | 63 % | 256 / 347 | 0.84; con el efecto inflado por los grupos mayores, **0.82** |
 
 Una ventana nueva con una tasa de eventos parecida daría cifras parecidas. Coste: unas 2 h en la nube, sin el
 portátil.

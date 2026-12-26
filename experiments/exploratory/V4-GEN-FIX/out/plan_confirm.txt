@@ -5,3 +5,13 @@ cap    3: events with donor 580 (0.32); common real blocks <= 5: P 148 S 159; po
 cap    6: events with donor 909 (0.50); common real blocks <= 5: P 204 S 261; power per <= 5 cell at gap -0.05: P 0.88 S 0.90; joint (two cells) 0.79
 cap   10: events with donor 1134 (0.63); common real blocks <= 5: P 256 S 347; power per <= 5 cell at gap -0.05: P 0.90 S 0.93; joint (two cells) 0.84
 cap 1000: events with donor 1404 (0.78); common real blocks <= 5: P 323 S 473; power per <= 5 cell at gap -0.05: P 0.93 S 0.96; joint (two cells) 0.89
+
+design effect of the donor grouping on the real side (V4 real PhaseNet picks of events with a donor):
+  cap  3 P: n 148 (only V4 events), groups 112, real-side design effect 1.00
+  cap  3 S: n 159 (only V4 events), groups 101, real-side design effect 0.94
+  cap 10 P: n 152 (only V4 events), groups 94, real-side design effect 1.05
+  cap 10 S: n 170 (only V4 events), groups 94, real-side design effect 1.01
+  P: inflation cap 10 / cap 3 = 1.05 -> design effect for the plan 0.95
+  S: inflation cap 10 / cap 3 = 1.07 -> design effect for the plan 1.16
+power at cap 10 with the inflated design effect (common real blocks <= 5 as above: P 256, S 347):
+  P 0.89 S 0.91 joint 0.82

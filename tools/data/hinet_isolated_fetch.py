@@ -250,13 +250,36 @@ def _window(c, W, t0, sta_list):
 VERIFY_MIN = datetime(2012, 9, 2, 3, 47, tzinfo=JST)        # the minute measured on the laptop on 2026-11-23
 
 
-def stage_verify(W, a):
-    """the Python conversion against the reference SAC (nm/s, zero-phase band-passed ~2-8 Hz, times in JST) of the
-    same minute: both band-passed with butter(4) 2-8 Hz sosfiltfilt on the common samples; per channel gain =
-    least-squares ratio ours/ref at the best lag in +-0.2 s. PASS if every channel present in both has
-    |gain - 1| <= 0.02 and lag 0, and there are at least 15 channels."""
-    import obspy
+def unit_gain(ours, ref, fs=FS, band=(3.0, 5.0), maxlag=20):
+    """(lag, gain, cc) of our nm/s trace against a reference that is ALREADY zero-phase band-passed (~2-8 Hz, the
+    Match&Locate2 SAC): the reference is not filtered again. Lag: best correlation of ours band-passed 2-8 Hz (butter
+    4, sosfiltfilt) with the reference over +-maxlag samples (ref slice starts at maxlag + lag). Gain: least squares of
+    our spectrum on the reference's over band (3-5 Hz, the erratum's band, inside both pass bands), at that lag."""
     from scipy.signal import butter, sosfiltfilt
+    n = len(ours)
+    y = sosfiltfilt(butter(4, [2.0, 8.0], "bandpass", fs=fs, output="sos"), ours - ours.mean())
+    best = None
+    for lag in range(-maxlag, maxlag + 1):
+        r = np.asarray(ref[maxlag + lag:maxlag + lag + n], float)
+        r = r - r.mean()
+        cc = float(y @ r / np.sqrt((y @ y) * (r @ r)))
+        if best is None or cc > best[1]:
+            best = (lag, cc)
+    lag, cc = best
+    r = np.asarray(ref[maxlag + lag:maxlag + lag + n], float)
+    f = np.fft.rfftfreq(n, 1 / fs)
+    m = (f >= band[0]) & (f <= band[1])
+    X = np.fft.rfft((ours - ours.mean()) * np.hanning(n))[m]
+    R = np.fft.rfft((r - r.mean()) * np.hanning(n))[m]
+    gain = float(np.real(np.sum(X * np.conj(R))) / np.sum(np.abs(R) ** 2))
+    return lag, gain, cc
+
+
+def stage_verify(W, a):
+    """the Python conversion against the reference SAC (nm/s, already zero-phase band-passed ~2-8 Hz, times in JST)
+    of the same minute, per channel with unit_gain (reference not filtered again; gain in 3-5 Hz). PASS if every
+    channel present in both has |gain - 1| <= 0.02 and lag 0, and there are at least 15 channels."""
+    import obspy
     import hinet_win32 as H
     if not a.ref:
         sys.exit("--ref: folder with the reference SAC of 2012-09-02 03:47 JST (Match&Locate2 example, 20120902)")
@@ -264,7 +287,6 @@ def stage_verify(W, a):
     tmp, files, ct = _download(c, W, VERIFY_MIN, 1)
     n = int(60 * FS)
     ours = _to_array(files, H.read_ctable(ct), VERIFY_MIN.timestamp(), n, STATIONS)
-    sos = butter(4, [2.0, 8.0], "bandpass", fs=FS, output="sos")
     lines, ok_all, n_ok = [], True, 0
     for i, s in enumerate(STATIONS):
         for j, comp in enumerate(("E", "N", "U")):
@@ -278,16 +300,7 @@ def stage_verify(W, a):
             if tr.stats.sampling_rate != FS or k < 20 or k + n + 20 > tr.stats.npts:
                 lines.append(f"{s}.{comp}: reference does not cover the minute"); ok_all = False
                 continue
-            y = sosfiltfilt(sos, ours[i, j] - ours[i, j].mean())
-            best = None
-            for lag in range(-20, 21):
-                r = np.asarray(tr.data[k + lag:k + lag + n], float)
-                r = sosfiltfilt(sos, r - r.mean())
-                g = float(y @ r / (r @ r))
-                cc = float(y @ r / np.sqrt((y @ y) * (r @ r)))
-                if best is None or cc > best[2]:
-                    best = (lag, g, cc)
-            lag, g, cc = best
+            lag, g, cc = unit_gain(ours[i, j], np.asarray(tr.data[k - 20:k + n + 20], float))
             good = lag == 0 and abs(g - 1) <= 0.02
             ok_all &= good; n_ok += good
             lines.append(f"{s}.{comp}: gain {g:.4f} lag {lag} cc {cc:.3f} {'ok' if good else 'BAD'}")
