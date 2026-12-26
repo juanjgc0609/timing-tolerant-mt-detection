@@ -84,9 +84,53 @@ def place(w, n, t_rel):
     return out
 
 
+def oracle_gain(arm_d, raw, pr, dtp, t0p, parts, xyz):
+    """known-truth audit (egf_card.md): both pair members seeded at their true source and origin; rss of that
+    two-event fit (joint_refit, then A6p) against the one-event alternative of the first member (plain and A2)."""
+    from ttmt.kernel import LEGACY as KERNEL
+    from ttmt.p1.arm_d import front_end, onset_evidence
+    from ttmt.p1.arm_s import ArmSConfig, _atom, reacquire_seeds, varpro_times
+    from ttmt.v2.loop import default_reader
+    from ttmt.v2.m0 import noise_covariance, whiten
+    from ttmt.v2.m6 import _Resp, free_one_event_joint, joint_refit
+    d, dt, cfg = arm_d, KERNEL.dt, ArmSConfig()
+    MF = front_end(raw)
+    L = noise_covariance(MF, step=d.cfg.noise_step)
+    Y = whiten(MF, L)
+    E = d.engine(L)
+    q = onset_evidence(pr, dtp, t0p, 0.0, MF.shape[-1])
+    tj = parts[0][1]
+    j0 = int(np.floor((tj - 0.5 * float(d.taus[-1])) / dt + 0.5))
+    sl = np.zeros((d.ns, 3, d.nt)); qs = np.zeros((d.ns, 2, d.nt))
+    lo, hi = max(j0, 0), min(j0 + d.nt, MF.shape[-1])
+    sl[:, :, lo - j0:hi - j0] = Y[:, :, lo:hi]; qs[:, :, lo - j0:hi - j0] = q[:, :, lo:hi]
+    w0 = j0 * dt
+    resp, lagT = _Resp(KERNEL), np.asarray(d.lag, float).T
+    s_on = default_reader(dt).read(qs, E.tpred)
+    taus = np.asarray(E.taus, float)
+    atoms = []
+    for e, t in parts:
+        gi = int(np.argmin(np.linalg.norm(E.XN - xyz[e["scsn_id"]][None], axis=1)))
+        tk = int(np.argmin(np.abs(taus - (t - w0))))
+        atoms.append(_atom(E, sl, s_on[gi, tk], gi, tk, lagT, cfg, KERNEL))
+    atoms, _R, rss_two = joint_refit(sl, atoms, E.G, resp, cfg.rounds)
+    alt = varpro_times(sl, atoms, E.G, resp)
+    alt, _R, rb = joint_refit(sl, alt, E.G, resp, cfg.rounds)
+    if rb < rss_two:
+        atoms, rss_two = alt, rb
+    reacquire_seeds(sl, atoms, E.G, resp, 6, polish=3)
+    atoms, _R, rc = joint_refit(sl, atoms, E.G, resp, cfg.rounds)
+    rss_two = min(rss_two, rc)
+    one = free_one_event_joint(sl, [], atoms[0], E.G, resp)
+    one_a2 = free_one_event_joint(sl, [], atoms[0], E.G, resp, shape=True)
+    tot = float((sl * sl).sum())
+    return dict(total=round(tot, 1), rss_two_oracle=round(rss_two, 1), rss_one=round(one, 1), rss_one_A2=round(one_a2, 1),
+                gain_null=round(one - rss_two, 1), gain_A2=round(one_a2 - rss_two, 1))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["fetch", "run", "clean"])
+    ap.add_argument("stage", choices=["fetch", "run", "audit", "clean"])
     ap.add_argument("--work", required=True)
     ap.add_argument("--no-picker", action="store_true")
     a = ap.parse_args()
@@ -165,10 +209,16 @@ def main():
     rows = []
     for kind, parts, j in scenes:
         q0 = next(qi)
+        if a.stage == "audit" and not kind.startswith("pair"):
+            continue
         noise = np.array([RI.load_station(work, DAY, s, q0, q0 + LEN) for s in codes])
         noise -= noise.mean(-1, keepdims=True)
         raw = noise + sum(place(W[e["scsn_id"]], n, t - PRE) for e, t in parts)
         pr, dtp, t0p = probs(raw, 0.0)
+        if a.stage == "audit":
+            rows.append(dict(kind=kind, **oracle_gain(arm_d, raw, pr, dtp, t0p, parts, xyz)))
+            print(json.dumps(rows[-1]), flush=True)
+            continue
         if kind.startswith("pair"):        # the comparator saw ONE event: seed at the first member
             det = Detections([T_ORIG], [xyz[parts[0][0]["scsn_id"]]], [1.0])
         else:
@@ -179,6 +229,8 @@ def main():
             g = out.meta["tests"][0]
             rows.append(dict(kind=kind, arm=name, gain=g["gain"], split=g["split"], sec=round(time.time() - t1, 1)))
             print(json.dumps(rows[-1]), flush=True)
+    if a.stage == "audit":
+        return
     for name in arms:
         for cls in ("C1", "C3"):
             r = [x for x in rows if x["arm"] == name and x["kind"] == cls]

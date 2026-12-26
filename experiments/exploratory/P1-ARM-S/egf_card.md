@@ -117,3 +117,11 @@ result goes back to the owner (stop rule, in spirit: the smoke test shows the de
 Hypothesis for the cause (to test with known truth, rule 39): the two hypotheses are not in the same model class
 on real waveforms; a same-class comparison (one free pulse against two free pulses per station, with the times
 tied across stations by the lattice) would remove the kernel misfit from the gain.
+
+### Known-truth audit of the smoke result (declared 26 December 2026 before its run; rule 39; descriptive)
+Same 8 pairs (same day, seed, noise windows and injections; `egf_smoke.py audit`). Both members seeded at their
+true source and origin, two-event fit as arm S (joint refit, A6p), against the one-event alternative of the first
+member (plain and A2). Reported per pair: total energy, rss of the oracle two-event fit, rss of the one-event
+alternatives, and the oracle gains. Reading: if the oracle gains are also negative and of the same size, the cause
+is the model class (the lattice-kernel two-event fit explains real waveforms worse than one free pulse per station
+even at the truth), not the search; if they are positive, the search or the seeding is at fault.
