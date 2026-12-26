@@ -335,3 +335,14 @@ TOW2 (§11.1). TOW2's bad analyst S does not drive the S lag measured from the p
 "Uno por red y fase" (option A): Hi-net stays at 0.25 s; Ridgecrest is fixed at P 0.125 s and S 0.19 s, then
 confirmed on 150 unused gcal-half events (seed 20261230) with the §12 rule, and the arm D controls are repeated
 before P1. The frozen config is not touched until the confirmation passes and is reviewed.
+
+### 12.2 Confirmation of the Ridgecrest lag (declared before running; `lag_confirm.py`)
+
+Written in full in the script's docstring:
+- **Sample.** 150 gcal-half events, seed 20261230, excluding confirm.json and the 550 confirm_ext origins. There is
+  a P1-target stop, and the day files are sha256-checked.
+- **Estimator.** The same as §11.1.
+- **Rule.** Each phase passes if |lag − fixed| ≤ 0.03 s and its 95 % CI lies inside fixed ± 0.05 s (P 0.125, S 0.19).
+- **Controls.** Positive: onsets shifted by −0.05 s must raise each lag by 0.05 ± 0.02 s. Negative: the rule must
+  fail for P at 0.25 s.
+- **Order.** It runs once, after review.

@@ -28,11 +28,13 @@ def half(sid):
     return "A" if u < 0.5 else "B"
 
 
-def load(work):
+def load(work, ids=None):
+    """ids: scsn ids to load (default: the 550 confirm_ext rows)."""
     for f, h in G.D3_SHA.items():
         if hashlib.sha256((G.D3 / f).read_bytes()).hexdigest() != h:
             sys.exit(f"{f}: sha256 differs: stop")
-    ids = [r["scsn_id"] for r in json.load(open("confirm_ext.json"))["rows"]]
+    if ids is None:
+        ids = [r["scsn_id"] for r in json.load(open("confirm_ext.json"))["rows"]]
     ev = {e["scsn_id"]: e for e in G._tsv(G.D3 / "isolated_events.tsv")}
     pk = {}
     for p in G._tsv(G.D3 / "isolated_picks.tsv"):
