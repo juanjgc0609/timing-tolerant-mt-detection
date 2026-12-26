@@ -35,3 +35,26 @@ for r in d["rows"]:
 q = [v["inj"] / v["real"] for v in B.values() if "inj" in v and "real" in v and v["real"] > 0 and v["inj"] == v["inj"]]
 print(f"\nper block label / real SNR (same event, station, phase): median {np.median(q):.3f}, "
       f"q25 {np.quantile(q, .25):.3f}, q75 {np.quantile(q, .75):.3f}; capped events {len(capped)}")
+# review of 48fdedc: the two arms do not hold the same blocks (real: analyst picks of e; inj: picks of the donor)
+FINE5 = [(0, 2), (2, 3), (3, 4), (4, 5)]
+for ph in "PS":
+    B = {}
+    for r in d["rows"]:
+        if r["ph"] == ph and r["arm"] in ("real", "inj"):
+            B.setdefault((r["id"], r["sta"]), {})[r["arm"]] = r
+    com = [v for v in B.values() if len(v) == 2]
+    oi = [v["inj"] for v in B.values() if list(v) == ["inj"]]
+    print(f"\n{ph} blocks: common {len(com)}, inj only {len(oi)}, real only {sum(list(v) == ['real'] for v in B.values())}")
+    oi5 = [r for r in oi if r["snr"] == r["snr"] and r["snr"] <= 5]
+    print(f"  inj-only <= 5: {len(oi5)}, mean SNR {np.mean([r['snr'] for r in oi5]):.2f}, rate {np.mean([r['picked'] for r in oi5]):.3f}")
+    r5 = [v["real"] for v in com if v["real"]["snr"] <= 5]
+    i5 = [v["inj"] for v in com if v["inj"]["snr"] == v["inj"]["snr"] and v["inj"]["snr"] <= 5]
+    mix, ri = [], []
+    for lo, hi in FINE5:
+        a = [r["picked"] for r in r5 if lo < r["snr"] <= hi]; b = [r["picked"] for r in i5 if lo < r["snr"] <= hi]
+        mix.append(len(a)); ri.append(np.mean(b) if b else np.nan)
+    w = np.array(mix) / sum(mix); ri = np.array(ri); ok = ~np.isnan(ri)
+    rr = np.mean([r["picked"] for r in r5])
+    print(f"  common <= 5: real {rr:.3f} n{len(r5)} (mean SNR {np.mean([r['snr'] for r in r5]):.2f}); inj "
+          f"{np.mean([r['picked'] for r in i5]):.3f} n{len(i5)} (mean SNR {np.mean([r['snr'] for r in i5]):.2f}); "
+          f"inj reweighted {np.sum(w[ok] * ri[ok]) / w[ok].sum():.3f} (gap {np.sum(w[ok] * ri[ok]) / w[ok].sum() - rr:+.3f})")

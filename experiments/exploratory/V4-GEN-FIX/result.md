@@ -34,23 +34,58 @@ El ensayo de cobertura (`coverage_power.py`, que daba un 81 %) no aplicaba dos r
 habría sido del 78 %; con él, quedó en el 32 %. El límite es el que manda: 398 donantes posibles, emparejados con el
 más cercano por orden de tiempo. La regla de la ficha no se cambió.
 
-## Diagnóstico (descriptivo; no cambia la lectura)
+## Desviación declarada después de la corrida (revisión de 48fdedc)
 
-Guion `diag.py`, salida `out/diag_ridgecrest.txt`. Solo lee los picks de esta corrida.
+La ficha decía que "el sorteo usa la semilla 20261228" para los donantes. En `run.py` la asignación es determinista:
+se toma el donante más cercano, recorriendo los eventos por orden de tiempo. Con el límite de 3 usos, ese orden
+influye en qué eventos se quedan sin donante. La semilla solo se usa para el ruido, el desplazamiento y el error del
+control negativo.
 
-- **A igual SNR de bloque, el generador arreglado ya se parece al dato [hecho medido].** Si la franja ≤ 5 inyectada se
-  repondera con la mezcla real de subfranjas, la brecha es −0.001 en P y −0.000 en S, frente a −0.053 en V-3. Por
-  subfranja, las diferencias van de −0.07 a +0.13, con muestras reales pequeñas.
-- **La brecha viene de la composición, más fuerte que en V-3 [hecho medido]:**
-  - La franja ≤ 5 inyectada tiene 1625 bloques P de SNR media 1.99. La real tiene 178 bloques de SNR media 3.84.
-  - El 58 % de los bloques inyectados ≤ 5 cae en (0, 2], donde casi no hay bloques reales: 4.
-  - El arreglo iguala la SNR de red (mediana), pero no la de cada estación. Por bloque, la etiqueta inyectada vale
-    0.63 veces la SNR real (cuartiles 0.30 y 1.25).
-  - Quitar los 109 eventos topados no cambia el cuadro.
-- **Causa de la dispersión por estación [hipótesis]:** el donante tiene otro patrón de radiación y otros efectos de
-  sitio, y el ruido nuevo de cada estación no es el del evento real. Lo cerraría una comparación por estación de las
-  SNR de donante y objetivo.
-- **Lectura:** el criterio compara franjas anchas sin igualar la mezcla dentro de ellas, como ya anotó el registro de
-  aprendizaje el 26-12. Tal como está escrito, el criterio mide la composición de SNR por estación del generador, no
-  solo la fidelidad de la forma de onda. Cambiarlo ahora sería cambiar un criterio después de ver los datos (regla 14):
-  lo decide el dueño y necesitaría datos nuevos para confirmarlo.
+## Error de proceso propio (2): el arnés no se revisó antes de correr
+
+`run.py` entró en el mismo commit que los resultados, sin revisión independiente previa. Ya había pasado en HARPA a6.
+La ficha sí se revisó; el arnés, no. Regla: el arnés de una corrida única se revisa antes de lanzarla.
+
+## Diagnóstico (descriptivo; no cambia la lectura; corregido tras la revisión)
+
+**1. Los dos brazos no comparan los mismos bloques [hecho medido; lo encontró la revisión].** Un bloque real existe
+donde el analista picó el evento real. Uno inyectado existe donde el analista picó al donante, que es más fuerte y
+tiene picks en estaciones donde el evento débil no los tiene.
+
+| Fase | Comunes | Solo inyectados | Solo reales |
+|:--|--:|--:|--:|
+| P | 3594 | 1737 | 306 |
+| S | 1892 | 1966 | 545 |
+
+En P, 1159 de los 1625 bloques inyectados ≤ 5 son "solo inyectados", con SNR media 1.75 y tasa 0.21. La tasa real
+está condicionada a que el analista pudiera picar, que es una selección por detectabilidad; la inyectada no lo está.
+En V-3 esto no pasaba, porque se re-inyectaba el mismo evento con sus propias llegadas.
+
+**2. En los bloques comunes, la brecha sigue siendo sobre todo de composición [hecho medido, a posteriori].**
+| Fase | Real ≤ 5 | Inyectado ≤ 5 | Reponderado a la mezcla real de subfranjas |
+|:--|:--|:--|:--|
+| P | 0.649 (n 148, SNR media 3.87) | 0.408 (n 466, SNR media 2.58) | 0.601, brecha −0.048 |
+| S | 0.774 (n 159, SNR media 3.51) | 0.519 (n 260, SNR media 2.38) | 0.726, brecha −0.048 |
+
+Retiro la frase de la versión anterior "a igual SNR de bloque, el generador ya coincide (−0.001)". Esa cifra mezclaba
+los bloques "solo inyectados". Con los bloques comunes, el resto a igual SNR es de unos −0.05, parecido al de V-3.
+
+**3. Auditoría con verdad conocida del brazo de donante [hecho medido; regla 39].** Guion `audit_donor.py` (semilla
+20261230, 150 eventos fuertes, salida `out/audit_donor.txt`). Tolerancias fijadas en el guion antes de correr.
+- **A, equivalencia:** la ruta de donante a escala 1 reproduce exactamente la inyección de V-3 (diferencia máxima 0).
+- **B, dos brazos sintéticos del mismo evento sobre ruidos distintos (verdad: sin diferencia):**
+  - P: |d| de 0.033 en ≤ 5, 0.004 en 5-15 y 0.003 en > 15.
+  - S: |d| de 0.042 en ≤ 5, 0.011 en 5-15 y 0.004 en > 15.
+  - Todo dentro de 0.05: **pasa**.
+- **Hallazgo menor:** la etiqueta llegó a separarse hasta un 50 % del objetivo en algún evento. La mediana del informe
+  principal es 1.0000, y la causa está sin investigar [pendiente].
+- **Conclusión:** el arnés no fabrica una brecha cuando no la hay. La Falla no se explica por un error de
+  implementación, sino por la comparación: bloques distintos y composición de SNR.
+
+**4. Qué significa [hipótesis]:**
+- Tal como está escrito, el criterio compara conjuntos de bloques distintos y franjas anchas sin igualar la mezcla.
+- Un criterio que compare solo las estaciones picadas en los dos eventos y a igual SNR de bloque (subfranjas o
+  reponderación) mediría la fidelidad de la forma de onda. Aquí daría un resto de unos −0.05, dentro de la tolerancia
+  de 0.10.
+- Cambiarlo es un cambio de criterio posterior a los datos (regla 14): lo decide el dueño y debe confirmarse con datos
+  nuevos.

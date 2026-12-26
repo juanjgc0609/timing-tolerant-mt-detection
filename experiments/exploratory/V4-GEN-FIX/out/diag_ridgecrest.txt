@@ -48,3 +48,11 @@ S, without the capped events
   <=5 inj reweighted to the real fine-bin mix 0.729 vs real 0.740: gap -0.011
 
 per block label / real SNR (same event, station, phase): median 0.628, q25 0.297, q75 1.252; capped events 109
+
+P blocks: common 3594, inj only 1737, real only 306
+  inj-only <= 5: 1159, mean SNR 1.75, rate 0.206
+  common <= 5: real 0.649 n148 (mean SNR 3.87); inj 0.408 n466 (mean SNR 2.58); inj reweighted 0.601 (gap -0.047)
+
+S blocks: common 1892, inj only 1966, real only 545
+  inj-only <= 5: 713, mean SNR 1.83, rate 0.424
+  common <= 5: real 0.774 n159 (mean SNR 3.51); inj 0.519 n260 (mean SNR 2.38); inj reweighted 0.726 (gap -0.048)
