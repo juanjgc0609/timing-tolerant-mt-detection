@@ -61,6 +61,12 @@ def run(kname, fc, cfgs, scenes):
                 seed = (np.asarray(E.XN[gi], float), float(E.taus[tj]))
         Y = sl + model(atoms, E.G, sl.shape, resp)
         qs = np.zeros((len(D.CODES), 2, d.nt))
+        kk = np.arange(d.nt)
+        for a in (atoms[:1] if FIRST_ONLY else atoms):     # check v3: synthetic picks (sd 1 sample) at true onsets
+            on = a["T"] - lagT
+            for b in range(2):
+                for i in range(len(D.CODES)):
+                    qs[i, b] = np.maximum(qs[i, b], np.exp(-0.5 * (kk - on[b, i]) ** 2))
         if ORACLE:                     # audit (rule 39): fits started at the true atoms, gain >= 0 expected
             from ttmt.v2.m6 import joint_refit, free_one_event_joint
             tr = [dict(a, T=a["T"].copy(), anchor=a["T"].copy(), bound=np.full(a["T"].shape, 2.0)) for a in atoms]
@@ -98,6 +104,7 @@ def run(kname, fc, cfgs, scenes):
 
 
 ORACLE = "oracle" in sys.argv
+FIRST_ONLY = "first" in sys.argv      # check v3 reading B (descriptive): picks of the first event only
 AUDIT = "audit" in sys.argv          # print found vs true atoms (descriptive, rule 39)
 
 
