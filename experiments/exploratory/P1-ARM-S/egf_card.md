@@ -525,3 +525,19 @@ this redo.
     must be found with the fix and missed without it.
   - Then the D5 check is rerun as declared, with the K2 reference first and the negative control.
 - **Bearing on P1: none.** Arm S is out of P1, and arm D does not use this step.
+- **Correction (same day, before any fix ran): the D5 audit reading above was wrong.** The defect is in my check,
+  not in arm S's search.
+  - `egf_d5_check.py`, and the first Ricker audit too, passed q = 0, meaning no onset evidence at all. The
+    detection statistic is then 0 in every cell, and the arg-max returns an arbitrary cell. That is why the
+    second atom fell at the edge of `near_km`.
+  - Shown on a high-SNR lattice-class pair (unit noise, scale 3e3): with synthetic picks at both events' true
+    onsets, the current search (`second_topk` 0) finds the second atom on its true node and splits it (gain
+    9.7e6). With picks of the first event only, the split fails whether k is 0 or 20.
+  - `second_topk` is withdrawn and the code reverted. The registered runs use PhaseNet through `ArmS.run` and are
+    not affected.
+  - What this shows (hypothesis, consistent with the earlier finding that the picker misses sub-1 s pairs): arm
+    S needs onset evidence of the second event.
+- **Proposed D5 check v3** (waits review): synthetic Gaussian picks, sd 1 sample, at the true onsets.
+  - Reading A (gate): picks of both events; K2 first; the negative control uses the single event's picks; then
+    Kf.
+  - Reading B (descriptive): picks of the first event only.
