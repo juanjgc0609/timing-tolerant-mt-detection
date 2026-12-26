@@ -539,5 +539,5 @@ la prueba principal de 17.4 y, como descriptivas, C4t con 2 Hz frente a la misma
 filtro reconstruye su ruido de referencia, sd, pesos y calibración. Los controles +/− pasan por el filtro de cada
 método. Comprobación del código, sin ninguna medida: `diag/smoke_confirm_ext_tune.py` corre la etapa completa sobre
 objetivos tune de Ridgecrest, haciéndolos pasar por eventos de la lista. Salida en `diag/smoke_confirm_ext_tune_out.txt`
-(6 usables; controles + y − pasan). La revisión de esa prueba encontró y corrigió un fallo: `bases` no estaba definida
+(6 usables; controles + y − pasan). Esa prueba encontró un fallo, ya corregido: `bases` no estaba definida
 cuando no había eventos usables.
