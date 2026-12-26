@@ -1,0 +1,160 @@
+"""D2b (egf_card.md, "D2b, declared design"): noise-unit gain, energy-ratio strata, SNR-stratified nulls, day
+2019-07-26. Synthetic control first; real scenes only if it passes.
+
+    python diag/egf_d2b.py W > diag/egf_d2b_out.txt
+"""
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import egf_smoke as ES  # noqa: E402
+
+ES.DAY = datetime(2019, 7, 26, tzinfo=timezone.utc)
+import egf_d2 as D  # noqa: E402
+
+W = D.W
+SEED = 20270101
+STRATA = ((0.3, 1.01), (0.1, 0.3), (0.03, 0.1), (0.0, 0.03))
+
+
+def fetch_day():
+    for s in D.CODES:
+        for ch in ("HHE", "HHN", "HHZ"):
+            k = ES.RI.day_key(ES.DAY, s, ch)
+            p = W / "raw" / Path(k).name
+            if not p.exists():
+                try:
+                    p.write_bytes(ES.RI._get(f"{ES.RI.BUCKET}/{k}"))
+                except Exception as ex:
+                    print("missing", k, ex, flush=True)
+
+
+def main():
+    fetch_day()
+    rng = np.random.default_rng(SEED)
+    src = [e for e in ES.sources() if ES.egf(W, e, D.CODES) is not None]
+    En = {e["scsn_id"]: float(np.sum(D.front(ES.egf(W, e, D.CODES)) ** 2)) for e in src}
+    orig = ES.all_day_origins()
+    quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
+             if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
+    quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in D.CODES)]
+    rng.shuffle(quiet)
+    print(f"day {ES.DAY.date()}: usable cal sources {len(src)}; quiet windows {len(quiet)}", flush=True)
+    # pairs by energy-ratio stratum
+    pairs, use, dt_i = {s: [] for s in STRATA}, {}, 0
+    for _ in range(20000):
+        a, b = rng.choice(len(src), 2, replace=False)
+        e1, e2 = src[a], src[b]
+        if En[e1["scsn_id"]] < En[e2["scsn_id"]]:
+            e1, e2 = e2, e1
+        if use.get(e1["scsn_id"], 0) >= 2 or use.get(e2["scsn_id"], 0) >= 2:
+            continue
+        r = En[e2["scsn_id"]] / En[e1["scsn_id"]]
+        st = next(s for s in STRATA if s[0] <= r < s[1])
+        if len(pairs[st]) >= 8:
+            continue
+        pairs[st].append((e1, e2, ES.DTAUS[dt_i % 4], r)); dt_i += 1
+        use[e1["scsn_id"]] = use.get(e1["scsn_id"], 0) + 1
+        use[e2["scsn_id"]] = use.get(e2["scsn_id"], 0) + 1
+        if all(len(v) >= 8 for v in pairs.values()):
+            break
+    print("pairs per stratum: " + ", ".join(f"[{a}, {b}): {len(v)}" for (a, b), v in pairs.items()), flush=True)
+    nulls = [src[i] for i in rng.choice(len(src), min(40, len(src)), replace=False)]
+    qi = iter(quiet)
+    pool = D.cal_all()
+    n = int(ES.LEN * ES.FS)
+
+    def prepare(parts, kind):
+        ids = {e["scsn_id"] for e, _ in parts}
+        srcs = []
+        for e, t in parts:
+            need = 2 if kind == "C1" else 1
+            got = []
+            for f in D.neighbours(e, pool, ids, 50):
+                tf = D.template16(f)
+                if tf is not None:
+                    got.append((f, tf))
+                if len(got) == need:
+                    break
+            if len(got) < need:
+                return None
+            for m, (f, tf) in enumerate(got):
+                srcs.append([(T, tph, t + (0.375 if m == 1 else 0.0) + D.tp(D.xyz(e), ph)) for (T, tph), ph in zip(tf, "PS")])
+            ids |= {f["scsn_id"] for f, _tf in got}
+        return srcs
+
+    scenes, left = [], 0
+    for e in nulls:
+        s = prepare([(e, ES.T_ORIG)], "C1")
+        if s is None:
+            left += 1; continue
+        scenes.append(("C1", None, [(e, ES.T_ORIG)], next(qi), s))
+    for st, v in pairs.items():
+        for e1, e2, dt, r in v:
+            parts = [(e1, ES.T_ORIG), (e2, ES.T_ORIG + dt)]
+            s = prepare(parts, "pair")
+            if s is None:
+                left += 1; continue
+            scenes.append(("pair", (st, r), parts, next(qi), s))
+    print(f"scenes left out for lack of neighbours: {left}; nulls usable {sum(k == 'C1' for k, *_ in scenes)}", flush=True)
+
+    def run(mode):
+        res = []
+        for kind, info, parts, q0, tpls in scenes:
+            noise = np.array([ES.RI.load_station(W, ES.DAY, s, q0, q0 + ES.LEN) for s in D.CODES])
+            noise -= noise.mean(-1, keepdims=True)
+            N16 = D.front(noise)
+            n16 = N16.shape[-1]
+            if mode == "syn":
+                use_ = tpls if kind != "C1" else tpls[:1]
+                reals = [D.front(ES.egf(W, e, D.CODES)) for e, _t in parts]
+                sig = np.zeros_like(N16)
+                for m, src_ in enumerate(use_):
+                    er = np.sum(reals[m] ** 2, axis=(1, 2))
+                    for i in range(N16.shape[0]):
+                        x = sum(D.placed1(T, tt, ts, 0, n16, i) for T, tt, ts in src_)
+                        et = float(np.sum(sum(T[i] ** 2 for T, _a, _b in src_)))
+                        sig[i] += x * np.sqrt(er[i] / max(et, 1e-30))
+                raw16 = N16 + sig
+            else:
+                raw16 = D.front(noise + sum(ES.place(ES.egf(W, e, D.CODES), n, t - ES.PRE) for e, t in parts))
+            Y, sd = D.scaled(raw16)
+            T_s = [[(T / sd[:, None, None], tt, ts) for T, tt, ts in s_] for s_ in tpls]
+            G = min(D.fit(Y, T_s[0]), D.fit(Y, T_s[1])) - D.fit(Y, T_s[0] + T_s[1])
+            res.append((kind, info, G, float(np.sum(Y ** 2))))
+            print(f"{mode} {kind} {'' if info is None else f'ratio {info[1]:.4f}'}: G {G:.1f}, energy {res[-1][3]:.4g}", flush=True)
+        nl = [(g, en) for k, _i, g, en in res if k == "C1"]
+        med = float(np.median([en for _g, en in nl]))
+        lo = [g for g, en in nl if en <= med]; hi = [g for g, en in nl if en > med]
+        thr = (float(np.percentile(lo, 95)), float(np.percentile(hi, 95)))
+        print(f"{mode}: null energy median {med:.4g}; thresholds (p95) low-SNR {thr[0]:.1f} (n {len(lo)}),"
+              f" high-SNR {thr[1]:.1f} (n {len(hi)})", flush=True)
+        det = {}
+        for k, info, g, en in res:
+            if k != "pair":
+                continue
+            det.setdefault(info[0], []).append(g > thr[1 if en > med else 0])
+        for st in STRATA:
+            d = det.get(st, [])
+            print(f"{mode}: ratio stratum [{st[0]}, {st[1] if st[1] <= 1 else 1}]: detected {sum(d)}/{len(d)}", flush=True)
+        return det
+
+    det = run("syn")
+    ok = sum(det.get(STRATA[0], [])) == 8 and sum(det.get(STRATA[1], [])) >= 6
+    mins = [st for st in STRATA if len(det.get(st, [])) and sum(det[st]) >= 6]
+    print(f"minimum detectable energy ratio with exact templates: {min(s[0] for s in mins) if mins else 'none'}"
+          f" (smallest stratum lower edge with >= 6/8)")
+    print("synthetic control:", "PASS" if ok else "FAIL: real scenes not read", flush=True)
+    if not ok:
+        return
+    det = run("real")
+    k = sum(det.get(STRATA[0], []))
+    print(f"rule: {k}/8 in [0.3, 1] ->", "separates" if k >= 6 else ("near (owner decides)" if k >= 4 else "fails"))
+
+
+if __name__ == "__main__":
+    main()
