@@ -368,3 +368,35 @@ waveforms may contain it closely enough, while a second event still adds energy 
   D2, D2b; the arm-S smoke and the oracle audit (lattice kernel) do not. If reversed polarities are confirmed, those
   two runs are repeated with the corrected polarities before any reading of them is reused.
 Script `diag/egf_d3.py`; output `diag/egf_d3_out.txt`.
+
+## D4-D6, the other untested paths of the rule-44 audit (declared 26 December 2026 before any run; coordinator note 18:49 UTC, /mnt/project-files/supervision/p1-multiconfiguracion-y-auditoria-regla-44-2026-12-26.md row 4 a-b and row 5)
+All three are development only, on data already spent, with D2b's bar unchanged (synthetic control first; then D2b's
+07-29 scenes, strata and per-stratum C1 p95 thresholds; "separates" needs >= 75 % detected in [0.3, 1]). New data
+(a confirmation day) needs the owner's approval, as does returning arm S to P1. Every run is recorded (rule 28).
+
+- **D4, the detection's own waveform, cross-validated by station** (row 4a; hypothesis: approaches D0 without the
+  truth). Reading of "own template": the only own waveform available is the scene itself, so D4 tests a repeated
+  waveform (an echo) inside it. Per station and part (P, S windows as D3), the normalised autocorrelation at lags
+  tau in [0.1, 1.0] s; a second event from about the same place gives a side peak at nearly the same tau at every
+  station, coda does not. Statistic: for each held-out station i, tau_i = the lag maximising the mean side peak of
+  the OTHER stations (leave-one-station-out), then the score of station i at tau_i +- 2 samples; G = mean over
+  stations of these held-out scores. Null: C1 single events (same strata, p95). Controls: (+) synthetic pair = the
+  same real EGF twice at the scene's delay and energy ratio (must give 8/8 in [0.3, 1] and >= 75 % in [0.1, 0.3));
+  (-) the C1 null itself. Limitation written now: pairs from sources a few km apart change tau across stations by
+  up to the difference in travel time (~0.1-0.3 s at 3 km), so the +-2-sample window may be too narrow; one
+  declared variant D4w uses +-0.25 s. Script `diag/egf_d4.py`.
+- **D5, Kf with the ADR-0015 null on D1's scenes** (row 4b). ARM-S-EGF's smoke ran only K2 (K2-null, K2-A2:
+  `egf_smoke_out.txt`, pairs 0/8 in both); Kf was never run. Kf = Ricker at the median best-fit frequency of the
+  sources in D1's scenes, rounded to 0.25 Hz (measured on those sources only), with `ArmSConfig(varpro=True,
+  reacquire=6, polish=3, shape_null=True)` and without shape_null. Same scenes as D1 (8 pairs, 8 C1 nulls, plus the
+  smoke's 20 C1 and 20 C3), thresholds = per-class p95 of the nulls. Known-truth check first: the same pairs
+  noise-free with the Kf Ricker as the true pulse must split 8/8. Reading: below 6/8 pairs at the null threshold
+  closes this path with numbers. Script: `egf_smoke.py --kf`.
+- **D6, per-station pre-calibrated S splitting against the joint constraint (EST2)** (row 5; M6-SPLIT line,
+  simulation). Arm (pc): the splitting of each station is estimated once from its 10 isolated events
+  (`estimate_iso_split`) and then held FIXED in the fit of the scene, against arm (iii) (shared constraint inside
+  the fit, M6-SPLIT2c) and (w). Same simulation and settings as M6-SPLIT2c, exploration seeds 980-989 only (its
+  confirmation seeds are spent). Reported, descriptive: false splits C1/C3 with CP intervals, recall loss against
+  (i), AUC. Caveat: (pc) uses the estimator whose step 1 failed in EST2 (17/100 above the truth start); the
+  oracle splitting (truth) is run too, to separate estimator error from design. Script
+  `experiments/exploratory/M6-SPLIT-PRECAL/run.py`, after #75 merges (it needs `reacquire_times`).
