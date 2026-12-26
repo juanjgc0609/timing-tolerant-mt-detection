@@ -51,3 +51,32 @@ medir: una pila de tres copias del mismo evento debe reproducir el evento, con c
 
 ## Sin efecto sobre P1
 P1 no espera a esto. Si una variante gana y se confirma, el alcance del generador se amplía mediante una enmienda.
+
+## Ajustes de la revisión de a4a8e04 (escritos antes de correr)
+- **A. Bootstrap y dependencia.** En todas las variantes, el bootstrap se agrupa por componente conexa del grafo
+  donante–objetivo. Esto importa en D+, donde un evento puede ser a la vez objetivo y donante dentro de la ventana de
+  medida. Cada variante informa también el número de componentes y el efecto de diseño de la medida 1 en las celdas
+  ≤ 5, medido como en `plan_confirm.py`.
+- **B. Q3.** Informa la fracción de potencia de ruido propio del donante (c²; 6 % con c = 0.25 y hasta 11 % con c =
+  0.33) en la mediana y el p90 de los eventos. El tope c ≤ 0.25 es una regla registrada del generador, así que si Q3
+  gana necesita el visto bueno del dueño **antes** de la confirmación (regla 20).
+- **C. S3, controles que pueden fallar.**
+  1. **Código de la media:** tres copias del mismo evento deben dar correlación ≥ 0.999. Esto solo comprueba la media.
+  2. **Fidelidad de la pila:** sobre 30 tríos de eventos reales de la mitad v3 con S−P de analista conocido, en cada
+     estación con P y S picados, la pila alineada en P se compara con cada miembro. Pasa si la mediana de la
+     correlación es ≥ 0.6 en la ventana P [−0.5, 2] s y en la ventana S, y si el desfase de la S de la pila respecto
+     del S−P medio del trío es ≤ 0.1 s.
+  3. Si (2) falla, se prueba **S3b**, que alinea P y S por separado: el tramo P en el P y el tramo S en el S, empalmados
+     en el punto medio. (2) se repite para S3b. Si también falla, S3 y S3b quedan fuera sin medir y se informa.
+  4. Si S3 o S3b gana, la tarjeta al dueño dirá que el donante es un **promedio sintético de eventos reales**, no la
+     forma de onda de un evento real.
+- **D. Si nadie gana.**
+  - Si ninguna variante sube 10 puntos la cobertura de eventos, o ninguna de las medidas sale "Pasa", se queda B,
+    se informa "Pasa con cobertura parcial" (lo de V4) y no hay confirmación.
+  - C solo puede ganar si se mide en el paso 2 como las demás; nunca gana solo por cobertura.
+  - El umbral de 10 puntos y el número de variantes probadas (hasta 9: B, R5, R8, U20, Uinf, D+, Q3, S3/S3b, C) van
+    al libro de uso de datos.
+- **E. Cobertura que quita la etiqueta.** Con los datos de V4, la etiqueta desaparece si quedan sin donante menos del
+  25 % de los eventos (hoy 40 %) y se pierde menos del 15 % de los bloques reales de cada celda ≤ 5 (hoy 38 % en P y
+  40 % en S). El recuento del paso 1 dirá de antemano si alguna variante puede llegar; si ninguna llega, el objetivo
+  pasa a ser la mayor cobertura que mantenga "Pasa", y se informa.
