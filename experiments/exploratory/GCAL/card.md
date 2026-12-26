@@ -248,6 +248,31 @@ mueven con los mismos desplazamientos, y el oráculo de tiempos no da una gananc
 propia de C4t sobre C4 es probablemente ruido de selección (hipótesis), y la regla de decidir contra el mejor rayo la
 pone a prueba.
 
+### 13.1 Lectura de `select2` (portátil, corrida en 06b967b, salidas en 6151914; solo tune: selección, no confirmación)
+
+Puntuación de la sección 13: la menor de las dos ganancias frente a la mejor lectura del rayo 1-D. C4 0.2806, C4g 0.2747,
+C4e 0.1559, **C4t 0.3917**, C5 0.2726. C4t supera a C4 por más del empate (0.02) y **queda congelada** para la
+confirmación ampliada (secciones 15 y 16).
+
+| Variante | Hi-net (n 49) frente al mejor rayo | Ridgecrest (n 61) frente al mejor rayo |
+|---|---|---|
+| C4  | +70.6 % [+9.5, +175.2] | +28.1 % [+2.2, +47.8] |
+| C4g | +54.7 % [+1.6, +160.7] | +27.5 % [+2.1, +46.3] |
+| C4e | +15.6 % [−26.8, +117.0] | +19.5 % [−2.7, +43.9] |
+| C4t | +44.0 % [+4.2, +82.9] | +39.2 % [+9.4, +60.6] |
+| C5  | +50.1 % [+10.7, +117.6] | +27.3 % [+0.7, +45.9] |
+
+- **Cuántas variantes (regla 28):** en GCAL se probaron en tune 8 operadores calibrados: C1-C4 (sección 5) y C4g,
+  C4e, C4t y C5 (sección 13). Todas las cifras de arriba son de selección, con la fuente del objetivo excluida de la
+  calibración, y llevan el sesgo de elegir la mejor de varias. La cifra que cuenta es la de la confirmación.
+- C4t no gana en los dos conjuntos: en Hi-net queda por debajo de C4 (+44 % frente a +71 %), y gana por la regla del
+  mínimo gracias a Ridgecrest. Sigue en pie la hipótesis de d9 de que parte de su ventaja sobre C4 sea ruido de
+  selección. La confirmación con eventos nuevos es la prueba que la cierra.
+- Los retardos solos no ayudan al rayo: ray_t frente al rayo simple da +6.8 % en Hi-net y −11.1 % en Ridgecrest, con
+  intervalos que cruzan 0. La ganancia de C4t viene de combinar el operador calibrado con la lectura con retardos.
+- C4e y C5, calibradas con la biblioteca EGF (12 filas en Ridgecrest), quedan por debajo. Con tan pocas filas la
+  calibración no rinde.
+
 ## 14. Decisión del dueño sobre la confirmación (2026-12-25, 18:32 Bogotá)
 
 En la tarjeta "¿Cómo seguimos con C4, que quedó 'cerca'?", el dueño eligió **"Ampliar la confirmación"**: cambio

@@ -20,6 +20,9 @@ Dated record of changes to the project's process, code and documents. Results ar
 - GCAL widened confirmation (owner, 2026-12-25): card §13 C4 variants chosen on tune only (`select2`), judged
   against the best 1-D ray reading; card §15 declares, before reading, 150 events of the gcal half of the D-3 isolated
   Ridgecrest list (seed 20261229, detectable +12 % log mean); new stage `confirm_ext` with stops and +/- controls.
+- GCAL `select2` (laptop, tune only, outputs 6151914): C4t frozen (score 0.3917 vs C4 0.2806; Hi-net +44.0 %
+  [+4.2, +82.9], Ridgecrest +39.2 % [+9.4, +60.6] vs the best 1-D ray reading). Selection among 8 operators, not a
+  confirmed result.
 
 ## 2026-12-06
 
