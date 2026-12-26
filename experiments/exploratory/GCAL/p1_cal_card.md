@@ -660,3 +660,45 @@ For each station, the data sign is flipped, one option at a time: all components
 and the mean captured fraction are recomputed. If a flip lifts a station from < 0.5 to the synthetic baseline, and
 raises the fraction, it points to a polarity or orientation error at that station. It is then checked against the
 StationXML (rule 35) before anything changes.
+
+### 17.3 Result of §17.2 and a defect found (written before any of the runs below)
+
+- **The polarity hypothesis is refuted** (`diag/polarity_probe.json`). Flipping a station's data sign leaves its
+  agreement almost unchanged: SLA all components 0.127 → 0.127, and the mean fraction moves < 0.002. The low
+  agreement is not polarity. The real cause: for many rows the read vector is exactly 0. That happens for SLA in 77 %
+  of events, LRL 53 % and CLC 46 %, because those stations have no pick for that phase. `read_at_best` returns 0 where
+  the arrival is not finite. These rows still keep their full weight w, since the station has data.
+- **Defect (implementation, rule 39).** In `p1_cal.rows_for`, and in `run.py` `Cal.add` (which the frozen C4t used),
+  an unpicked station and phase enters the gain fit as an observed amplitude of 0 at full weight. That pulls its gain
+  towards 0, and most strongly for the stations picked least often. It is consistent with what we saw: the next S row
+  is muted each time one is removed, and TOW2 S / SRT S / SLA come out ~0. The §17 synthetic audit had no zeros, so it
+  could not show this.
+- **Known-truth check of the defect (declared; `diag/fit_gains_audit.py` part 5).** Same synthetic data as in §17, with
+  v set to 0 on the real unpicked pattern and the weights kept. Expected: the gains of the often-unpicked rows
+  collapse. With those rows masked (w = 0, v = 0), the gains are recovered as in §17. If the first does not collapse,
+  the defect is not the cause and this section is withdrawn.
+- **Fix (not a rule change):** `--mask-unpicked` sets w = 0 and v = 0 on the 3 rows of every station and phase whose
+  arrival is not finite, per event. A missing reading is missing data, not a zero.
+
+### 17.4 Comparison of all viable variants (owner 2026-12-26 13:44 Bogotá: try every reasonable path, keep the bar)
+
+The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his words: "no significa tomar siempre un
+único camino ... todos los posibles caminos y ver cuál sirve ... hacer que funcione manteniendo la calidad".
+
+- Variants, all on the same 550 already-used events at 2 Hz with the §17.3 fix:
+  - V0: all rows.
+  - V1: without TOW2 S.
+  - V2: without TOW2 S and SRT S.
+  - V3: all rows, gains regularised (ridge towards 1 at λ = 1.0, 10× the registered 0.1).
+  - V4: without TOW2 S, with ridge λ = 1.0.
+- Each is judged by the **original registered rule, unchanged**: gains in [0.2, 5], |delay| < 1.0 s, converged
+  (§11 definition), split-half C4t vs best 1-D ray with CI lower > 0 in both halves, and the lag control.
+- **Choice (written now):** among the variants that pass the original rule, the one with the fewest left-out rows
+  and the smallest ridge (simplest). Ties go to the larger minimum split-half gain. Only if none passes: report that,
+  and apply the same order to those that fail only on the lower gain bound. This is the low-gain path the owner
+  accepted on the card, and the report would say so.
+- Only the chosen variant goes to the 150 new events, once (seed 20261232, as declared): C4t with that file at 2 Hz
+  vs the best 1-D ray at 4 Hz, with all rows; it passes if the CI lower bound > 0. This counts as attempts 6-10
+  (rule 28). Also descriptive, with nothing new read: the frozen C4t fit with the same fix on the 550 confirmation
+  events, to see whether the registered +73 % / +68 % was held back by the defect. The registered figures stay as
+  they are.

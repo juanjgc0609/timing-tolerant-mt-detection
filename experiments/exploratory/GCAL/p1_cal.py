@@ -22,6 +22,8 @@ LAG_WIN = (-0.5, 1.0)
 LAG_CTRL = (0.21, 0.30)
 GAIN_BOUNDS, DELAY_MAX = (0.2, 5.0), 1.0
 NAMES = []
+MASK = [False]                # p1_cal_card §17.3; False = registered behaviour
+RIDGE = [None]                # p1_cal_card §17.4; None = registered run.RIDGE
 EXCL = []                     # (station, phase) left out (p1_cal_card §16, owner 2026-12-26: TOW2 S); [] = registered
 
 
@@ -97,6 +99,11 @@ def rows_for(E, fc, STA, model):
         tt = G._tt(model, e["x"], STA)
         v = N.read_at_best(R, e["arr"], e["a0"]).reshape(-1)
         d = e["arr"] - (e["te"] + tt.T)
+        if MASK[0]:                                                       # §17.3: unpicked = missing, not zero
+            miss = [(NAMES[i], "PS"[b]) for i in range(len(NAMES)) for b in range(2) if not np.isfinite(e["arr"][i, b])]
+            if miss:
+                rows = GC.excluded_rows(NAMES, miss)
+                w = w.copy(); w[rows] = 0.0; v = v.copy(); v[rows] = 0.0
         if EXCL:                                                          # §16: rows out of fit, read and delays
             rows = GC.excluded_rows(NAMES, EXCL)
             w = w.copy(); w[rows] = 0.0; v = v.copy(); v[rows] = 0.0
@@ -114,8 +121,9 @@ def fit(rows, ns, STA, model):
     T = [r["tt"] for r in rows]
     p3 = GC.fit_attenuation(Gs, vs, D, T)
     A = [GC.attenuation_rows(d, t, p3)[:, None] * g for g, d, t in zip(Gs, D, T)]
-    c4 = GC.fit_gains(A, vs, ns, ridge=G.RIDGE)
-    c4b = GC.fit_gains(A, vs, ns, ridge=G.RIDGE, iters=201)
+    lam = RIDGE[0] if RIDGE[0] is not None else G.RIDGE
+    c4 = GC.fit_gains(A, vs, ns, ridge=lam)
+    c4b = GC.fit_gains(A, vs, ns, ridge=lam, iters=201)
     if EXCL:
         c4, c4b = c4.copy(), c4b.copy()
         c4[GC.excluded_rows(NAMES, EXCL)] = 0.0; c4b[GC.excluded_rows(NAMES, EXCL)] = 0.0
@@ -176,12 +184,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--work", required=True)
     ap.add_argument("--out", default="p1_calibration_ridgecrest.json"); ap.add_argument("--report", default="p1_cal.json")
     ap.add_argument("--fc", type=float, default=FC, help="candidate matched filter (owner 2026-12-26: 2.0)")
+    ap.add_argument("--mask-unpicked", action="store_true", help="§17.3: unpicked station/phase out of the fit")
+    ap.add_argument("--ridge", type=float, default=None, help="§17.4: gain ridge towards 1 (default registered 0.1)")
     ap.add_argument("--exclude", action="append", default=[], help="STATION:PHASE left out (§16), repeatable")
     ap.add_argument("--lag-by-network", action="store_true",
                     help="§16: the lag control is the per-network lag confirmed in §12.5 (owner 2026-12-26), not LAG_CTRL")
     a = ap.parse_args(_args)
     FC = a.fc
     EXCL[:] = [tuple(x.split(":")) for x in a.exclude]
+    MASK[0] = a.mask_unpicked; RIDGE[0] = a.ridge
     E, names, STA, model = load(a.work)
     NAMES[:] = names
     if EXCL:

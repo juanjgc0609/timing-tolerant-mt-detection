@@ -100,3 +100,26 @@ res["4_real_sign_agreement"] = {f"{ph}_{s}": round(float(pos[b * ns + i] / max(c
                                 for b, ph in enumerate("PS") for i, s in enumerate(names)}
 print(json.dumps(res, indent=1))
 json.dump(res, open("diag/fit_gains_audit.json", "w"), indent=1)
+
+# 5. §17.3: zeros on the real unpicked pattern with weights kept (defect) vs the same rows masked (fix)
+miss = []
+for r in rc:
+    m = np.zeros(6 * ns, bool)
+    for i in range(ns):
+        for b in range(2):
+            if not np.isfinite(r["arr"][i, b]):
+                m[3 * ns * b + 3 * i: 3 * ns * b + 3 * i + 3] = True
+    miss.append(m)
+vz = [np.where(m, 0.0, v) for v, m in zip(vs, miss)]
+vz = [v / max(np.linalg.norm(v), 1e-300) for v in vz]
+cz = gains(vz, p3, 200)
+Gm = [np.where(m[:, None], 0.0, G) for G, m in zip(Gs, miss)]
+Am = [GC.attenuation_rows(d, t, p3)[:, None] * G for G, d, t in zip(Gm, D, T)]
+cm = GC.fit_gains(Am, vz, ns, ridge=P.G.RIDGE)
+unp = np.mean(miss, axis=0)
+often = live & (unp > 0.4)
+res["5_unpicked_zeros"] = {"rows_unpicked_over_40pct": int(often.sum()),
+                           "defect_zeros_weighted": {**report(cz, "z"), "median_gain_ratio_often": float(np.median(cz[often] / c_true[often]))},
+                           "fix_masked": {**report(cm, "m"), "median_gain_ratio_often": float(np.median(cm[often] / c_true[often]))}}
+print(json.dumps(res["5_unpicked_zeros"]))
+json.dump(res, open("diag/fit_gains_audit.json", "w"), indent=1)
