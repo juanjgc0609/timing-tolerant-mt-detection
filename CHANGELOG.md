@@ -35,8 +35,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   tuning are not affected (no EQNet2 trial run). Fix: `eqnet2_assoc.near_origin_max`, used by
   `eqnet2_same_context.py`; new test fails with the old reading. Attempt 3 of 7b declared, awaiting the owner.
 - Amendment 7b attempt 3 (laptop, 0a45b12; owner's go-ahead 26 December): positive control fails (Ridgecrest +0.0024,
-  Hi-net -0.0016), nothing read. Cause (descriptive, `eqnet2_attempt3_strata.py`): most targets have a partner within
-  3 s, which the single-event counterfactual leaves in place; without a partner within 6 s the positive control gives
+  Hi-net -0.0016), nothing read. Probable cause, a hypothesis (descriptive, `eqnet2_attempt3_strata.py`): most targets have a partner within
+  3 s, which the single-event counterfactual leaves in place; with no other target within 6 s the positive control gives
   +0.858 / +0.557. Design defect of the statistic, not a negative about EQNet2.
 
 ## 2026-12-06

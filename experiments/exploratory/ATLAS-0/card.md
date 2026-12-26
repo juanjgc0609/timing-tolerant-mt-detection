@@ -766,15 +766,18 @@ Run of 7b, attempt 3 (26 December 2026, laptop at 0a45b12; `COMPARATORS/eqnet2_s
 `.json`). Wiring controls pass. **Positive control fails in both sets, so nothing is read**, as registered:
 positive Ridgecrest +0.0024 [+0.0007, +0.0078] (near, pass required), Hi-net -0.0016 [-0.018, +0.010] (fail);
 negative 0 [0, 0] (fail, as required). The main statistic is not read and stage 2 does not start.
-Rule-39 reading (descriptive, stored rows; `COMPARATORS/eqnet2_attempt3_strata.py`, `_out.txt`). Cause: a design
-defect of the 7b statistic, not of EQNet2 or of the code. The targets are, by construction of the sets, members of
+Rule-39 reading (descriptive, stored rows; `COMPARATORS/eqnet2_attempt3_strata.py`, `_out.txt`). Probable cause (a
+hypothesis until a counterfactual that removes every target within +-3 s confirms it): a design defect of the 7b
+statistic, not of EQNet2 or of the code. The targets are, by construction of the sets, members of
 close pairs: 96 of 118 (Ridgecrest) and 86 of 111 (Hi-net) have another target within 3 s. The counterfactual removes
 only e, so e's partner stays and its origin estimate falls inside the same +-3 s, and ref_e stays as high as near_e:
 positive-control d is +0.000 / -0.001 for targets with a partner within 1 s and -0.002 / -0.001 within 1-3 s. For
-targets with no other target within 6 s it is +0.858 (n 22) and +0.557 (n 25): with a clean background EQNet2
-responds strongly to an event that is alone in its window, as the frame check showed (0.948 / 0.737). The main
+targets with no other target within 6 s it is +0.858 (n 22) and +0.557 (n 25): EQNet2 responds strongly to a target with
+no other target within 6 s (the rows hold neither non-target injected events nor catalogued ones), in line with the
+frame check (0.948 / 0.737). The main
 statistic on those targets is +0.538 (Ridgecrest) and +0.031 (Hi-net): a post hoc subset, a hypothesis, not a result.
 What can be said: EQNet2 is fed correctly (units, channels, geometry, frame) by the frame check (known truth); the
-7b statistic cannot measure an event's own contribution when a second event lies within the reading window, which is
+7b statistic, as hypothesised above, cannot measure an event's own contribution when another target lies within the
+reading window, which is
 the regime this project studies. No negative about EQNet2 is recorded. Process error: the counterfactual was designed
 without checking how many targets have a partner inside the reading window.
