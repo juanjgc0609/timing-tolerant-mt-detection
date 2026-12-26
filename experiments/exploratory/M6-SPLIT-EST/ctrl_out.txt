@@ -1,0 +1,4 @@
+M6-SPLIT-EST part ctrl; part-1 seeds 20261161/20261164, controls 20261181/20261182; profile grid 48 x 41; numpy 2.5.3
+positive control (SNR 100, delta in [0.1, 0.2] s, one event): 242/800 = 0.302 of stations recovered (pass >= 0.95: FAILS); median delta err 0.028 s, median phi err 16.9 deg
+negative control (no splitting, SNR 12, one event): delta <= 0.02 s at 187/800 = 0.234 (pass >= 0.90: FAILS); median delta 0.040 s
+23 s

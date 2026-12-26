@@ -1,0 +1,3 @@
+M6-SPLIT-AUDIT part 2 (fix False); seeds 20261161/20261162/20261163/20261164; exact slow-S delay; thr 23.8; numpy 1.26.4
+negative control, oracle (true splitting held), fix False: 129/200 control scenes split at thr 23.8 [0.574, 0.711] -> > 12: the model invents pairs even with the truth; largest spurious gain median 166.7, max 1444.9
+386 s

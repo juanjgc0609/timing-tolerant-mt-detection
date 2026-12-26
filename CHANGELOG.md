@@ -19,9 +19,23 @@ Dated record of changes to the project's process, code and documents. Results ar
 - D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
   2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
   `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
+- M6-SPLIT-EST3 declared (`experiments/exploratory/M6-SPLIT-EST3/`): known-truth audit of the 17/100 remainder of
+  M6-SPLIT-EST2 step 1 on its spent seeds (convergence / splitting / nuisance readings). Controls run: negative
+  passes; positive fails as written (tmax 37.2 against a mark of 38 that ignored the truth-start bound), so part 1
+  is descriptive only. EST2 step 1 stays failed; no criterion changed.
 
 ## 2026-12-06
 
+- M6-SPLIT-EST (exploratory, simulation): the splitting estimator had a search defect; the joint search of
+  splitting and S times (JOINT_TS) fails the three declared 1-event checks (positive 0.571, negative 0.100, recovery
+  0.323) and recovers 0.946 with 10 events. Search fix for gross onset misreads (`m6split.estimate_iso_split`,
+  `adcg_loop(joint_ts=True)`, default off) with a unit test that fails without it. M6-SPLIT-EST2 declared: step-1
+  search criterion, then recovery and both controls with 10 events on new seeds, before any arm iii run.
+- M6-SPLIT-AUDIT (exploratory, simulation; rules 39 and 40): known-truth audit of the S-splitting constraint.
+  Recovery of a known splitting fails (0.209 of stations within 0.02 s and 15 degrees, pass mark 0.80; worse with
+  10 isolated events); oracle negative control 7 of 200 (the model with the true splitting does not invent pairs);
+  oracle positive control loses 8 of 160 near pairs (0.050, fails at the edge). Reading: the remaining failures lie in
+  the estimator of the splitting; it is to be diagnosed before any negative is recorded.
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
   `E f_s ≤ √6` of Propositions AB.C.1 and AA.9.5 (`GaussSecondMoment.lean`). The transformed components are
   uncorrelated by a sign-flip symmetry of the white noise, each has second moment `≤ 1`, so `E f_s² ≤ dim F` and
@@ -74,6 +88,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-24
 
+- M6-SPLIT2c (exploratory, simulation): the S-splitting constraint after the audit of 23 November, which found that
+  `m6split.free_one_event` mis-fitted the one-event alternative under splitting (fix `atom_start`, default off,
+  test in `tests/test_m6split.py`) and a linear-interpolation delay in the split generator (exact delay in
+  `gen_fix.py`). Window-only arm: 5 of 200 control scenes split (passes), recall 123 against 145 of 160, AUC 0.870
+  (fails). Arm shared with isolated events: 16 of 200 (fails), 134 of 160, AUC 0.927. M6-SPLIT2, M6-SPLIT3 and
+  M6-SPLIT2b (21-22 November) stay recorded as run.
 - AUDIT-NEG (`experiments/exploratory/AUDIT-NEG/`): retroactive audit of the recorded negatives under rule 39, with
   known-truth positive and negative controls (9 controls, 13 criteria, all pass) and a classification table. N-1 is
   contaminated by the whitening defect of PR #68. R0, R1 and the G-M5b reading of ACAP are contaminated too, and C18a
@@ -142,6 +162,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-20
 
+- M6-SPLIT (exploratory, simulation; director's request of 20 November): S-wave splitting as a constraint inside
+  the M6 joint fit, per station (phi_i, delta_i <= 0.2 s, common to all atoms, in both hypotheses;
+  `src/ttmt/v2/m6split.py`). Declared before the run, run once. Validity fails: 24 of 200 single-source control
+  scenes split (limit 12); near-pair recall 0.744 against 0.894 without splitting (cost 0.150, the boundary of the
+  "useful" zone); AUC 0.885 (< 0.90). Split data without the constraint: 39 of 200, 0.613, 0.740. G-M6a does not
+  run with this model.
 - ADR-0013 (accepted by the owner on 20 November, 12:41 Bogotá): minimum acceptable gain in T of more than 2 points (Δ_T > 0.02,
   point estimate), from the thesis director as relayed by the owner on 20 November. The 5-point target of ADR-0011
   stays. The ADR-0011 zone below the target is split at 0.02, and between 0.02 and 0.05 the line continues without an
