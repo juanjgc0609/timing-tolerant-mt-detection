@@ -117,3 +117,37 @@ Coordinación con el hilo del modelo de señal: los eventos de esta ventana qued
 
 Hi-net solo se baja desde el portátil, con la cuenta de NIED del dueño (nunca se pide la contraseña; los crudos no van
 al repo). El guion `tools/data/hinet_isolated_fetch.py` deja la lista de eventos, la tarjeta y los checksums.
+
+## Repetición tras corregir el generador (fijada el 26 de diciembre, antes de correr)
+
+Decisión del dueño (tarjeta del 25 de diciembre, 23:32 UTC): "Corregir y repetir (con sub-muestra)". Es la única
+repetición que permite la ficha ("se repite una vez, con semilla nueva").
+
+**Corrección del generador.** Opción `egf_noise_in_snr` de `ttmt.synth.inject` (`label_snr`, `solve_scale`): la SNR de
+ficha de una EGF inyectada a escala sc usa como ruido el registro compuesto antes de P (ruido nuevo + sc · EGF), así
+que cuenta el ruido que la EGF lleva bajo su propio evento. La escala que da la SNR pedida se busca por bisección
+(con tope `max_egf_scale`). Las fuentes fk no cambian. Sin la opción, el generador hace exactamente lo de antes, así
+que los conjuntos congelados no se tocan. Los conjuntos que se construyan desde ahora la llevan activada.
+Controles con verdad conocida (`tests/test_v3_gen_fix.py`): ruido de la EGF igual al nuevo → etiqueta / antigua =
+1/√2 ± 0.08 (positivo); ruido de la EGF 100 veces menor → cociente 1 ± 0.01 (negativo); fuente sin ruido → sin
+cambio; la bisección alcanza la SNR pedida (± 0.05) o se queda en el tope.
+
+**Qué cambia en V-3 (`run.py --repeat`):**
+- Semilla de inyección 20261226 (nueva). Remuestreo igual (20261128, 10 000).
+- Franja de SNR: el brazo real, por la SNR de ficha de su registro (como antes); los brazos inyectado y negativo,
+  por la etiqueta corregida del generador (`label_snr`, escala 1). Así se compara a igual SNR etiquetada, que es lo
+  que el atlas promete. Una celda se juzga si los dos brazos tienen al menos 10 bloques.
+- Pick sub-muestra (parábola por el máximo y sus vecinos) para el residuo de la medida 2 y de los controles; la tasa
+  (medida 1) no cambia con eso. Cambio aprobado por el dueño en la misma tarjeta.
+- Ruido: desviación 1. Primero el mismo día; si no queda tramo libre, el día vecino más cercano, el anterior primero
+  (0, −1, +1, −2, +2, −3, +3), sin reutilizar tramos. Diagnóstico pedido por la revisión: la mediana de la
+  desviación del ruido inyectado frente al ruido propio del evento, separando el mismo día y los días vecinos.
+- Eventos: los 2,491 de D-3 (las dos mitades: GCAL solo mide en su mitad y no elige nada del generador).
+- El informe evalúa primero los controles. Si alguno falla, las medidas reales se guardan en un fichero aparte
+  (`_sealed`) sin mostrarlas, hasta que decida el dueño (registro de aprendizaje, 25 de diciembre).
+- Criterio, tolerancias y zonas: los mismos de arriba, sin cambio.
+
+**Lectura.** Si pasa, las cifras semisintéticas construidas con la corrección pueden sostener afirmaciones en
+Ridgecrest (falta Hi-net para el veredicto de red). Si vuelve a fallar, no hay más repeticiones: el generador queda
+etiquetado "solo simulación" y la línea vuelve al dueño con las cifras (regla 36), junto con las alternativas medidas
+(EGF de SNR alta a escala reducida, o EGF con el ruido propio atenuado).
