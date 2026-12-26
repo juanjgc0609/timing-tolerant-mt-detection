@@ -630,3 +630,4 @@ this redo.
   The fraction of each kind is printed. With the 1-D model alone, its S error (0.41 s) would not let the picker be
   told apart from the arm.
   - Caveat: SCSN analyst S picks at TOW2 are known to be early (signal-model thread); they are used as they are, and the count of TOW2 S analyst onsets is reported with the fractions.
+- **Addendum 27**: truepicks approved (73a6073). Sensitivity reading `truepicks notow2s`: no pick at all for TOW2 S, everything else the same. No figure from partial outputs is cited until they are replaced.

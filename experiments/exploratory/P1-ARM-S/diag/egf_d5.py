@@ -120,7 +120,7 @@ def main():
         return pr, dt, t0p
 
     up = "prior" in sys.argv           # D7: unread_prior in the second-atom search (needs its own check to pass)
-    tag = ("Kf-prior" if up else "Kf") + ("-tp" if "truepicks" in sys.argv else "")
+    tag = ("Kf-prior" if up else "Kf") + ("-tp" if "truepicks" in sys.argv else "") + ("-noTOW2S" if "notow2s" in sys.argv else "")
     arms = {f"{tag}-null": ArmSConfig(varpro=True, reacquire=6, polish=3, unread_prior=up),
             f"{tag}-A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True, unread_prior=up)}
     sc = T3.scenes_for_day(B.SEED)
@@ -131,6 +131,7 @@ def main():
     STA_xyz = np.asarray(STA, float)
 
     PH = Path(sys.argv[1]) / "phases"
+    NO_TOW2S = "notow2s" in sys.argv
     n_kind = {"analyst": 0, "model": 0}
 
     def analyst_tt(e):
@@ -154,6 +155,8 @@ def main():
             an = analyst_tt(e)
             for b, ph in enumerate("PS"):
                 for i, c in enumerate(D.CODES):
+                    if NO_TOW2S and c == "TOW2" and ph == "S":     # addendum 27 sensitivity: no TOW2 S pick at all
+                        continue
                     a = an.get((c, ph))
                     n_kind["analyst" if a is not None else "model"] += 1
                     on = t + (a if a is not None else tt[b, i])
