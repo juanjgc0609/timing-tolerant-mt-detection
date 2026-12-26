@@ -208,7 +208,8 @@ def _boot(rows, keys, unit, seed, base=None):
         bb = max(b, key=lambda x: np.median([r[x] for r in rows]))
         out[k] = {"base": list(b), "gain": pts[k], "ci95": np.quantile(bs[k], [0.025, 0.975]).tolist(),
                   "median": float(np.median([r[k] for r in rows])),
-                  "share_improved": float(np.mean([r[k] > r[bb] for r in rows]))}
+                  "share_improved": float(np.mean([r[k] > r[bb] for r in rows])),
+                  "p_one_sided": float(np.mean(np.asarray(bs[k]) <= 0.0))}          # card 19.3 (Holm), report only
     return out
 
 

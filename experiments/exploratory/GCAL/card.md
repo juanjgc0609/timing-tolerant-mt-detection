@@ -721,3 +721,22 @@ cosas. Lo que ya está medido en cada filtro:
   2 Hz), la evidencia de Ridgecrest es la fila de 2 Hz, +68.3 % [+57.4, +90.7] (n 550), declarada antes de correr, y
   la de Hi-net es su primaria a 2 Hz. La primaria registrada de Ridgecrest a 4.5 Hz (+73.3 %) se informa aparte, como
   resultado de ese filtro (revisión de 09b4d16).
+
+### 19.3 Second declared test in Hi-net: C4t at 4.5 Hz (owner 2026-12-26 13:44 Bogotá: "todos los posibles caminos")
+
+Written before any new Hi-net event is read.
+- **Family of two tests, Holm-corrected.**
+  - T1 (primary, owner's choice): C4t at 2 Hz against the best 1-D ray at 3.0 Hz.
+  - T2 (declared second test): C4t at 4.5 Hz against the same ray at 3.0 Hz. 4.5 Hz is the filter confirmed in
+    Ridgecrest, and it lies on the Hi-net tune plateau (3.5-6 Hz).
+- **Holm, one-sided.** p = bootstrap share ≤ 0 (`p_one_sided`; this field is new and changes no other value). The
+  smaller p is tested at 0.0125 and the other at 0.025. A test "passes" only if its Holm step rejects AND its point
+  estimate is ≥ +20 % (section 6, unchanged). Without Holm rejection it is "near" or "fails" as in section 6.
+- **P1 does not change because of T2.** C4t enters P1 at 2 Hz (§19.2). If T2 passes and T1 does not, that goes to
+  the owner as a new decision.
+- Power (n from the Hi-net eligible count, written in §16 before reading): it is recomputed at α 0.0125 when the
+  n arrives.
+- Third laptop order (after the second, same branch and data):
+  `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc 4.5 --ray-fc 3.0
+  --out confirm_ext_hinet_45.json > confirm_ext_hinet_45_out.txt`.
+  It reuses the same events (same seed), so it reads no extra data.
