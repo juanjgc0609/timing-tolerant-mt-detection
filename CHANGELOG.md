@@ -5,6 +5,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
+  owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
+  Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
+  and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
+  longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
+  the M6-CAL card. Approved by the owner on 26 December 2026, 11:25 UTC (decision card, "Aprobar las dos").
 - ATLAS-0 amendment 7 (approved by the owner 7 December 2026, 01:37 UTC): EQNet2 signal check with the largest score
   of the tune noise block as the noise reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Run: **fails in
   both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
