@@ -1,1 +1,2 @@
 sample: 550 of 1259 eligible gcal-half events; frozen variant C4t; matched filter candidate 4.5 Hz, 1-D ray 4.0 Hz
+day files: 444 of 462 needed verified; 18 absent at SCEDC (missing_day_files.txt)

@@ -170,6 +170,85 @@ off the peak even with the registered operator. Nothing in the frozen configurat
   0.96). So TOW2's catalogue "S" is not the S arrival.
 - **SRT is real structure, not an error.** Its S−P is 1.27 × predicted (slow S under the station), and its horizontal
   maximum comes 0.13 s after the analyst S, like the other stations.
+- **What it affects** (corrected after review of 0f2ff71; checked in the code). Anything that reads SCSN analyst
+  picks:
+  - The P1 calibration builder (§1, §6). This explains TOW2 S gain ≈ 0 and its −0.51 s delay.
+  - The lag measure (§8), only slightly, because it is a median over station-phases.
+  - **The comparators' amendment-6 station terms.** `associate.station_terms.from_catalogue` takes medians of SCSN
+    catalogue picks (`tools/fetch_scedc_phases.py`). Their TOW2 S term is −0.329 s, the only negative one. So TOW2
+    affects GaMMA, PyOcto and HARPA through those terms. The EQNet2 thread measures that effect.
+  - The V-3/V4 generator checks that use analyst S picks (the realism thread has been told).
+  - Not affected: the EGF sets (`realdata.egf_library` uses automatic `pick_event` picks), confirm_ext's statistic
+    (it reads at automatic picks, and counts analyst picks only for eligibility), and P1 (it uses the picker).
+- **C4t's delays in the +73 % come from automatic picks, not analyst picks.** `Cal.delays` (run.py, lines 84-90) is
+  fed by two lines:
+  - `run.py:168`, `g.arr − (g.t + tt)`, where `g.arr` comes from `RD.egf_library` → `pick_event` (realdata.py,
+    `arr[i], ps[i] = pick_event(...)`);
+  - `run.py:147`, `truth.arr_t_obs − (t + tt)`, where `arr_t_obs` is the EGF source's `s.arr` (same `pick_event`)
+    plus the injected timing and static terms (`synth/inject.py:266-268`).
+  So TOW2's bad catalogue S does not enter the frozen C4t delays.
+- The frozen tune fit behind the +73 % (C4t at 4.5 Hz, `_kstate`): its law, its gain range and its TOW2/SRT S gains.
+
+## 8. Ridgecrest onset-to-peak lag with R1's estimator (declared 2026-12-26 before running; descriptive; `diag/lag_r1_ridgecrest.py`)
+
+Why: arm D's frozen `lag_s` 0.25 s was measured on Hi-net (R1). If Ridgecrest's is different, P1 would read Ridgecrest
+off the peak even with the registered operator. Nothing in the frozen configuration changes here (owner decides).
+- Events: the same 550 GCAL confirmation events (not P1 targets). Filter: the 2 Hz LEGACY matched filter, front end as
+  arm D. Weights: each event's own pre-origin sd (§1).
+- R1 estimator (`results/taskR1/log_entries/amend_en.txt`, item 1): for each station and phase, readings = time of the
+  3-component energy peak within ±min(2 s, half the predicted S−P) of the analyst pick, kept when the peak is ≥ 3 sd;
+  per station-phase the median of (reading − pick); lag per phase = median over station-phases with ≥ 3 readings.
+  95 % interval by bootstrap over events (2000, seed 20261231).
+- Cost of reading with 0.25 s instead (proxy, labelled as such): per event, the matched-output energy summed over the
+  picked station-phases at pick + 0.25 s divided by that at pick + the Ridgecrest lag of its phase; median ratio with
+  a 95 % bootstrap interval. It is not an arm-D margin; the arm-D number needs a P1-style run, which is not done here.
+
+### 7.1 Results of §7 (`diag/p1_cal_explore_out.txt`, `.json`)
+
+- **H2 — the estimator is right; the control range was wrong for this data.** On synthetic arrivals it returns 0.246 s
+  (pulse at onset + 0.25, 2 Hz) and 0.004 s (pulse at the onset), and 0.253 / 0.005 s at 4.5 Hz. So the 0.135 s on
+  Ridgecrest is a real property of these records with this measure, not an estimator fault.
+- **H1 — not supported by the wide grid.** With `ATT_GRID_WIDE` the law moves to another edge (a 3.0, bP 0, bS 0,
+  r 64), and the TOW2 S gain stays 0.006 (SRT S 0.63). The split-half reading barely moves (+131 % and +127 %). As the
+  review noted, the S/P ratio r and the S gains are confounded; a test with r fixed to 1 (or alternating) is next.
+- **TOW2 and SRT, event by event.** Both have opposite S timing errors: TOW2's analyst S is 0.51 s earlier than
+  predicted (S−P 0.97 s shorter), and SRT's is 1.03 s later (S−P 0.80 s longer). Both are about 18-24 km away, and
+  the other stations are at +0.3 s. TOW2 is also the only station whose S window has H/Z below 1 (0.91, against
+  1.3-1.9 elsewhere). Hypothesis (not tested): TOW2's S picks or horizontals are not what the model assumes. A
+  waveform-and-metadata check of TOW2 would close it. `stations.csv` has no orientation, so orientation is not checked.
+- **The frozen fit behind the +73 % also sits at edges** (tune calibration at 4.5 Hz): law (a 1.0, bP 1.6, bS 0,
+  r 0.25), with bP at the upper and r at the lower edge of `ATT_GRID`. Gains range from −0.05 to 2.33, and TOW2 S is
+  0.07 and SRT S 0.018. So the registered C4t also nearly mutes S at TOW2 and SRT. What it implies: the +73 % is a
+  measured out-of-sample ratio and stands as registered. But part of its gain may come from down-weighting
+  station-phases that the 1-D ray reads badly. That fits the larger top-station share (0.45 against 0.28, §18).
+  "Better physics" is not claimed from it.
+
+## 8.1 Result of §8 (`diag/lag_r1_ridgecrest_out.txt`, `.json`)
+
+- **Ridgecrest lag, R1 estimator, 2 Hz:** P **0.127 s [0.122, 0.151]**, S **0.139 s [0.103, 0.172]** (n 550 events).
+  Arm D's frozen `lag_s` is 0.25 s, from Hi-net (0.272 / 0.244). The difference is about 0.11-0.12 s, outside the
+  intervals.
+- **Cost proxy:** reading at pick + 0.25 s keeps a median of **62 % [55, 69]** of the matched-output energy read at
+  pick + the Ridgecrest lag. This is not an arm-D margin.
+- What it means for P1 (hypothesis, rule 18): arm D on Ridgecrest would read about 0.12 s after the energy peak, even
+  with the registered operator. The picks here are analyst picks; arm D's onset evidence comes from the picker, whose
+  bias against analyst picks was not measured. The frozen configuration is not changed. A per-dataset lag (Hi-net
+  0.25, Ridgecrest ~0.13) is a declared change that the owner decides.
+
+## 9. TOW2 and SRT: metadata and picks (rule 35; review of 9a7caa7; `diag/tow2_srt_check.py`, `diag/sp_ratio_by_station.py`)
+
+- **Metadata are right.** The SCEDC StationXML (`scedc-pds/FDSNstationXML/CI`, copies in `diag/stationxml/`) gives
+  for July-August 2019 the same coordinates as `stations.csv` and the set manifest: TOW2 35.80856, −117.76488; SRT
+  35.69235, −117.75051. The frame x, y are equal to the manifest to the last digit. Orientation is standard (HHN az 0,
+  HHE az 90, HHZ dip −90) and sensitivities are 6.27e8 and 6.30e8. No swap: TOW2 is 13 km north of SRT in both.
+- **TOW2 analyst S picks are mostly wrong in the SCSN catalogue itself (measured fact).** Over the whole D-3 list,
+  70.6 % of TOW2's S picks give S−P below 0.6 × the S−P expected from its own P travel time (median ratio 0.38). At
+  every other station this is 0-13 % (median 1.02-1.19). Our parser is not the cause: the raw SCEDC `.phase` files
+  carry the same numbers (event 38639023: TOW2 P 2.848 s, S 3.618 s at 13.0 km). On the 550 events, TOW2's horizontal
+  energy maximum comes **2.38 s after** the analyst S (IQR 1.66-2.67); elsewhere it comes 0.11-0.39 s after (SLA
+  0.96). So TOW2's catalogue "S" is not the S arrival.
+- **SRT is real structure, not an error.** Its S−P is 1.27 × predicted (slow S under the station), and its horizontal
+  maximum comes 0.13 s after the analyst S, like the other stations.
 - **What it affects** (checked in the code): anything that reads SCSN analyst picks.
   - The P1 calibration builder (§1, §6) is affected: this explains TOW2 S gain ≈ 0 and its −0.51 s delay.
   - The lag measure (§8) is affected only slightly: it is a median over station-phases.
