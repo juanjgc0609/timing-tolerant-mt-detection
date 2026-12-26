@@ -26,6 +26,7 @@
 - Split (26 December 2026, before GCAL reads any waveform), column `split` of `isolated_events.tsv` and
   `isolated_picks.tsv`, made by `tools/data/d3_split.py`. Exact rule: u = the little-endian integer of the first 8
   bytes of sha256(f"{scsn_id}|d3-split-v1"), divided by 2^64; u < 0.5 -> `gcal` (1,266 events), otherwise `v3`
-  (1,225). sha256: `isolated_events.tsv` 88add3d4...4cdfe2, `isolated_picks.tsv` 390ae9ef...8caa8237. Use: GCAL
+  (1,225). sha256: `isolated_events.tsv` 88add3d480a7439bc2fc42365530241cb23bf62a7a63e6b0c45b059ffa4cdfe2, `isolated_picks.tsv`
+  390ae9ef15a1c690852db723cc13bcd97a58e264df8b536d138bd9801caa8237. Use: GCAL
   (#93) measures on 150 events of the gcal half (seed 20261229, >= 6 picks and snr_med >= 5) and chooses nothing
   with them; V-3 uses both halves for the generator only. See `docs/DATA_USE_LEDGER.md`.
