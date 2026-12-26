@@ -80,3 +80,14 @@ P1 no espera a esto. Si una variante gana y se confirma, el alcance del generado
   25 % de los eventos (hoy 40 %) y se pierde menos del 15 % de los bloques reales de cada celda ≤ 5 (hoy 38 % en P y
   40 % en S). El recuento del paso 1 dirá de antemano si alguna variante puede llegar; si ninguna llega, el objetivo
   pasa a ser la mayor cobertura que mantenga "Pasa", y se informa.
+
+## Punto (h) de la auditoría de la regla 44: criterio original con donantes de la misma estación
+Comprueba que el criterio corregido no es más laxo que el original. Se mide de dos formas, ambas con la vara original
+de V4 (tasa por franja sin reponderar, tolerancias 0.10, [0.5, 2] y 0.10):
+1. **O-desc (descriptivo, ya, sin PhaseNet nuevo):** sobre los picks de la confirmación ya leídos
+   (`../V4-GEN-FIX/out/confirm_picks_ridgecrest.json.gz`), el criterio original restringido a los bloques comunes, es
+   decir, a las estaciones con pick de analista en el objetivo y en el donante, **sin reponderar**. Se informa la zona.
+2. **Bst (variante medida en el paso 2):** el donante debe tener pick de analista de P y de S en todas las estaciones
+   donde el objetivo lo tiene. Así los dos brazos contienen los mismos bloques por construcción. Se juzga con el
+   criterio original **y** con el corregido. Entra en la regla de elección como las demás; con ella el número de
+   variantes sube a 10.
