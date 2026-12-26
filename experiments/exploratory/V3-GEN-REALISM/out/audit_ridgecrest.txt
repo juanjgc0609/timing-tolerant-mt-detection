@@ -1,0 +1,17 @@
+events 1752, skipped 739 {'no complete quiet noise window left that day'}
+(a) residual robust sd with sub-sample (parabolic) peak
+  P <=5   real 0.0540  pos 0.0573 ratio 1.06  inj 0.0621 ratio 1.15  neg ratio 6.43
+  P 5-15  real 0.0377  pos 0.0379 ratio 1.01  inj 0.0383 ratio 1.02  neg ratio 8.56
+  P >15   real 0.0121  pos 0.0123 ratio 1.01  inj 0.0142 ratio 1.17  neg ratio 25.90
+  S <=5   real 0.1150  pos 0.1166 ratio 1.01  inj 0.1163 ratio 1.01  neg ratio 3.15
+  S 5-15  real 0.0967  pos 0.0962 ratio 1.00  inj 0.0994 ratio 1.03  neg ratio 3.64
+  S >15   real 0.0889  pos 0.0887 ratio 1.00  inj 0.0892 ratio 1.00  neg ratio 4.10
+(b) own-arm card SNR, inj / real, per (event, station)
+  median 0.693 [q25 0.503, q75 0.847], n 12607
+(c) pick rate binned by each arm's own SNR
+  P <=5   real 0.659 (n 399)  inj 0.497 (n 1078)  diff -0.162
+  P 5-15  real 0.965 (n 2174)  inj 0.919 (n 3178)  diff -0.046
+  P >15   real 0.994 (n 10034)  inj 0.991 (n 8351)  diff -0.002
+  S <=5   real 0.887 (n 151)  inj 0.820 (n 461)  diff -0.067
+  S 5-15  real 0.981 (n 1037)  inj 0.958 (n 1575)  diff -0.023
+  S >15   real 0.941 (n 5846)  inj 0.931 (n 4998)  diff -0.011
