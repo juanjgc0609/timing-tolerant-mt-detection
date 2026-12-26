@@ -290,3 +290,11 @@ strong one may be undetectable by any method: that is a limit to state, not a de
   the [0.3, 1] stratum are detected, "near" at 4-5, fails below 4; other strata reported. The false-split rate is
   5 % by construction on these nulls and is not an independent measure (it goes to a confirmation).
 Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
+
+### D2b changes after review addendum 9 (declared before any run)
+- A: noise windows exclude every SCSN origin of the day (all phase files of 2019-07-26, any distance), within
+  60 s of the window, not only the D-3 isolated origins.
+- B: if a ratio stratum gets fewer than 8 pairs after 20,000 draws, its n is reported and the rules use fractions:
+  synthetic control passes if every pair of [0.3, 1] is detected and at least 75 % of [0.1, 0.3); the real rule
+  is >= 75 % in [0.3, 1] (separates), 50-74 % (near), below 50 % (fails). A stratum with fewer than 4 pairs is
+  reported but not read; if [0.3, 1] or [0.1, 0.3) has fewer than 4, there is no reading.

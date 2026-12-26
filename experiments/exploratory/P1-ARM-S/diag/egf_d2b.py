@@ -33,12 +33,35 @@ def fetch_day():
                     print("missing", k, ex, flush=True)
 
 
+def day_catalogue():
+    """every SCSN origin of the day (all phase files, any distance): review addendum 9 item A."""
+    from concurrent.futures import ThreadPoolExecutor
+    ph = W / "phases"; ph.mkdir(exist_ok=True)
+    d = ES.DAY
+    keys = ES.RI._list(f"event_phases/{d.year}/{d.year}_{d.timetuple().tm_yday:03d}/")
+
+    def get(k):
+        p = ph / Path(k).name
+        if not p.exists():
+            p.write_bytes(ES.RI._get(f"{ES.RI.BUCKET}/{k}"))
+        return p
+    with ThreadPoolExecutor(8) as ex:
+        paths = list(ex.map(get, keys))
+    cat = [e for e in (ES.RI.parse_phase(p.read_bytes().decode(errors="replace")) for p in paths) if e]
+    print(f"SCSN origins that day (all phase files): {len(cat)}", flush=True)
+    return [e["t"] for e in cat] + ES.all_day_origins()
+
+
+def frac(v):
+    return sum(v) / len(v) if v else float("nan")
+
+
 def main():
     fetch_day()
     rng = np.random.default_rng(SEED)
     src = [e for e in ES.sources() if ES.egf(W, e, D.CODES) is not None]
     En = {e["scsn_id"]: float(np.sum(D.front(ES.egf(W, e, D.CODES)) ** 2)) for e in src}
-    orig = ES.all_day_origins()
+    orig = day_catalogue()
     quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
              if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
     quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in D.CODES)]
@@ -144,16 +167,20 @@ def main():
         return det
 
     det = run("syn")
-    ok = sum(det.get(STRATA[0], [])) == 8 and sum(det.get(STRATA[1], [])) >= 6
-    mins = [st for st in STRATA if len(det.get(st, [])) and sum(det[st]) >= 6]
+    a, b = det.get(STRATA[0], []), det.get(STRATA[1], [])
+    if len(a) < 4 or len(b) < 4:
+        print("fewer than 4 pairs in [0.3, 1] or [0.1, 0.3): no reading")
+        return
+    ok = all(a) and frac(b) >= 0.75
+    mins = [st for st in STRATA if len(det.get(st, [])) >= 4 and frac(det[st]) >= 0.75]
     print(f"minimum detectable energy ratio with exact templates: {min(s[0] for s in mins) if mins else 'none'}"
-          f" (smallest stratum lower edge with >= 6/8)")
+          f" (smallest stratum lower edge with >= 75 % detected)")
     print("synthetic control:", "PASS" if ok else "FAIL: real scenes not read", flush=True)
     if not ok:
         return
     det = run("real")
-    k = sum(det.get(STRATA[0], []))
-    print(f"rule: {k}/8 in [0.3, 1] ->", "separates" if k >= 6 else ("near (owner decides)" if k >= 4 else "fails"))
+    f = frac(det.get(STRATA[0], []))
+    print(f"rule: {f:.2f} detected in [0.3, 1] ->", "separates" if f >= 0.75 else ("near (owner decides)" if f >= 0.5 else "fails"))
 
 
 if __name__ == "__main__":
