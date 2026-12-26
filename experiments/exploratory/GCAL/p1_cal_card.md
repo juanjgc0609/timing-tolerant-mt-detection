@@ -598,3 +598,12 @@ another row.
 
 The same 2 Hz, TOW2-S-out builder in two forms, the registered grid and r = 1: per-row gains, S delays,
 convergence and split. This is to show the owner exactly which bound fails in each form. No file is written.
+
+### 16.3 Results of §16.2, and the next check (declared before running; fifth attempt, counted)
+
+§16.2 (`diag/p1_cal_s16_explore.json`, `_out.txt`): in both forms, with TOW2 S out and the analyst reference, the
+fit sets **SRT S gain to 0.03**: 0.029 with the registered grid, 0.028 with r = 1. That is below the 0.2 bound, and
+the SRT S delay of 1.03 s is above the 1.0 s bound. Neither fit converges. Every other gain lies in [0.57, 1.34],
+and the split passes in both (+107 % to +116 %). So the fit leaves SRT S unused as well.
+Next check: `EXCL_S=TOW2,SRT N_FORMS=1 python diag/p1_cal_s16_explore.py <work>`, the registered grid with S out at
+TOW2 and SRT, and the registered sanity check. It is for the owner's next card. Nothing is written.
