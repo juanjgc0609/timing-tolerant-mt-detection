@@ -505,3 +505,19 @@ and sanity outputs. Reading:
   owner, with the rule change of §14.
 - If not, the calibration file is recorded as not achievable in this form (rule 39: the code is audited, and the
   attempts are counted: §6, §7, §13.1, §13.3, §13.4).
+
+### 13.5 Result of §13.4 (`diag/p1_cal_picker_w2_r1_fc2.json`, `_out.txt`)
+
+- **Split-half passes:** C4t at 2 Hz with the other half's fit vs the best 1-D ray at 4 Hz: +108 % [+75, +144]
+  (n 271) and +110 % [+82, +138] (n 279).
+- **Gains are all ≥ 0.1:** range [0.146, 1.45]. The lowest S gains are SRT 0.15, TOW2 0.31 and SLA 0.44; P gains are
+  0.98-1.07. Fixing r = 1 removes the near-zero gain.
+- **Still failing the registered sanity rule:**
+  - the maximum |delay| is 1.29 s against the 1.0 s bound. These are the late S delays at TOW2 and SRT, inside the
+    ±2 s search;
+  - the law (4.0, 3.2, 0.1, 1.0) has a = 4.0 at the top of the wide grid.
+- **Reading by the declared rule:** not a clean pass, because the law is at an edge. This was the third and last
+  attempt. The candidate fix for the owner is the r = 1 form at 2 Hz, with the §14 rule changes for the delay bound
+  and the lag control, plus either an a grid extended beyond 4 or the edge reported rather than a stop. That is a
+  rule change after seeing data, so it goes to the owner on a card once Hi-net is measured (rule 14). No file is
+  written.
