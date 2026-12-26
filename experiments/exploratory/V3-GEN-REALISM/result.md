@@ -97,3 +97,46 @@ resto cambia solo de etiqueta.
 **Pendientes (regla 19), sin tocar hasta que decida el dueño:** README de T420-CEILING y COMPARATORS, ficha de
 ATLAS-0 (nota en el eje SNR), fichas de FE-FIX, RAY1D, P1 y GCAL (nota del filtro snr_med ≥ 5), tesis y plan donde
 citen SNR de semisintéticos (hilo "Poner al día el plan y la tesis"). Responsable: este hilo, tras la decisión.
+
+## Repetición tras la corrección (26 de diciembre de 2026)
+
+Corrida única de la sección "Repetición" de `card.md`, rama `claude/v3-gen-fix` en 7c37a1a (código revisado en
+ccb383c; 7c37a1a solo añade la partición de Hi-net). Salidas: `out/report_ridgecrest_repeat.txt` y
+`out/picks_ridgecrest_repeat.json.gz`. Durante la corrida se cambió solo la caché de ficheros diarios de
+`ridgecrest_isolated.py` (1 día → 7 días), porque la regla del día vecino recargaba los ficheros en cada evento. Es un
+cambio de velocidad que no toca ninguna cifra: el código es determinista y la corrida se relanzó entera.
+
+**Controles: pasan los dos.**
+- Positivo: |Δ tasa| ≤ 0.005, cociente de desviaciones de 0.99 a 1.05 y Δ f_an_w −0.004.
+- Negativo: la P sale fuera de [0.5, 2] en todas las franjas (6.8, 8.9 y 25.9).
+
+**Medidas (1,754 eventos; 21,165 bloques):**
+
+| | Resultado |
+|:--|:--|
+| Medida 1, tasa de picks | **Fuera en una celda**: P ≤ 5, −0.183 [−0.228, −0.136] (n 387), 1.83 veces la tolerancia. Dentro: P 5-15 −0.028, P > 15 −0.000, S ≤ 5 −0.003, S 5-15 −0.008, S > 15 −0.008 |
+| Medida 2, cociente de desviaciones | Dentro: 0.84 a 1.22 |
+| Medida 3, f_an_w | Dentro: 0.199 real, 0.206 inyectado, +0.007 [−0.005, +0.017] |
+
+**Zona según la ficha: Falla.** Solo queda fuera una medida, pero por 1.83 veces su tolerancia, y la zona "Cerca" exige
+menos de 1.5. Con la corrección, la medida 1 pasa de tres celdas fuera (peor 2.73 veces) a una (1.83 veces). La ficha
+no permite más repeticiones: el generador queda etiquetado "solo simulación" y la decisión vuelve al dueño (regla 36).
+
+**Desviación 2 (declarada ahora).** La ficha prometía que "ningún evento queda fuera por falta de ruido". No se
+cumplió: 737 eventos se quedaron sin tramo, del 07-26 al 07-31. En ±3 días ya no quedaba ninguna ventana tranquila de
+150 s con las 11 estaciones completas que no se hubiera usado: hubo 1,754 tramos distintos para 1,754 eventos. El
+sesgo contra los días más activos sigue ahí.
+
+**Diagnóstico pedido por la revisión.** Desviación del ruido inyectado frente al ruido propio del evento (mediana):
+0.970 con ruido del mismo día (1,124 eventos) y 0.936 con ruido de días vecinos (630 eventos). El ruido inyectado es un
+poco más tranquilo que el del evento, no más ruidoso.
+
+**Qué queda sin explicar [hipótesis].** La caída en P ≤ 5 persiste aunque la etiqueta ya cuenta el ruido propio de la
+EGF. Dos explicaciones posibles, sin probar:
+1. La SNR de ficha solo mira la Z en 2 s después de P, mientras que PhaseNet usa las tres componentes. El ruido doble
+   en las horizontales no entra en la etiqueta.
+2. En la franja más baja, la suma de dos ruidos reales tiene otra forma (otro espectro, otra no estacionariedad) que
+   la de un solo ruido a la misma desviación.
+
+Las cerrarían una V-3 con la etiqueta medida en las tres componentes o una V-3 a escala reducida (EGF de SNR alta
+llevadas a SNR baja, con su ruido propio atenuado). Las dos son pruebas nuevas, con ficha propia.

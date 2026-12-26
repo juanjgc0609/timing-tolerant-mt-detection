@@ -156,15 +156,19 @@ def stage_fetch(work):
 
 
 _DAY = {}
+CACHE_DAYS = 7                 # days of decoded day files held in memory (~1.1 GB per day); speed only
 
 
 def _day_trace(work, d, s, ch):
-    """the merged day trace (start epoch s, int data, masked or not), cached for one day at a time."""
+    """the merged day trace (start epoch s, int data, masked or not); the last CACHE_DAYS days are cached (the V-3
+    repeat reads noise from neighbouring days, so a one-day cache reloaded every file for every event)."""
     import obspy
     key = (d.timestamp(), s, ch)
     if key not in _DAY:
-        if _DAY and next(iter(_DAY))[0] != d.timestamp():
-            _DAY.clear()
+        days_held = list(dict.fromkeys(k[0] for k in _DAY))          # oldest first
+        if d.timestamp() not in days_held and len(days_held) >= CACHE_DAYS:
+            for k in [k for k in _DAY if k[0] == days_held[0]]:
+                del _DAY[k]
         p = work / "raw" / Path(day_key(d, s, ch)).name
         if not p.exists():
             _DAY[key] = None

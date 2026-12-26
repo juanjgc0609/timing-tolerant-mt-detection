@@ -3,6 +3,15 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-26
+
+- Generator fix (V-3, owner's choice of 25 December): option `egf_noise_in_snr` of `ttmt.synth.inject` (`label_snr`,
+  `solve_scale`) counts the noise an EGF carries under its own event in the card SNR; frozen sets unchanged (option off
+  by default); known-truth tests `tests/test_v3_gen_fix.py`. V-3 repeat on Ridgecrest (seed 20261226, sub-sample
+  pick, neighbour-day noise): controls pass; pick rate out only in P <= 5 (-0.183, 1.83 x tolerance), timing and
+  f_an_w in; zone Falla by the card (no further repeat). 737 events again without a free noise window (deviation 2).
+  Hi-net script: the declared gcal/v3 split on the JMA id.
+
 ## 2026-12-25
 
 - D-3 and V-3 (rules 24, 35): isolated real events of Ridgecrest 2019 (07-25 to 08-08, CI, the 11 stations of the
