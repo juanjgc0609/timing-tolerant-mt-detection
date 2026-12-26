@@ -1,0 +1,8 @@
+stations without data: 227 station-events in 223 events (rows set to 0 in v and G)
+calibration events: 550 (GCAL confirmation, Ridgecrest gcal half); halves A 279, B 271
+lag control 2 Hz: 0.135 s IQR [-0.003000020980834961, 0.3619999885559082] n 6177 (FAILS)
+lag 4.5 Hz: 0.132 s IQR [0.03699994087219238, 0.49200010299682617] n 6496 (NOT reported: control fails)
+split fitA_evalB: C4t vs best 1-D ray +134.7% [95 % +97.0%, +172.7%] n 271
+split fitB_evalA: C4t vs best 1-D ray +127.5% [95 % +95.7%, +153.2%] n 279
+gains [0.01, 1.53], |delay| max 1.03 s, converged True, p3 (3.0, 0.2, 0.0, 16.0)
+calibration file: FAILS (split True, sanity False, lag control False)

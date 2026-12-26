@@ -68,3 +68,30 @@ two methods see the same stations in every event. Count, from `confirm_ext.json`
 all 11 stations, 219 have 10 and 4 have 9 (223 events with 1-2 missing stations). Descriptive split of the registered
 ratio (not a new test): all stations +84.9 %, 1-2 missing +47.9 %; both positive, so the +73.3 % does not come from the
 events with missing stations.
+
+## 6. Result of the first run (1b947df code at 9b4a2be; `p1_cal_out.txt`, `p1_cal.json`, `diag/p1_cal_diag.json`)
+
+**The file FAILS the declared rule and was not written.** Split-half check passes clearly; sanity and the lag control
+fail.
+- Split-half (f_g, C4t 4.5 Hz with the other half's fit vs best 1-D ray 4 Hz): fit A → B **+134.7 % [+97.0, +172.7]**
+  (n 271); fit B → A **+127.5 % [+95.7, +153.2]** (n 279). Passes.
+- Sanity fails: gain range [0.01, 1.53] (TOW2 S 0.006, SRT S 0.44), max |delay| 1.03 s (SRT S); converged. The law
+  sits at two grid edges: a = 3.0 (largest) and r = 16 (largest S/P ratio), p3 (3.0, 0.2, 0.0, 16.0).
+- Lag control fails: 2 Hz lag 0.135 s (IQR −0.003 to 0.362, n 6177), outside [0.21, 0.30]; the 4.5 Hz value is not
+  reported, as declared.
+- Stations without data: 227 station-events in 223 events, weight 0.
+
+Diagnosis (hypotheses, not tested yet; rule 18):
+- H1 (law at the edge): with a and r at the largest grid values, S rows at the nearest stations (TOW2, SRT) are
+  predicted far too strong, and the gains push those rows toward 0. Test: the wider grid of variant C4g
+  (`ATT_GRID_WIDE`, already in the code) and the same sanity check.
+- H2 (lag control not valid for this data): R1's 0.24-0.27 s was measured on Hi-net borehole records (band 2-8 Hz)
+  with another estimator (median of per-station medians of reading − pick term inside half the S−P window,
+  `results/taskR1/log_entries/amend_en.txt`). Ridgecrest surface stations and a 3-C norm peak over [−0.5, +1.0] s are
+  a different measure, so [0.21, 0.30] was not a known value here. A real known-value control is a synthetic arrival
+  (Ricker 2 Hz centred at onset + 0.25 s, as the arm-D tests) through the same estimator, which must return 0.25 ± 0.02.
+- The S delays are mostly positive (CCC 0.92 s, WBM 0.56 s): S arrives later than the 1-D model predicts. That is
+  plausible (model too fast in S), but a fixed bound of 1.0 s was set without this data.
+
+Any change of rule (grid, bounds, lag control) after this result is a declared change that needs the owner's
+approval (rule 14). Nothing is adopted; arm D keeps the operator off.
