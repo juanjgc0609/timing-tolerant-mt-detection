@@ -672,6 +672,14 @@ def confirm_ext_stage(a):
     if list(RI.STATIONS) != names:
         raise SystemExit("station list of the fetch tool differs from the set: stop")
     from datetime import datetime, timezone
+    days = {datetime.fromtimestamp(float(e["origin_utc_epoch"]), timezone.utc).replace(
+        hour=0, minute=0, second=0, microsecond=0) for e in sample}
+    need = {Path(RI.day_key(d, s, ch)).name for d in days for s in names for ch in ("HHE", "HHN", "HHZ")}
+    listed = dict(reversed(ln.split("  ", 1)) for ln in (Path(a.work) / "fetched.sha256").read_text().split("\n") if ln)
+    for f in sorted(need & set(listed)):                  # day files written by `ridgecrest_isolated.py fetch`
+        if hashlib.sha256((Path(a.work) / "raw" / f).read_bytes()).hexdigest() != listed[f]:
+            raise SystemExit(f"{f}: sha256 differs from fetched.sha256: stop")
+    print(f"day files: {len(need & set(listed))} of {len(need)} needed are listed and verified")
     crng = np.random.default_rng(SEED_CTRL)
     rows, ctrl, dropped = [], [], []
     for e in sample:
