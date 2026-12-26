@@ -630,6 +630,11 @@ def _variant(var, cal_t, cal_e, F, x, tt):
         return cal_t.ops(x, F["t"])["C4"], tt + F["terms_t"].T, tt + F["terms_t"].T
     if var == "C5":
         return cal_e.ops(x, F["eg"])["C4"], tt + F["terms_e"].T, tt + F["terms_e"].T
+    if var == "FILE":                                 # p1_cal_card §17.6: a frozen P1 calibration file
+        cf = F["file"]
+        a = GC.attenuation_rows(np.linalg.norm(cal_t.STA - x, axis=1), tt, tuple(cf["p3"]))
+        return ((np.asarray(cf["c4"]) * a)[:, None] * cal_t.G("ray_fs", x), tt + np.asarray(cf["delays"]).T,
+                tt + F["delays_all"].T)
     raise SystemExit(f"unknown frozen variant {var}: stop")
 
 
@@ -799,7 +804,7 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
     print(f"usable {len(rows)}; dropped by the section 12 usability rule {len(dropped)} (not replaced)")
     summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "frozen": var, "cand_fc": a.cand_fc,
             "ray_fc": a.ray_fc}
-    bases = ("ray", "ray_d") if var in ("C4t", "C5") else ("ray",)        # variants read with delays (_variant)
+    bases = ("ray", "ray_d") if var in ("C4t", "C5", "FILE") else ("ray",)        # variants read with delays (_variant)
     if len(rows) >= 2:
         summ["primary"] = _boot(rows, ("cand",), ukey, SEED_BOOT, base={"cand": bases})["cand"]
         summ["descriptive"] = {
@@ -830,6 +835,118 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
     summ["valid_n"] = len(rows) >= N_MIN
     print(f"{label} reading only; the pass / near / fail verdict needs both sets (section 6)")
     json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
+
+def confirm_calfile_stage(a):
+    """p1_cal_card §17.6: the frozen P1 calibration file(s) (C4t at --cand-fc, its own gains, law and delays) against
+    the best 1-D ray reading at --ray-fc (all rows; delays from the same calibration events' analyst picks, all rows)
+    on new gcal-half Ridgecrest events, seed 20261232, excluding every origin already used; same statistic, controls
+    and usability rule as confirm_ext. With two files: Holm, one-sided, on p_one_sided."""
+    import hashlib
+    from datetime import datetime, timezone
+    from ttmt import datasets as DS
+    for f, h in D3_SHA.items():
+        if hashlib.sha256((D3 / f).read_bytes()).hexdigest() != h:
+            raise SystemExit(f"{f}: sha256 differs from the one declared in the card: stop")
+    files = [json.load(open(f)) for f in a.files]
+    for cf in files:
+        if cf.get("matched_fc") != a.cand_fc or not cf.get("not_p1_targets"):
+            raise SystemExit("calibration file filter differs from --cand-fc, or not marked not_p1_targets: stop")
+    t0_epoch = __import__("obspy").UTCDateTime(DS.RIDGECREST.t0_utc).timestamp
+    events = _tsv(D3 / "isolated_events.tsv")
+    ev = {e["scsn_id"]: e for e in events}
+    seen = [t0_epoch + r["t"] for r in json.load(open(a.confirm))["rows"] if r["set_id"] == RC_SET]
+    used_ids = [r["scsn_id"] for r in json.load(open(a.confirm_ext))["rows"]] + list(json.load(open(a.lag))["ids"])
+    cal_ids = set(files[0]["calibration_events"]["scsn_id"])
+    if not cal_ids <= set(used_ids):
+        raise SystemExit("calibration events outside the excluded set: stop")
+    excl = seen + [float(ev[i]["origin_utc_epoch"]) for i in used_ids]
+    sample, n_elig = ext_sample(events, _tsv(D3 / "isolated_picks.tsv"), excl, seed=a.seed, n=a.n)
+    ids = [e["scsn_id"] for e in sample]
+    if set(ids) & set(used_ids) or set(ids) & cal_ids:
+        raise SystemExit("an already used event is in the sample: stop")
+    print(f"sample: {len(sample)} of {n_elig} eligible gcal-half events not used before; seed {a.seed}")
+    S = {fc: _kstate(fc, "C4t") for fc in sorted({2.0, a.cand_fc, a.ray_fc})}
+    rd, STA, model = S[2.0]["rd"], S[2.0]["STA"], S[2.0]["model"]
+    names = list(rd.man["stations"])
+    for cf in files:
+        if list(cf["stations"]) != names:
+            raise SystemExit("station order of the file differs from the set: stop")
+    src = set(rd.man["source_meta"]["ids"])
+    if {source_key("ridgecrest_2019", float(e["origin_utc_epoch"]) - t0_epoch) for e in sample} & src:
+        raise SystemExit("tune EGF sources inside the sample: stop")
+    centre = DS.RIDGECREST.frame()
+    _sta, sens = DS.RIDGECREST.stations(names, centre)
+    # the rival's delays: analyst pick minus predicted, median over the calibration events, every row
+    pk = {}
+    for q in _tsv(D3 / "isolated_picks.tsv"):
+        pk.setdefault(q["scsn_id"], {})[(q["station"], q["phase"])] = float(q["travel_time_s"])
+    d = []
+    for i in sorted(cal_ids):
+        e = ev[i]
+        X, Y = DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre)
+        tt = _tt(model, np.array([float(X), float(Y), float(e["depth_km"])]), STA)
+        d.append([[pk.get(i, {}).get((s, ph), np.nan) - tt[b, k] for b, ph in enumerate("PS")]
+                  for k, s in enumerate(names)])
+    with np.errstate(all="ignore"):
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            delays_all = np.nan_to_num(np.nanmedian(np.array(d, float), axis=0))
+    spec = importlib.util.spec_from_file_location("ridgecrest_isolated", ROOT / "tools/data/ridgecrest_isolated.py")
+    RI = importlib.util.module_from_spec(spec); spec.loader.exec_module(RI)
+    days = {datetime.fromtimestamp(float(e["origin_utc_epoch"]), timezone.utc).replace(
+        hour=0, minute=0, second=0, microsecond=0) for e in sample}
+    need = {Path(RI.day_key(dd, s, ch)).name for dd in days for s in names for ch in ("HHE", "HHN", "HHZ")}
+    listed = dict(reversed(ln.split("  ", 1)) for ln in (D3 / "fetched.sha256").read_text().split("\n") if ln)
+    raw = Path(a.work) / "raw"; raw.mkdir(parents=True, exist_ok=True)
+    byname = {Path(RI.day_key(dd, s, ch)).name: RI.day_key(dd, s, ch)
+              for dd in days for s in names for ch in ("HHE", "HHN", "HHZ")}
+    for f in sorted(need & set(listed)):
+        if not (raw / f).exists():
+            (raw / f).write_bytes(RI._get(f"{RI.BUCKET}/{byname[f]}"))
+        if hashlib.sha256((raw / f).read_bytes()).hexdigest() != listed[f]:
+            raise SystemExit(f"{f}: sha256 differs from fetched.sha256: stop")
+    absent = {Path(x).name for x in (D3 / "missing_day_files.txt").read_text().split()}
+    if need - set(listed) - absent:
+        raise SystemExit("day files in neither fetched.sha256 nor missing_day_files.txt: stop")
+
+    def items():
+        for e in sample:
+            te = float(e["origin_utc_epoch"])
+            a0 = te - WIN[0]
+            dd = datetime.fromtimestamp(te, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+            seg = np.zeros((len(names), 3, int(round((WIN[0] + WIN[1]) * 100))))
+            have = np.zeros(len(names), bool)
+            for i, s in enumerate(names):
+                xs = RI.load_station(Path(a.work), dd, s, a0, te + WIN[1])
+                if xs is not None:
+                    seg[i] = xs / sens[i][:, None]
+                    have[i] = True
+            X, Y = DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre)
+            yield e["scsn_id"], te, float(e["mag"]), np.array([float(X), float(Y), float(e["depth_km"])]), seg, have
+
+    out, base = {}, a.out
+    for k, (fn, cf) in enumerate(zip(a.files, files)):
+        for st in S.values():
+            st["F"] = dict(st["F"], file=cf, delays_all=delays_all)
+        a.out = base.replace(".json", f"_{k}.json")
+        print(f"file {fn}")
+        _ext_measure(a, "FILE", S, STA, model, items(), "scsn_id", n_elig, "Ridgecrest")
+        out[fn] = json.load(open(a.out))["summary"]
+    ps = sorted((v["primary"]["p_one_sided"], fn) for fn, v in out.items() if "primary" in v)
+    m = len(ps)
+    alive = True
+    for j, (pv, fn) in enumerate(ps):                 # Holm step-down, one-sided alpha 0.025
+        rej = alive and pv <= 0.025 / (m - j)
+        alive = rej
+        q = out[fn]
+        q["holm_rejects"] = bool(rej)
+        q["passes"] = bool(rej and q["controls"]["positive_passes"] and q["controls"]["negative_passes"]
+                           and q["valid_n"])
+        print(f"{fn}: p {pv:.4f}, Holm threshold {0.025 / (m - j):.4f}, rejects {rej}; PASSES {q['passes']}")
+    json.dump({"files": a.files, "seed": a.seed, "n_eligible": n_elig, "ids": ids,
+               "delays_all": delays_all.tolist(), "summaries": out}, open(base, "w"), indent=1, default=float)
+
 
 HN_SET = "ss_hinet_2012_egf_v1"
 HN_STATIONS = ["ATKH", "INWH", "NAZH", "ONIH", "THTH", "TSTH", "YNZH"]   # tools/data/hinet_isolated_fetch.py
@@ -971,8 +1088,14 @@ if __name__ == "__main__":
     c.add_argument("--out", default="confirm_ext.json"); c.add_argument("--n", type=int, default=N_EXT)
     c.add_argument("--cand-fc", type=float, default=2.0); c.add_argument("--ray-fc", type=float, default=2.0)
     c.add_argument("--set", choices=["ridgecrest", "hinet"], default="ridgecrest")
+    c = sub.add_parser("confirm_calfile"); c.add_argument("--files", nargs="+", required=True)
+    c.add_argument("--confirm", default="confirm.json"); c.add_argument("--confirm-ext", default="confirm_ext.json")
+    c.add_argument("--lag", default="lag_confirm.json"); c.add_argument("--work", required=True)
+    c.add_argument("--out", default="confirm_calfile.json"); c.add_argument("--n", type=int, default=150)
+    c.add_argument("--seed", type=int, default=20261232)
+    c.add_argument("--cand-fc", type=float, default=2.0); c.add_argument("--ray-fc", type=float, default=4.0)
     a = p.parse_args()
     if a.stage == "confirm_ext" and a.set == "hinet":
         a.stage = "confirm_ext_hinet"
-    {"confirm_ext": confirm_ext_stage, "confirm_ext_hinet": confirm_ext_hinet_stage, "controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
+    {"confirm_ext": confirm_ext_stage, "confirm_calfile": confirm_calfile_stage, "confirm_ext_hinet": confirm_ext_hinet_stage, "controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
      "confirm": confirm_stage}[a.stage](a)

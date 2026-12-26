@@ -1,0 +1,6 @@
+excluded (station, phase): [('TOW2', 'S')]
+stations without data: 227 station-events in 223 events (rows set to 0 in v and G)
+calibration events: 550 (GCAL confirmation, Ridgecrest gcal half); halves A 279, B 271
+lag control: the per-network lag confirmed in p1_cal_card §12.5 (owner 2026-12-26) replaces LAG_CTRL
+lag control 2 Hz: 0.135 s IQR [-0.003000020980834961, 0.3619999885559082] n 6177 (passes)
+lag 4.5 Hz: 0.135 s IQR [-0.003000020980834961, 0.3619999885559082] n 6177
