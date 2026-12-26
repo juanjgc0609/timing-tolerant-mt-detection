@@ -1,7 +1,8 @@
 """p1_cal_card §13 (exploratory, declared before running; no calibration file written): the §6 builder with the
 picker as reference instead of SCSN analyst picks. PhaseNet "original" v2 onsets (prob >= 0.3) searched within
 +/-1.0 s of the 1-D predicted arrival; then p1_cal's fit, split-half check, sanity numbers and lag (2 and 4.5 Hz).
-Run from experiments/exploratory/GCAL with SEISBENCH_CACHE_ROOT: python diag/p1_cal_picker.py <work dir>"""
+Run from experiments/exploratory/GCAL with SEISBENCH_CACHE_ROOT: python diag/p1_cal_picker.py <work dir>
+PICK_WIN=<s> (default 1.0) and WIDE=1 (attenuation grid GC.ATT_GRID_WIDE) for §13.2; output "_w<s>_wide"."""
 import json, sys, warnings
 sys.argv, a = sys.argv[:1], sys.argv[1:]
 sys.path.insert(0, ".")
@@ -14,6 +15,13 @@ torch.set_num_threads(4)
 pn = sbm.PhaseNet.from_pretrained("original", version_str="2", update=False)
 E, names, STA, model = P.load(a[0])
 ns = len(names)
+import os
+PW = float(os.environ.get("PICK_WIN", "1.0")); WIDE = os.environ.get("WIDE") == "1"
+TAG = "" if (PW == 1.0 and not WIDE) else f"_w{PW:g}" + ("_wide" if WIDE else "")
+if WIDE:
+    from ttmt import gcal as GC
+    _fa = GC.fit_attenuation
+    GC.fit_attenuation = lambda *x, **k: _fa(*x, **(k | {"grid": GC.ATT_GRID_WIDE}))
 n_an = n_pk = 0
 for e in E:
     tt = P.G._tt(model, e["x"], STA)
@@ -31,7 +39,7 @@ for e in E:
                 continue
             tr = tr[0]; d = tr.data; t0 = tr.stats.starttime.timestamp; fs = tr.stats.sampling_rate
             tp = e["te"] + tt[b, k]
-            j0, j1 = int((tp - 1.0 - t0) * fs), int((tp + 1.0 - t0) * fs) + 1
+            j0, j1 = int((tp - PW - t0) * fs), int((tp + PW - t0) * fs) + 1
             if j0 < 0 or j1 > len(d):
                 continue
             j = j0 + int(np.argmax(d[j0:j1]))
@@ -51,4 +59,4 @@ out |= {"p3": [float(x) for x in F["p3"]], "gain_range": [float(g.min()), float(
                                 and np.all(np.abs(F["delays"]) < P.DELAY_MAX) and F["converged"]),
         "split": P.split_check(rc, rr, ns, STA, model)}
 print(json.dumps(out, indent=1, default=float))
-json.dump(out, open("diag/p1_cal_picker.json", "w"), indent=1, default=float)
+json.dump(out, open(f"diag/p1_cal_picker{TAG}.json", "w"), indent=1, default=float)

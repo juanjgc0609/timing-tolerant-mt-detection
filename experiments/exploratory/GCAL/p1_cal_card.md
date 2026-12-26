@@ -468,3 +468,29 @@ Same method as §11-12.5, with the matched filter at 4.5 Hz (C4t's filter):
 3. **C4t at 4.5 Hz with a rule on energy.** Accept the network S lag 0.21 s if, on new events, reading at it keeps
    ≥ 90 % of the energy that each station's own median lag would keep. This is a different criterion (rule 14),
    declared before running.
+
+### 13.2 Review of §13.1 (2026-12-26) and the widened check (declared before running; one more exploratory attempt)
+
+Correction to §13.1, rule 18. Two things are **hypotheses**, not measured: that the picker finds the true late S at
+TOW2 and SRT, and that the cause of the near-zero gain lies in the amplitudes. The +0.99 s delays sit at the edge
+of the ±1.0 s search, and r = 16 sits at the edge of the grid. Only this is measured: the analyst pick does not
+cause the ≈ 0 gain.
+Widened check: `PICK_WIN=2.0 WIDE=1 python diag/p1_cal_picker.py <work>`. That is a ±2.0 s search and the wide
+attenuation grid, with the same outputs. Reading:
+- If the TOW2/SRT S delays settle inside ±2 s (not at ±2.0), the late-S reading is supported.
+- If the law moves off the edges and the TOW2 S gain rises to ≥ 0.1, the diagnosis changes.
+
+### 13.3 Result of §13.2 (`diag/p1_cal_picker_w2_wide.json`, `_out.txt`; second and last exploratory attempt)
+
+- **Delays.** With the ±2.0 s search, TOW2 S settles at +1.29 s and SRT S at +1.14 s, inside the search and off its
+  edge. That supports the late-S reading; it is still not proven that it is the true S.
+- **The diagnosis changes.** The law moves to (3.5, 0.0, 0.0, 64): r is again at the largest grid value, and
+  bP = bS = 0 sit at the smallest. **TOW2 S gain rises to 0.51, and SRT S drops to 0.04.** The near-zero gain moves
+  from one station to another when the grid and the search change. So it is not a fixed property of TOW2. It is a
+  trade-off between the S/P ratio r and the S gains, which the data cannot separate (the review's H1 point).
+- The split-half check still passes: +117 % [+83, +156] (n 271) and +124 % [+94, +152] (n 279). Gains span
+  [0.04, 1.88]; the maximum delay is 1.29 s. Sanity under the registered rule fails.
+- **Consequence for §14.** The fit is ill-conditioned between r and the S gains. The proposal must address that
+  before any new rule: fix r = 1, or alternate law and gains, as the review suggested. The gain-stability rule of §14
+  would probably fail between halves, because the muted station can change. §14 is kept as a draft and is **not**
+  brought to the owner until a declared fix is tested.
