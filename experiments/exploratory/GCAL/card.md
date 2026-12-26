@@ -785,8 +785,9 @@ Written before any new Hi-net event is read.
 - **If the tune noise has many loud stretches (declared before the real confirmation).** The stage prints the
   share of unmasked 2-s windows above 10× the floor. These are probably uncatalogued events.
   - **The primary is read as registered whatever the share.** The noise reference is shared by both methods. A
-    loud stretch raises the null's tail for the candidate and for the ray alike, so it makes the test conservative,
-    not biased towards C4t.
+    loud stretch raises the null's tail for the candidate and for the ray. **Hypothesis:** that makes the test
+    conservative, not biased towards C4t. It holds only if both operators score alike on those stretches, and the
+    masked sensitivity below is the test that settles it.
   - **If the share is > 5 %, a sensitivity is reported beside the primary**, labelled descriptive. It is the same
     statistic with those windows (and ±2 s around them) added to the catalogue mask in the noise reference.
     - If it agrees in zone with the primary, the primary stands as is.
