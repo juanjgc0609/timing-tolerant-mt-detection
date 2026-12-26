@@ -1,0 +1,5 @@
+real isolated /home/user/v3work/isolated.json: 2491 events (card SNR)
+  SNR_med (0, 5]: n 0
+  SNR_med (5, 15]: n   810  spread IQR log10 median 0.881 [p25 0.673, p75 1.132]  weak<2 mean 0.018
+  SNR_med (15, 50]: n  1133  spread IQR log10 median 0.977 [p25 0.724, p75 1.240]  weak<2 mean 0.008
+  SNR_med (50, inf]: n   548  spread IQR log10 median 0.972 [p25 0.735, p75 1.250]  weak<2 mean 0.001

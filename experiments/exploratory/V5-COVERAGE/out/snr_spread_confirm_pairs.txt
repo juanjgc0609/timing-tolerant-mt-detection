@@ -1,0 +1,4 @@
+confirmation pairs (same events; real = card SNR at stations with an analyst P; inj = label SNR at the donor's P stations)
+real: n 1108 spread IQR log10 median 0.610 [p25 0.423, p75 0.821]; weak<2 mean 0.001
+inj: n 1114 spread IQR log10 median 1.029 [p25 0.743, p75 1.332]; weak<2 mean 0.172
+real, ALL stations with data (card SNR, isolated.json): n 1114 spread IQR log10 median 1.031 [p25 0.812, p75 1.296]; weak<2 mean 0.015

@@ -41,3 +41,19 @@ estación de un evento inyectado no pasa.
 **Qué implica para P1:** los eventos inyectados tienen más estaciones casi invisibles que un evento real del mismo
 SNR_med. Una prueba que lo cerraría: comparar, evento a evento, la dispersión de SNR entre estaciones del donante
 escalado y la del objetivo.
+
+## ¿Es O-desc un problema de definición de SNR? (diagnóstico en curso, 2026-12-26 ~19:30 UTC)
+- **Hecho medido** (`out/snr_spread_confirm_pairs.txt`): la dispersión de la SNR entre estaciones del evento
+  inyectado (IQR de log10, mediana 1.03) es **igual** a la del evento real cuando se cuentan todas las estaciones con
+  datos (1.03). Lo que cambia es la fracción de estaciones con SNR < 2: 17 % en los inyectados frente a 1.5 % en los
+  reales.
+- **Hecho del código** (`src/ttmt/synth/inject.py`): la SNR real es `card_snr(registro, registro)`, cuyo numerador es
+  el pico de señal más ruido, así que una estación con solo ruido marca alrededor de 3. La SNR de etiqueta es
+  `card_snr(sc·unit, ...)`, cuyo numerador es el pico de la señal sola y puede acercarse a 0. Son dos definiciones
+  distintas de SNR en el mismo eje: un incumplimiento de la regla 27.
+- **Hipótesis:** el exceso de bloques inyectados en 0-2, y con él la Falla de O-desc, se debe sobre todo a esa
+  diferencia de definición y no a la forma de onda.
+- **Prueba que la cerraría:** `record_snr.py`. Repite exactamente la inyección de la confirmación, con la misma
+  semilla y sin PhaseNet, y calcula la SNR de cada bloque inyectado con la definición real. Está en cola.
+- **Error de proceso:** un primer intento corrió a la vez que la medida de D+ y el sistema mató la medida por falta de
+  memoria, en el evento 33. Se relanza entera.
