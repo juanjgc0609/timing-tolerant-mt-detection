@@ -1038,7 +1038,10 @@ and E66, the moment-tensor operator left unweighted when each station is divided
 ## 10. Statement of contribution and use of AI tools
 
 This thesis was produced with substantial help from an AI system, Claude (Anthropic), working in agentic sessions with
-access to a code environment; almost every commit of the repository is co-authored by it. This statement
+access to a code environment. In the commit history up to 7 November 2026, 127 of the 141 commits that are not merges
+name it as author or co-author; from 8 November 2026 every commit names only the candidate, by the candidate's own rule
+on authorship metadata (`docs/history/README.md`). The help described in this section continued after that date; only
+the metadata changed. This statement
 was drafted from the project record (commit history, registration log and working sessions), and the candidate is
 responsible for its accuracy.
 
