@@ -410,3 +410,23 @@ Exploratory test of the fix (no file written; one attempt; counted here):
   pick missed. SRT S is +0.99 s.
 - Reading: the fit gives TOW2 S almost no weight whatever the time reference. The cause is in the amplitudes
   (site, or a 1-D model that is wrong for that path), not in the picks.
+
+## 14. Proposed rule change for the calibration file (proposal for the owner, after Hi-net; nothing adopted)
+
+The §6 failure now has measured causes for each check, and none of them is a validity problem of the operator. The
+split-half check, which is the validity check, passes with both time references (§6: +135 % / +128 %; §13.1:
++118 % / +112 %).
+- **Lag control.** Replace [0.21, 0.30] s, which is Hi-net's value, with two checks. First, the synthetic
+  known-lag control: the estimator returns the injected lag within 0.02 s (§7.1, passes). Second, the per-network,
+  per-phase lag confirmed on new events (§12.5), measured at the filter the operator uses (`lag_fc`).
+- **Gain bound** [0.1, 10] (`GAIN_BOUNDS`). Replace it with stability. Each gain from fit A and fit B must agree
+  within a factor 2, or both be < 0.1. A gain near 0 then reads as "the operator does not use this station-phase",
+  which is legitimate for an empirical operator if it is stable and the split-half check passes. TOW2 S stays muted.
+- **Delay bound** 1.0 s (`DELAY_MAX`). Replace it with 1.5 s, together with split stability (|A − B| ≤ 0.2 s). SRT's
+  and TOW2's +1 s S delays match their measured S−P anomalies (§9).
+- **Law at the grid edges.** This is reported, not a stop. It persists with the wide grid, so it is a property of
+  the empirical form (ADR-0014 states this).
+- **Still needed before any file:** the 4.5 Hz lag per network and phase (§2), measured and confirmed like §11-12, and
+  the Hi-net half of the file.
+These are rule changes after seeing data (rule 14). They go to the owner on one card once Hi-net is measured, with
+the validity check unchanged.
