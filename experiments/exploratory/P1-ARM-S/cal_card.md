@@ -280,3 +280,23 @@ what the M6 fit sees. So the statistic is that misfit, read on the generator's o
 - Reading as declared above (s <= 1 / 1-1.5 / > 1.5). Caveat added: white noise in the controls; real noise is
   coloured, and the correction is only as good as the pre-window estimate.
 Script `cal_realmismatch2.py`; output `cal_realmismatch2_out.txt`.
+
+### Result of the second statistic (run once; `cal_realmismatch2_out.txt` unchanged)
+Controls PASS: (+) s = 1 gave s_eff 1.07; (-) s = 0 gave 0.00. Real arrivals: 12 events, 176 arrivals with pick
+SNR >= 8, 157 above the noise floor. Median corrected misfit of the 2 Hz kernel pulse: P 0.817 (n 73), S 0.843
+(n 84), all 0.833 (n 157). The generator gives 0.095 at s = 1 and 0.537 at s = 3, so **s_eff > 3 for P, S and
+all**, in every bootstrap draw (the interval is reported as nan because the inverse is not defined above 3).
+Reading as declared: s > 1.5, so **thresholds calibrated at s = 1 do not hold for real data**; the mismatch of the
+generator is far smaller than that of real Ridgecrest arrivals.
+
+Post hoc, descriptive (declared after the result; `diag/realmismatch_window*`, `diag/realmismatch_audit*`):
+- shorter windows lower the misfit but do not close the gap: -0.25/+0.5 s gives P 0.695, S 0.595 against
+  M(1) 0.090; at most 7 % of arrivals are below M(1.5) in any window;
+- audit (rule 39): widening the time search to +-0.75 s changes little (P 0.800, S 0.765), so pick error is not
+  the cause; with free k and phase the misfit falls to P 0.331, S 0.470, with best k median 1.85 for P (IQR
+  1.66-2.27) and 1.66 for S (1.35-2.05). Real pulses after the 0.5-6 Hz front end are centred near 3.3-3.7 Hz,
+  outside the generator's k range [0.7, 1.4], and about a third to a half of their energy is not a single pulse
+  (coda) even with free shape.
+Consequence (fact measured on 12 tune events; hypothesis for its effect on P1): the arm-S thresholds from the
+Ricker generator, A0's 144.9 included, are not transferable to P1, whose targets are reinjected real EGF
+waveforms. Stages B and C as written would confirm a threshold for a mismatch level that real data do not have.

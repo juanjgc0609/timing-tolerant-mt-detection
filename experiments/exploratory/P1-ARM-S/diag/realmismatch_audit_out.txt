@@ -1,0 +1,2 @@
+P: n 73; median corrected misfit, 2 Hz tau +-0.75 s: 0.800; free k and phase, tau +-0.75 s: 0.331; best k median 1.85 (IQR 1.66-2.27)
+S: n 84; median corrected misfit, 2 Hz tau +-0.75 s: 0.765; free k and phase, tau +-0.75 s: 0.470; best k median 1.66 (IQR 1.35-2.05)
