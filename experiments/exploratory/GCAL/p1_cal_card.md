@@ -109,3 +109,17 @@ code). This step adds 1 exploratory fit (wide grid) and its split-half reading. 
   minus predicted S−P, horizontal/vertical RMS in the 2 s after S, peak velocity. Metadata in `stations.csv` have no
   orientation, so orientation is not checked here.
 - The frozen tune fit behind the +73 % (C4t at 4.5 Hz, `_kstate`): its law, its gain range and its TOW2/SRT S gains.
+
+## 8. Ridgecrest onset-to-peak lag with R1's estimator (declared 2026-12-26 before running; descriptive; `diag/lag_r1_ridgecrest.py`)
+
+Why: arm D's frozen `lag_s` 0.25 s was measured on Hi-net (R1). If Ridgecrest's is different, P1 would read Ridgecrest
+off the peak even with the registered operator. Nothing in the frozen configuration changes here (owner decides).
+- Events: the same 550 GCAL confirmation events (not P1 targets). Filter: the 2 Hz LEGACY matched filter, front end as
+  arm D. Weights: each event's own pre-origin sd (§1).
+- R1 estimator (`results/taskR1/log_entries/amend_en.txt`, item 1): for each station and phase, readings = time of the
+  3-component energy peak within ±min(2 s, half the predicted S−P) of the analyst pick, kept when the peak is ≥ 3 sd;
+  per station-phase the median of (reading − pick); lag per phase = median over station-phases with ≥ 3 readings.
+  95 % interval by bootstrap over events (2000, seed 20261231).
+- Cost of reading with 0.25 s instead (proxy, labelled as such): per event, the matched-output energy summed over the
+  picked station-phases at pick + 0.25 s divided by that at pick + the Ridgecrest lag of its phase; median ratio with
+  a 95 % bootstrap interval. It is not an arm-D margin; the arm-D number needs a P1-style run, which is not done here.

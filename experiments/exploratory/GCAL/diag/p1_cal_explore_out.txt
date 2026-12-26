@@ -1,0 +1,97 @@
+{
+ "synthetic_fc2.0_lag0.25": {
+  "lag_s": 0.24615824287157295,
+  "iqr": [
+   0.23069047947053534,
+   0.2653359355470588
+  ],
+  "n": 360
+ },
+ "synthetic_fc2.0_lag0.0": {
+  "lag_s": 0.0038415897039882907,
+  "iqr": [
+   -0.01518469113013765,
+   0.02150660047224129
+  ],
+  "n": 360
+ },
+ "synthetic_fc4.5_lag0.25": {
+  "lag_s": 0.2528490100719054,
+  "iqr": [
+   0.2329124200360866,
+   0.2654933327636506
+  ],
+  "n": 360
+ },
+ "synthetic_fc4.5_lag0.0": {
+  "lag_s": 0.005260411742652238,
+  "iqr": [
+   -0.015073433696255023,
+   0.020055100785828728
+  ],
+  "n": 360
+ }
+}
+{
+ "p3": [
+  3.0,
+  0.0,
+  0.0,
+  64.0
+ ],
+ "gain_range": [
+  0.00557304752778724,
+  1.4064939052657581
+ ],
+ "TOW2_S": 0.00557304752778724,
+ "SRT_S": 0.6276944849753373,
+ "split": {
+  "fitA_evalB": {
+   "base": [
+    "ray",
+    "ray_d"
+   ],
+   "gain": 1.3144707624092908,
+   "ci95": [
+    0.9463092786428056,
+    1.7167354926774365
+   ],
+   "median": 0.7654704700421496,
+   "share_improved": 0.8819188191881919,
+   "n": 271
+  },
+  "fitB_evalA": {
+   "base": [
+    "ray",
+    "ray_d"
+   ],
+   "gain": 1.2675737633999509,
+   "ci95": [
+    0.9545477148414092,
+    1.5311311926388886
+   ],
+   "median": 0.7332792334850184,
+   "share_improved": 0.8602150537634409,
+   "n": 279
+  }
+ }
+}
+TOW2 {'dist_km_median': 18.356, 'S_delay_median': -0.511, 'S_delay_iqr': [-0.696338415145874, -0.01339101791381836], 'P_delay_median': 0.38, 'SminusP_obs_minus_pred_median': -0.974, 'S_window_H_over_Z_median': 0.914, 'peak_abs_velocity_max': 0.001, 'n_S': 161}
+SRT {'dist_km_median': 23.528, 'S_delay_median': 1.033, 'S_delay_iqr': [0.8471732139587402, 1.1150081157684326], 'P_delay_median': 0.283, 'SminusP_obs_minus_pred_median': 0.801, 'S_window_H_over_Z_median': 1.316, 'peak_abs_velocity_max': 0.0, 'n_S': 171}
+WRC2 {'dist_km_median': 19.222, 'S_delay_median': 0.347, 'S_delay_iqr': [0.1706916093826294, 0.48359543085098267], 'P_delay_median': 0.057, 'SminusP_obs_minus_pred_median': 0.317, 'S_window_H_over_Z_median': 1.376, 'peak_abs_velocity_max': 0.007, 'n_S': 448}
+JRC2 {'dist_km_median': 28.186, 'S_delay_median': 0.384, 'S_delay_iqr': [0.2269689440727234, 0.549872875213623], 'P_delay_median': 0.118, 'SminusP_obs_minus_pred_median': 0.283, 'S_window_H_over_Z_median': 1.944, 'peak_abs_velocity_max': 0.001, 'n_S': 330}
+{
+ "p3": [
+  1.0,
+  1.6,
+  0.0,
+  0.25
+ ],
+ "gain_range": [
+  -0.04680768198369921,
+  2.332778790080031
+ ],
+ "TOW2_S": 0.07251907956911169,
+ "SRT_S": 0.017637888032755036,
+ "max_abs_delay": 0.6969296860083887
+}
