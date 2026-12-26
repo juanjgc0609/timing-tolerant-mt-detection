@@ -139,3 +139,43 @@ el repositorio:
 
 Los dos se reconstruyen con `tools/data/ridgecrest_isolated.py` (etapas catalogue, select, fetch y snr). La ventana
 08-22 a 09-05 queda apartada en el libro de uso y nada la ha leído.
+
+## Confirmación con el criterio corregido: **Pasa** (Ridgecrest 2019-08-22..09-04, corrida única, 2026-12-26)
+
+Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". Lectura con la regla registrada en
+`card.md` ("Confirmación"), sin cambios después de ver el dato. Salida: `out/confirm_report_ridgecrest.txt`. Picks:
+`out/confirm_picks_ridgecrest.json.gz`. Semilla de inyección 20261231. Recuento previo: a650549.
+
+- **Muestra:** 1114 eventos con donante, de 1868 aislados; 178 grupos de donante; 10 775 bloques comunes.
+- **Controles:** el positivo y el negativo pasan.
+- **Medida 1 (tasa de pick, reponderada; tolerancia 0.10):**
+
+| Celda | n real | Brecha [IC 95 %] |
+|:--|:--|:--|
+| P ≤ 5 | 260 | +0.055 [−0.029, +0.143] |
+| P 5-15 | | −0.029 |
+| P > 15 | | −0.004 |
+| S ≤ 5 | 334 | +0.026 [−0.051, +0.099] |
+| S 5-15 | | −0.025 |
+| S > 15 | | −0.002 |
+
+  La peor celda es P ≤ 5, con 0.55 × la tolerancia.
+- **Medida 2 (razón de desviaciones de los residuos; tolerancia [0.5, 2]):** la peor es P ≤ 5 con 1.85 [1.30, 2.41],
+  que queda en 0.92 × la tolerancia. P > 15 da 1.37 [1.22, 1.58]. Las demás celdas están entre 0.93 y 1.11.
+- **Medida 3 (f_an_w):** −0.023 [−0.076, +0.025], 0.23 × la tolerancia.
+- **Zona: Pasa**, solo para Ridgecrest y solo con el criterio corregido.
+
+**Lo que no prueba y lo que queda cerca del límite (regla 15):**
+- El alcance es el declarado: forma de onda a igual SNR, en las estaciones que el analista picó en el evento y en el
+  donante. No valida las estaciones débiles sin pick en las que P1 también inyecta.
+- Es una red y una región. Hi-net sigue pendiente, porque la descarga está parada por los cortes de NIED.
+- La dispersión temporal de los picks inyectados en P ≤ 5 es 1.85 veces la real. Pasa la tolerancia, pero su IC
+  llega a 2.41, por encima del límite. Lo mismo, más moderado, ocurre en P > 15 (1.37). Es un hecho medido: el
+  generador da más dispersión de tiempos en P que los datos reales. Cualquier número de P1 que dependa de la
+  precisión del tiempo de P con SNR baja debe citarlo.
+- Este criterio llega tras tres Fallas del criterio original (V-3, su repetición y V4). El cambio de criterio fue
+  declarado y aprobado por el dueño antes de esta ventana (regla 14), pero el registro debe mostrar los cuatro
+  intentos (regla 28).
+
+**Descriptivo sin S de TOW2 (declarado antes):** S 5-15 pasa de −0.025 a −0.004, después de quitar 2 bloques reales y
+21 inyectados de TOW2. S ≤ 5 y S > 15 no cambian de forma apreciable. Es el mismo patrón que se vio en V4.
