@@ -669,3 +669,24 @@ Los tramos se concatenan, así que un origen cerca del final de un tramo lee alg
 (otro evento y otra hora). Sigue siendo ruido y vale como referencia. La magnitud depende de la referencia de ruido
 (+73 % y +99 %), pero el signo y la zona no. Ante el dueño se dan las dos cifras, y la que cuenta es la registrada
 (revisión 6513040660, a y b).
+
+## 19. Filtro de Hi-net para la confirmación (propuesta, 2026-12-26; antes de leer ningún evento nuevo de Hi-net)
+
+**Qué pasó.** d10 en el tune de Hi-net (609200d, n 49):
+- C4t frente a C4t a 2 Hz da +24 % a +40 % de 2.5 a 6 Hz, con una meseta de 3.5 a 6 Hz: +39.4 % [+18.8, +83.3] a
+  3.5 Hz, +34.9 % [+11.0, +86.8] a 4.5 Hz y +39.6 % [+14.0, +87.4] a 6 Hz. Los intervalos se solapan casi del todo.
+- El rayo tiene su máximo en 3.0 Hz (+4.5 % frente a 2 Hz).
+- La regla de 16.1 (paso 3) dice que, si un máximo cae en el borde (6 Hz), se para y se declara. **Se para.** La
+  regla no se cambia en silencio (regla 14).
+
+**Propuesta (necesita el visto bueno del dueño):**
+- **C4t a 4.5 Hz y el rayo a 3.0 Hz.** 4.5 Hz es el valor ya confirmado en Ridgecrest y está dentro de la meseta: con
+  n 49, ningún punto de 3.5 a 6 Hz se distingue de otro. Usarlo en las dos redes evita elegir con ruido un filtro por
+  red. El rayo queda en su máximo interior, así que "cada uno con su mejor filtro" se cumple para el rival.
+- **Fila secundaria declarada:** C4t a 2 Hz frente al mejor rayo. Es la combinación que P1 usaría si el dueño la
+  elige, porque su lag está confirmado (p1_cal_card §15.2). Se informa, no decide.
+- **Alternativas:**
+  - El fc más bajo dentro de la incertidumbre del máximo (3.5 Hz). Es defendible, pero obliga a un filtro distinto
+    por red.
+  - Ampliar la rejilla por encima de 6 Hz. No: la banda del front end y la del tune de Hi-net (2-8 Hz) acaban cerca
+    de ahí.
