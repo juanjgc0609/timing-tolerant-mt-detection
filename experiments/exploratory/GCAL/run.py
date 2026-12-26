@@ -685,8 +685,12 @@ def confirm_ext_stage(a):
             (raw / f).write_bytes(RI._get(f"{RI.BUCKET}/{byname[f]}"))
         if hashlib.sha256((raw / f).read_bytes()).hexdigest() != listed[f]:
             raise SystemExit(f"{f}: sha256 differs from data/manifests/d3_ridgecrest_2019/fetched.sha256: stop")
-    print(f"day files: {len(need & set(listed))} of {len(need)} needed exist in the manifest, all verified "
-          "(the rest were absent at SCEDC for that day)")
+    absent = {Path(x).name for x in (D3 / "missing_day_files.txt").read_text().split()}
+    if need - set(listed) - absent:
+        raise SystemExit(f"day files in neither fetched.sha256 nor missing_day_files.txt: "
+                         f"{sorted(need - set(listed) - absent)[:5]}: stop")
+    print(f"day files: {len(need & set(listed))} of {len(need)} needed verified; {len(need & absent)} absent at SCEDC "
+          "(missing_day_files.txt)")
     crng = np.random.default_rng(SEED_CTRL)
     rows, ctrl, dropped = [], [], []
     for e in sample:
@@ -734,16 +738,20 @@ def confirm_ext_stage(a):
             k = np.sqrt(vv / max(float(v0 @ v0), 1e-300))
             Vc = N.peak_vectors(k * R0 + mfn * keep / sd[:, None, None])
             oc = np.array([t_c * 16.0])
-            ctrl.append({"scsn_id": e["scsn_id"], "made": made,
-                         "ray": _margins({"k": Gr}, Vc, oc, tt, Vn, o_n)["k"],
+            ctrl.append({"scsn_id": e["scsn_id"], "made": made,                   # same base as the statistic:
+                         "ray": _margins({"k": Gr}, Vc, oc, tt, Vn, o_n)["k"],      # the best 1-D ray reading
+                         "ray_d": _margins({"k": Gr}, Vc, oc, ttr, Vn, o_n)["k"] if ttr is not None else None,
                          "cand": _margins({"k": Gv}, Vc, oc, ttv, Vn, o_n)["k"]})
     print(f"usable {len(rows)}; dropped by the section 12 usability rule {len(dropped)} (not replaced)")
     summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "frozen": var}
     if len(rows) >= 2:
         summ["vs_best_ray"] = _boot(rows, (var,), "scsn_id", SEED_BOOT, base={var: ("ray", "ray_d")})
         summ["same_read"] = _boot(rows, (var,), "scsn_id", SEED_BOOT, base={var: "ray_d"})
-        cs = {m: float(np.median([c["cand"] for c in ctrl if c["made"] == m]) /
-                       np.median([c["ray"] for c in ctrl if c["made"] == m]) - 1) for m in ("chosen", "ray")}
+        def _ctl(m):
+            c = [x for x in ctrl if x["made"] == m]
+            den = max(np.median([x[b] for x in c]) for b in (("ray", "ray_d") if ttr is not None else ("ray",)))
+            return float(np.median([x["cand"] for x in c]) / den - 1)
+        cs = {m: _ctl(m) for m in ("chosen", "ray")}
         summ["controls"] = {"positive_gain": cs["chosen"], "negative_gain": cs["ray"],
                             "positive_passes": cs["chosen"] > 0, "negative_passes": cs["ray"] <= 0}
         q, p_ = summ["vs_best_ray"][var], summ["same_read"][var]
@@ -754,6 +762,9 @@ def confirm_ext_stage(a):
               f"- {cs['ray']:+.1%} ({'passes' if cs['ray'] <= 0 else 'FAILS'})")
         print(f"  top-station share median: ray {np.median([x['share|ray'] for x in rows]):.2f}, {var} "
               f"{np.median([x['share|' + var] for x in rows]):.2f}")
+    if len(rows) < N_MIN:
+        print(f"  fewer than {N_MIN} usable events: descriptive only (card section 6)")
+    summ["valid_n"] = len(rows) >= N_MIN
     print("card section 15: Ridgecrest reading only; the pass / near / fail verdict waits for Hi-net (section 6)")
     json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
 

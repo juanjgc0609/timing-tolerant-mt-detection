@@ -307,6 +307,12 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
   evento muestreado fuera de la mitad GCAL; una fuente EGF tune dentro de la muestra; `select2` sin variante
   congelada; estaciones o coordenadas distintas del conjunto. Prueba con casos positivo y negativo:
   `tests/test_gcal.py::test_widened_sample_split_and_exclusions`.
+- Controles +/−: el evento hecho con la variante se genera en sus tiempos. La base es la misma que la de la
+  estadística: el mejor de los rayos 1-D leídos en los tiempos predichos y en los de la variante. Con menos de 15
+  eventos usables, la lectura es solo descriptiva (sección 6).
+- Las exclusiones de las fuentes EGF tune y de los 15 eventos de la sección 12 (todos del 4 de julio) son vacías por
+  construcción, porque la muestra es del 25 de julio al 8 de agosto. Quedan como paradas, no como eventos excluidos.
+- Un archivo diario necesario que no esté ni en `fetched.sha256` ni en `missing_day_files.txt` detiene la corrida.
 - Formas de onda: solo los archivos diarios de los días y estaciones de la muestra. Si faltan, se bajan de scedc-pds
   y cada uno se comprueba contra `data/manifests/d3_ridgecrest_2019/fetched.sha256`; si no coincide, se para.
 - Comprobación en la nube: solo las pruebas unitarias. La nube no tiene el registro de Ridgecrest ni las formas de
