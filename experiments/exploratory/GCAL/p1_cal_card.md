@@ -607,3 +607,17 @@ the SRT S delay of 1.03 s is above the 1.0 s bound. Neither fit converges. Every
 and the split passes in both (+107 % to +116 %). So the fit leaves SRT S unused as well.
 Next check: `EXCL_S=TOW2,SRT N_FORMS=1 python diag/p1_cal_s16_explore.py <work>`, the registered grid with S out at
 TOW2 and SRT, and the registered sanity check. It is for the owner's next card. Nothing is written.
+
+### 16.4 Result with S out at TOW2 and SRT (`diag/p1_cal_s16_explore_TOW2_SRT.json`, `_out.txt`), and what the five attempts show
+
+With S out at both TOW2 and SRT, **SLA S drops to 0.128** and LRL S to 0.49. The fit does not converge. The law
+is (3.0, 1.6, 0.4, 16), and the sanity check fails again. The split passes: +117 % [+82, +148] and +113 % [+83, +136].
+
+**Measured conclusion of the five attempts** (§6, §13.1, §13.3, §13.5, §16.1-16.4):
+- The free per-row gains plus a law with r are ill-conditioned. Each time a muted S row is removed, the fit mutes
+  the next weakest one (TOW2 → SRT → SLA), and it never converges with the registered grid.
+- The registered sanity bound (gains ≥ 0.2) is not reachable in this form.
+- The validity check (split-half, held-out half) passes in every form: +107 % to +135 %, with every lower end
+  ≥ +75 %.
+So the operator's advantage is stable, but its individual gains are not identified. That is a property of the
+empirical form (ADR-0014), not a data error. The owner decides (rule 14); the options are on the 2026-12-26 card.
