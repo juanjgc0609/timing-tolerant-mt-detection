@@ -794,3 +794,30 @@ Written before any new Hi-net event is read.
     - If it changes the zone, the result goes to the owner with both readings and is not used for P1 until he
       decides (rules 14 and 36).
   - Neither the 0.1-10 unit limits nor the pass rule change.
+
+### 19.7 Third smoke (8cf262c): unit check passes; two problems, and what is done (declared before the next smoke)
+
+- **Loud stretches: 41 % of the unmasked 2-s windows are above 10× the floor.** The §19.6 sensitivity is therefore
+  triggered (> 5 %).
+  - Code: `loud_keep` masks, per station, every 2-s window whose RMS on any component exceeds 10× the floor, ±2 s.
+    The noise peak vectors of every filter are recomputed with that mask, and the statistic, controls and
+    descriptive rows are re-read into `<out>_loudmask.json`. It runs whenever the share is > `LOUD_SHARE` (0.05).
+  - Controls in the cloud dry run: the quiet half is kept (> 95 %) and the ×400 half is masked (< 5 % kept).
+- **Is the tune noise a usable reference?** With 41 % loud, that is an open question. Rule 44 options:
+  - (a) the registered reference (catalogue mask), which stays the primary;
+  - (b) (a) plus the loud mask, the sensitivity above;
+  - (c) a same-date reference from the pre-origin stretches of the new windows themselves, as Ridgecrest §18.1
+    did. This one is not coded yet; it will be written and reviewed before the real run if (a) and (b) disagree in
+    zone.
+  The primary stays (a), as registered.
+- **0 of 2 usable.** Both were dropped by the section 12 rule (≥ 6 automatic picks and snr_med ≥ 5), so the smoke
+  never reached the statistic. Changes, with the bar unchanged:
+  - The stage now prints and stores why each event is dropped: picks, snr_med, stations.
+  - The smoke reads every tune label, with each label's events offset by 400 s so window names differ, up to 40
+    windows (`SMOKE_NMAX`), so enough targets reach the statistic and the controls.
+  - Hypothesis, to be measured by this smoke: weak injected targets (SNR 3-60) fail the rule. Real V-3 events are
+    preselected with snr_med ≥ 5, so they should pass more often. The drop reasons will show whether the picker or
+    the SNR is the cause.
+- **New smoke order** (laptop, between HARPA trials, at this commit):
+  `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`.
+  The cloud dry run (two fake labels, 40 windows, sensitivity path) passes.

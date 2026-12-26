@@ -20,9 +20,9 @@ DS.HiNet._sac = lambda self, name, comp: types.SimpleNamespace(stats=types.Simpl
 m = 400
 truth = types.SimpleNamespace(t=np.linspace(100.0, 2200.0, m), t0=0.0, target=np.ones(m, bool),
                               xyz=np.c_[rng.uniform(-5, 5, (m, 2)), rng.uniform(5, 15, m)])
-class FakeReader:
+class FakeReader:  # two labels (card 19.7: the smoke reads every tune label)
     def __init__(self, set_id, part, verify=None):
-        self.labels = ["fake"]; self.man = {"stations": list(G.HN_STATIONS)}
+        self.labels = ["fake0", "fake1"]; self.man = {"stations": list(G.HN_STATIONS)}
     def arrays(self, lab):
         return rng.normal(size=(ns, 3, n)), rng.normal(size=(ns, 3, n))
     def truth(self, lab):
@@ -32,7 +32,8 @@ centre = (LAT0, LON0)
 STA = np.array([[*DS.HINET.to_xy(*sta_ll[s], centre), 0.0] for s in G.HN_STATIONS], float)
 G._kstate = lambda fc, var, sid=None: {"rd": FakeReader(None, None), "STA": STA, "model": None,
                                         "noise": rng.normal(size=(ns, 3, 30000)) * np.sqrt(2) * np.r_[np.ones(15000), 400 * np.ones(15000)],
-                                        "keep": np.ones((ns, 1, 4800))}
+                                        "keep": np.ones((ns, 1, 4800)), "mfn": rng.normal(size=(ns, 3, 4800)),
+                                        "sd": np.ones(ns)}
 seen = {}
 def fake_measure(a, var, S, STA_, model, items, ukey, n_elig, label):
     k = 0
@@ -51,3 +52,6 @@ _x = rng.normal(size=(ns, 3, 1440)); _b = _x.copy(); _b[..., 700:] *= 400
 assert abs(G.noise_floor(_x * 1e9) / G.noise_floor(_x) - 1e9) < 1e-3 * 1e9
 assert 0.5 < G.noise_floor(_b) / G.noise_floor(_x) < 2.0
 print("floor controls pass (unit error x1e9 kept, burst x400 ignored)")
+_k = G.loud_keep(_b, np.ones((ns, 1, 1440)), G.noise_floor(_b))
+assert _k[..., :640].mean() > 0.95 and _k[..., 740:].mean() < 0.05, (_k[..., :640].mean(), _k[..., 740:].mean())
+print("loud mask control passes (quiet kept, x400 half masked)")

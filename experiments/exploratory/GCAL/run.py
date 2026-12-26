@@ -740,7 +740,7 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
     Sc, Sr, S2 = S[a.cand_fc], S[a.ray_fc], S[2.0]
     names = list(range(len(STA)))
     crng = np.random.default_rng(SEED_CTRL)
-    rows, ctrl, dropped = [], [], []
+    rows, ctrl, dropped, why = [], [], [], []
     o_t = np.array([WIN[0] * 16.0])
 
     def ops_at(st, x, tt):
@@ -756,7 +756,10 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
         tp = np.where(np.isfinite(arr[:, 0]), arr[:, 0], te + tt[0])
         snr = np.where(have, INJ.card_snr(seg, seg, 100.0, tp, a0), np.nan)
         if not (np.isfinite(arr).sum() >= 6 and np.nanmedian(snr) >= SNR_MIN):
-            dropped.append(uid); continue
+            dropped.append(uid)
+            why.append({ukey: uid, "n_picks": int(np.isfinite(arr).sum()), "snr_med": float(np.nanmedian(snr)),
+                        "n_sta": int(have.sum())})                    # card 19.7: reason, for the record
+            continue
         p16 = N.pre16(seg)
         R = {fc: st["mf"](p16) / st["sd"][:, None, None] for fc, st in S.items()}
         V = {fc: N.peak_vectors(R[fc]) for fc in S}
@@ -798,7 +801,10 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
                                    if ttr_r is not None else None),
                          "cand": _margins({"k": Gv}, m[a.cand_fc], oc, ttv, Sc["Vn"], Sc["o_n"])["k"]})
     print(f"usable {len(rows)}; dropped by the section 12 usability rule {len(dropped)} (not replaced)")
-    summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "frozen": var, "cand_fc": a.cand_fc,
+    for w_ in why:
+        print(f"  dropped {w_[ukey]}: picks {w_['n_picks']} (need 6), snr_med {w_['snr_med']:.2f} (need {SNR_MIN}), "
+              f"stations {w_['n_sta']}")
+    summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "dropped_why": why, "frozen": var, "cand_fc": a.cand_fc,
             "ray_fc": a.ray_fc}
     bases = ("ray", "ray_d") if var in ("C4t", "C5") else ("ray",)        # variants read with delays (_variant)
     if len(rows) >= 2:
@@ -888,6 +894,23 @@ def noise_floor(x16, win=32, q=5.0):
     return float(np.median(np.percentile(r, q, axis=-1)))
 
 
+LOUD_SHARE, LOUD_X, LOUD_PAD = 0.05, 10.0, 1             # card 19.6: share, factor over the floor, pad (2 s windows)
+
+
+def loud_keep(x16, keep, floor, win=32):
+    """card 19.6: keep (ns, 1, n) with every 2 s window whose RMS on any component of a station exceeds LOUD_X x the
+    floor masked as well, padded by LOUD_PAD windows (2 s) on each side."""
+    x = np.asarray(x16, float)
+    k = x.shape[-1] // win
+    r = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1)).max(1)      # (ns, k)
+    loud = r > LOUD_X * floor
+    for _ in range(LOUD_PAD):
+        loud = loud | np.roll(loud, 1, -1) | np.roll(loud, -1, -1)
+    m = np.repeat(loud, win, -1)
+    m = np.concatenate([m, np.repeat(loud[:, -1:], x.shape[-1] - m.shape[-1], -1)], -1)
+    return keep * (~m)[:, None, : keep.shape[-1]]
+
+
 def hinet_window(W, e, listed):
     """(7, 3, n) E, N, U on [t - WIN[0], t + WIN[1]) from the V-3 window file of event e, in the fetch tool's units,
     and the stations with a complete trace. The file must be listed in windows.sha256 with the same hash."""
@@ -952,6 +975,7 @@ def confirm_ext_hinet_stage(a):
     _r = _r[_r > 0]                                        # windows fully masked are left out
     print(f"tune noise floor {tune_rms:.4g}; share of unmasked 2 s windows above 10x the floor: "
           f"{float(np.mean(_r > 10 * tune_rms)):.3f} (card 19.6, descriptive)")
+    loud_share = float(np.mean(_r > 10 * tune_rms))
     ratios = []
 
     def items():
@@ -972,6 +996,12 @@ def confirm_ext_hinet_stage(a):
                   f"[{min(ratios):.3g}, {max(ratios):.3g}]")
 
     _ext_measure(a, var, S, STA, model, items(), "id", n_elig, "Hi-net")
+    if loud_share > LOUD_SHARE or getattr(a, "force_loudmask", False):
+        S2 = {fc: dict(st, Vn=N.peak_vectors(st["mfn"] * loud_keep(N.pre16(st["noise"]), st["keep"], tune_rms)
+                                              / st["sd"][:, None, None])) for fc, st in S.items()}
+        a2 = __import__("types").SimpleNamespace(**{**vars(a), "out": str(a.out).replace(".json", "_loudmask.json")})
+        print(f"card 19.6 sensitivity (descriptive): loud stretches masked in the noise reference -> {a2.out}")
+        _ext_measure(a2, var, S2, STA, model, items(), "id", n_elig, "Hi-net, loud stretches masked (descriptive)")
 
 
 if __name__ == "__main__":
