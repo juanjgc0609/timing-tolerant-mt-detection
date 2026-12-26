@@ -96,3 +96,23 @@ three-zone form.
   (`experiments/exploratory/ST-RETUNE/amendment-6-draft.md`); its approval is recorded there, not here.
 - No deadline is set. If block M or T4.16 stalls, the plan's risk register (§8.1) is where a time limit would be
   added, by a further record.
+
+## Amendment 1 (26 December 2026): P1 with arm D only
+
+Owner's decision, 26 December 2026, 11:18 UTC: "P1 solo con el brazo D y probar D2" (P1 card, amendment 1). Made
+before any P1 number exists (rule 14). Changes, and only these:
+
+1. Context, item 1: the pilot P1 has one arm of ours, D (M0 + M1 with prior + M6). Arm S is withdrawn from P1; the
+   description of P1 with two arms stands as the history of the proposal.
+2. Decision, item 2: until a P1 card amendment brings back a second arm (for example arm S after the D2 line),
+   Δ_T = recall in T of arm D minus recall in T of the best comparator, for P1 and for its re-run at the stop-rule
+   reading. If a second arm returns, the two-arm definition applies again from that amendment on.
+3. Decision, item 3: the sentence "Choosing the better of two arms on the same partition favours us and is declared
+   with the number." applies only while two arms run. With one arm there is no selection bias to declare.
+
+Unchanged: the threshold (point estimate Δ_T ≥ 0.05), the three zones of item 4, the validity thresholds, Decision, item 1
+(a) and (b) (block M and one picker fine-tune before the stop-rule reading), items 5 to 7. The change can only lower
+Δ_T against the two-arm text; nothing is relaxed.
+
+Owner's approval of this text: 26 December 2026, 11:25 UTC, decision card in the project thread "¿Apruebas las dos
+enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (with P1 card amendment 1).

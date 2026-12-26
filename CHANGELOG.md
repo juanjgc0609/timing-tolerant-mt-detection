@@ -5,9 +5,61 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Thesis §10: the sentence "almost every commit of the repository is co-authored by it" is replaced by the measured
+  counts, keeping the statement on the use of AI tools. Before 8 November 2026, 00:00 UTC, 127 of the 129 non-merge
+  commits of `main` name Claude as author or co-author (89 as author); every commit from then on names only the owner.
+  Reproduce with `git log --no-merges --until='2026-11-08T00:00:00Z' --format='%x02%an%n%B' main` (full history, not a
+  shallow clone), counting entries whose author is "Claude" or whose message has a Co-Authored-By, Claude-Session or
+  "Generated with" line. The cut-off carries its time zone: without a time, `--until` uses the current time of day.
+- P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
+  owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
+  Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
+  and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
+  longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
+  the M6-CAL card. Approved by the owner on 26 December 2026, 11:25 UTC (decision card, "Aprobar las dos").
+- ATLAS-0 amendment 7 (approved by the owner 7 December 2026, 01:37 UTC): EQNet2 signal check with the largest score
+  of the tune noise block as the noise reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Run: **fails in
+  both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
+  Rule-39 audit: the noise blocks hold catalogued events (8 and 14) and EQNet2 scores depend on context
+  (`eqnet2_noiseblock_audit.py`, `eqnet2_context_control.py`, outputs committed); "scoring is consistent" withdrawn.
+- ATLAS-0 amendment 7b (approved by the owner 25 December 2026, 21:55 UTC, his words in the card; near -> EQNet2
+  read as fed correctly with the goal reported as not met; nothing run yet but the wiring check of the rebuild):
+  counterfactual same-context reference per target (`COMPARATORS/eqnet2_same_context.py`). After the review of
+  33a4bcc: three outcomes of rule 36 (validity = bootstrap bound > 1e-4, goal = median d >= 0.10, near -> owner);
+  0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
+  score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring`, run on the
+  laptop at 3a46f3a (`eqnet2_same_context_counts_out.txt`: 5/118 and 56/111, every record contributes); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
+- Amendment 7b run at f46d9d0 (laptop): stopped by wiring control (ii), max |diff| 1.15e-4 > 1e-4, not repeated.
+  Implementation fix: `eqnet2_same_context.py` scores with the stage-1 cast order (float32, then scale); diagnostic
+  `eqnet2_score_repro.py` (input rounding against GPU non-determinism, reading fixed before the run) decides whether
+  the run may go on.
+- Amendment 7b attempt 2 at 116e414 (laptop): diagnostic R-a, wiring (ii) 0 on 20 records; positive control fails
+  (Ridgecrest -0.0012, Hi-net +0.078), so nothing is read and stage 2 does not start. Rule-39 audit: the checks read
+  EQNet2's station-time score at the origin instead of at origin + travel time (hypothesis, supported by the stored
+  rows); `eqnet2_frame_check.py` (reading fixed before the run) measures it.
+- EQNet2 frame check (laptop, adaed33): H supported. Station-time reading 0.053 / 0.542, origin-frame reading 0.948 /
+  0.737 (Ridgecrest / Hi-net, single targets on Gaussian noise), peak lag +7.7 / +6.0 s, tt origin error 0.10 / 1.24 s.
+  The first signal check and amendment 7 read the wrong frame too (Hi-net pass withdrawn as evidence); stage 2 and
+  tuning are not affected (no EQNet2 trial run). Fix: `eqnet2_assoc.near_origin_max`, used by
+  `eqnet2_same_context.py`; new test fails with the old reading. Attempt 3 of 7b declared, awaiting the owner.
+- Amendment 7b attempt 3 (laptop, 0a45b12; owner's go-ahead 26 December): positive control fails (Ridgecrest +0.0024,
+  Hi-net -0.0016), nothing read. Probable cause, a hypothesis (descriptive, `eqnet2_attempt3_strata.py`): most targets have a partner within
+  3 s, which the single-event counterfactual leaves in place; with no other target within 6 s the positive control gives
+  +0.858 / +0.557. Design defect of the statistic, not a negative about EQNet2.
+- Owner's decision (26 December 2026): the EQNet2 signal check is closed without a pass (declared change of a
+  registered prerequisite, rule 14); the frame check stands for input validity; stage 2 (60 trials) runs when HARPA
+  frees the laptop; risk recorded: weak response on Hi-net real noise (hypothesis).
 - Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
   merged into its base branch `claude/p1-arm-d-1796589551` (09dfc5b) instead of main; this change carries that
   content to main unchanged, with main brought in (CHANGELOG conflict resolved keeping both entries).
+- TOW2 S station term (exploratory, `experiments/exploratory/ST-RETUNE/tow2_s_card.md`, card written before any run):
+  the registered amendment-6 file rebuilds from the SCSN picks of days 190-196 (22 terms within 6e-4 s, the E65
+  travel-time change; same pick counts). TOW2 S from plausible S picks only (S - P within 0.8-1.6 of the model's):
+  -0.3289 -> +0.7585 s (202 of 677 picks kept); other stations move <= 0.055 s (controls pass). Corrected file
+  `terms_ridgecrest_2019_tow2fix.json` (not registered). Re-scoring of the frozen a6 PyOcto and GaMMA (laptop, both
+  frozen numbers reproduced): objective change PyOcto -0.0133 [-0.0340, +0.0056], GaMMA -0.0079 [-0.0245, +0.0142];
+  not resolved by the card's rule, never in the comparators' favour. Recommendation: keep the registered file with a
+  note.
 
 ## 2026-12-25
 
@@ -57,6 +109,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-07
 
+- RAY1D side by side (`experiments/exploratory/RAY1D/side_by_side.py`, `_out.txt`; descriptive, from the recorded
+  `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
+  0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
+  0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
 - P1 arm S runner (pre-P1 checklist B3), `ttmt.p1.arm_s`: the comparator's detections plus the M6 "one against
   two" test on each (seeds at the detections, second atom near the tested one, ADCG move step, thr 23.8 of M6-CAL
   step 3, continuous relocation of split atoms). Known-truth tests (merged pairs split, isolated not split, test off
