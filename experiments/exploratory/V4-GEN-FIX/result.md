@@ -171,8 +171,9 @@ Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". L
   - En las celdas ≤ 5 se pierde el 38.3 % de los bloques reales en P (194 perdidos, 313 conservados) y el 40.3 % en
     S (300 perdidos, 444 conservados), por encima del 15 %.
   - Pérdidas en el resto de celdas: P 5-15 829/1535, P > 15 5009/5316, S 5-15 583/858, S > 15 3251/3409.
-  - La pérdida no se concentra en una franja de SNR. Afecta a los eventos sin un donante fuerte a ≤ 3 km, sobre todo
-    los que caen lejos de los grupos de eventos grandes de la mitad v3. **El "Pasa" vale para los eventos con donante,
+  - La pérdida no se concentra en una franja de SNR, porque es parecida en todas las celdas (hecho medido). Afecta a
+    los eventos sin un donante fuerte a ≤ 3 km. Que sean sobre todo los alejados de los grupos de eventos grandes de
+    la mitad v3 es una hipótesis, sin probar: se cerraría con un mapa de los eventos con y sin donante. **El "Pasa" vale para los eventos con donante,
     no para toda la ventana.**
 
 **Lo que no prueba y lo que queda cerca del límite (regla 15):**
