@@ -86,3 +86,29 @@ def test_source_exclusion_positive_and_negative():
         R.split_sources("ridgecrest_2019", cat, ["ridgecrest_2019:182.5", "ridgecrest_2019:619.82"])
     with pytest.raises(SystemExit):                       # a source absent from the catalogue
         R.split_sources("ridgecrest_2019", cat, ["ridgecrest_2019:999.00"])
+
+
+def test_widened_sample_split_and_exclusions():
+    """card section 15 (rules 16, 40): the declared D-3 split is reproduced; a split column that disagrees stops the
+    run; only gcal-half events with enough picks and SNR enter; excluded origins never enter; the draw is fixed."""
+    import pytest
+    R = _gcal_run()
+    assert R.d3_split("38638839") == "gcal" and R.d3_split("38638871") == "v3"      # rows of the PR #94 list
+    ids = [str(38000000 + i) for i in range(400)]
+    ev = [{"scsn_id": i, "origin_utc_epoch": str(1.564e9 + 100 * k), "snr_med": "9.0", "split": R.d3_split(i)}
+          for k, i in enumerate(ids)]
+    pk = [{"scsn_id": i} for i in ids for _ in range(6)]
+    ev[0]["snr_med"] = "4.0"
+    pk = [p for p in pk if p["scsn_id"] != ids[1]] + [{"scsn_id": ids[1]}] * 5
+    excl = [float(ev[2]["origin_utc_epoch"]) + 0.3]
+    s1, n1 = R.ext_sample(ev, pk, excl, n=50)
+    s2, _ = R.ext_sample(ev, pk, excl, n=50)
+    gc = [e for e in ev if e["split"] == "gcal"]
+    drop = {ids[0], ids[1], ids[2]} & {e["scsn_id"] for e in gc}
+    assert n1 == len(gc) - len(drop) and len(s1) == 50 and s1 == s2
+    assert all(e["split"] == "gcal" for e in s1) and not drop & {e["scsn_id"] for e in s1}
+    bad = [dict(e) for e in ev]
+    j = next(k for k, e in enumerate(bad) if e["split"] == "v3")
+    bad[j]["split"] = "gcal"                              # a v3 event labelled gcal must stop the run
+    with pytest.raises(SystemExit):
+        R.ext_sample(bad, pk, excl, n=50)

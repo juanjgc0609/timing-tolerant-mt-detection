@@ -289,3 +289,23 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
   detiene la corrida si algún evento no pertenece a la mitad GCAL.
 - **Regla 21:** la lista vive en una rama sin fusionar (PR #94). No se mide hasta que su último commit esté revisado.
 - **Hi-net:** se declarará aparte cuando haya datos nuevos del portátil.
+
+### 15.1 Precisiones de implementación (`confirm_ext`, declaradas antes de leer ninguna forma de onda de la muestra)
+
+- "≥ 6 picks" son filas de `isolated_picks.tsv` del evento, P y S sobre las 11 estaciones CI. Con eso y la snr_med de
+  la lista se define la elegibilidad sin abrir formas de onda.
+- Al medir se aplica la misma regla de uso de la sección 12 (≥ 6 llegadas propias con `pick_event` y snr de ficha
+  ≥ 5). Un evento que no la cumple se descarta, se lista y no se sustituye. El n final se informa.
+- Las cuentas se pasan a m/s con la sensibilidad de `stations.csv`, igual que el registro tune. Supuesto: la respuesta
+  de las 11 estaciones no cambió entre el 4 y el 25 de julio-8 de agosto de 2019. Una estación sin datos o con hueco
+  va en ceros, y su número queda en `n_sta`.
+- El ruido de referencia (q0.999) y el blanqueo son los de la masa de ruido tune del 4 de julio, comunes a ambos
+  operadores. Una diferencia de nivel de ruido entre fechas cambia los márgenes de los dos operadores, no su cociente.
+- Calibración: todas las filas tune (y las de la biblioteca EGF si la variante es C4e o C5), sin excluir nada. Los
+  eventos de la muestra no son fuentes tune.
+- Paradas (regla 40): sha256 distinto en alguna lista; una fila cuya columna split no coincida con la regla; un
+  evento muestreado fuera de la mitad GCAL; una fuente EGF tune dentro de la muestra; `select2` sin variante
+  congelada; estaciones o coordenadas distintas del conjunto. Prueba con casos positivo y negativo:
+  `tests/test_gcal.py::test_widened_sample_split_and_exclusions`.
+- Comprobación en la nube: solo las pruebas unitarias. La nube no tiene el registro de Ridgecrest ni las formas de
+  onda de la muestra.

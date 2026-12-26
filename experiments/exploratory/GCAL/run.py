@@ -569,6 +569,180 @@ def confirm_stage(a):
     json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
 
 
+# ============================================================================================ widened confirmation
+# card section 15 (declared 2026-12-26 before any waveform of it was read)
+D3 = ROOT / "data/manifests/d3_ridgecrest_2019"
+D3_SHA = {"isolated_events.tsv": "88add3d480a7439bc2fc42365530241cb23bf62a7a63e6b0c45b059ffa4cdfe2",
+          "isolated_picks.tsv": "390ae9ef15a1c690852db723cc13bcd97a58e264df8b536d138bd9801caa8237"}
+SEED_EXT, N_EXT, PICKS_MIN = 20261229, 150, 6
+RC_SET = "ss_ridgecrest_2019_egf_v1"
+
+
+def d3_split(scsn_id):
+    """the declared D-3 split (PR #94, docs/DATA_USE_LEDGER.md): 'gcal' or 'v3'."""
+    import hashlib
+    u = int.from_bytes(hashlib.sha256(f"{scsn_id}|d3-split-v1".encode()).digest()[:8], "little") / 2 ** 64
+    return "gcal" if u < 0.5 else "v3"
+
+
+def _tsv(path):
+    import csv
+    return list(csv.DictReader(open(path), delimiter="\t"))
+
+
+def ext_sample(events, picks, exclude_epochs=(), seed=SEED_EXT, n=N_EXT):
+    """section 15 sample: gcal half (recomputed; a row whose split column differs stops the run), >= PICKS_MIN analyst
+    picks, snr_med >= SNR_MIN, not within 1 s of an excluded origin; sorted by scsn_id, then n drawn without
+    replacement with default_rng(seed). Returns (sample rows, number eligible)."""
+    cnt = {}
+    for p in picks:
+        cnt[p["scsn_id"]] = cnt.get(p["scsn_id"], 0) + 1
+    ex = np.asarray(sorted(exclude_epochs), float)
+    elig = []
+    for e in events:
+        if d3_split(e["scsn_id"]) != e["split"]:
+            raise SystemExit(f"event {e['scsn_id']}: split column {e['split']} differs from the declared rule: stop")
+        if e["split"] != "gcal":
+            continue
+        t = float(e["origin_utc_epoch"])
+        if ex.size and np.min(np.abs(ex - t)) < 1.0:
+            continue
+        if cnt.get(e["scsn_id"], 0) >= PICKS_MIN and float(e["snr_med"]) >= SNR_MIN:
+            elig.append(e)
+    elig.sort(key=lambda e: int(e["scsn_id"]))
+    k = min(n, len(elig))
+    idx = np.sort(np.random.default_rng(seed).choice(len(elig), k, replace=False))
+    out = [elig[i] for i in idx]
+    if any(d3_split(e["scsn_id"]) != "gcal" for e in out):                 # rule 40: never reached by construction
+        raise SystemExit("a sampled event is outside the gcal half: stop")
+    return out, len(elig)
+
+
+def _variant(var, cal_t, cal_e, F, x, tt):
+    """(weighted operator, travel times used to read it, travel times of the matching 1-D ray reading or None)."""
+    if var == "C4":
+        return cal_t.ops(x, F["t"])["C4"], tt, None
+    if var == "C4g":
+        return cal_t.ops(x, F["tg"])["C4"], tt, None
+    if var == "C4e":
+        return cal_e.ops(x, F["e"])["C4"], tt, None
+    if var == "C4t":
+        return cal_t.ops(x, F["t"])["C4"], tt + F["terms_t"].T, tt + F["terms_t"].T
+    if var == "C5":
+        return cal_e.ops(x, F["eg"])["C4"], tt + F["terms_e"].T, tt + F["terms_e"].T
+    raise SystemExit(f"unknown frozen variant {var}: stop")
+
+
+def confirm_ext_stage(a):
+    """section 15: the variant frozen by select2, calibrated on every tune (and EGF) row, against the best 1-D ray
+    reading on the declared sample of real isolated Ridgecrest events (gcal half), with +/- controls."""
+    import hashlib
+    from ttmt import datasets as DS
+    from ttmt.synth import realdata as RD
+    from ttmt.synth import inject as INJ
+    N = n1()
+    for f, h in D3_SHA.items():
+        if hashlib.sha256((D3 / f).read_bytes()).hexdigest() != h:
+            raise SystemExit(f"{f}: sha256 differs from the one declared in the card: stop")
+    var = json.load(open(a.select2))["frozen"]
+    if not var:
+        raise SystemExit("select2 froze nothing (partial run or code check): stop")
+    seen = [r["t"] for r in json.load(open(a.confirm))["rows"] if r["set_id"] == RC_SET]
+    t0_epoch = __import__("obspy").UTCDateTime(DS.RIDGECREST.t0_utc).timestamp
+    events = _tsv(D3 / "isolated_events.tsv")
+    sample, n_elig = ext_sample(events, _tsv(D3 / "isolated_picks.tsv"), [t0_epoch + t for t in seen])
+    print(f"section 15 sample: {len(sample)} of {n_elig} eligible gcal-half events; frozen variant {var}")
+    rd, STA, model, noise, mfn, keep, sd, Vn, w = _setup(RC_SET)
+    src = set(rd.man["source_meta"]["ids"])
+    keys = {source_key("ridgecrest_2019", float(e["origin_utc_epoch"]) - t0_epoch) for e in sample}
+    if keys & src:
+        raise SystemExit(f"tune EGF sources inside the sample {sorted(keys & src)}: stop")
+    o_n = np.arange(Vn.shape[1], dtype=float)
+    cal_t = _tune_cal(rd, STA, model, sd, w)
+    cal_e = _egf_cal(rd, STA, model, sd, w) if var in ("C4e", "C5") else cal_t
+    F = {"t": cal_t.fit(), "tg": cal_t.fit(grid=GC.ATT_GRID_WIDE), "e": cal_e.fit(),
+         "eg": cal_e.fit(grid=GC.ATT_GRID_WIDE), "terms_t": cal_t.terms(), "terms_e": cal_e.terms()}
+    names = list(rd.man["stations"])
+    centre = DS.RIDGECREST.frame()
+    _sta, sens = DS.RIDGECREST.stations(names, centre)
+    if not np.allclose(_sta, STA):
+        raise SystemExit("station coordinates differ from the set: stop")
+    spec = importlib.util.spec_from_file_location("ridgecrest_isolated", ROOT / "tools/data/ridgecrest_isolated.py")
+    RI = importlib.util.module_from_spec(spec); spec.loader.exec_module(RI)
+    if list(RI.STATIONS) != names:
+        raise SystemExit("station list of the fetch tool differs from the set: stop")
+    from datetime import datetime, timezone
+    crng = np.random.default_rng(SEED_CTRL)
+    rows, ctrl, dropped = [], [], []
+    for e in sample:
+        te = float(e["origin_utc_epoch"])
+        a0 = te - WIN[0]
+        d = datetime.fromtimestamp(te, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        seg = np.zeros((len(names), 3, int(round((WIN[0] + WIN[1]) * 100))))
+        have = np.zeros(len(names), bool)
+        for i, s in enumerate(names):
+            xs = RI.load_station(Path(a.work), d, s, a0, te + WIN[1])
+            if xs is not None:
+                seg[i] = xs / sens[i][:, None]                # counts -> m/s, as datasets.Ridgecrest.load_waveforms
+                have[i] = True
+        X, Y = DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre)
+        x = np.array([float(X), float(Y), float(e["depth_km"])])
+        tt = _tt(model, x, STA)
+        arr = np.full((len(names), 2), np.nan)
+        for i in np.flatnonzero(have):
+            arr[i] = RD.pick_event(seg[i], 100.0, a0, te + tt[:, i])[0]
+        tp = np.where(np.isfinite(arr[:, 0]), arr[:, 0], te + tt[0])
+        snr = np.where(have, INJ.card_snr(seg, seg, 100.0, tp, a0), np.nan)
+        if not (np.isfinite(arr).sum() >= 6 and np.nanmedian(snr) >= SNR_MIN):
+            dropped.append(e["scsn_id"]); continue
+        R = N.matched(N.pre16(seg)) / sd[:, None, None]
+        Vs = N.peak_vectors(R)
+        o_t = np.array([WIN[0] * 16.0])
+        Gv, ttv, ttr = _variant(var, cal_t, cal_e, F, x, tt)
+        Gr = cal_t.ops(x, F["t"])["ray"]
+        r = {"scsn_id": e["scsn_id"], "t": te, "M": float(e["mag"]), "n_sta": int(have.sum()),
+             "snr_med": float(np.nanmedian(snr))}
+        r["ray"] = _margins({"k": Gr}, Vs, o_t, tt, Vn, o_n)["k"]
+        r[var] = _margins({"k": Gv}, Vs, o_t, ttv, Vn, o_n)["k"]
+        r["ray_d"] = _margins({"k": Gr}, Vs, o_t, ttr, Vn, o_n)["k"] if ttr is not None else r["ray"]
+        r["share|ray"] = GC.top_station_share(basis(Gr), len(STA))
+        r["share|" + var] = GC.top_station_share(basis(Gv), len(STA))
+        rows.append(r)
+        v = N.read_at_best(R, arr, a0).reshape(-1)
+        vv = max(float(v @ v), 1e-300)
+        mc = crng.normal(size=6)
+        t_c = 0.5 * mfn.shape[-1] / 16.0
+        for made, Gm, ttm in (("chosen", Gv, ttv), ("ray", Gr, tt)):
+            ev = ray1d()._event(Gm / w[:, None], mc, ttm.T, t_c, len(STA), 100.0, noise.shape[-1])
+            R0 = N.matched(N.pre16(ev)) / sd[:, None, None]
+            v0 = N.read_at_best(R0, t_c + ttm.T, 0.0).reshape(-1)
+            k = np.sqrt(vv / max(float(v0 @ v0), 1e-300))
+            Vc = N.peak_vectors(k * R0 + mfn * keep / sd[:, None, None])
+            oc = np.array([t_c * 16.0])
+            ctrl.append({"scsn_id": e["scsn_id"], "made": made,
+                         "ray": _margins({"k": Gr}, Vc, oc, tt, Vn, o_n)["k"],
+                         "cand": _margins({"k": Gv}, Vc, oc, ttv, Vn, o_n)["k"]})
+    print(f"usable {len(rows)}; dropped by the section 12 usability rule {len(dropped)} (not replaced)")
+    summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "frozen": var}
+    if len(rows) >= 2:
+        summ["vs_best_ray"] = _boot(rows, (var,), "scsn_id", SEED_BOOT, base={var: ("ray", "ray_d")})
+        summ["same_read"] = _boot(rows, (var,), "scsn_id", SEED_BOOT, base={var: "ray_d"})
+        cs = {m: float(np.median([c["cand"] for c in ctrl if c["made"] == m]) /
+                       np.median([c["ray"] for c in ctrl if c["made"] == m]) - 1) for m in ("chosen", "ray")}
+        summ["controls"] = {"positive_gain": cs["chosen"], "negative_gain": cs["ray"],
+                            "positive_passes": cs["chosen"] > 0, "negative_passes": cs["ray"] <= 0}
+        q, p_ = summ["vs_best_ray"][var], summ["same_read"][var]
+        print(f"  {var} vs best 1-D ray reading {q['base']}: {q['gain']:+.1%} [95 % {q['ci95'][0]:+.1%}, "
+              f"{q['ci95'][1]:+.1%}], improved in {q['share_improved']:.0%} (CONFIRMATORY, Ridgecrest only)")
+        print(f"  {var} vs ray read the same way: {p_['gain']:+.1%} (descriptive)")
+        print(f"  controls: + {cs['chosen']:+.1%} ({'passes' if cs['chosen'] > 0 else 'FAILS'}), "
+              f"- {cs['ray']:+.1%} ({'passes' if cs['ray'] <= 0 else 'FAILS'})")
+        print(f"  top-station share median: ray {np.median([x['share|ray'] for x in rows]):.2f}, {var} "
+              f"{np.median([x['share|' + var] for x in rows]):.2f}")
+    print("card section 15: Ridgecrest reading only; the pass / near / fail verdict waits for Hi-net (section 6)")
+    json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="stage", required=True)
@@ -578,6 +752,9 @@ if __name__ == "__main__":
     c = sub.add_parser("select2"); c.add_argument("--out", default="select2.json"); c.add_argument("--sets", nargs="+", default=SETS)
     c.add_argument("--no-egf", action="store_true")
     c = sub.add_parser("confirm"); c.add_argument("--select", default="select.json"); c.add_argument("--out", default="confirm.json")
+    c = sub.add_parser("confirm_ext"); c.add_argument("--select2", default="select2.json")
+    c.add_argument("--confirm", default="confirm.json"); c.add_argument("--work", required=True)
+    c.add_argument("--out", default="confirm_ext.json")
     a = p.parse_args()
-    {"controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
+    {"confirm_ext": confirm_ext_stage, "controls": controls_stage, "count": count_stage, "select": select_stage, "select2": select2_stage,
      "confirm": confirm_stage}[a.stage](a)
