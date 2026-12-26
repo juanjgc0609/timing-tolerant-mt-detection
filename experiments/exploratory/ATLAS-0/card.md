@@ -723,9 +723,10 @@ origin in station time, which misses every station whose peak comes more than 3 
 stored rows: for targets with no other target within 6 s, the positive control's d is -0.020 in Ridgecrest (n 22)
 and +0.505 in Hi-net (n 25); Ridgecrest stations lie 16-44 km from the frame origin, Hi-net 12-30 km, so in Hi-net
 the nearest stations peak within 3 s and in Ridgecrest almost none do. Not yet measured: the lag of the peaks and
-the origin error of EQNet2's tt. `COMPARATORS/eqnet2_frame_check.py` measures them on isolated targets (no other origin
-within 10 s), on the stored scores (no inference) and on clean signals over Gaussian noise (one inference per
-record); its reading (H supported / refuted / unresolved) and controls are written in it before the run. If H is
+the origin error of EQNet2's tt. `COMPARATORS/eqnet2_frame_check.py` measures them (revised after the review of cf6f1a9:
+no target is isolated, so a peak search could catch a neighbour) on each target's own rebuilt waveform alone on
+Gaussian noise, the first 3 targets of each record in time order (30 per set, one inference each; at least 20 per set
+with finite reads, else the set is not read); its reading (H supported / refuted / unresolved) and controls are written in it before the run. If H is
 supported, 7, 7b and the first signal check share an implementation error (wrong time frame), the failures stay
 recorded as such, and the fix is to read the score in EQNet2's origin frame; the rule of 7b is not changed.
 Process error: the statistic was written without checking how EQNet2 places its score in time, although the

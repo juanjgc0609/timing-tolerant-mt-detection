@@ -9,31 +9,36 @@ after the origin the event is missed. Ridgecrest stations are 16-44 km from the 
 manifests), which fits the 7b positive control: isolated targets on Gaussian noise give d about 0 in Ridgecrest and
 +0.5 in Hi-net.
 
-Measured here, per set, on the isolated targets (no other true origin within +-10 s):
+Measured here (revised after the review of cf6f1a9: isolation by distance between origins leaves almost no target,
+since the most isolated target of a record has its nearest other origin 8.3 s / 1.4 s away, context control; and a
+peak search of 25 s could catch the next event). Known truth by construction instead: each chosen target's own
+waveform s_e, rebuilt as in 7b (`eqnet2_same_context.rebuild`, wiring control (i) enforced), alone on Gaussian noise
+at the block's robust sd (1.4826 MAD, seed 20261226), one inference per target. Targets: the first 3 targets of each
+record in time order (30 per set, fixed before any score). Per target:
   station frame  near_st = largest score within +-3 s of the true origin, station time (the 7b reading);
   origin frame   near_or = largest score among samples whose origin estimate (t0 + j dt - max(tt, 0)) is within +-3 s
                  of the true origin, over stations (the reading of EQNet2's own stage 2);
-  lag            per station, time of the largest score in [t_e - 3, t_e + 25] s minus t_e (median over stations), and
-                 the origin error of that peak, peak time - tt - t_e.
-Backgrounds: R = the stored stage-1 record scores (no inference); G = all injected signals on Gaussian noise at the
-block's robust sd (1.4826 MAD, seed 20261226), one inference per record (known-truth control: clean events).
-Reading, written before the run (per set, background G):
-  H supported  if median lag > 3 s in Ridgecrest, median |origin error| <= 1.5 s in both sets and median near_or >=
-               median near_st + 0.2 in Ridgecrest;
-  H refuted    if median near_or < 0.5 in a set (EQNet2 does not see clean isolated events even in its own frame:
-               then the input to EQNet2 is suspect, not the reading);
+  lag            per station, time of the largest score in [t_e - 3, t_e + 25] s minus t_e (median over stations;
+                 with one event in the record nothing else can be caught), and the origin error of that peak,
+                 peak time - tt - t_e.
+Minimum, fixed before the run: at least 20 targets per set with finite reads; below it the set is not read.
+Reading, written before the run (medians per set):
+  H supported  if lag > 3 s in Ridgecrest, |origin error| <= 1.5 s in both sets and near_or >= near_st + 0.2 in
+               Ridgecrest;
+  H refuted    if near_or < 0.5 in a set (EQNet2 does not see a clean single event even in its own frame: then the
+               input to EQNet2 is suspect, not the reading);
   otherwise    unresolved, report.
 Controls (rule 40): positive, the reading code on a synthetic score with a known peak at t_e + 5 s and tt = 5 s gives
-near_st = 0 and near_or = peak (checked before any data); negative, the same reads at the target time shifted by 150 s
-(circularly in the record) on G must give near_or well below the unshifted one.
-Usage: python eqnet2_frame_check.py tune_eqnet2.json [...] --checkpoint PTH --eqnet-path DIR --scale ... [--no-gpu]
+near_st = 0 and near_or = peak (self-test, before any data); negative, the same reads at the target time shifted by
+150 s (circularly in the record) must give near_or below the unshifted one by more than 0.2.
+Usage: python eqnet2_frame_check.py tune_eqnet2.json [...] --checkpoint PTH --eqnet-path DIR --scale ...
 """
 import argparse, importlib.util, json, sys
 from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-NEAR_S, ISO_S, LAG_S, SHIFT_S, SEED = 3.0, 10.0, 25.0, 150.0, 20261226
+NEAR_S, LAG_S, SHIFT_S, SEED, N_PER_RECORD, MIN_N = 3.0, 25.0, 150.0, 20261226, 3, 20
 
 
 def _mod(name, path):
@@ -78,72 +83,64 @@ def self_test():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("manifests", nargs="+")
-    ap.add_argument("--checkpoint")
-    ap.add_argument("--eqnet-path")
+    ap.add_argument("--checkpoint", required=True)
+    ap.add_argument("--eqnet-path", required=True)
     ap.add_argument("--scale", action="append", default=[])
-    ap.add_argument("--no-gpu", action="store_true", help="background R only (no inference)")
     a = ap.parse_args(argv)
     self_test()
     from ttmt.synth.sets import SetReader
     scales = dict((k, float(v)) for k, v in (s.split("=") for s in a.scale))
-    if not a.no_gpu:
-        st1 = _mod("eqnet2_stage1", HERE / "eqnet2_stage1.py")
-        sys.path.insert(0, a.eqnet_path)
-        from ttmt.associate import eqnet2_assoc as EQ
-        model, device = EQ.load_model(a.checkpoint, a.eqnet_path, None)
+    st1 = _mod("eqnet2_stage1", HERE / "eqnet2_stage1.py")
+    sc7 = _mod("eqnet2_same_context", HERE / "eqnet2_same_context.py")
+    sys.path.insert(0, a.eqnet_path)
+    from ttmt.associate import eqnet2_assoc as EQ
+    model, device = EQ.load_model(a.checkpoint, a.eqnet_path, None)
     rng = np.random.default_rng(SEED)
-    verdict = {}
+    med = {}
     for path in a.manifests:
         man = json.load(open(path))
         ds = {r["dataset"] for r in man["records"]}.pop()
         rd = SetReader(man["set_id"], "tune", verify="fingerprint")
-        root = Path(path).resolve().parent
-        if not a.no_gpu:
-            lld = st1.lonlat_depth(rd.man["xyz"], st1.dataset_centre(ds))
-            order = [rd.man["stations"].index(c) for c in man["eqnet2"]["station_order"]]
-        rows = {"R": [], "G": [], "G_shift": []}
-        for r in sorted(man["records"], key=lambda r: r["label"]):
-            lab = r["label"]
+        lld = st1.lonlat_depth(rd.man["xyz"], st1.dataset_centre(ds))
+        order = [rd.man["stations"].index(c) for c in man["eqnet2"]["station_order"]]
+        rows = {"G1": [], "G1_shift": []}
+        for lab in sorted(r["label"] for r in man["records"]):
             tr = rd.truth(lab)
-            o = np.asarray(tr.t, float)
             t0 = float(tr.t0)
-            z = np.load(root / r["eqnet2"])
-            dt = float(z["dt"])
-            iso = [e for e in range(len(o)) if tr.target[e] and np.isfinite(o[e])
-                   and np.all(np.abs(np.delete(o, e)[np.isfinite(np.delete(o, e))] - o[e]) >= ISO_S)]
-            bg = {"R": (z["score"], z["tt"])}
-            if not a.no_gpu and iso:
-                sig, noise = rd.arrays(lab)
-                sd = 1.4826 * np.median(np.abs(noise - np.median(noise, -1, keepdims=True)), -1, keepdims=True)
-                x = sig + rng.standard_normal(noise.shape) * sd
+            sig, noise = rd.arrays(lab)
+            evs, t_ev, _ = sc7.rebuild(man["set_id"], ds, rd, lab)
+            err = float(np.abs(np.sum(evs, axis=0) - sig).max() / np.abs(sig).max())
+            if err > 1e-5 or np.abs(t_ev - np.asarray(tr.t, float)[:len(evs)]).max() >= 1e-9:
+                raise SystemExit(f"{lab}: wiring control (i) fails")
+            sd = 1.4826 * np.median(np.abs(noise - np.median(noise, -1, keepdims=True)), -1, keepdims=True)
+            dur = sig.shape[-1] / float(rd.man["fs"])
+            tg = sorted((e for e in range(len(evs)) if tr.target[e]), key=lambda e: t_ev[e])[:N_PER_RECORD]
+            for e in tg:
+                x = evs[e] + rng.standard_normal(noise.shape) * sd
                 g = EQ.annotate(model, device, (np.asarray(x, np.float32) * scales[ds])[order], lld[order], t0)
-                bg["G"] = (g["score"], g["tt"])
-            dur = z["score"].shape[1] * dt
-            for e in iso:
-                for k, (sc, tt) in bg.items():
-                    rows[k].append(reads(sc, tt, dt, t0, o[e]))
-                    if k == "G":
-                        rows["G_shift"].append(reads(sc, tt, dt, t0, t0 + ((o[e] - t0 + SHIFT_S) % dur)))
-        print(f"{man['set_id']}: isolated targets {len(rows['R'])}")
-        med = {}
+                te = float(t_ev[e])
+                rows["G1"].append(reads(g["score"], g["tt"], g["dt"], t0, te))
+                rows["G1_shift"].append(reads(g["score"], g["tt"], g["dt"], t0, t0 + ((te - t0 + SHIFT_S) % dur)))
+            print(f"{lab}: {len(tg)} targets scored alone on Gaussian noise")
+        med[ds] = {}
         for k, v in rows.items():
-            if not v:
-                continue
-            v = np.array(v)
-            med[k] = dict(near_st=float(np.nanmedian(v[:, 0])), near_or=float(np.nanmedian(v[:, 1])),
-                          lag=float(np.nanmedian(v[:, 2])), abs_err=float(np.nanmedian(np.abs(v[:, 3]))))
-            print(f"  {k:8s} n {len(v)}: near_st {med[k]['near_st']:.3f}, near_or {med[k]['near_or']:.3f}, "
-                  f"lag {med[k]['lag']:+.2f} s, |origin error| {med[k]['abs_err']:.2f} s")
-        verdict[ds] = med
-    if "G" not in verdict.get("ridgecrest_2019", {}) or "G" not in verdict.get("hinet_2012", {}):
-        print("VERDICT not read (background G missing)")
-        return
-    G = {d: verdict[d]["G"] for d in verdict}
-    neg_ok = all(verdict[d]["G_shift"]["near_or"] < G[d]["near_or"] - 0.2 for d in verdict)
-    if not neg_ok:
+            v = np.array(v, float)
+            fin = np.isfinite(v[:, :2]).all(1)
+            v = v[fin]
+            med[ds][k] = dict(n=int(fin.sum()), near_st=float(np.median(v[:, 0])), near_or=float(np.median(v[:, 1])),
+                              lag=float(np.median(v[:, 2])), abs_err=float(np.median(np.abs(v[:, 3]))))
+            m = med[ds][k]
+            print(f"  {man['set_id']} {k:8s} n {m['n']}: near_st {m['near_st']:.3f}, near_or {m['near_or']:.3f}, "
+                  f"lag {m['lag']:+.2f} s, |origin error| {m['abs_err']:.2f} s")
+    G = {d: med[d]["G1"] for d in med}
+    if set(G) != {"ridgecrest_2019", "hinet_2012"}:
+        v = "not read (both sets are needed)"
+    elif min(g["n"] for g in G.values()) < MIN_N:
+        v = f"not read (fewer than {MIN_N} targets with finite reads in a set)"
+    elif not all(med[d]["G1_shift"]["near_or"] < G[d]["near_or"] - 0.2 for d in med):
         v = "controls fail: nothing read"
     elif min(g["near_or"] for g in G.values()) < 0.5:
-        v = "H refuted (EQNet2 misses clean isolated events in its own frame: check its input)"
+        v = "H refuted (EQNet2 misses a clean single event in its own frame: check its input)"
     elif (G["ridgecrest_2019"]["lag"] > 3 and max(g["abs_err"] for g in G.values()) <= 1.5
           and G["ridgecrest_2019"]["near_or"] >= G["ridgecrest_2019"]["near_st"] + 0.2):
         v = "H supported (the 7b reading uses the wrong time frame)"
