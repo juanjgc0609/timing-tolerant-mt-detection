@@ -5,6 +5,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- EQNet2 amendment 7b attempt 4 (group counterfactual, run at afd4168, output ba864ef): controls hold; main PASSES in
+  both sets, Ridgecrest median d 0.549 [0.530, 0.578] n 113, Hi-net 0.133 [0.049, 0.376] n 55; original 0.10 rule
+  passes too. Reading in the ATLAS-0 card.
+
 - Rule 44 (owner, 26 December 2026): two paths set aside are declared, nothing run. (1) Amendment 7b attempt 4,
   group counterfactual (`eqnet2_same_context.py --group`, every injected event within +-3 s removed; rule, goal and
   controls as registered; test in `tests/test_associate.py`); about 10 min of laptop GPU. (2) Retune of PyOcto and

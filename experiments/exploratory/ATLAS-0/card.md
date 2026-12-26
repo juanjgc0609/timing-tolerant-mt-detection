@@ -853,3 +853,29 @@ December, reopens the option of the card of 26 December not taken ("Intento 4 qu
   as well. These are reported next to the registered outcome; which one stands is the owner's decision with the
   figures in front of him (rules 14, 36 and 44). Bootstraps of (ii) use seed 20261208, so every figure of the
   registered outcome is unchanged.
+
+Attempt 4 of 7b, result (run on the laptop at afd4168, output ba864ef:
+`experiments/exploratory/COMPARATORS/eqnet2_same_context_attempt4_out.{json,txt}`, exit 0). Read by the rule above,
+unchanged. Controls hold in both sets (positive passes, negative median 0.0 [0.0, 0.0] fails as it must), so the main
+statistic is read.
+- Ridgecrest (n 113 used of 118, 5 near catalogue): main median d 0.549 [0.530, 0.578] -> PASS (validity bound >
+  1e-4 and goal 0.10 met). Positive 0.865 [0.844, 0.880].
+- Hi-net (n 55 used of 111, 56 near catalogue): main median d 0.133 [0.049, 0.376] -> PASS (bound 0.049 > 1e-4,
+  median 0.133 >= 0.10). Positive 0.773 [0.689, 0.860]. The interval is wide and its lower end is below 0.10, so the
+  goal is met by the median, not with margin.
+- Original rule of a9be0a2 (i): main pass in both sets, positive pass, negative fail. Relative measure (ii), not
+  equivalent to 0.10: Ridgecrest r 0.927 [0.899, 0.956] n 86 (ratio of sums 0.837, median |d| of passers 0.620),
+  Hi-net r 0.352 [0.082, 0.751] n 52 (ratio of sums 0.327, median |d| of passers 0.463); both pass, and the absolute d
+  of the passers is large, so passing r is not saturation. (iii) headroom below 0.10: Ridgecrest 27 of 113, Hi-net 3
+  of 55.
+- Descriptive, not part of the rule: with the near-catalogue targets kept, Hi-net median d 0.049 [0.009, 0.179]
+  (below the goal) and Ridgecrest 0.541 [0.390, 0.560].
+What this supports: EQNet2, read in the origin frame with the whole group removed, responds to injected events in
+both networks; together with the frame check this closes the input-validity question that attempts 1-3 left open,
+and the cause of attempt 3 (a partner within 3 s left in the counterfactual) is consistent with this result
+(measured fact for the outcome; the mechanism stays a hypothesis because attempt 4 changed only that, not a
+contrafactual on the same rows). What it does not support: the response of one event in the presence of its close
+partner (the group is removed together), and anything on Hi-net near catalogued events. Limits stated before the
+run still apply (events 3-4.5 s away remain; four attempts on the same targets, declared under rule 14). The owner's
+decision of 26 December (signal check closed, 60 tuning trials) stands; this result removes the Hi-net
+weak-response risk recorded then, except near catalogued events.
