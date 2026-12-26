@@ -5,6 +5,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Rule 44 (owner, 26 December 2026): two paths set aside are declared, nothing run. (1) Amendment 7b attempt 4,
+  group counterfactual (`eqnet2_same_context.py --group`, every injected event within +-3 s removed; rule, goal and
+  controls as registered; test in `tests/test_associate.py`); about 10 min of laptop GPU. (2) Retune of PyOcto and
+  GaMMA with the corrected TOW2 S term (`ST-RETUNE/tow2_retune.py`, `tow2_retune_card.md`): the 60 trials of
+  amendment 6 per method, positive control on the frozen a6 trial, reading with GAIN 0.01; laptop CPU about 9 h.
 - Thesis §10: the sentence "almost every commit of the repository is co-authored by it" is replaced by the measured
   counts, keeping the statement on the use of AI tools. Before 8 November 2026, 00:00 UTC, 127 of the 129 non-merge
   commits of `main` name Claude as author or co-author (89 as author); every commit from then on names only the owner.

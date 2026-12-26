@@ -817,3 +817,24 @@ geometry as in stage 1). Not shown, and recorded as a risk: EQNet2's response on
 in the runbook) runs when HARPA frees the laptop. If EQNet2's tuned recall in Hi-net is far below the other
 comparators', its input on Hi-net is audited before that figure is used (rules 26 and 39). The cause of the 7b failure
 stays a hypothesis; no attempt 4.
+
+Attempt 4 of 7b, group counterfactual (declared 26 December 2026 before any run; rule 44). The owner's rule of 26
+December 2026, 18:44 UTC ("de todas las tarjetas que me has entregado, en realidad siempre conviene probar todas ... a
+excepción de las opciones que descartan de una"), relayed with his request to test the options set aside since 25
+December, reopens the option of the card of 26 December not taken ("Intento 4 quitando el grupo"). It is added to the
+60 tuning trials of EQNet2, not a substitute and not a gate on them.
+- Change (rule 14, declared): ref_e is read on the record without every injected event, target or not, whose origin
+  lies within +-3 s of e's origin (e included; `eqnet2_same_context.py --group`, `group_of`), instead of without e
+  alone. Everything else is as registered for 7b: origin-frame reading (`near_origin_max`), targets near catalogued
+  events excluded, rule (validity bound > 1e-4, goal median >= 0.10, pass / near / fail, near decided in advance by
+  the owner), positive control on Gaussian noise with the same counterfactual (must pass), negative control shifted
+  by 150 s (must fail), seeds, bootstrap by record. Seen before this was written: attempts 1-3 and the descriptive
+  subset of attempt 3 (targets with no other target within 6 s: positive d +0.858 / +0.557, main d +0.538 / +0.031).
+- What it can conclude: whether EQNet2's score responds to the presence of an event group (a pair at 0.1-3 s counts
+  as one group), which is the unit EQNet2 detects; not the contribution of one member of a pair. Limit: an injected
+  event 3-4.5 s away stays in the counterfactual and its origin estimate can fall inside +-3 s (origin error of tt
+  0.10 / 1.24 s, frame check), which biases d toward 0; the group size per target is printed.
+- Power: n 113 / 55 targets in 10 records each; with the isolated-subset effect (+0.5 to +0.9 on Gaussian noise) the
+  positive control has ample margin; on the real blocks the main statistic is open (Hi-net subset +0.031).
+- Cost: about 500 inferences of 1-2 s on the laptop GPU (about 10 min), in a gap between HARPA trials, after the work
+  that leads to P1. Known-truth test of `group_of` in `tests/test_associate.py`.

@@ -936,3 +936,18 @@ def test_eqnet2_signal_reads_score_in_origin_frame():
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     assert m.near_max(sc, te) == 0.9
+
+
+def test_eqnet2_group_counterfactual_removes_every_injected_event_within_the_window():
+    """attempt 4 of amendment 7b: the counterfactual of a target removes every injected event within +-3 s (partner
+    included); attempts 1-3 removed the target alone."""
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "experiments/exploratory/COMPARATORS/eqnet2_same_context.py"
+    spec = importlib.util.spec_from_file_location("eqnet2_same_context_g", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    t = [10.0, 10.4, 12.9, 13.2, 40.0]
+    assert m.group_of(t, 10.0, True) == [0, 1, 2]                  # 3.2 s away is out
+    assert m.group_of(t, 40.0, True) == [4]                        # isolated: the target alone
+    assert m.group_of(t, 10.4, False) == [1]

@@ -34,6 +34,15 @@ NEAR_S, SHIFT_S, SEED, B = 3.0, 150.0, 20261207, 10000
 EPS, GOAL, SMAX = 1e-4, 0.10, 0.96
 
 
+def group_of(t_ev, te, group):
+    """injected events removed for the counterfactual of a target at te: only that target (group False, attempts 1-3),
+    or every injected event, target or not, whose origin is within +-NEAR_S of te (group True, attempt 4)."""
+    t_ev = np.asarray(t_ev, float)
+    if not group:
+        return [int(np.argmin(np.abs(t_ev - te)))]
+    return [int(g) for g in np.flatnonzero(np.abs(t_ev - te) <= NEAR_S)]
+
+
 def outcome(lo, med):
     """rule 36: pass / near / fail (see the module docstring)."""
     return "fail" if not lo > EPS else ("pass" if med >= GOAL else "near")
@@ -108,6 +117,7 @@ def main(argv=None):
     ap.add_argument("--only-wiring", action="store_true")
     ap.add_argument("--records", type=int, default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--group", action="store_true", help="attempt 4: remove every injected event within +-NEAR_S")
     a = ap.parse_args(argv)
     from ttmt.synth.sets import SetReader
     from ttmt import datasets as DS
@@ -167,10 +177,12 @@ def main(argv=None):
                     continue
                 te = float(t_ev[e])
                 near_cat = any(abs(te - c) <= NEAR_S for c in cat)
-                ref_sc = score(sig - evs[e] + noise)
-                posref = score(sig - evs[e] + gauss)
+                grp = group_of(t_ev, te, a.group) if a.group else [e]
+                s_g = np.sum([evs[g] for g in grp], axis=0)
+                ref_sc = score(sig - s_g + noise)
+                posref = score(sig - s_g + gauss)
                 ts = t0 + ((te - t0 + SHIFT_S) % dur)
-                rows.append(dict(label=lab, event=e, t=te, near_catalogue=near_cat,
+                rows.append(dict(label=lab, event=e, t=te, near_catalogue=near_cat, group_size=len(grp),
                                  near=near_max(rec_sc, te), ref=near_max(ref_sc, te),
                                  pos_near=near_max(pos_sc, te),
                                  pos_ref=near_max(posref, te),
