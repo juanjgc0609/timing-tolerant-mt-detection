@@ -43,10 +43,46 @@ def neighbours(e, pool, exclude, k=2):
     return [f for d, _i, f in c if d <= 3.0][:k]
 
 
+def cal_all():
+    """every `cal` D-3 event (all 14 days): the declared template pool."""
+    import csv
+    return [r for r in csv.DictReader(open(ES.ROOT / "data/manifests/d3_ridgecrest_2019/isolated_events.tsv"), delimiter="\t")
+            if r["split"] == "v3" and ES.u_arm(r["scsn_id"]) < 0.5]
+
+
+def egf_any(f):
+    """EGF window of any `cal` event, from its own day's files (fetched on demand, 33 files per day)."""
+    from datetime import datetime, timezone
+    t = float(f["origin_utc_epoch"])
+    d = datetime.fromtimestamp(t, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    raw = W / "raw"
+    for s_ in CODES:
+        for ch in ("HHE", "HHN", "HHZ"):
+            k = ES.RI.day_key(d, s_, ch)
+            p = raw / Path(k).name
+            if not p.exists():
+                try:
+                    p.write_bytes(ES.RI._get(f"{ES.RI.BUCKET}/{k}"))
+                except Exception as ex:
+                    print("missing", k, ex, flush=True)
+    x = []
+    for s_ in CODES:
+        a = ES.RI.load_station(W, d, s_, t - ES.PRE, t + ES.POST)
+        if a is None:
+            return None
+        x.append(a - a.mean(-1, keepdims=True))
+    from ttmt.synth.inject import _taper
+    w = np.array(x)
+    return w * _taper(w.shape[-1], ES.FS, ES.TAPER)[None, None]
+
+
 def template16(f):
     """the neighbour's front-end window (ns, 3, m16), cut into a P part and an S part at 0.3 s before its predicted
     S; returns [(part, predicted time of that phase in the window (ns,))] for P and S."""
-    T = front(ES.egf(W, f, CODES))
+    w = egf_any(f)
+    if w is None:
+        return None
+    T = front(w)
     tP, tS = ES.PRE + tp(xyz(f), "P"), ES.PRE + tp(xyz(f), "S")
     P, S = T.copy(), T.copy()
     for i in range(T.shape[0]):
@@ -110,7 +146,7 @@ def main():
     n = int(ES.LEN * ES.FS)
     scenes = [("C1", [(e, ES.T_ORIG)], quiet[2 * k]) for k, e in enumerate(targets)]
     scenes += [(f"pair{dt:.2f}", [(e1, ES.T_ORIG), (e2, ES.T_ORIG + dt)], quiet[40 + k]) for k, (e1, e2, dt) in enumerate(pairs)]
-    pool = src
+    pool = cal_all()
     prepared, left_out = [], []
     for kind, parts, q0 in scenes:
         ids = {e["scsn_id"] for e, _ in parts}
@@ -121,9 +157,12 @@ def main():
                 break
             for m, f in enumerate(nb):
                 tt = 0.375 if m == 1 else 0.0
-                srcs.append([(T, tph, t + tt + tp(xyz(e), ph)) for (T, tph), ph in zip(template16(f), "PS")])
+                tf = template16(f)
+                if tf is None:
+                    break
+                srcs.append([(T, tph, t + tt + tp(xyz(e), ph)) for (T, tph), ph in zip(tf, "PS")])
             ids |= {f["scsn_id"] for f in nb}
-        if len(srcs) < 2:
+        if len(srcs) < 2 or (kind != "C1" and len(srcs) < len(parts)):
             print(f"{kind}: not enough neighbours within 3 km, left out", flush=True)
             left_out.append(kind)
             continue

@@ -245,3 +245,9 @@ Script `diag/egf_d2.py`; outputs `diag/egf_d2_out.txt`.
 - F: in the synthetic control each template is scaled per station to the front-end energy of the real EGF it
   stands for (the scene's source), so the control has the real scenes' amplitudes.
 - Minimum usable nulls: 15 of 20; with fewer, no reading. Scenes left out for lack of neighbours are counted.
+
+### D2 first run stopped (implementation, before any reading; `diag/egf_d2_out_v1.txt`)
+The first run drew neighbour templates only from the `cal` sources of 2019-07-28, while the card declares the
+pool as all `cal` D-3 events. With that narrower pool 8 of 20 C1 targets lacked two neighbours within 3 km (and
+one pair a neighbour), so the 15-null minimum stopped it before the synthetic control; nothing was read. The code
+now uses the declared pool (all 14 days, day files fetched for the neighbours only). Rerun unchanged otherwise.
