@@ -66,3 +66,34 @@ for name, v in (("real (record SNR)", Rl), ("inj label SNR", L), ("inj record SN
     print(f"  {name:20}: in (0,2] {np.mean(v <= 2):.3f}; (2,5] {np.mean((v > 2) & (v <= 5)):.3f}; <=5 total {np.mean(v <= 5):.3f}")
 m = L <= 5
 print(f"  blocks with label <= 5: {m.sum()}; their record SNR median {np.median(Q[m]):.2f}, share still <= 5 {np.mean(Q[m] <= 5):.3f}")
+json.dump({f"{k}|{s}": v for k, d_ in REC.items() for s, v in d_.items()}, open(W / "record_snr_inj.json", "w"))
+# O-desc again with ONE definition: injected rows binned by their record SNR (both phases use the P-window record SNR,
+# as the real arm does: card SNR is measured at P for every phase of a station)
+spec2 = importlib.util.spec_from_file_location("odesc_mod", HERE / "odesc.py")
+rows2 = []
+for r in d["rows"]:
+    if r["arm"] in ("inj", "neg") and r["id"] in REC and r["sta"] in REC[r["id"]]:
+        r = dict(r, snr=REC[r["id"]][r["sta"]])
+    rows2.append(r)
+have = {}
+for r in rows2:
+    have.setdefault((r["id"], r["sta"], r["ph"]), set()).add(r["arm"])
+common2 = {k for k, v in have.items() if {"real", "inj"} <= v}
+rows_c = [r for r in rows2 if (r["id"], r["sta"], r["ph"]) in common2]
+T = V3.table(rows_c, d["events"])
+G = R.groups(d["events"])
+rng = np.random.default_rng(V3.SEED_BOOT)
+st, fa = V3.stats(T, "inj")
+bs = [V3.stats(T, "inj", np.concatenate([G[i] for i in rng.integers(0, len(G), len(G))])) for _ in range(V3.NBOOT)]
+print("\nO-desc with one SNR definition (injected rows binned by record SNR), original criterion, common blocks:")
+for k_, v in st.items():
+    dd = np.array([b[0][k_]["d_rate"] for b in bs])
+    print(f"  {k_[0]} {k_[1]:5} n {v['n']:5d} real {v['rate_b']:.3f} inj {v['rate_a']:.3f} d {v['d_rate']:+.3f} "
+          f"[{np.nanquantile(dd, .025):+.3f}, {np.nanquantile(dd, .975):+.3f}] sd ratio {v['ratio']:.2f}")
+jud = {k_: v for k_, v in st.items() if v["n"] >= V3.MIN_CELL}
+m1 = max(abs(v["d_rate"]) / 0.10 for v in jud.values())
+m2 = max(max(0.5 / v["ratio"], v["ratio"] / 2.0) for v in jud.values() if np.isfinite(v["ratio"]) and v["ratio"] > 0)
+m3 = abs(fa["d"]) / 0.10
+over = [x for x in (m1, m2, m3) if x > 1]
+print(f"  measures x tol: {m1:.2f}, {m2:.2f}, {m3:.2f} -> zone (descriptive) "
+      f"{'Pasa' if not over else ('Cerca' if len(over) == 1 and over[0] < 1.5 else 'Falla')}")
