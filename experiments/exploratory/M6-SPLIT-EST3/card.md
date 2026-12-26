@@ -68,11 +68,11 @@ in the ledger), 36, 39, 40, 43.
   gap in any of the 17 (it lowers it in 4 and raises it in 13).
 - In the 17, the splitting is recovered at 7 or 8 of 8 stations; overall 771/800 = 0.964, as EST2.
 - The 17 have block times far from the truth: largest error 22.7 to 46.5 samples (1.4-2.9 s), above 24 samples in
-  15 of 17, and 19 to 34 blocks more than 2 samples off (the truth start: at most 2.0).
-- Reading (descriptive; the declared reading "B or C dominate" is the one that applies): the remainder is **not** a
-  defect of the splitting estimator and not a convergence asymmetry of the check. It is gross onset misreads of block
-  times, mostly beyond the +-24-sample re-acquisition, which leave the nuisance fit in another basin while the
-  splitting is still recovered. The same family as the seed-time defect of P1-ARM-S-AUDIT (#90). Hypothesis, to
-  test: a wider or candidate-based re-acquisition removes most of the 17; it would be a new fix with its own test
-  and new seeds.
+  16 of 17, and 19 to 34 blocks more than 2 samples off (the truth start: at most 2.0).
+- Description (the declared branch "B or C dominate" applies): in all 17 the gap stays after converging the final
+  state and after substituting the true splitting, while block times sit 1.4-2.9 s from the truth (16 of 17 beyond
+  the +-24-sample re-acquisition) and the splitting is recovered at 7-8 of 8 stations. Hypotheses, not tested here:
+  (i) the gap comes from gross onset misreads of block times rather than from the splitting estimator; (ii) it is
+  related to the seed-time defect of P1-ARM-S-AUDIT (#90); (iii) a wider or candidate-based re-acquisition would
+  remove most of the 17. Testing any of them is a new card with its own test and new seeds.
 - Part 2 (exploratory arm iii) is still not run: it waits for the review of this result.
