@@ -317,3 +317,22 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
   y cada uno se comprueba contra `data/manifests/d3_ridgecrest_2019/fetched.sha256`; si no coincide, se para.
 - Comprobación en la nube: solo las pruebas unitarias. La nube no tiene el registro de Ridgecrest ni las formas de
   onda de la muestra.
+
+## 16. Hi-net en la confirmación ampliada (declarado 2026-12-26, antes de leer ningún byte de la descarga)
+
+- **Datos:** la descarga de V-3 en el portátil, `tools/data/hinet_isolated_fetch.py` (rama claude/v3-gen-fix,
+  commit 7c37a1a), con la cuenta NIED del dueño. Usa las 7 estaciones del conjunto y las lecturas de fase JMA, en la
+  ventana 2012-09-03 a 09-17 JST, ampliable una vez hasta 10-01. Los crudos quedan en `C:/Users/juanj/ttmt/v3_hinet`,
+  fuera del repositorio. Se necesita el permiso escrito del dueño, una sola frase para V-3 y GCAL, pedida en el hilo
+  de realismo.
+- **Partición:** la misma regla, sha256(f"{id}|d3-split-v1") < 0.5 → gcal, sobre el id JMA (`split()` del guion),
+  anotada en `docs/DATA_USE_LEDGER.md`. GCAL solo mide en la mitad gcal.
+- **Muestra:** hasta 150 eventos de la mitad gcal con ≥ 6 picks y snr_med ≥ 5, con `default_rng(20261229)`.
+  La regla de uso, la base del mejor rayo, los controles y las paradas son los de las secciones 15 y 15.1. Las
+  cuentas se usan tal cual, igual que el registro tune de Hi-net.
+- **Potencia (regla 30), condicionada al n que dé el catálogo:** sd del log-cociente 0.49 (sección 12), α = 0.05
+  bilateral, potencia 0.80. Efecto detectable en media logarítmica: n 15 → +43 %, n 30 → +28 %, n 57 → +20 %,
+  n 90 → +16 %, n 150 → +12 %. En cociente de medianas es mayor (secciones 12 y 15).
+- **Orden:** primero se cuenta el n elegible solo con el catálogo (stages de catálogo y selección, sin formas de
+  onda). Ese n y su fila de potencia se escriben aquí antes de leer ondas. Con n < 15 no hay lectura de Hi-net
+  (sección 6), y el veredicto de la sección 6 no puede ser "pasa".
