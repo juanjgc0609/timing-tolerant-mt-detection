@@ -5,6 +5,14 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-25
 
+- HARPA wrapper (`ttmt.associate.harpa_assoc`): a merged catalog with no event is now "no detections" instead of an
+  error. HARPA 0.1.0 (7adf666) `utils.reindex_picks_and_events` fails in that case (`min()` of no event index, or
+  indexing a `None` catalog when no slice was associated); the wrapper already meant an empty catalog to give an empty
+  result. Only that failure, read from the failing frame's own catalog, is mapped; any other error is raised. It cost
+  trial 2 of the a5 ledger and of the a6 smoke (same configuration, `as_min_picks` 7, `pk_threshold` 0.27). Tests:
+  random picks with no event behind them give no detection and, without the mapping, reproduce the library error
+  (positive control); errors elsewhere, other types or a non-empty catalog are still raised (negative control). The
+  path taken when HARPA returns events is unchanged. HARPA a6 trials 3-59 run at 0d49579, declared in the ATLAS-0 card; trial 2 stays an error in the ledger, and its configuration rerun under the fix into a separate check ledger (ATLAS-0/harpa_a6_trial2_check.csv) gives objective 0.0098, below the best of a5 (0.188), so the defect changed no choice.
 - Cohesion audit (rule 5) of the thesis, README, executive summary and OSF draft against `main`; no result, threshold or
   criterion changes. Thesis: error count E1 to E66 (E65, E66 described in Section 9); draft note dated with the state of
   the whitening defect (E66, ADR-0012, PR #68 merged as a record, R1 not re-run, so the marks stay); Section 4 cites the
