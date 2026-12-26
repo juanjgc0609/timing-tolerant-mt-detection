@@ -300,7 +300,12 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
             if first is not None and first[0]["src0"] != e["src"]:
                 excl = first[0]["src"]
             e["src0"] = e["src"]
-            src = pick_source(sources, own, e["src"], ratio * tgt, excl)
+            if first is not None and excl is None:           # planned self pair: the same (possibly substituted) EGF
+                k1 = first[0]["src"]
+                ok1 = sources[k1].kind != "egf" or own[k1] >= ratio * tgt
+                src = k1 if ok1 else None
+            else:
+                src = pick_source(sources, own, e["src"], ratio * tgt, excl)
             if src is None:
                 n_dropped += 1
                 if e["pair"] >= 0:
