@@ -1,0 +1,108 @@
+{
+ "phasenet+gamma": {
+  "diff_corrected_minus_registered": {
+   "objective": {
+    "estimate": -0.007932073807248419,
+    "hi95": 0.01424075686581924,
+    "lo95": -0.02448032075799595
+   },
+   "recall_C": {
+    "estimate": 0.006557377049180302,
+    "hi95": 0.04304635761589404,
+    "lo95": -0.02287769206043076
+   },
+   "recall_T": {
+    "estimate": -0.02242152466367714,
+    "hi95": -0.004463789682539669,
+    "lo95": -0.041152263374485604
+   }
+  },
+  "hours": 4.166666666666666,
+  "n_C": 305,
+  "n_T": 223,
+  "operating_point": {
+   "corrected": {
+    "detections": 439,
+    "false": 111,
+    "threshold": 11.0
+   },
+   "registered": {
+    "detections": 436,
+    "false": 117,
+    "threshold": 11.0
+   }
+  },
+  "recall": {
+   "corrected": {
+    "C": 0.34098360655737703,
+    "T": 0.21076233183856502
+   },
+   "registered": {
+    "C": 0.3344262295081967,
+    "T": 0.23318385650224216
+   }
+  },
+  "reproduced": true,
+  "targets_C_gained_lost": [
+   9,
+   7
+  ],
+  "targets_T_gained_lost": [
+   0,
+   5
+  ]
+ },
+ "phasenet+pyocto": {
+  "diff_corrected_minus_registered": {
+   "objective": {
+    "estimate": -0.013283834448283474,
+    "hi95": 0.005568511441769149,
+    "lo95": -0.03403823790202133
+   },
+   "recall_C": {
+    "estimate": -0.01311475409836066,
+    "hi95": 0.0189903652342175,
+    "lo95": -0.040962668449386015
+   },
+   "recall_T": {
+    "estimate": -0.013452914798206289,
+    "hi95": 0.0,
+    "lo95": -0.03396427137695707
+   }
+  },
+  "hours": 4.166666666666666,
+  "n_C": 305,
+  "n_T": 223,
+  "operating_point": {
+   "corrected": {
+    "detections": 443,
+    "false": 108,
+    "threshold": 13.0
+   },
+   "registered": {
+    "detections": 455,
+    "false": 108,
+    "threshold": 12.0
+   }
+  },
+  "recall": {
+   "corrected": {
+    "C": 0.3344262295081967,
+    "T": 0.20179372197309417
+   },
+   "registered": {
+    "C": 0.3475409836065574,
+    "T": 0.21524663677130046
+   }
+  },
+  "reproduced": true,
+  "targets_C_gained_lost": [
+   3,
+   7
+  ],
+  "targets_T_gained_lost": [
+   3,
+   6
+  ]
+ }
+}
