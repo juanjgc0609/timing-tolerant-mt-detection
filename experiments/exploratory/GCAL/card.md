@@ -532,3 +532,12 @@ filtro de cada método elegido en su tune en el portátil y descarga sujeta al p
 potencias de "ventaja demostrada" en función de n y el efecto necesario para que el punto quede ≥ +20 % con
 probabilidad 0.80. Hasta que Hi-net esté medido con n ≥ 15, Ridgecrest solo puede llevar a "cerca". La meta de +20 %
 se mantiene (regla 36).
+
+**Código listo para la opción recomendada (sin aplicar el cambio de criterio).** `confirm_ext` acepta `--n`, `--cand-fc`
+y `--ray-fc`. Por omisión (150, 2 Hz, 2 Hz) es el diseño de la sección 15. Con `--n 550 --cand-fc 4.5 --ray-fc 4.0` da
+la prueba principal de 17.4 y, como descriptivas, C4t con 2 Hz frente a la misma base y frente al rayo con 2 Hz. Cada
+filtro reconstruye su ruido de referencia, sd, pesos y calibración. Los controles +/− pasan por el filtro de cada
+método. Comprobación del código, sin ninguna medida: `diag/smoke_confirm_ext_tune.py` corre la etapa completa sobre
+objetivos tune de Ridgecrest, haciéndolos pasar por eventos de la lista. Salida en `diag/smoke_confirm_ext_tune_out.txt`
+(6 usables; controles + y − pasan). La revisión de esa prueba encontró y corrigió un fallo: `bases` no estaba definida
+cuando no había eventos usables.
