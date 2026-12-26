@@ -16,10 +16,11 @@
 - Counts: 3,127 events within 30 km of the centre and with no other catalogued origin within +-30 s; 3,121 with at
   least 8 stations of complete three-component data in [t - 60 s, t + 90 s]; **2,491 with SNR_med >= 8** (glossary
   SNR_med on the card SNR). Magnitudes of the kept events: see `isolated_events.tsv`.
-- Manifests: `data/manifests/d3_ridgecrest_2019/` (`phases.sha256`, `fetched.sha256`, `missing_day_files.txt`,
+- Manifests: `data/manifests/d3_ridgecrest_2019/` (`phases.sha256`, `fetched.sha256`, `missing_day_files.txt`, `isolated_picks.tsv` (analyst picks at the 11 stations),
   `isolated_events.tsv`). Rebuild: `python tools/data/ridgecrest_isolated.py {catalogue,select,fetch,snr} --work W`.
 - Truth: analyst picks (independent of every method in the project). Station metadata: coordinates only; response
   not used (V-3 compares two arms of the same counts).
 - Status: development data, first used by V-3 (25 December 2026); entered in `docs/DATA_USE_LEDGER.md`.
 - Limits: one region and one network; aftershock sequence (background seismicity high, the +-30 s isolation removes
   catalogued neighbours only).
+- Split (26 December 2026, before GCAL reads waveforms): column `split` of `isolated_events.tsv`, sha256("{id}|d3-split-v1") < 0.5 -> gcal; see `docs/DATA_USE_LEDGER.md`.
