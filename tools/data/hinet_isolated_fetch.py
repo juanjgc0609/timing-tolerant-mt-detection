@@ -21,8 +21,10 @@ Stages:
 Then: python experiments/exploratory/V3-GEN-REALISM/run.py picks --net hinet --work <work>  (and report).
 """
 import argparse
+import contextlib
 import hashlib
 import json
+import time
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -215,13 +217,38 @@ def stage_select(W, a):
     print(f"catalogue {len(ev)}; candidates {len(cand)}; noise windows {sum(len(v) for v in pool.values())}")
 
 
+MAX_SPAN = None          # --max-span: minutes per sub-request (1 = minute by minute; NIED cuts ~50 MB zips)
+
+
+@contextlib.contextmanager
+def selection(c, on):
+    """--select7 (owner's approval needed): the account's 0101 station selection is set to the 7 stations while the
+    stage runs and put back to what it was afterwards (empty = all stations), also on an error or Ctrl-C."""
+    if not on:
+        yield "all"
+        return
+    before = list(c.get_selected_stations("0101") or [])
+    c.select_stations("0101", [f"N.{s}" for s in STATIONS])
+    got = sorted(str(x) for x in (c.get_selected_stations("0101") or []))
+    try:
+        if len(got) != len(STATIONS):
+            sys.exit(f"selection not applied as asked: {got}")
+        yield "7:" + ",".join(STATIONS)
+    finally:
+        c.select_stations("0101", before if before else None)
+        print(f"0101 selection restored to {'all stations' if not before else before}", flush=True)
+
+
 def _download(c, W, st, span):
     """win32 files and channel table of [st, st + span min) JST, network 0101, into work/tmp; the channel table is
     kept under work/ctable by its sha256 (traceability of the conversion)."""
     tmp = W / "tmp" / f"{int(st.timestamp())}"
     tmp.mkdir(parents=True, exist_ok=True)
     st_naive = st.astimezone(JST).replace(tzinfo=None)    # HinetPy 0.13.0 compares with naive datetimes (JST)
-    data, ctable = c.get_continuous_waveform("0101", st_naive, span, outdir=str(tmp))
+    kw = {"max_span": MAX_SPAN} if MAX_SPAN else {}
+    data, ctable = c.get_continuous_waveform("0101", st_naive, span, outdir=str(tmp), **kw)
+    if data is None:                                       # HinetPy gives None after its own 3 retries
+        raise RuntimeError(f"download failed for {st:%Y-%m-%d %H:%M} JST, {span} min (NIED cut the transfer?)")
     files = [data] if isinstance(data, (str, Path)) else list(data)
     keep = W / "ctable"; keep.mkdir(exist_ok=True)
     cpath = Path(ctable) if Path(ctable).is_absolute() else tmp / Path(ctable).name
@@ -315,7 +342,8 @@ def stage_verify(W, a):
     if not a.ref:
         sys.exit("--ref: folder with the reference SAC of 2012-09-02 03:47 JST (Match&Locate2 example, 20120902)")
     c = client()
-    tmp, files, ct = _download(c, W, VERIFY_MIN, 1)
+    with selection(c, a.select7) as sel:
+        tmp, files, ct = _download(c, W, VERIFY_MIN, 1)
     n = int(60 * FS)
     ours = _to_array(files, H.read_ctable(ct), VERIFY_MIN.timestamp(), n, STATIONS)
     lines, ok_all, n_ok = [], True, 0
@@ -337,7 +365,8 @@ def stage_verify(W, a):
             ok_all &= good; n_ok += good
             lines.append(f"{s}.{comp}: gain {g:.4f} lag {lag} cc {cc:.3f} {'ok' if good else 'BAD'}")
     verdict = "PASS" if ok_all and n_ok >= 15 else "FAIL"
-    txt = "\n".join(lines + [f"channels ok {n_ok}; ctable {ct.name}; {verdict}"])
+    txt = "\n".join(lines + [f"selection {sel}; max_span {MAX_SPAN}",
+                             f"channels ok {n_ok}; ctable {ct.name}; {verdict}"])
     print(txt)
     (W / "verify_units.txt").write_text(txt + "\n")
 
@@ -346,13 +375,25 @@ def stage_waves(W, a):
     v = W / "verify_units.txt"
     if not v.exists() or not v.read_text().rstrip().endswith("PASS"):
         sys.exit("run the verify stage first: the unit conversion must PASS on its test minute")
+    want = "selection " + ("7:" + ",".join(STATIONS) if a.select7 else "all")
+    if want not in v.read_text():
+        sys.exit(f"verify did not run with the same station selection ({want}): rerun verify with the same flags")
     c = client()
     C = json.load(open(W / "candidates.json"))
     (W / "win").mkdir(exist_ok=True)
     jobs = [e["t"] + WIN[0] for e in C["candidates"]] + [q for v in C["noise_pool"].values() for q in v]
-    for k, t0 in enumerate(jobs):
-        _window(c, W, t0, STATIONS)
-        print(f"{k + 1}/{len(jobs)}", flush=True)
+    with selection(c, a.select7):
+        for k, t0 in enumerate(jobs):
+            for i in range(4):                             # transient cuts: up to 4 tries, growing wait
+                try:
+                    _window(c, W, t0, STATIONS)
+                    break
+                except RuntimeError as err:
+                    print(f"{err}; try {i + 1}/4", flush=True)
+                    if i == 3:
+                        raise
+                    time.sleep(30 * (i + 1))
+            print(f"{k + 1}/{len(jobs)}", flush=True)
     rows = [f"{sha(p)}  {p.name}" for p in sorted((W / "win").glob("win_*.npz"))]
     (W / "windows.sha256").write_text("\n".join(rows) + "\n")
 
@@ -405,7 +446,11 @@ if __name__ == "__main__":
     ap.add_argument("--confirmed", action="store_true")
     ap.add_argument("--ref", default="", help="verify: folder with the reference SAC of 2012-09-02 03:47 JST")
     ap.add_argument("--ref-utc", dest="ref_jst", action="store_false", help="reference SAC times are UTC (default JST)")
+    ap.add_argument("--select7", action="store_true",
+                    help="verify/waves: account 0101 selection set to the 7 stations, restored after (owner's approval)")
+    ap.add_argument("--max-span", type=int, default=0, help="minutes per HinetPy sub-request (1 = minute by minute)")
     a = ap.parse_args()
+    MAX_SPAN = a.max_span or None
     if a.ndays not in (NDAYS, 2 * NDAYS):
         sys.exit("window is 14 days, or 28 for the declared extension (card)")
     W = Path(a.work); W.mkdir(parents=True, exist_ok=True)

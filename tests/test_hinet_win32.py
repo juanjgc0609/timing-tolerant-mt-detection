@@ -169,3 +169,31 @@ def test_parse_skips_far_field_and_its_phases(tmp_path):
     ev = json.load(open(tmp_path / "events.json"))
     assert len(ev) == 1 and ev[0]["id"] == "jma:2012090300402283"       # far-field record left out
     assert abs(ev[0]["picks"]["ATKH"]["P"] - 2.50) < 1e-6 and abs(ev[0]["picks"]["ATKH"]["S"] - 4.17) < 1e-6
+
+
+def test_selection_restores_previous_even_on_error():
+    import pytest as _pt
+    from hinet_isolated_fetch import STATIONS, selection
+
+    class FakeClient:
+        def __init__(self):
+            self.sel = []
+            self.calls = []
+
+        def get_selected_stations(self, code):
+            return list(self.sel)
+
+        def select_stations(self, code, stations=None):
+            self.calls.append(stations)
+            self.sel = list(stations) if stations else []
+
+    c = FakeClient()
+    with _pt.raises(RuntimeError):
+        with selection(c, True) as sel:
+            assert sel.startswith("7:") and len(c.sel) == len(STATIONS)
+            raise RuntimeError("cut")
+    assert c.sel == [] and c.calls[-1] is None              # back to all stations
+    c2 = FakeClient()
+    with selection(c2, False) as sel:                       # negative control: nothing touched
+        assert sel == "all"
+    assert c2.calls == []

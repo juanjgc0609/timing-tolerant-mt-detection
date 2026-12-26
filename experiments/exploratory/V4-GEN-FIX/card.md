@@ -180,3 +180,12 @@ dueño", sin cambios:
 - **Picks repetidos.** La primera ejecución de `picks` se cortó en el evento 1638 de 1868 sin dejar salida, porque el
   proceso murió con la sesión. Se relanzó entera con el mismo código y la misma semilla, que es determinista. No se
   había leído ninguna medida, así que no cuenta como segunda corrida.
+- **De dónde sale el cambio en S 5-15 sin TOW2 (revisión de ea6628c; medido sobre V4, post hoc).** `report` imprime,
+  por celda, los bloques de TOW2 que se quitan en cada brazo. En S 5-15 son 1 real y 21 inyectados. Por tanto, el
+  cambio de −0.058 a −0.015 sale casi entero de los inyectados de TOW2. Esos bloques quedan en 5-15 por la SNR de su
+  etiqueta, mientras que en el brazo real los de TOW2 están casi todos en > 15 (91).
+  - **Hipótesis, sin probar:** el S de analista del donante en TOW2 cae demasiado pronto. Así, la llegada de
+    referencia del brazo inyectado queda fuera de la ventana de ±1.5 s del pick de PhaseNet y el bloque cuenta como
+    no detectado.
+  - **Prueba que la cerraría:** comparar, en los bloques inyectados de TOW2, el tiempo del pick de PhaseNet con el S
+    del analista del donante.

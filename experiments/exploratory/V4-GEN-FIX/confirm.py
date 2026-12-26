@@ -194,8 +194,12 @@ def stage_report(a):
         n, rr, rw, g, sdr = cell_stats(Kx, "S", band, ones)
         bs = np.array([cell_stats(Kx, "S", band, w)[3:] for w in draws], float)
         ci_g = np.nanquantile(bs[:, 0], [.025, .975]); ci_r = np.nanquantile(bs[:, 1], [.025, .975])
+        lo, hi = BAND[band]
+        tw = (K["ph"] == "S") & (K["sta"] == "TOW2")
+        n_r = int((tw & (K["snr_r"] > lo) & (K["snr_r"] <= hi)).sum())
+        n_i = int((tw & np.isfinite(K["snr_i"]) & (K["snr_i"] > lo) & (K["snr_i"] <= hi)).sum())
         body.append(f"  S {band:5} n {n:5d}  gap {g:+.3f} [{ci_g[0]:+.3f}, {ci_g[1]:+.3f}]  sd ratio {sdr:.2f} "
-                    f"[{ci_r[0]:.2f}, {ci_r[1]:.2f}]")
+                    f"[{ci_r[0]:.2f}, {ci_r[1]:.2f}]; TOW2 blocks removed: real {n_r}, injected {n_i}")
     st_inj, f_inj = V3.stats(T, "inj")
     ff = np.array([V3.stats(T, "inj", s_)[1]["d"] for s_ in sels])
     body.append(f"f_an_w median: real {f_inj['med_b']:.3f}, inj {f_inj['med_a']:.3f}, diff {f_inj['d']:+.3f} "
