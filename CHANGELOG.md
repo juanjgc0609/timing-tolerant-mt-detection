@@ -11,9 +11,20 @@ Dated record of changes to the project's process, code and documents. Results ar
   and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
   longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
   the M6-CAL card. Approved by the owner on 26 December 2026, 11:25 UTC (decision card, "Aprobar las dos").
+- Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
+  merged into its base branch `claude/p1-arm-d-1796589551` (09dfc5b) instead of main; this change carries that
+  content to main unchanged, with main brought in (CHANGELOG conflict resolved keeping both entries).
 
 ## 2026-12-25
 
+- HARPA wrapper (`ttmt.associate.harpa_assoc`): a merged catalog with no event is now "no detections" instead of an
+  error. HARPA 0.1.0 (7adf666) `utils.reindex_picks_and_events` fails in that case (`min()` of no event index, or
+  indexing a `None` catalog when no slice was associated); the wrapper already meant an empty catalog to give an empty
+  result. Only that failure, read from the failing frame's own catalog, is mapped; any other error is raised. It cost
+  trial 2 of the a5 ledger and of the a6 smoke (same configuration, `as_min_picks` 7, `pk_threshold` 0.27). Tests:
+  random picks with no event behind them give no detection and, without the mapping, reproduce the library error
+  (positive control); errors elsewhere, other types or a non-empty catalog are still raised (negative control). The
+  path taken when HARPA returns events is unchanged. HARPA a6 trials 3-59 run at 0d49579, declared in the ATLAS-0 card; trial 2 stays an error in the ledger, and its configuration rerun under the fix into a separate check ledger (ATLAS-0/harpa_a6_trial2_check.csv) gives objective 0.0098, below the best of a5 (0.188), so the defect changed no choice.
 - Cohesion audit (rule 5) of the thesis, README, executive summary and OSF draft against `main`; no result, threshold or
   criterion changes. Thesis: error count E1 to E66 (E65, E66 described in Section 9); draft note dated with the state of
   the whitening defect (E66, ADR-0012, PR #68 merged as a record, R1 not re-run, so the marks stay); Section 4 cites the
@@ -37,6 +48,25 @@ Dated record of changes to the project's process, code and documents. Results ar
 - D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
   2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
   `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
+- P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
+  7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
+  (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound
+  <= 0.10). Arm S does not enter P1 at thr 23.8 as it stands.
+- P1-ARM-S-AUDIT (rule 39), steps 1-3, each declared before its run, on control 3's spent seed (descriptive):
+  C1 false splits need the mismatched pulse and the move step (matched pulses 0/200; without moves 5/200 but pair
+  recall about 0); the noise-free C3 control splits 11/40; seeds started at their true block times remove every
+  clean false split (35 to 0 of 40 with sources on nodes) but at SNR 12 take C3 only from 27 to 18 of 200 and C1
+  not at all. The declared reading of step 3 is not met; the seed block-time defect explains 9 of 27 realistic C3
+  false splits and the rest is still under diagnosis. `ArmSConfig.reacquire` / `reacquire_seeds` added as a draft,
+  default off, not adopted (a wide search moves weak P blocks onto other events' arrivals).
+- ARM-S-CAL card drafted (`P1-ARM-S/cal_card.md`), not approved, nothing run.
+
+## 2026-12-07
+
+- P1 arm S runner (pre-P1 checklist B3), `ttmt.p1.arm_s`: the comparator's detections plus the M6 "one against
+  two" test on each (seeds at the detections, second atom near the tested one, ADCG move step, thr 23.8 of M6-CAL
+  step 3, continuous relocation of split atoms). Known-truth tests (merged pairs split, isolated not split, test off
+  = comparator bit for bit); control 3 of the P1 card declared in `experiments/exploratory/P1-ARM-S/card.md`.
 
 ## 2026-12-06
 

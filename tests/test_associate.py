@@ -671,6 +671,50 @@ def test_harpa_wrapper_serial_and_deterministic(tmp_path):
     assert np.allclose(d1.s, np.bincount(p1.det[p1.det >= 0], minlength=len(d1)))
 
 
+@pytest.mark.slow
+def test_harpa_no_event_is_empty_not_error(tmp_path, monkeypatch):
+    # positive control: picks scattered at random (no event behind them) make every HARPA slice associate nothing;
+    # HARPA 0.1.0 then raises in reindex_picks_and_events (a6 smoke trial 2, a5 trial 2); the wrapper returns empty
+    pytest.importorskip("harpa")
+    from ttmt.associate import harpa_assoc as HA
+    rng = np.random.default_rng(7)
+    n = 40
+    pk = Picks(rng.integers(0, 8, n), np.arange(n) % 2, np.sort(rng.uniform(0.0, 4000.0, n)), np.full(n, 0.9))
+    fr = _frame(tmp_path)
+    cfg = dict(as_min_picks=6, as_max_time_residual=0.1, as_dbscan_eps=0.5)
+    d, p = HA.associate(fr, pk, cfg)
+    assert len(d) == 0 and (p.det < 0).all()
+    monkeypatch.setattr(HA, "_empty_catalog_error", lambda e: False)
+    with pytest.raises((ValueError, TypeError)):              # the library defect itself is what was exercised
+        HA.associate(fr, pk, cfg)
+
+
+def test_harpa_other_value_errors_are_raised():
+    # negative control: only the empty-catalog ValueError of reindex_picks_and_events is mapped to "no detections"
+    from ttmt.associate import harpa_assoc as HA
+
+    import pandas as pd
+
+    def make(cat, err):
+        def reindex_picks_and_events():
+            catalog_out_df = cat                                # noqa: F841  (read from the frame)
+            raise err
+        return reindex_picks_and_events
+
+    def elsewhere():
+        catalog_out_df = None                                   # noqa: F841
+        raise ValueError("min() iterable argument is empty")
+    one = pd.DataFrame({"event_index": [0]})
+    cases = ((make(None, TypeError("x")), True), (make(pd.DataFrame({"event_index": []}), ValueError("x")), True),
+             (make(one, ValueError("min() iterable argument is empty")), False), (make(None, KeyError("x")), False),
+             (elsewhere, False))
+    for f, want in cases:
+        try:
+            f()
+        except Exception as e:                                  # noqa: BLE001
+            assert HA._empty_catalog_error(e) is want, f
+
+
 def test_r1_model_is_frozen_e65():
     # the registered R1 path keeps the travel times of before the E65 fix; every other model gets the fixed ones
     from ttmt import r1

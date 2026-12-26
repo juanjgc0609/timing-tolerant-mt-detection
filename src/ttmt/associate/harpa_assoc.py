@@ -101,6 +101,21 @@ def _posix(t):
     return float(t.timestamp)
 
 
+def _empty_catalog_error(e):
+    """True when HARPA's reindex_picks_and_events failed because the merged catalog holds no event: it is None when
+    no slice was associated (TypeError) and empty when none found an event (ValueError of min()). Decided from the
+    failing frame's own catalog_out_df, not from the message."""
+    if not isinstance(e, (ValueError, TypeError)):
+        return False
+    tb = e.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    if tb is None or tb.tb_frame.f_code.co_name != "reindex_picks_and_events":
+        return False
+    cat = tb.tb_frame.f_locals.get("catalog_out_df", 0)
+    return cat is None or (hasattr(cat, "__len__") and len(cat) == 0)
+
+
 def _seed():
     import torch
     random.seed(SEED)
@@ -130,6 +145,13 @@ def associate(frame, picks, cfg):
         _seed()
         with quiet():
             out, cat = H.association(pk, st, c, verbose=0)
+    except (ValueError, TypeError) as e:
+        # HARPA 0.1.0 (7adf666) utils.reindex_picks_and_events fails when the merged catalog has no event (min() of
+        # no index, or indexing a None catalog); that case is an empty catalog, the result the check below already
+        # maps to "no detections". Any other error is a real failure and is raised.
+        if not _empty_catalog_error(e):
+            raise
+        out, cat = None, None
     finally:
         H.AssignmentModel = original
     if cat is None or len(cat) == 0:
