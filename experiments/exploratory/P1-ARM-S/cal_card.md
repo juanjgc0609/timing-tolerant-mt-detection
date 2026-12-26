@@ -165,3 +165,16 @@ candidate "before it counts", and they were not run; A0 is known to fail clean C
   the tune partition, on the laptop) can say where s lies. Until then any calibrated thr is a guess for real data.
 - At s = 1 the stage-A thresholds hold on new exploration seeds (A0 0.010 / 0.025, A2 0.035 / 0.045): the
   calibration itself reproduces.
+
+## Development after the checks (26 December 2026; exploration seed 999 only; nothing declared was run)
+Rule 1 (after 2-3 failed attempts, another route). Two less fragile routes were tried on 8 clean-snapped C3 scenes
+of seed 999 (`diag/dev_seed999_clean_c3*`); split scenes of 8, against 7 for A0:
+- A4 multi-start (second start from free per-station pulse times, keep the lower RSS): 4/8; with reacquire and
+  polish (A4p): 2/8.
+- A5 free nuisance (the other seeds as free per-station pulses in both hypotheses): 8/8. The free fits of three
+  overlapping events, done one atom at a time, also stall (null RSS 1e6 against a noise level of 1e4).
+- Reading (hypothesis): every variant so far fits overlapping arrivals one block or one atom at a time; at SNR 1e4
+  any residual coupling shows up. A solver that fits all arrivals of a station jointly (times by a global search,
+  amplitudes by linear least squares, i.e. variable projection) is the route not tried yet. It is a larger piece
+  of work than the patches above.
+- Flags `multistart`, `free_others` stay in the code, default off, as records (rule 28); not candidates.

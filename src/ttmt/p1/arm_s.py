@@ -33,7 +33,7 @@ from ..v2.loop import RANK_DEFAULT, default_reader, refine_times
 from ..v2.m1 import read_vectors
 from scipy.optimize import minimize, minimize_scalar
 
-from ..v2.m6 import _Resp, _place, fit_tensors, free_one_event_joint, joint_refit, model, onset_candidates
+from ..v2.m6 import _Resp, _free_station, _place, fit_tensors, free_one_event_joint, joint_refit, model, onset_candidates
 from .arm_d import ArmD, onset_evidence, front_end
 from ..v2.m0 import noise_covariance, whiten
 
@@ -51,6 +51,8 @@ class ArmSConfig:
     moves: int = 2                        # move rounds of the pair (ADCG local step) after the split
     relocate: bool = True                 # split atoms located from their refined block times (``relocate``)
     shape_null: bool = False              # ARM-S-CAL A2 (draft ADR-0015): one-event alternative with pulse + derivative
+    free_others: bool = False             # ARM-S-CAL A5: the other seeds are free per-station pulses in BOTH hypotheses
+    multistart: bool = False              # ARM-S-CAL A4: second start of the seeds from free per-station pulse times
     polish: int = 0                       # ARM-S-CAL A1p: sweeps of joint per-station time polish after reacquire
     reacquire: float = 0.0                # P1-ARM-S-AUDIT fix: seed block times searched over +- reacquire samples
                                           # after the first joint fit (0 = off, the reviewed behaviour of efaa87d)
@@ -250,6 +252,56 @@ def _pair_step(Y, atoms, G, resp, M, wide):
             _place(M[i], g2, best[2], resp, +1.0)
 
 
+def free_time_start(Y, atoms, G, resp, half=8, sweeps=2):
+    """ARM-S-CAL A4: a second start for the seeds. Each seed's block times are replaced by the times of the best
+    free single P and S pulse per station (``m6._free_station``, Theorem A.3(a): free time within +-half samples and
+    free 3-vector) on the residual without that seed, the others fixed, ``sweeps`` passes over the seeds. These times
+    do not depend on the onset reads, so a read anchored on a neighbour's arrival does not survive. Returns new atoms
+    (anchors at the new times, bounds kept)."""
+    out = [dict(a, T=a["T"].copy(), anchor=np.array(a.get("anchor", a["T"]), float).copy(), m=a["m"].copy())
+           for a in atoms]
+    for _ in range(sweeps):
+        for k, a in enumerate(out):
+            others = [b for j, b in enumerate(out) if j != k]
+            R = Y - (model(others, G, Y.shape, resp) if others else 0.0)
+            for i in range(Y.shape[0]):
+                _d, _r, th = _free_station(R[i], a["T"][0, i], a["T"][1, i], resp, half, return_times=True)
+                a["T"][:, i] = th
+            a["anchor"] = a["T"].copy()
+            fit_tensors(Y, out, G, resp)
+    return out
+
+
+def _mixed_rss(Y, lat, free, G, resp, rounds=3, half=16, sweeps=2):
+    """ARM-S-CAL A5: RSS when the atoms in ``lat`` are lattice atoms (tensors and block times refitted) and every
+    atom in ``free`` is explained per station by one free P and one free S pulse (``m6._free_station``, times within
+    +-half samples of the atom's block times, free 3-vectors), alternating ``rounds`` times. The nuisance seeds get
+    the same freedom in both hypotheses, so a misfit of their lattice fit cannot be counted as a second event."""
+    lat = [dict(a, T=a["T"].copy(), anchor=np.array(a.get("anchor", a["T"]), float).copy(), m=a["m"].copy())
+           for a in lat]
+    F = np.zeros_like(Y)
+    for _ in range(rounds):
+        L = model(lat, G, Y.shape, resp) if lat else 0.0
+        R = Y - L
+        for _sweep in range(sweeps):
+            for a in free:
+                for i in range(Y.shape[0]):
+                    tmp = R[i] - F[i]
+                    d, _r = _free_station(tmp + a.setdefault("_F", {}).get(i, 0.0), a["T"][0, i], a["T"][1, i],
+                                          resp, half)
+                    Fa = tmp + a["_F"].get(i, 0.0) - d
+                    F[i] = F[i] - a["_F"].get(i, 0.0) + Fa
+                    a["_F"][i] = Fa
+        if lat:
+            lat, _R, _ = joint_refit(Y - F, lat, G, resp, 1)
+        if not lat:
+            break
+    for a in free:
+        a.pop("_F", None)
+    Rr = Y - F - (model(lat, G, Y.shape, resp) if lat else 0.0)
+    return float((Rr * Rr).sum())
+
+
 def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=None, kernel=KERNEL):
     """seeds: [(x (3,), tau window seconds)] of the comparator detections in the window; j: the one tested.
     Returns dict(split, gain, atoms=[seed j atom, new atom] or None)."""
@@ -271,6 +323,11 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
             onset_candidates(q[:, b], E.tpred[gi, tj, b], cfg.cand_half))] for b in range(2)]
         atoms.append(a)
     atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
+    if cfg.multistart:
+        alt = free_time_start(Y, atoms, E.G, resp)
+        alt, R_b, rss_b = joint_refit(Y, alt, E.G, resp, cfg.rounds)
+        if rss_b < _rss:
+            atoms, R, _rss = alt, R_b, rss_b
     if cfg.reacquire > 0:
         reacquire_seeds(Y, atoms, E.G, resp, cfg.reacquire, polish=cfg.polish)
         atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
@@ -322,6 +379,12 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
             if rc < rss_two:
                 trial, R2, rss_two = cand, Rc, rc
     others = [a for k, a in enumerate(atoms) if k != j]
+    if cfg.free_others:
+        pair = [trial[pos[0]], trial[pos[1]]]
+        rss_one = _mixed_rss(Y, [], others + [atoms[j]], E.G, resp)
+        rss_two = _mixed_rss(Y, pair, others, E.G, resp)
+        gain = rss_one - rss_two
+        return {"split": bool(gain > cfg.thr), "gain": float(gain), "atoms": pair}
     gain = free_one_event_joint(Y, others, atoms[j], E.G, resp, shape=cfg.shape_null) - rss_two
     return {"split": bool(gain > cfg.thr), "gain": float(gain), "atoms": [trial[pos[0]], trial[pos[1]]]}
 

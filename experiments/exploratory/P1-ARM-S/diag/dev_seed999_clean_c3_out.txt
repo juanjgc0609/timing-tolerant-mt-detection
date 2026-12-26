@@ -1,0 +1,5 @@
+# development runs on exploration seed 999, clean-snapped C3, 8 scenes (26 December 2026); split scenes of 8
+A4 4 /8 [True, False, False, False, True, True, False, True]
+A4p 2 /8 [True, False, False, False, False, True, False, False]
+A5 8 /8 [True, True, True, True, True, True, True, True]
+# A5 scene 1, seed 0 (/tmp/d8.py): all-free null RSS 8.7e7 (2 sweeps) / 1.03e6 (8 sweeps); alternative 1.9e6 / 7.0e5; noise level about 1e4

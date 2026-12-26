@@ -21,7 +21,9 @@ C = RC.C
 SEEDS = tuple(range(990, 1000))
 NSC, NPR = 40, 2
 CFGS = {"A0": dict(), "A1": dict(reacquire=6.0), "A2": dict(shape_null=True), "A3": dict(reacquire=6.0, shape_null=True),
-        "A1p": dict(reacquire=6.0, polish=3), "A3p": dict(reacquire=6.0, polish=3, shape_null=True)}
+        "A1p": dict(reacquire=6.0, polish=3), "A3p": dict(reacquire=6.0, polish=3, shape_null=True),
+        "A4": dict(multistart=True), "A4p": dict(multistart=True, reacquire=6.0, polish=3),
+        "A5": dict(free_others=True)}
 VARIANTS = os.environ.get("VARIANTS", "A0,A2").split(",")
 
 
