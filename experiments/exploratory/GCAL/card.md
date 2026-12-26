@@ -867,7 +867,7 @@ Written before any new Hi-net event is read.
 - **Power of "pasa" is not the power of "ventaja demostrada".** "Pasa" also needs the point estimate ≥ +20 %.
   - At a true +30 %, P(estimate ≥ +20 %) is 0.93 (sd 0.49) and 0.87 (sd 0.62).
   - At a true +20 %, it is about 0.5.
-- **Missing data.** NIED answered "Fail to request some data. Skipped." 8 times during the download. Windows with
+- **Missing data.** NIED answered "Fail to request some data. Skipped." 8 times; each request was retried after 30 s and succeeded (realism thread: 675 of 675 windows complete, #95 count.txt, completeness.txt sha256 72922f89…). Windows with
   missing stations are handled as in Ridgecrest §12: the usability rule drops them, they are not replaced, and the
   run prints and records the reasons (`dropped_why`). If fewer than 15 events remain, the zone is "invalid" (§16).
 - **Reading.** This row stands as written. If the real n is smaller, the report gives the power at that n.
