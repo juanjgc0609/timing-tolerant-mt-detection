@@ -160,10 +160,13 @@ def parse_phase(ln, t_origin):
 
 def stage_parse(W, a):
     files = sorted((W / "jma").glob("measure_*.txt"))
-    ev, cur = [], None
+    ev, cur, n_far = [], None, 0
     for f in files:
         for ln in f.read_text(errors="replace").splitlines():
             if ln.startswith("J"):
+                if not ln[21:24].strip() or not ln[32:36].strip():     # no hypocentre (JMA 'FAR FIELD'): skip it and
+                    cur, n_far = None, n_far + 1                     # its phase lines (no coordinates, no region test)
+                    continue
                 cur = dict(parse_hypo(ln), id=f"jma:{ln[1:17]}", picks={}, raw=ln)
                 ev.append(cur)
             elif cur is not None and ln.strip() and not ln.startswith(("C", "M", "E")):
@@ -178,6 +181,7 @@ def stage_parse(W, a):
     for e in ev:
         e.pop("raw", None)
     json.dump(ev, open(W / "events.json", "w"))
+    print(f"J records skipped without hypocentre (FAR FIELD): {n_far}")
     print(f"{len(ev)} events; with a pick at one of the 7 stations: {sum(bool(e['picks']) for e in ev)}")
 
 

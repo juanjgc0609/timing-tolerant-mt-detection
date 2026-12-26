@@ -1,4 +1,5 @@
 """Known-truth tests of the pure-Python Hi-net win32 reader and nm/s conversion (tools/data/hinet_win32.py)."""
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -154,3 +155,17 @@ def test_merge_win32_drops_later_headers(tmp_path):
     out = tmp_path / "o" / "all.cnt"
     _merge_win32([a, b], str(out))
     assert out.read_bytes() == b"HDR1block-ablock-b"
+
+
+def test_parse_skips_far_field_and_its_phases(tmp_path):
+    import types
+    from hinet_isolated_fetch import stage_parse
+    far = "J2012090302581238                                          8    8400FAR FIELD                  F"
+    ph_atkh = "_N.ATKH2105 h 3IP  00402533S   402700"
+    J2 = "J2012090300402283 017 235775 053 1225503 081 136840613V   511   7290SOUTHERN YAMAGATA         8K"
+    (tmp_path / "jma").mkdir()
+    (tmp_path / "jma" / "measure_20120903_7.txt").write_text("\n".join([far, ph_atkh, "E", J2, ph_atkh, "E"]) + "\n")
+    stage_parse(tmp_path, types.SimpleNamespace(confirmed=True))
+    ev = json.load(open(tmp_path / "events.json"))
+    assert len(ev) == 1 and ev[0]["id"] == "jma:2012090300402283"       # far-field record left out
+    assert abs(ev[0]["picks"]["ATKH"]["P"] - 2.50) < 1e-6 and abs(ev[0]["picks"]["ATKH"]["S"] - 4.17) < 1e-6
