@@ -16,6 +16,10 @@ S     5-15     332  0.979     0.921       -0.058 [-0.097, -0.021]   0.96 [0.78, 
       sub-bands 5-7: real 81 inj 79; 7-10: real 109 inj 115; 10-15: real 142 inj 175; real mass dropped by the reweighting 0/332 = 0.000
 S     >15     1401  0.946     0.942       -0.004 [-0.021, +0.010]   0.98 [0.79, 1.20]
       sub-bands 15-inf: real 1401 inj 1126; real mass dropped by the reweighting 0/1401 = 0.000
+[descriptive] S cells without TOW2 (TOW2 S common blocks 92):
+  S <=5   n   159  gap -0.048 [-0.147, +0.050]  sd ratio 0.91 [0.62, 1.67]
+  S 5-15  n   331  gap -0.015 [-0.045, +0.011]  sd ratio 0.95 [0.78, 1.27]
+  S >15   n  1310  gap -0.006 [-0.019, +0.005]  sd ratio 0.94 [0.78, 1.17]
 f_an_w median: real 0.409, inj 0.389, diff -0.021 [-0.072, +0.030]
 measure 1 worst 0.58 x tol at ('S', '5-15'); measure 2 worst 0.69 x tol at ('P', '>15'); measure 3 0.21 x tol
 zone (Ridgecrest only, corrected criterion): Pasa

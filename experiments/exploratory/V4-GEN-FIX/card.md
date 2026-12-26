@@ -169,3 +169,14 @@ dueño", sin cambios:
   imprime la masa real que la reponderación descarta, que es la de las subfranjas sin ningún bloque inyectado.
 - **Trazabilidad (punto C).** Antes de `picks` se hace commit de tres cosas: el sha256 de `isolated.json` de la
   ventana nueva, la salida de `count` y la decisión sobre la ampliación. Van en `out/confirm_count_ridgecrest.txt`.
+- **TOW2 (descriptivo; declarado el 2026-12-26 a las 12:20 UTC, antes de correr `report` en la ventana nueva).** El
+  hilo del modelo de señal encontró que el 70.6 % de los picks de S de analista en TOW2 caen demasiado pronto
+  (0f2ff71). Esos picks entran en D-3, V-3, V4 y esta confirmación. Datos:
+  - En la ventana nueva hay 526 picks de S en TOW2, de 11 276 picks de S.
+  - En los datos de V4 hay 92 bloques comunes de S en TOW2.
+  `report` añade, solo como descripción, las celdas S sin TOW2. **La zona se decide con la regla registrada, con
+  TOW2 incluido.** En la comprobación del arnés sobre V4 (post hoc), quitar TOW2 lleva S 5-15 de −0.058 a −0.015;
+  S ≤ 5 no cambia (no hay bloques de TOW2 en ≤ 5).
+- **Picks repetidos.** La primera ejecución de `picks` se cortó en el evento 1638 de 1868 sin dejar salida, porque el
+  proceso murió con la sesión. Se relanzó entera con el mismo código y la misma semilla, que es determinista. No se
+  había leído ninguna medida, así que no cuenta como segunda corrida.

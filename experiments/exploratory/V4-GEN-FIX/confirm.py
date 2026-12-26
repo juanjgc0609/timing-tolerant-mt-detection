@@ -94,6 +94,7 @@ def common_table(rows, events):
     def col(arm, f, miss=np.nan):
         return np.array([miss if v[arm][f] is None else v[arm][f] for v in C], float)
     return dict(ev=np.array([eid[v["real"]["id"]] for v in C], int), ph=np.array([v["real"]["ph"] for v in C]),
+                sta=np.array([v["real"]["sta"] for v in C]),
                 snr_r=col("real", "snr"), pk_r=col("real", "picked").astype(bool), res_r=col("real", "res"),
                 snr_i=col("inj", "snr"), pk_i=col("inj", "picked").astype(bool), res_i=col("inj", "res"))
 
@@ -184,6 +185,17 @@ def stage_report(a):
             if judged:
                 m1[(ph, band)] = abs(g) / 0.10
                 m2[(ph, band)] = max(0.5 / sdr, sdr / 2.0) if np.isfinite(sdr) and sdr > 0 else np.inf
+    # descriptive only (declared 2026-12-26 12:20 UTC, before the report was run; does not change the zone): S cells
+    # without the TOW2 S blocks, whose analyst S picks are often too early (signal-model thread, 0f2ff71)
+    keep = ~((K["ph"] == "S") & (K["sta"] == "TOW2"))
+    Kx = {k: v[keep] for k, v in K.items()}
+    body.append(f"[descriptive] S cells without TOW2 (TOW2 S common blocks {int((~keep).sum())}):")
+    for band in ("<=5", "5-15", ">15"):
+        n, rr, rw, g, sdr = cell_stats(Kx, "S", band, ones)
+        bs = np.array([cell_stats(Kx, "S", band, w)[3:] for w in draws], float)
+        ci_g = np.nanquantile(bs[:, 0], [.025, .975]); ci_r = np.nanquantile(bs[:, 1], [.025, .975])
+        body.append(f"  S {band:5} n {n:5d}  gap {g:+.3f} [{ci_g[0]:+.3f}, {ci_g[1]:+.3f}]  sd ratio {sdr:.2f} "
+                    f"[{ci_r[0]:.2f}, {ci_r[1]:.2f}]")
     st_inj, f_inj = V3.stats(T, "inj")
     ff = np.array([V3.stats(T, "inj", s_)[1]["d"] for s_ in sels])
     body.append(f"f_an_w median: real {f_inj['med_b']:.3f}, inj {f_inj['med_a']:.3f}, diff {f_inj['d']:+.3f} "
