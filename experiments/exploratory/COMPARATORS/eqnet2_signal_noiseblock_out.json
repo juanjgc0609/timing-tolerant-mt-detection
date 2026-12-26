@@ -1,0 +1,28 @@
+[
+ {
+  "set_id": "ss_ridgecrest_2019_egf_v1",
+  "noise_blocks": [
+   "noise_02100.0.npz"
+  ],
+  "n_windows": 30,
+  "median_near": 0.9395590424537659,
+  "noise_block_max": 0.956888735294342,
+  "passes": false,
+  "median_noise_windows": 0.8826376795768738,
+  "q95_noise_windows": 0.9434009611606597,
+  "share_windows_above_near": 0.16666666666666666
+ },
+ {
+  "set_id": "ss_hinet_2012_egf_v1",
+  "noise_blocks": [
+   "noise_00000.0.npz"
+  ],
+  "n_windows": 30,
+  "median_near": 0.9044138789176941,
+  "noise_block_max": 0.9379737973213196,
+  "passes": false,
+  "median_noise_windows": 0.7227144837379456,
+  "q95_noise_windows": 0.927911439538002,
+  "share_windows_above_near": 0.23333333333333334
+ }
+]

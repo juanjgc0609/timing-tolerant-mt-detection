@@ -1,0 +1,43 @@
+# Output of: python experiments/exploratory/COMPARATORS/eqnet2_same_context.py <T>/tune/ss_ridgecrest_2019_egf_v1/tune_eqnet2.json <T>/tune/ss_hinet_2012_egf_v1/tune_eqnet2.json --checkpoint <T>/eqnet2/eqnet_base_noprompt_v0.pth --eqnet-path <T>/eqnet2/EQNet --only-wiring
+# commit 3a46f3a, env ttmt-gpu, laptop, 2026-12-25; <T> = C:/Users/juanj/ttmt. Scores nothing.
+# Totals: Ridgecrest 118 targets, 5 within +-3 s of a catalogued event, 113 used; Hi-net 111 targets, 56 near, 55 used.
+ss_ridgecrest_2019_egf_v1_02100.0_000: 12 injected events rebuilt, sum vs stored sig rel. max error 2.99e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 0, used 12
+ss_ridgecrest_2019_egf_v1_02100.0_001: 11 injected events rebuilt, sum vs stored sig rel. max error 4.98e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 0, used 11
+ss_ridgecrest_2019_egf_v1_02100.0_002: 13 injected events rebuilt, sum vs stored sig rel. max error 4.37e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 13, within +-3 s of a catalogued event 0, used 13
+ss_ridgecrest_2019_egf_v1_02100.0_003: 12 injected events rebuilt, sum vs stored sig rel. max error 4.97e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 2, used 10
+ss_ridgecrest_2019_egf_v1_02100.0_004: 11 injected events rebuilt, sum vs stored sig rel. max error 4.45e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 0, used 11
+ss_ridgecrest_2019_egf_v1_02100.0_005: 12 injected events rebuilt, sum vs stored sig rel. max error 4.18e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 0, used 12
+ss_ridgecrest_2019_egf_v1_02100.0_006: 12 injected events rebuilt, sum vs stored sig rel. max error 4.73e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 2, used 10
+ss_ridgecrest_2019_egf_v1_02100.0_007: 14 injected events rebuilt, sum vs stored sig rel. max error 3.49e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 14, within +-3 s of a catalogued event 0, used 14
+ss_ridgecrest_2019_egf_v1_02100.0_008: 10 injected events rebuilt, sum vs stored sig rel. max error 5.75e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 10, within +-3 s of a catalogued event 1, used 9
+ss_ridgecrest_2019_egf_v1_02100.0_009: 11 injected events rebuilt, sum vs stored sig rel. max error 4.34e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 0, used 11
+ss_hinet_2012_egf_v1_00000.0_000: 11 injected events rebuilt, sum vs stored sig rel. max error 3.73e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 7, used 4
+ss_hinet_2012_egf_v1_00000.0_001: 11 injected events rebuilt, sum vs stored sig rel. max error 3.60e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 5, used 6
+ss_hinet_2012_egf_v1_00000.0_002: 12 injected events rebuilt, sum vs stored sig rel. max error 5.25e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 5, used 7
+ss_hinet_2012_egf_v1_00000.0_003: 10 injected events rebuilt, sum vs stored sig rel. max error 4.76e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 10, within +-3 s of a catalogued event 4, used 6
+ss_hinet_2012_egf_v1_00000.0_004: 11 injected events rebuilt, sum vs stored sig rel. max error 2.95e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 4, used 7
+ss_hinet_2012_egf_v1_00000.0_005: 11 injected events rebuilt, sum vs stored sig rel. max error 4.00e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 5, used 6
+ss_hinet_2012_egf_v1_00000.0_006: 13 injected events rebuilt, sum vs stored sig rel. max error 3.15e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 13, within +-3 s of a catalogued event 7, used 6
+ss_hinet_2012_egf_v1_00000.0_007: 12 injected events rebuilt, sum vs stored sig rel. max error 4.35e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 8, used 4
+ss_hinet_2012_egf_v1_00000.0_008: 11 injected events rebuilt, sum vs stored sig rel. max error 4.03e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 5, used 6
+ss_hinet_2012_egf_v1_00000.0_009: 9 injected events rebuilt, sum vs stored sig rel. max error 4.96e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 9, within +-3 s of a catalogued event 6, used 3

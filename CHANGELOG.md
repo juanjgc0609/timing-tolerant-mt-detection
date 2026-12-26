@@ -3,6 +3,38 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-07
+
+- RAY1D side by side (`experiments/exploratory/RAY1D/side_by_side.py`, `_out.txt`; descriptive, from the recorded
+  `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
+  0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
+  0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
+- ATLAS-0 amendment 7 (approved by the owner 7 December 2026, 01:37 UTC): EQNet2 signal check with the largest score
+  of the tune noise block as the noise reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Run: **fails in
+  both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
+  Rule-39 audit: the noise blocks hold catalogued events (8 and 14) and EQNet2 scores depend on context
+  (`eqnet2_noiseblock_audit.py`, `eqnet2_context_control.py`, outputs committed); "scoring is consistent" withdrawn.
+- ATLAS-0 amendment 7b (approved by the owner 25 December 2026, 21:55 UTC, his words in the card; near -> EQNet2
+  read as fed correctly with the goal reported as not met; nothing run yet but the wiring check of the rebuild):
+  counterfactual same-context reference per target (`COMPARATORS/eqnet2_same_context.py`). After the review of
+  33a4bcc: three outcomes of rule 36 (validity = bootstrap bound > 1e-4, goal = median d >= 0.10, near -> owner);
+  0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
+  score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring`, run on the
+  laptop at 3a46f3a (`eqnet2_same_context_counts_out.txt`: 5/118 and 56/111, every record contributes); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
+- Amendment 7b run at f46d9d0 (laptop): stopped by wiring control (ii), max |diff| 1.15e-4 > 1e-4, not repeated.
+  Implementation fix: `eqnet2_same_context.py` scores with the stage-1 cast order (float32, then scale); diagnostic
+  `eqnet2_score_repro.py` (input rounding against GPU non-determinism, reading fixed before the run) decides whether
+  the run may go on.
+- Amendment 7b attempt 2 at 116e414 (laptop): diagnostic R-a, wiring (ii) 0 on 20 records; positive control fails
+  (Ridgecrest -0.0012, Hi-net +0.078), so nothing is read and stage 2 does not start. Rule-39 audit: the checks read
+  EQNet2's station-time score at the origin instead of at origin + travel time (hypothesis, supported by the stored
+  rows); `eqnet2_frame_check.py` (reading fixed before the run) measures it.
+- EQNet2 frame check (laptop, adaed33): H supported. Station-time reading 0.053 / 0.542, origin-frame reading 0.948 /
+  0.737 (Ridgecrest / Hi-net, single targets on Gaussian noise), peak lag +7.7 / +6.0 s, tt origin error 0.10 / 1.24 s.
+  The first signal check and amendment 7 read the wrong frame too (Hi-net pass withdrawn as evidence); stage 2 and
+  tuning are not affected (no EQNet2 trial run). Fix: `eqnet2_assoc.near_origin_max`, used by
+  `eqnet2_same_context.py`; new test fails with the old reading. Attempt 3 of 7b declared, awaiting the owner.
+
 ## 2026-12-06
 
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound

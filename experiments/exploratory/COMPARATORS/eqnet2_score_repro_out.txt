@@ -1,0 +1,39 @@
+# Output of: python experiments/exploratory/COMPARATORS/eqnet2_score_repro.py <T>/tune/ss_ridgecrest_2019_egf_v1/tune_eqnet2.json <T>/tune/ss_hinet_2012_egf_v1/tune_eqnet2.json --checkpoint <T>/eqnet2/eqnet_base_noprompt_v0.pth --eqnet-path <T>/eqnet2/EQNet --scale ridgecrest_2019=1e6 --scale hinet_2012=1e-3
+# commit 116e414, env ttmt-gpu, laptop, started 2026-12-25T22:59:00Z; <T> = C:/Users/juanj/ttmt.
+Stage 0, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0000
+Stage 0, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0136
+Stage 1, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0273
+Stage 1, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0409
+Stage 2, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0545
+Stage 2, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0682
+Stage 2, Layer 2, Window Size: [16, 16], Stochastic Depth Prob: 0.0818
+Stage 2, Layer 3, Window Size: [16, 16], Stochastic Depth Prob: 0.0955
+Stage 2, Layer 4, Window Size: [16, 16], Stochastic Depth Prob: 0.1091
+Stage 2, Layer 5, Window Size: [16, 16], Stochastic Depth Prob: 0.1227
+Stage 3, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.1364
+Stage 3, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.1500
+torch 2.13.0+cu130, cuda 13.0, cudnn 92000, device NVIDIA GeForce RTX 4060 Laptop GPU, numpy 2.5.2
+ss_ridgecrest_2019_egf_v1_02100.0_000: inputs stage-1 vs f46d9d0 path, max |diff| 1.526e-05 (max |x| 2.417e+02), dtype float32/float32
+ss_hinet_2012_egf_v1_00000.0_000: inputs stage-1 vs f46d9d0 path, max |diff| 6.104e-05 (max |x| 5.826e+02), dtype float32/float32
+  ss_ridgecrest_2019_egf_v1_02100.0_000 S1-S1: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_ridgecrest_2019_egf_v1_02100.0_000 S1-Z: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_ridgecrest_2019_egf_v1_02100.0_000 S1-S2: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_ridgecrest_2019_egf_v1_02100.0_000 C-Z: score max |diff| 1.146e-04, per-sample station max 1.146e-04
+  ss_ridgecrest_2019_egf_v1_02100.0_000 S1-C: score max |diff| 1.146e-04, per-sample station max 1.146e-04
+  ss_ridgecrest_2019_egf_v1_02100.0_000 D1-D2: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_ridgecrest_2019_egf_v1_02100.0_000 D1-Z: score max |diff| 3.043e-04, per-sample station max 3.043e-04
+  ss_ridgecrest_2019_egf_v1_02100.0_000 S1-D1: score max |diff| 3.043e-04, per-sample station max 3.043e-04
+  ss_ridgecrest_2019_egf_v1_02100.0_000 P-S1: score max |diff| 1.882e-02, per-sample station max 1.816e-02
+  ss_ridgecrest_2019_egf_v1_02100.0_000: R-a (input rounding order)
+  ss_hinet_2012_egf_v1_00000.0_000 S1-S1: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_hinet_2012_egf_v1_00000.0_000 S1-Z: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_hinet_2012_egf_v1_00000.0_000 S1-S2: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_hinet_2012_egf_v1_00000.0_000 C-Z: score max |diff| 7.708e-05, per-sample station max 7.708e-05
+  ss_hinet_2012_egf_v1_00000.0_000 S1-C: score max |diff| 7.708e-05, per-sample station max 7.708e-05
+  ss_hinet_2012_egf_v1_00000.0_000 D1-D2: score max |diff| 0.000e+00, per-sample station max 0.000e+00
+  ss_hinet_2012_egf_v1_00000.0_000 D1-Z: score max |diff| 4.252e-04, per-sample station max 4.252e-04
+  ss_hinet_2012_egf_v1_00000.0_000 S1-D1: score max |diff| 4.252e-04, per-sample station max 4.252e-04
+  ss_hinet_2012_egf_v1_00000.0_000 P-S1: score max |diff| 8.626e-02, per-sample station max 8.626e-02
+  ss_hinet_2012_egf_v1_00000.0_000: R-a (input rounding order)
+VERDICT R-a (input rounding order)
+# ended 2026-12-25T23:08:40Z

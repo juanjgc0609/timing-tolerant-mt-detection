@@ -561,3 +561,203 @@ against 0.2589 without terms). GaMMA: configuration with terms, `frozen/phasenet
 0.2838 against 0.2356 under amendment 4). Item 5: both gain at least 0.01, so the line of station terms for the
 comparators stays open. Terms apply to Ridgecrest only (item 1); Hi-net and Alto Tiberina run without terms for every
 method.
+
+## Amendment 7 (draft, 7 December 2026; needs the owner's approval before any run; to be anchored as `reg/ATLAS-0/amendment-7`)
+EQNet2 signal check: noise reference. Written after the stage-1 run of 6 December 2026, whose check could not be
+evaluated in Ridgecrest, and before any EQNet2 score on a noise-only block has been computed or read.
+
+What failed. The positive signal check of the laptop runbook (`comparadores-corridas/corridas-portatil-eqnet2-harpa.md`,
+step 1; script `COMPARATORS/eqnet2_signal_check.py`) takes noise windows of 10 s more than 30 s from every true
+origin inside the tune records. Ridgecrest has none (0 windows in 10 records; largest gap between origins 38.5-43.3
+s), and Hi-net has exactly one per record, the record's last 10 s (`COMPARATORS/eqnet2_signal_gaps_out.txt`). The
+rule cannot be read in Ridgecrest and rests on 10 edge windows in Hi-net. Stage 2 was not run.
+
+Change (replaces the noise side of that check for both sets; the near side, the stop rule and everything else stay):
+1. Noise reference: the real noise block each set's tune realisations are built on (Ridgecrest `noise_02100.0.npz`,
+   Hi-net `noise_00000.0.npz`; 300 s each, tune partition, no injection), scored by EQNet2 with the stage-1
+   checkpoint, scale, station order and frame. No read-partition block and no new data are touched.
+2. Noise statistic: the largest score over the whole block (stations and samples), that is, the maximum over its 30
+   non-overlapping 10 s windows. It follows the structure of the recorded rule (largest score over the noise windows
+   of a record, then the median over records) and is at least as strict: all tune records of a set share the one
+   block, each record's noise windows would be a part of it, so their median over records cannot exceed the block's
+   maximum; it is also at least as strict as any per-window summary.
+   The set passes if the near statistic of the recorded check (median over the 10 tune records of the largest score
+   within +-3 s of a true origin: Ridgecrest 0.940, Hi-net 0.904) exceeds it. Script
+   `COMPARATORS/eqnet2_signal_noiseblock.py`, exit 1 if a set does not pass.
+   (Changed on 7 December 2026 after the independent review of PR #89, before any run: the first draft used the
+   median of the window maxima, which is easier to pass than the recorded rule.)
+3. Descriptive, not in the rule: the median and the 95th percentile of the window maxima and the share of windows
+   above the near statistic. The noise blocks are real continuous data and may hold small uncatalogued events, which
+   can only raise the noise side; if the check fails for that reason it is reported as failed and the owner decides
+   (no change of the statistic after the run).
+4. Controls (rule 40): positive, the near statistic of the injected records (recorded); negative, the noise block
+   itself, whose largest score must stay below the near statistic for the check to pass; wiring, the script
+   refuses a set without `--scale`.
+
+Alternatives considered. (a) Continuous data before the 2019 sequence at the same stations: a new download, other
+noise conditions and a new data-use entry, for the same question. (b) Shorter guard (for example 10 s from every
+origin): a looser rule chosen after seeing the gaps. (c) Dropping the check: no positive control of the signal.
+The noise block is the same noise the records carry, at no data cost; it is the simplest choice that keeps the rule.
+
+Approval: given by the owner on 7 December 2026, 01:37 UTC, in the project chat, in his words: "Apruebo la enmienda
+7. Pero no. eh, si alguna cosa retomamos la original, pero pues todo depende." (He may return to the original rule
+depending on the outcome; that is his decision.) The run follows.
+
+Result of amendment 7 (7 December 2026, 01:38 UTC; `COMPARATORS/eqnet2_signal_noiseblock_out.txt` and `.json`).
+**Fails in both sets**, as registered: Ridgecrest near 0.940 against block maximum 0.957; Hi-net near 0.904 against
+0.938 (30 windows each; descriptive: window-maximum median 0.883 and 0.723, q95 0.943 and 0.928, share of windows
+above near 0.17 and 0.23). The wiring control (no `--scale` is refused) passes. Stage 2 of EQNet2 is not run.
+Rule 39 audit, second correction after the review of 1f745fd (7 December 2026); it replaces the paragraph written
+after the review of e11177a.
+(a) `COMPARATORS/eqnet2_noiseblock_audit.py` (`_out.txt`): record and noise block agree exactly only far from
+injected events (Hi-net windows 27-29); elsewhere, even more than 5 s from every origin, they differ by up to 0.54
+(Ridgecrest) and 0.44 (Hi-net), and the full record lowers far windows (Hi-net median 0.723 on the block, 0.504 on the
+record). EQNet2 scores 41 s windows with moving normalisation, so a window's score depends on what else is in its
+input. "Scoring is consistent" (e11177a) is withdrawn.
+(b) Caveat, for this amendment and for any isolated noise reference (option A included): the near statistic is
+computed in the record's context (many injected events, which change the scores around them) and is compared with a
+reference scored in isolation. The bias of that comparison has unknown sign and size: in the record the real block's
+far windows go down (above), while injected signals on Gaussian noise push far windows up in Ridgecrest (median 0.502
+against 0.091 without them, 2 windows) and leave them unchanged in Hi-net (0.065 against 0.062, 5 windows).
+(c) Known-truth control `COMPARATORS/eqnet2_context_control.py` (`_out.txt`; first tune record of each set, seed
+20261207). Gaussian noise uses the robust sd (1.4826 MAD) of the block: the plain sd, used in the first run
+(`_plainsd_out.txt`), is inflated by the block's events (Hi-net: 62 times the robust sd), and there the Hi-net event
+was 1.6 times the noise sd and invisible; with the robust sd it is 101 times (Ridgecrest 152). Results, Ridgecrest /
+Hi-net: Gaussian noise alone, window-maximum median 0.098 / 0.068 (max 0.467 / 0.482), the same at 100 times the
+amplitude; the chosen event alone 0.960 / 0.949 in its window and 0.036 elsewhere; on the Gaussian noise 0.955 /
+0.932; with every other injected signal of the record on the same noise 0.955 / 0.931, so this event's own score does
+not depend on the context; the noise block alone 0.883 / 0.723. The chosen events are the targets farthest from any
+other origin, which is 8.3 s (Ridgecrest) and 1.4 s (Hi-net): no target is isolated. Catalogued events inside the
+blocks, printed: 8 (2100-2400 s) and 14 (0-300 s), all true origins of the records.
+Reading: EQNet2 separates an event from Gaussian noise at the blocks' noise floor, an event's own score is stable
+against context, and the high scores of the noise blocks come from their content (catalogued and probably
+uncatalogued events), not from amplitude scaling. Context dependence affects the windows without events and is not
+small. Not shown: the split of the blocks' high scores between uncatalogued events and non-Gaussian noise.
+Process error: the premise of the amendment (an earthquake-free block) was not measured before it was written.
+
+Proposal for the owner, amendment 7b (draft; revised after the reviews of 98e28be and 33a4bcc; nothing run with it but the wiring
+check of the rebuild). A reference in the same context, counterfactual per target.
+1. Statistic. For every injected target e of the 10 + 10 tune records: near_e = largest EQNet2 score (over stations)
+   within +-3 s of e's origin on the record; ref_e = the same on the counterfactual record without e's own signal
+   (record - s_e), scored the same way. d_e = near_e - ref_e. Script `COMPARATORS/eqnet2_same_context.py`.
+2. Rebuild of s_e. The set's injection is re-run with the anchored seed of each realisation and the inputs of
+   `tools/build_semisynth.py`, capturing each event's scaled waveform. Wiring control (i), run on 2 records per set (`COMPARATORS/eqnet2_same_context_wiring_out.txt`):
+   the rebuilt waveforms sum to the stored signal within a relative max error of 3.0e-8 to 5.0e-8 and the origin
+   times agree exactly (threshold 1e-5, else the run stops). Wiring control (ii), at run time: the record re-scored
+   by the script against the stage-1 scores (max absolute difference printed; must be <= 1e-4).
+3. Rule, per set (rule 36, three outcomes, fixed before the run; revised after the review of 33a4bcc). Bootstrap of
+   the median of d_e by record (10 000 resamples, seed 20261207), over the targets of item 4.
+   - Validity (not renegotiable after the run): the 2.5th percentile is > 1e-4 (EQNet2 responds to the injected
+     signal; 1e-4 is the float32 tolerance of wiring control (ii)).
+   - Goal (ambition): the median of d_e is >= 0.10.
+   - **pass**: validity and goal. **near, useful effect**: validity without goal; the report gives the median and its
+     interval and the owner decides whether EQNet2 is read as fed correctly. **fail**: no validity.
+   - Descriptive, printed with the result: median of ref_e per set, headroom 0.96 - ref_e and relative effect
+     d_e / (0.96 - ref_e) where the headroom is > 0.01 (0.96 = largest score of an event alone in the context
+     control). The relative effect is a hypothesis of the reviewer, not part of the rule.
+   Why 0.10 is only a goal, and figures already seen (rule 14). The first draft (a9be0a2) set median >= 0.10 as the
+   pass rule, justified by a gap of about 0.5 between Gaussian noise at the blocks' floor (window-maximum median
+   0.07-0.10, maximum up to 0.48) and an injected event alone (0.95-0.96). That gap is the wrong floor: the reference
+   here is the real block plus the other injected events, not Gaussian noise. The context control (item (c) above),
+   seen before this rule was written, already gives a one-record proxy of d_e: in the chosen event's window the score
+   with the event on the block against the block alone is 0.954 against 0.923 in Ridgecrest (d about +0.031) and
+   0.828 against 0.876 in Hi-net (d about -0.048); the block's window-maximum median is 0.883 and 0.723, and no score
+   seen in any condition exceeds 0.960. In Ridgecrest the headroom above a typical reference is about 0.08, so a
+   median of 0.10 may be out of reach by the ceiling of the score, whatever EQNet2 does; 0.10 would measure the
+   ceiling. Change: 0.10 goes from the pass rule to the goal, and "responds" (bound > 1e-4) becomes the validity rule
+   that the first draft offered the owner as an alternative. The change is declared here after those figures were
+   seen and needs the owner's approval with the rest of 7b.
+4. Targets near catalogued events. Targets within +-3 s of a catalogued event of the block are excluded from the rule
+   (a real event in the same window makes ref_e high by construction) and reported with the statistic including
+   them, descriptive. Counted before any score: Ridgecrest 5 of 118 targets, Hi-net 56 of 111 (the rule uses 113 and
+   55). Trace (rule 17): `COMPARATORS/eqnet2_same_context.py --only-wiring` at 3a46f3a on the laptop, output
+   `COMPARATORS/eqnet2_same_context_counts_out.txt` (scores nothing), confirms both counts and the wiring control (i)
+   on all 10 + 10 records (rebuild relative max error <= 5.75e-8, origin times identical). Every record still
+   contributes: Ridgecrest 9-14 targets used per record, Hi-net 3-7.
+5. Controls (rule 40), with the same counterfactual. Positive: all injected signals on Gaussian noise at the block's
+   robust sd (1.4826 MAD, seed 20261207); near and ref as in item 1 (must pass the same rule). Negative: near and ref
+   read at the target's time shifted by 150 s, circularly within the 300 s record (t0 + ((t - t0 + 150) mod 300)),
+   on the same two scored arrays; must give fail (bound <= 1e-4). The positive control must give pass. Known-truth check
+   of the rule code, without data (`COMPARATORS/eqnet2_same_context_rule_check.py`, `_out.txt`): five synthetic cases,
+   all classified as expected. If a control fails,
+   the main result is not read.
+6. Cost: about 2 inferences per target and 2 per record (about 500 of 1-2 s on the GPU), run after the HARPA trials
+   or between them, never during a trial whose wall time enters a ledger.
+The context caveat of (b) shrinks but does not vanish: ref_e keeps the other injected and real events, so the
+comparison isolates e's own contribution, which is what the check asks.
+
+Approval of amendment 7b: given by the owner on 25 December 2026, 21:55 UTC, in this thread, in his words: "de acuerdo
+a mis reglas y a lo que te he dicho, obviamente sin ser exageradamente estricto, pero tampoco tan flexible, elige qué
+se debe hacer en este caso. Y pues el 0.10 puede, es una probabilidad. Como bien lo dijiste, no está demostrado de que
+no se pueda alcanzar. Así que intentemos alcanzarlo. Ya si no, pues hacemos lo que propones." Reading, fixed before
+the run: the rule of item 3 stands as written (0.10 is the target to reach; it is not shown to be out of reach). The
+decision for the near outcome is taken in advance by the owner: if a set gives near (bound > 1e-4, median < 0.10),
+EQNet2 is read as fed correctly for that set, the report says that the goal of 0.10 is not met and gives the median
+with its interval, and stage 2 goes on. fail stops stage 2 for that set and opens a rule-39 audit. If a control fails,
+nothing is read.
+
+Run of 7b at f46d9d0 (25 December 2026, 22:35 UTC, laptop; `COMPARATORS/eqnet2_same_context_out.txt`): **stopped by
+wiring control (ii)** on the first record (max |diff| 1.15e-4 against the stage-1 scores, tolerance 1e-4), as
+registered; not repeated, no statistic computed. Cause found in the code (rule 39), not yet measured: stage 1 casts
+the record to float32 and then multiplies by the scale (float32 product under numpy 1.26), the 7b script multiplied
+in float64 and then cast, so about a quarter of the input samples differ by one float32 unit (checked offline on random
+data). Fix (implementation, the rule is unchanged): the 7b script uses the stage-1 cast order. Measurement that closes
+it before any rerun, `COMPARATORS/eqnet2_score_repro.py` (first tune record of each set; stage-1 path twice, f46d9d0
+path, deterministic cuDNN without TF32 twice; positive control S1 = S1, sensitivity reference: noise of 1e-2 robust sd added; a global rescaling is not used because EQNet2 normalises amplitude); its
+reading is written in the script before the run. Only reading R-a (stage-1 path reproduces the stored scores within
+1e-6, the f46d9d0 path does not) lets the 7b run go on, with tolerance and EPS unchanged at 1e-4; R-b (GPU
+non-determinism) or any other reading stops, and a tolerance derived from the measured noise would be a declared
+change for the owner.
+
+Run of 7b, attempt 2 at 116e414 (25 December 2026, laptop; `COMPARATORS/eqnet2_score_repro_out.txt`,
+`eqnet2_same_context_out.txt`, `.json`). Diagnostic: VERDICT R-a (stage-1 path reproduces the stored scores exactly,
+repeat and deterministic differences 0; the f46d9d0 path differs by 1.1e-4 / 7.7e-5; sensitivity reference 1.9e-2 /
+8.6e-2). Wiring control (ii) then 0 on all 20 records. **Controls fail, so nothing is read** as registered:
+positive Ridgecrest -0.0012 [-0.0072, +0.0011] (fail), Hi-net +0.078 [+0.017, +0.168] (near, required pass);
+negative 0 [0, 0] in both (fail, as required). The main statistic is not read and nothing is concluded about EQNet2;
+stage 2 does not start.
+Rule-39 audit (25 December 2026, from the stored rows, no new run). Hypothesis H, from the code: EQNet2's score is an
+event-centre score per station in station time; the origin is peak time minus EQNet2's travel time tt (how stage 2
+reads it, `eqnet2_assoc.candidates`). The signal check, amendment 7 and 7b all read the score within +-3 s of the true
+origin in station time, which misses every station whose peak comes more than 3 s after the origin. Evidence in the
+stored rows: for targets with no other target within 6 s, the positive control's d is -0.020 in Ridgecrest (n 22)
+and +0.505 in Hi-net (n 25); Ridgecrest stations lie 16-44 km from the frame origin, Hi-net 12-30 km, so in Hi-net
+the nearest stations peak within 3 s and in Ridgecrest almost none do. Not yet measured: the lag of the peaks and
+the origin error of EQNet2's tt. `COMPARATORS/eqnet2_frame_check.py` measures them (revised after the review of cf6f1a9:
+no target is isolated, so a peak search could catch a neighbour) on each target's own rebuilt waveform alone on
+Gaussian noise, the first 3 targets of each record in time order (30 per set, one inference each; at least 20 per set
+with finite reads, else the set is not read); its reading (H supported / refuted / unresolved) and controls are written in it before the run. If H is
+supported, 7, 7b and the first signal check share an implementation error (wrong time frame), the failures stay
+recorded as such, and the fix is to read the score in EQNet2's origin frame; the rule of 7b is not changed.
+Process error: the statistic was written without checking how EQNet2 places its score in time, although the
+adapter's docstring says it.
+
+Result of the frame check (26 December 2026, laptop, run at adaed33; `COMPARATORS/eqnet2_frame_check_out.txt`):
+**VERDICT H supported**. Each target alone on Gaussian noise, medians, Ridgecrest / Hi-net: station-time reading
+(7b) 0.053 / 0.542; origin-frame reading 0.948 / 0.737; peak lag after the origin +7.73 / +6.01 s; origin error of
+EQNet2's tt 0.10 / 1.24 s; shifted negative control 0.072 / 0.060 (passes). Self-test passes. Implementation slip of
+the check, declared: the manifests list each record more than once, so each of the 30 targets per set was scored 3
+times (Ridgecrest) or 2 times (Hi-net) on independent noise draws; n 90 / 60 are draws, the distinct targets are 30 per
+set, above the minimum of 20, and every median clears its threshold by a wide margin, so the verdict stands.
+Scope of the error (rule 19). Affected, all reading EQNet2's score at the origin in station time: (1) the first signal
+check (`eqnet2_signal_check.py`, 6 December): Hi-net "passes" and Ridgecrest "near 0.940" rest on the wrong frame; in
+records this dense the +-3 s station-time window mostly catches the arrivals of earlier neighbours, so the pass is
+withdrawn as evidence (it is not shown false either); its noise windows (> 30 s from every origin) are not affected,
+since peaks come at most about 15 s after an origin. (2) Amendment 7: the near statistic is the same; its failure
+stays recorded, now with two causes (catalogued events in the block, wrong frame). (3) Amendment 7b attempts 1 and
+2: recorded as stopped and not read. (4) The context control's event-window figures (0.955 / 0.932) used 10 s
+windows in station time, wide enough to hold the peak; they stand, but the "near" proxy of +0.031 / -0.048 quoted in
+item 3 is a station-time figure and is not evidence on the origin-frame d. Not affected: EQNet2 as a comparator.
+Stage 2 (`eqnet2_assoc.candidates`) places each candidate at peak time - tt, the origin frame; no EQNet2 tuning
+trial has been run (no EQNet2 row in any ATLAS-0 ledger), so no ledger or comparator figure carries the error.
+Fix (implementation; the rule, goal and controls of 7b are unchanged): `eqnet2_assoc.near_origin_max` (one source,
+the frame of stage 2) and `eqnet2_same_context.near_max` reads through it; test
+`tests/test_associate.py::test_eqnet2_signal_reads_score_in_origin_frame` passes with the fix and fails with the
+code of attempt 2.
+Attempt 3 of 7b, declared before it is run (rule 14). Two attempts were seen: attempt 1 stopped before any statistic,
+attempt 2 printed the main statistic in station time (Ridgecrest -0.040, Hi-net -0.012, descriptive, not read
+because a control failed). Attempt 3 measures a different quantity (origin frame) with the same rule, goal, controls,
+seeds and targets; the figures of attempt 2 do not inform it and no criterion moves. It runs only with the owner's
+go-ahead.
+Go-ahead: given by the owner on 26 December 2026, 05:36 UTC, on a decision card ("¿Corremos el intento 3 de la
+enmienda 7b de EQNet2?"), option "Sí, entre dos ensayos de HARPA": run between two HARPA trials, never during one.

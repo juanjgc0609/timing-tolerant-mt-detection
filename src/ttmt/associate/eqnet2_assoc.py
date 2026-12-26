@@ -112,6 +112,20 @@ def load_scores(path, codes=None):
     return {**{k: z[k][o] for k in ("score", "tt", "dist", "az", "dz")}, "dt": float(z["dt"]), "t0": float(z["t0"])}
 
 
+def origin_times(sc):
+    """origin-time estimate of every score sample, (n_sta, m): sample time - max(tt, 0), as stage 2 reads it."""
+    m = np.asarray(sc["score"]).shape[1]
+    return float(sc["t0"]) + float(sc["dt"]) * np.arange(m)[None, :] - np.maximum(np.asarray(sc["tt"], float), 0.0)
+
+
+def near_origin_max(sc, t, half=3.0):
+    """largest score over stations among samples whose origin estimate is within +-half s of t (nan if none). The
+    score is an event-centre score in station time, so it must be read in this frame, not at t in station time."""
+    s = np.asarray(sc["score"], float)
+    m = np.abs(origin_times(sc) - t) <= half
+    return float(s[m].max()) if m.any() else float("nan")
+
+
 def candidates(sc, sta_xyz, threshold, min_interevent):
     """per-station event candidates: (origin t, x, y, z, score), peaks above threshold at least min_interevent apart."""
     from scipy.signal import find_peaks
