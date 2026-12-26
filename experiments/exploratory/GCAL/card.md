@@ -843,3 +843,8 @@ Written before any new Hi-net event is read.
     three figures and is not used for P1 until he decides (rules 14, 26, 36).
 - Cloud dry run: the three readings, per-station mask and same-date controls all pass. The smoke order of §19.7
   is unchanged; at this commit the smoke also runs (c).
+- **What (c) masks (precision after review of 2d090ff).** No catalogue mask is applied inside the pre-origin
+  stretches. The only protection is the V-3 isolation rule of the sampled events, as in Ridgecrest §18.1. A more
+  distant event, or the coda of an earlier one, can be in them, the same for both methods. The stage prints the share
+  of (c)'s samples in loud stretches (> 10× the station floor), so the report gives that fraction next to the (c)
+  figures.

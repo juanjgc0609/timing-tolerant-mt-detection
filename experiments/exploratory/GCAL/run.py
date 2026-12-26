@@ -925,6 +925,10 @@ def same_date_state(S, segs, seed=20261230, n_orig=10000):
     of the sampled windows themselves (front end of that filter, sd of the tune weights, 2 s trimmed at each edge,
     concatenated), and n_orig origins drawn with default_rng(seed). Operators, weights and controls unchanged."""
     N = n1()
+    raw16 = np.concatenate([N.pre16(seg[:, :, : int((WIN[0] - 1.0) * 100)])[:, :, 32:-32] for seg, _h in segs], -1)
+    lk = loud_keep(raw16, np.ones((raw16.shape[0], 1, raw16.shape[-1])))
+    print(f"card 19.8 same-date reference: share of samples in loud stretches (> {LOUD_X:g}x the station floor) "
+          f"{1.0 - float(lk.mean()):.3f} (not masked: no catalogue mask beyond the V-3 isolation rule)")
     out = {}
     for fc, st in S.items():
         v = []
