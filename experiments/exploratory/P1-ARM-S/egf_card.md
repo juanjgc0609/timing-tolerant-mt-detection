@@ -629,3 +629,4 @@ this redo.
   the scene time t). The 1-D model arrival is used only where the analyst has no pick at that station and phase.
   The fraction of each kind is printed. With the 1-D model alone, its S error (0.41 s) would not let the picker be
   told apart from the arm.
+  - Caveat: SCSN analyst S picks at TOW2 are known to be early (signal-model thread); they are used as they are, and the count of TOW2 S analyst onsets is reported with the fractions.

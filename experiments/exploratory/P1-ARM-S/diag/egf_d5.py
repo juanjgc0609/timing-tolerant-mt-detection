@@ -140,8 +140,8 @@ def main():
         if f.exists():
             for ln in f.read_text().splitlines()[1:]:
                 w = ln.split()
-                if len(w) >= 10 and w[5] in "PS":
-                    out.setdefault((w[1], w[5]), float(w[-1]))
+                if len(w) >= 10 and w[7] in ("P", "S"):
+                    out.setdefault((w[1], w[7]), float(w[-1]))
         return out
 
     def true_q(pr, dtp, t0p, parts):
