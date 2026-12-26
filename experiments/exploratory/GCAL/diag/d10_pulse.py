@@ -7,11 +7,13 @@ from ttmt.kernel import Kernel
 from ttmt.radiation import basis
 N = G.n1(); R1 = G.ray1d()
 FCS = (2.0, 2.5, 3.0, 3.5, 4.0)
+import os
+SETS = os.environ.get("D10_SETS", ",".join(G.SETS)).split(",")   # cloud: Ridgecrest only (no Hi-net waveforms)
 rows = []
 for fc in FCS:
     K = Kernel(fc=fc)
     N.matched = lambda d16, K=K: K.matched(d16)[0]               # the only change (card section 17)
-    for sid in G.SETS:
+    for sid in SETS:
         rd, STA, model, _no, mfn, keep, sd, Vn, w = G._setup(sid)
         o_n = np.arange(Vn.shape[1], dtype=float)
         cal = G._tune_cal(rd, STA, model, sd, w)
@@ -36,7 +38,7 @@ for fc in FCS:
 # readout: per set and fc, C4t(fc) / C4t(2 Hz) and ray(fc) / ray(2 Hz), bootstrap over realisations (labels)
 rng_seed = G.SEED_BOOT
 out = {}
-for sid in G.SETS:
+for sid in SETS:
     ref = {(r["label"], r["event"]): r for r in rows if r["set_id"] == sid and r["fc"] == 2.0}
     for fc in FCS[1:]:
         pr = []

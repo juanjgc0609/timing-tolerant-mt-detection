@@ -395,3 +395,23 @@ selección sobre tune, que ya se usó para elegir C4t: nada de esta sección es 
 
 **Entorno.** En la nube: conjuntos tune y datos R0 verificados; Hi-net tune sin el registro. C4t no necesita la
 biblioteca EGF.
+
+### 17.1 Lectura (nube, solo Ridgecrest tune, n 61; Hi-net tune necesita el portátil). Salidas: `diag/d10_pulse_out.txt`, `.json`
+
+| fc (Hz) | C4t frente a C4t con 2 Hz | rayo frente a rayo con 2 Hz | q0.999 de ruido de C4t | mediana de m: C4t / rayo / rayo con retardos |
+|---|---|---|---|---|
+| 2.0 | — | — | — | 0.849 / 0.610 / 0.542 |
+| 2.5 | −5.1 % [−12.9, +10.1] | −0.1 % | −1.8 % | 0.806 / 0.609 / 0.725 |
+| 3.0 | −9.4 % [−19.1, +4.9] | +6.6 % | −3.8 % | 0.769 / 0.650 / 0.679 |
+| 3.5 | −4.0 % [−12.5, +13.6] | +19.8 % | −6.6 % | 0.815 / 0.731 / 0.653 |
+| 4.0 | +6.5 % [−7.2, +21.6] | +28.4 % | −12.2 % | 0.904 / 0.783 / 0.590 |
+
+- **El pulso no promete para C4t** según la regla de la sección 17: ninguna fc da ≥ +10 % en Ridgecrest, así que
+  tampoco puede darlo en los dos conjuntos. No se propone candidata C4t-k. Es una lectura de selección, no un
+  negativo registrado.
+- **Hecho medido con consecuencia para la comparación (regla 26):** el rayo 1-D sí mejora con un pulso más agudo
+  (+28 % con 4 Hz). Frente al mejor rayo de todas las fc, que es el de 4 Hz (0.783, elegido dentro de la muestra y por
+  tanto optimista para el rayo), C4t con 2 Hz (0.849) gana solo un +8 %, no el +39 % que da frente al rayo con 2 Hz.
+  Hipótesis (regla 18): la calibración de C4t ya compensa parte del desajuste de pulso, y por eso un rayo con un filtro
+  mejor ajustado acorta la distancia. La cerraría la misma medida en Hi-net y en eventos nuevos.
+- El nivel de ruido no sube: q0.999 baja con fc mayor.
