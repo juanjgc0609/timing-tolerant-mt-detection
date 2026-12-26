@@ -5,6 +5,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Hi-net D-3 fetch for the laptop without win32tools: pure-Python win32 reader and channel-table conversion to nm/s
+  (`tools/data/hinet_win32.py`, factor LSB / (S 10^(G/20)) 1e9), channel tables kept by sha256, npz carry unit="nm/s",
+  a `verify` stage on the test minute 2012-09-02 03:47 JST against the reference SAC gates `waves`; HinetPy 0.13.0
+  NamedTemporaryFile patched on Windows; tests `tests/test_hinet_win32.py`; V-3/V4/win32 tests added to CI.
 - V4-GEN-FIX run on new Ridgecrest data (2019-08-08..08-22, 1,811 isolated, card `data/cards/ridgecrest_2019_isolated_d3_ext.md`):
   controls pass; zone Falla con cobertura parcial (580 events with donor; P <= 5 -0.337, S <= 5 -0.309); reweighted
   to the real fine-bin mix the <= 5 gap is -0.001 (P) / -0.000 (S): the band composition (per-station SNR spread of

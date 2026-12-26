@@ -2,7 +2,9 @@
 
 NIED credentials come from the environment (HINET_USER, HINET_PASS): never in a file, a commit or the chat. Raw files
 (JMA readings, win32, SAC) stay under --work on the laptop (C:/Users/juanj/ttmt/v3_hinet); none goes to the repository.
-Needs HinetPy==0.9.1 and the win32 tools (catwin32, win2sac_32) that HinetPy calls.
+Needs HinetPy==0.13.0 for the download only; the laptop has no win32tools, so win32 is read in Python
+(tools/data/hinet_win32.py) and converted to nm/s with the channel table of each download (kept under work/ctable).
+On Windows, HinetPy 0.13.0 reopens a NamedTemporaryFile while it is open, which fails; client() patches that.
 
 Stages:
   arrivals  JMA arrival-time files for the window (HinetPy get_arrivaltime, span <= 7 days) + MANIFEST.tsv
@@ -11,8 +13,11 @@ Stages:
             first: this has not been verified)
   select    region (30 km of the centroid of the 7 stations) + isolation (+-30 s) -> candidates.json; quiet 150 s
             noise windows (no origin within 60 s), a seeded pool per day
-  waves     continuous win32 (network 0101) around every candidate [t - 60, t + 90] and every pool window -> SAC ->
-            npz windows (7, 3, n) counts at 100 Hz (E, N, U), NaN rows for missing stations
+  verify    one test minute (2012-09-02 03:47 JST) converted here against the reference SAC of that minute (nm/s,
+            Match&Locate2 example, --ref): gain and lag per channel; waves refuses to run until it PASSES
+  waves     continuous win32 (network 0101) around every candidate [t - 60, t + 90] and every pool window -> Python
+            win32 reader + channel table -> npz windows (7, 3, n) in nm/s at 100 Hz (E, N, U), unit="nm/s" written
+            only after the conversion, NaN rows for missing stations
   snr       SNR_med on >= 5 of 7 stations -> isolated.json (same schema as tools/data/ridgecrest_isolated.py)
 Then: python experiments/exploratory/V3-GEN-REALISM/run.py picks --net hinet --work <work>  (and report).
 """
@@ -43,7 +48,18 @@ def client():
     u, p = os.environ.get("HINET_USER"), os.environ.get("HINET_PASS")
     if not u or not p:
         sys.exit("set HINET_USER and HINET_PASS in the environment (never in a file)")
+    import functools
+    import tempfile
+    import types
+    import HinetPy.client as HC
     from HinetPy import Client
+    if os.name == "nt":      # HinetPy 0.13.0 reopens NamedTemporaryFile(...).name while open: not allowed on Windows
+        try:
+            ntf = functools.partial(tempfile.NamedTemporaryFile, delete=True, delete_on_close=False)   # Python >= 3.12
+            ntf().close()
+        except TypeError:
+            ntf = functools.partial(tempfile.NamedTemporaryFile, delete=False)                        # older: left in TEMP
+        HC.tempfile = types.SimpleNamespace(NamedTemporaryFile=ntf, **{k: getattr(tempfile, k) for k in ("gettempdir",)})
     return Client(u, p)
 
 
@@ -169,37 +185,122 @@ def stage_select(W, a):
     print(f"catalogue {len(ev)}; candidates {len(cand)}; noise windows {sum(len(v) for v in pool.values())}")
 
 
+def _download(c, W, st, span):
+    """win32 files and channel table of [st, st + span min) JST, network 0101, into work/tmp; the channel table is
+    kept under work/ctable by its sha256 (traceability of the conversion)."""
+    tmp = W / "tmp" / f"{int(st.timestamp())}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    data, ctable = c.get_continuous_waveform("0101", st, span, outdir=str(tmp))
+    files = [data] if isinstance(data, (str, Path)) else list(data)
+    keep = W / "ctable"; keep.mkdir(exist_ok=True)
+    cpath = Path(ctable) if Path(ctable).is_absolute() else tmp / Path(ctable).name
+    if not cpath.exists():
+        cpath = Path(ctable)
+    dst = keep / f"{sha(cpath)[:16]}.ch"
+    if not dst.exists():
+        dst.write_bytes(cpath.read_bytes())
+    files = [Path(f) if Path(f).is_absolute() else (tmp / Path(f).name if (tmp / Path(f).name).exists() else Path(f))
+             for f in files]
+    return tmp, files, dst
+
+
+def _to_array(files, ctab, t0, n, stations):
+    """(len(stations), 3, n) nm/s on [t0, t0 + n / FS) from win32 files; NaN rows where a channel is absent."""
+    import hinet_win32 as H
+    by = {}
+    for f in files:
+        for ch, (ts, fs, x) in H.read_win32(f).items():
+            by.setdefault(ch, []).append((ts, fs, x))
+    arr = np.full((len(stations), 3, n), np.nan)
+    for ch, rows in by.items():
+        info = ctab.get(ch)
+        if info is None:
+            continue
+        sta = info["station"].split(".")[-1]
+        if sta not in stations or info["component"] not in ("E", "N", "U"):
+            continue
+        rows.sort(key=lambda r: r[0])
+        if any(r[1] != FS for r in rows):
+            continue
+        ts = rows[0][0]
+        x = np.concatenate([r[2] for r in rows])
+        if any(abs(b[0] - a[0] - len(a[2]) / FS) > 1e-6 for a, b in zip(rows, rows[1:])):
+            continue
+        k = int(round((t0 - ts) * FS))
+        if k >= 0 and k + n <= len(x):
+            arr[stations.index(sta), ("E", "N", "U").index(info["component"])] = H.to_nm_s(x[k:k + n], info)
+    return arr
+
+
 def _window(c, W, t0, sta_list):
-    """win32 -> SAC -> npz (7, 3, n) counts on [t0, t0 + LEN) (JST minute granularity of the service)."""
-    import obspy
-    from HinetPy import win32
+    """win32 -> nm/s npz (7, 3, n) on [t0, t0 + LEN) (JST minute granularity of the service)."""
+    import hinet_win32 as H
     out = W / "win" / f"win_{int(round(t0))}.npz"
     if out.exists():
         return
     st = datetime.fromtimestamp(t0, JST).replace(second=0, microsecond=0)
     span = int(np.ceil((t0 + LEN - st.timestamp()) / 60.0)) + 1
-    tmp = W / "tmp" / f"{int(t0)}"; tmp.mkdir(parents=True, exist_ok=True)
-    data, ctable = c.get_continuous_waveform("0101", st, span, outdir=str(tmp))
-    win32.extract_sac(data, ctable, outdir=str(tmp), filter_by_name=[f"N.{s}" for s in sta_list])
-    n = int(LEN * FS)
-    arr = np.full((len(STATIONS), 3, n), np.nan)
-    for i, s in enumerate(STATIONS):
-        for j, comp in enumerate(("E", "N", "U")):
-            f = list(tmp.glob(f"N.{s}.{comp}.SAC"))
-            if not f:
-                continue
-            tr = obspy.read(str(f[0]))[0]
-            if tr.stats.sampling_rate != FS:
-                continue
-            k = int(round((t0 - tr.stats.starttime.timestamp) * FS))
-            if k >= 0 and k + n <= tr.stats.npts:
-                arr[i, j] = tr.data[k:k + n]
-    np.savez_compressed(out, data=arr, t0=t0, codes=np.array(STATIONS))
+    tmp, files, ct = _download(c, W, st, span)
+    arr = _to_array(files, H.read_ctable(ct), t0, int(LEN * FS), STATIONS)
+    np.savez_compressed(out, data=arr, t0=t0, codes=np.array(STATIONS), unit="nm/s", ctable=ct.name)
     for f in tmp.iterdir():
         f.unlink()
 
 
+VERIFY_MIN = datetime(2012, 9, 2, 3, 47, tzinfo=JST)        # the minute measured on the laptop on 2026-11-23
+
+
+def stage_verify(W, a):
+    """the Python conversion against the reference SAC (nm/s, zero-phase band-passed ~2-8 Hz, times in JST) of the
+    same minute: both band-passed with butter(4) 2-8 Hz sosfiltfilt on the common samples; per channel gain =
+    least-squares ratio ours/ref at the best lag in +-0.2 s. PASS if every channel present in both has
+    |gain - 1| <= 0.02 and lag 0, and there are at least 15 channels."""
+    import obspy
+    from scipy.signal import butter, sosfiltfilt
+    import hinet_win32 as H
+    if not a.ref:
+        sys.exit("--ref: folder with the reference SAC of 2012-09-02 03:47 JST (Match&Locate2 example, 20120902)")
+    c = client()
+    tmp, files, ct = _download(c, W, VERIFY_MIN, 1)
+    n = int(60 * FS)
+    ours = _to_array(files, H.read_ctable(ct), VERIFY_MIN.timestamp(), n, STATIONS)
+    sos = butter(4, [2.0, 8.0], "bandpass", fs=FS, output="sos")
+    lines, ok_all, n_ok = [], True, 0
+    for i, s in enumerate(STATIONS):
+        for j, comp in enumerate(("E", "N", "U")):
+            f = sorted(Path(a.ref).glob(f"*{s}*{comp}*SAC")) + sorted(Path(a.ref).glob(f"*{s}*{comp}*sac"))
+            if not f or not np.isfinite(ours[i, j]).all():
+                lines.append(f"{s}.{comp}: missing ({'ref' if not f else 'ours'})")
+                continue
+            tr = obspy.read(str(f[0]))[0]
+            t_ref = tr.stats.starttime.timestamp - (9 * 3600 if a.ref_jst else 0)
+            k = int(round((VERIFY_MIN.timestamp() - t_ref) * tr.stats.sampling_rate))
+            if tr.stats.sampling_rate != FS or k < 20 or k + n + 20 > tr.stats.npts:
+                lines.append(f"{s}.{comp}: reference does not cover the minute"); ok_all = False
+                continue
+            y = sosfiltfilt(sos, ours[i, j] - ours[i, j].mean())
+            best = None
+            for lag in range(-20, 21):
+                r = np.asarray(tr.data[k + lag:k + lag + n], float)
+                r = sosfiltfilt(sos, r - r.mean())
+                g = float(y @ r / (r @ r))
+                cc = float(y @ r / np.sqrt((y @ y) * (r @ r)))
+                if best is None or cc > best[2]:
+                    best = (lag, g, cc)
+            lag, g, cc = best
+            good = lag == 0 and abs(g - 1) <= 0.02
+            ok_all &= good; n_ok += good
+            lines.append(f"{s}.{comp}: gain {g:.4f} lag {lag} cc {cc:.3f} {'ok' if good else 'BAD'}")
+    verdict = "PASS" if ok_all and n_ok >= 15 else "FAIL"
+    txt = "\n".join(lines + [f"channels ok {n_ok}; ctable {ct.name}; {verdict}"])
+    print(txt)
+    (W / "verify_units.txt").write_text(txt + "\n")
+
+
 def stage_waves(W, a):
+    v = W / "verify_units.txt"
+    if not v.exists() or not v.read_text().rstrip().endswith("PASS"):
+        sys.exit("run the verify stage first: the unit conversion must PASS on its test minute")
     c = client()
     C = json.load(open(W / "candidates.json"))
     (W / "win").mkdir(exist_ok=True)
@@ -225,7 +326,10 @@ def stage_snr(W, a):
         f = W / "win" / f"win_{int(round(t0))}.npz"
         if not f.exists():
             continue
-        x = np.load(f)["data"]
+        z = np.load(f)
+        if str(z.get("unit", "")) != "nm/s":
+            sys.exit(f"{f.name}: no unit='nm/s' (extracted before the conversion?)")
+        x = z["data"]
         snr = np.full(len(STATIONS), np.nan)
         for i, s in enumerate(STATIONS):
             if not np.isfinite(x[i]).all():
@@ -250,13 +354,15 @@ def stage_snr(W, a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["arrivals", "parse", "select", "waves", "snr"])
+    ap.add_argument("stage", choices=["arrivals", "parse", "select", "verify", "waves", "snr"])
     ap.add_argument("--work", default="C:/Users/juanj/ttmt/v3_hinet")
     ap.add_argument("--ndays", type=int, default=NDAYS, help="28 only for the declared one-time extension")
     ap.add_argument("--confirmed", action="store_true")
+    ap.add_argument("--ref", default="", help="verify: folder with the reference SAC of 2012-09-02 03:47 JST")
+    ap.add_argument("--ref-utc", dest="ref_jst", action="store_false", help="reference SAC times are UTC (default JST)")
     a = ap.parse_args()
     if a.ndays not in (NDAYS, 2 * NDAYS):
         sys.exit("window is 14 days, or 28 for the declared extension (card)")
     W = Path(a.work); W.mkdir(parents=True, exist_ok=True)
     {"arrivals": stage_arrivals, "parse": stage_parse, "select": stage_select, "waves": stage_waves,
-     "snr": stage_snr}[a.stage](W, a)
+     "verify": stage_verify, "snr": stage_snr}[a.stage](W, a)
