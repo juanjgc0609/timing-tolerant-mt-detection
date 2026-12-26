@@ -9,14 +9,16 @@ ficha pase, toda cifra del generador sigue siendo "solo simulación" y P1 no la 
 
 ## Qué cambia en el generador (el arreglo que se valida)
 
-- Solo se usan como fuente EGF con **SNR de red propia ≥ 32** (SNR_med de ficha en su propio registro). Se llevan a
-  la SNR objetivo con una escala c ≤ 0.25. Así su ruido propio queda atenuado por c: la desviación del ruido total
+- Solo se usan como fuente EGF con **SNR de red propia ≥ 32** (SNR_med de ficha en su propio registro), y la escala
+  queda topada en c ≤ 0.25 (`max_egf_scale` = 0.25). Un objetivo por encima de 0.25 veces la SNR propia no se alcanza
+  y la etiqueta registra la SNR real conseguida, como ya hace el generador con su tope. Así su ruido propio queda atenuado por c: la desviación del ruido total
   sube como mucho un 3 % (√(1 + c²)).
 - La escala se resuelve con la etiqueta corregida (`label_snr` con `egf_noise_in_snr`, ya revisada en ccb383c), de
   modo que la SNR_med de etiqueta del evento inyectado sea igual a la objetivo.
 - Todo lo demás del generador queda igual: ventana de EGF [origen − 5, origen + 35] s, `_taper` 0.5 s, `_shift`
   sub-muestra y suma sobre ruido real.
-- Código: opción `egf_min_own_snr` (por defecto apagada, para que los conjuntos congelados no cambien) en
+- Código: opción `egf_min_own_snr` (por defecto apagada; la configuración del arreglo es `egf_min_own_snr` = 32,
+  `max_egf_scale` = 0.25 y `egf_noise_in_snr` = verdadero; para que los conjuntos congelados no cambien) en
   `ttmt.synth.inject`, con tests de verdad conocida. Se escriben **antes** de bajar los datos nuevos.
 
 ## Criterio
@@ -35,10 +37,12 @@ escala 1. Aquí eso es imposible: el arreglo exige bajar la escala de una EGF fu
 versión fuerte. Por eso el brazo inyectado es lo que el generador fabricará de verdad:
 - Para cada evento real e de la ventana nueva se elige como fuente un evento donante d de la mitad v3 del conjunto D-3
   (07-25 a 08-08), ya leída por V-3. La mitad gcal queda para la confirmación de GCAL. Hay 398 donantes posibles. El donante debe cumplir tres condiciones:
-  - SNR_med propia ≥ 32.
+  - SNR_med propia ≥ max(32, 4 × SNR_med real de e), para que la escala no llegue al tope.
   - Estar en el mismo grupo de estaciones leídas que e.
   - Ser el más cercano a e en hipocentro, con ≤ 3 km en horizontal y ≤ 3 km en profundidad.
   Un donante se usa como mucho 3 veces, y el sorteo usa la semilla 20261228.
+  Con D-3 como ensayo (la mitad gcal como objetivos, sin formas de onda nuevas), el 81 % de los eventos tiene
+  donante, y el 91 % de los que tienen SNR_med ≤ 12, que son los que llenan las franjas bajas.
 - La escala del donante deja su SNR_med de etiqueta igual a la SNR_med real de e. El donante se suma sobre ruido
   tranquilo de la ventana nueva en las mismas estaciones.
 - Las franjas se asignan por bloque: el real por su SNR real y el inyectado por su etiqueta. Como el donante está cerca
