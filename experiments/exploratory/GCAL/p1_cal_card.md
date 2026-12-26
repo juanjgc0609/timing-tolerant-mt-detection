@@ -375,3 +375,25 @@ Sample: 150 of the 709 unused eligible gcal-half events, seed 20261230.
 - **S: 0.211 s [0.168, 0.233]** against the fixed 0.19 → passes (|Δ| 0.021 ≤ 0.03; CI inside [0.14, 0.24]).
 - **Verdict: passes (rule §12.2).** Ridgecrest lags P 0.125 s and S 0.19 s are confirmed for the P1 amendment.
   Reading at these lags vs 0.25 s keeps 81 % of the energy on this sample (proxy).
+
+## 13. Calibration file: diagnosis of the §6 failure and a proposed fix (exploratory; declared before running; `diag/p1_cal_picker.py`)
+
+What is now measured, against each §6 failure:
+- **Lag control [0.21, 0.30] s.** That range is Hi-net's value. The Ridgecrest lag is measured and confirmed
+  (§11-12.5: P 0.125 s, S 0.19 s against the picker). So the control was wrong for this data, not the builder.
+  Synthetic known-lag controls return the injected value (§7.1).
+- **TOW2 S gain ≈ 0 and its −0.51 s delay.** The builder reads and takes delays at SCSN analyst picks (`load`), and
+  70 % of TOW2's analyst S picks are wrong (§9).
+- **SRT S delay 1.03 s.** SRT's S is really slow (S−P 1.27 × predicted, §9). The 1.0 s bound was set without data.
+- **Law at the grid edges.** It persists with the wide grid and in the frozen tune fit (§7.1). It is a property of
+  this empirical operator, not of the confirmation events.
+
+Exploratory test of the fix (no file written; one attempt; counted here):
+- The builder's reference becomes the picker, as in arm D. That means PhaseNet "original" v2 onsets, searched within
+  ±1.0 s of the 1-D prediction (prob ≥ 0.3), with no analyst picks.
+- Then the same fit, split-half check and sanity numbers as §6 are reported: gain range, TOW2 S and SRT S gains,
+  maximum |delay|, and the law against the grid.
+- Read as: if the TOW2 S gain rises to ≥ 0.1 and the split-half check still passes, the analyst-pick hypothesis
+  holds.
+- Any change to the registered rule (lag control per network, delay bound, edge criterion) goes to the owner on a
+  card (rule 14).
