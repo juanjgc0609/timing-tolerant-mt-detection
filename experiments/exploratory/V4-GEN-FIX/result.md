@@ -176,6 +176,15 @@ Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". L
     la mitad v3 es una hipótesis, sin probar: se cerraría con un mapa de los eventos con y sin donante. **El "Pasa" vale para los eventos con donante,
     no para toda la ventana.**
 
+**Criterio original sobre los mismos bloques: Falla (V5-COVERAGE, O-desc, descriptivo; regla 19).** Con el
+criterio original de V4 sin reponderar, sobre los mismos 10 775 bloques comunes, la confirmación da **Falla** en las
+celdas ≤ 5: P −0.177 [−0.254, −0.097] y S −0.202 [−0.280, −0.122] (`../V5-COVERAGE/out/odesc.txt`, rama
+claude/v5-coverage).
+- Causa medida: con el mismo SNR_med de red, el generador reparte la SNR entre estaciones de forma más dispersa que
+  los datos reales. Dentro de ≤ 5 hay 325 bloques inyectados en 0-2 en P, frente a 5 reales.
+- El "Pasa con cobertura parcial" vale solo para la forma de onda a igual SNR por bloque. **No** vale para la
+  distribución de SNR por estación de un evento inyectado.
+
 **Lo que no prueba y lo que queda cerca del límite (regla 15):**
 - El alcance es el declarado: forma de onda a igual SNR, en las estaciones que el analista picó en el evento y en el
   donante. No valida las estaciones débiles sin pick en las que P1 también inyecta.
