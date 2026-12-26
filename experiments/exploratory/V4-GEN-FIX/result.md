@@ -106,7 +106,7 @@ Intentos hasta ahora con este criterio: 3 corridas (V-3 el 25-12, la repetición
 3. **Lo demás, sin cambio:** tolerancias (0.10, [0.5, 2] y 0.10), zonas, controles, bootstrap por grupos de donante
    y reglas de donante (≥ max(32, 4 × objetivo), ≤ 3 km, tope 0.25). El límite de usos sube de 3 a 10 para tener
    potencia.
-4. Si alguna celda judgeable tiene menos de 150 bloques comunes reales, se informa su potencia.
+4. Si alguna celda juzgable tiene menos de 150 bloques comunes reales, se informa su potencia.
 
 **Datos nuevos:** Ridgecrest del 2019-08-22 al 09-05 (14 días que nada ha leído). Se amplía una sola vez, hasta el
 09-19, si con los recuentos (antes de PhaseNet) alguna celda ≤ 5 queda por debajo de 150.
