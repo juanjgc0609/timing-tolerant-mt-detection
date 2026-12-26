@@ -1,7 +1,8 @@
 # Experiment card (DRAFT, not approved, nothing run): ARM-S-CAL. Arm S fitted to its own search
 
-Drafted 26 December 2026 after P1-ARM-S-AUDIT (audit.md). Waiting for the owner's choice on the arm S card
-("Recalibrar el umbral del brazo S" is the recommended option). **Nothing confirmatory runs before the owner approves
+Drafted 26 December 2026 after P1-ARM-S-AUDIT (audit.md). **Owner's choice: "Recalibrar el umbral del brazo S"
+(decision card, 26 December 2026, 03:04 UTC).** Stage A (exploration seeds only) starts; stages B and C wait for the
+independent review of this card. **Nothing confirmatory runs before the owner approves
 this card and the independent review has passed it.** Control 3 stays FAILED as recorded; nothing here re-scores it.
 
 ## Why
@@ -19,13 +20,14 @@ Candidates, each a flag of `ArmSConfig` with default off:
   repairs part and makes weak P blocks jump to other arrivals; +-6 repairs 3 of 8 scenes). Must pass its own unit
   test (fails without the fix) before it counts.
 - **A2 symmetric null (attacks cause 2)**: the one-event alternative may fit each station's pulse with the same
-  shape freedom that two near atoms have. Proposed form: per station and phase, a pulse plus its time derivative
-  with free 3-vectors (`v r(t - T) + w r'(t - T)`). Two pulses a few samples apart are to first order exactly
-  that, so the gain then counts only what a second event explains beyond a pulse-shape change. The class still
-  contains the one-event truth, so known-truth controls apply unchanged.
+  shape freedom that two near atoms have: per station and phase `v r + w r' + u r''` with free 3-vectors and time
+  (`m6._free_station_shape`, `ArmSConfig.shape_null`; draft ADR-0015 in project files `brazo-s/`). Corrected
+  26 December 2026 before any stage-A run: the first draft said "pulse plus its time derivative", but a first-order
+  term is only a time shift and changes nothing (checked on a synthetic station); the broadening term r'' is the one
+  that matters. The class still contains the one-event truth (RSS 1e-13), so known-truth controls apply unchanged.
 - **A3 = A1 + A2.**
-Selection rule, fixed before any exploration number: on 10 exploration seeds x 40 scenes per block (C1, C3) and 20
-pairs per dtau, at thr 23.8, choose the variant with the lowest max(C1, C3) false-split rate among those whose pair
+Selection rule, fixed before any exploration number: on 10 exploration seeds x 40 scenes per block (400 per block,
+C1 and C3) and 20 pairs per dtau (2 per seed; `cal_stageA.py`), at thr 23.8, choose the variant with the lowest max(C1, C3) false-split rate among those whose pair
 recall loses at most 0.05 pooled against A0. Ties go to the simpler variant (A0 < A1 < A2 < A3). Every variant's
 numbers are kept (rule 28). Known-truth checks for each candidate before it counts (rules 39-40): clean C1 and
 clean-snapped C3 (matched, SNR 1e4, seeds at the truth) give no split; thr = +inf gives the comparator bit for bit.

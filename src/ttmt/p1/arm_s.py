@@ -50,6 +50,7 @@ class ArmSConfig:
     test: bool = True                     # False: the comparator's detections, unchanged (control 2)
     moves: int = 2                        # move rounds of the pair (ADCG local step) after the split
     relocate: bool = True                 # split atoms located from their refined block times (``relocate``)
+    shape_null: bool = False              # ARM-S-CAL A2 (draft ADR-0015): one-event alternative with pulse + derivative
     reacquire: float = 0.0                # P1-ARM-S-AUDIT fix: seed block times searched over +- reacquire samples
                                           # after the first joint fit (0 = off, the reviewed behaviour of efaa87d)
 
@@ -230,7 +231,7 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
             if rc < rss_two:
                 trial, R2, rss_two = cand, Rc, rc
     others = [a for k, a in enumerate(atoms) if k != j]
-    gain = free_one_event_joint(Y, others, atoms[j], E.G, resp) - rss_two
+    gain = free_one_event_joint(Y, others, atoms[j], E.G, resp, shape=cfg.shape_null) - rss_two
     return {"split": bool(gain > cfg.thr), "gain": float(gain), "atoms": [trial[pos[0]], trial[pos[1]]]}
 
 class ArmS:
