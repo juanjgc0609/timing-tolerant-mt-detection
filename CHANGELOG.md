@@ -3,12 +3,8 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
-## 2026-12-07
+## 2026-12-26
 
-- RAY1D side by side (`experiments/exploratory/RAY1D/side_by_side.py`, `_out.txt`; descriptive, from the recorded
-  `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
-  0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
-  0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
 - ATLAS-0 amendment 7 (approved by the owner 7 December 2026, 01:37 UTC): EQNet2 signal check with the largest score
   of the tune noise block as the noise reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Run: **fails in
   both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
@@ -41,6 +37,66 @@ Dated record of changes to the project's process, code and documents. Results ar
 - Owner's decision (26 December 2026): the EQNet2 signal check is closed without a pass (declared change of a
   registered prerequisite, rule 14); the frame check stands for input validity; stage 2 (60 trials) runs when HARPA
   frees the laptop; risk recorded: weak response on Hi-net real noise (hypothesis).
+- Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
+  merged into its base branch `claude/p1-arm-d-1796589551` (09dfc5b) instead of main; this change carries that
+  content to main unchanged, with main brought in (CHANGELOG conflict resolved keeping both entries).
+
+## 2026-12-25
+
+- HARPA wrapper (`ttmt.associate.harpa_assoc`): a merged catalog with no event is now "no detections" instead of an
+  error. HARPA 0.1.0 (7adf666) `utils.reindex_picks_and_events` fails in that case (`min()` of no event index, or
+  indexing a `None` catalog when no slice was associated); the wrapper already meant an empty catalog to give an empty
+  result. Only that failure, read from the failing frame's own catalog, is mapped; any other error is raised. It cost
+  trial 2 of the a5 ledger and of the a6 smoke (same configuration, `as_min_picks` 7, `pk_threshold` 0.27). Tests:
+  random picks with no event behind them give no detection and, without the mapping, reproduce the library error
+  (positive control); errors elsewhere, other types or a non-empty catalog are still raised (negative control). The
+  path taken when HARPA returns events is unchanged. HARPA a6 trials 3-59 run at 0d49579, declared in the ATLAS-0 card; trial 2 stays an error in the ledger, and its configuration rerun under the fix into a separate check ledger (ATLAS-0/harpa_a6_trial2_check.csv) gives objective 0.0098, below the best of a5 (0.188), so the defect changed no choice.
+- Cohesion audit (rule 5) of the thesis, README, executive summary and OSF draft against `main`; no result, threshold or
+  criterion changes. Thesis: error count E1 to E66 (E65, E66 described in Section 9); draft note dated with the state of
+  the whitening defect (E66, ADR-0012, PR #68 merged as a record, R1 not re-run, so the marks stay); Section 4 cites the
+  Lean check of Proposition AB.C.1 (sharp constant and `E f_s ≤ √6`, formal bound 14.59) with the director's review
+  pending (rule 31); Section 8 adds the amendment-6 comparators (PyOcto 0.2814, GaMMA 0.2838, optimistic best of 60),
+  HARPA a5 and the declared, not run, pilot P1. README: register E1-E66 and the R0/R1 whitening-review note. Executive
+  summary: the register now reaches E66 (its breakdown still covers E1 to E62). OSF draft: SAP v0.3 items approved by
+  the owner on 21 November (ADR-0013 zones descriptive, 2-hour blocks rule, 37-hour condition), ATLAS-0 amendments 5
+  and 6 with the a5 and a6 ledger hashes, ADR-0013 attached; the commit of the optional registration is a gap again.
+- D-3 and V-3 (rules 24, 35): isolated real events of Ridgecrest 2019 (07-25 to 08-08, CI, the 11 stations of the
+  semi-synthetic set, analyst picks of SCEDC) with SNR_med >= 8: 2,491 (card `data/cards/ridgecrest_2019_isolated_d3.md`,
+  checksums in `data/manifests/d3_ridgecrest_2019/`, script `tools/data/ridgecrest_isolated.py`). V-3 runner with
+  positive and negative controls (`experiments/exploratory/V3-GEN-REALISM/`), criterion copied from the supervision
+  note of 20 November without change. Hi-net script for the laptop (`tools/data/hinet_isolated_fetch.py`; the JMA
+  record layout must be checked by eye on the real file before use).
+- V-3 Ridgecrest result (`experiments/exploratory/V3-GEN-REALISM/result.md`): 1,752 events; the positive control
+  fails on the P residual spread (pick read on the 0.01 s grid; with a sub-sample peak it passes, post hoc), so the run
+  has no valid verdict as registered. Injected pick rate is lower in the low SNR bands (P <= 5: -0.27); the injected
+  record's own SNR is 0.69 of the real one (the EGF keeps its own noise under the new noise). Injected timing and
+  f_an_w agree. Owner decides on the declared sub-sample change and the generator fix.
+- D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
+  2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
+  `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
+- P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
+  7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
+  (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound
+  <= 0.10). Arm S does not enter P1 at thr 23.8 as it stands.
+- P1-ARM-S-AUDIT (rule 39), steps 1-3, each declared before its run, on control 3's spent seed (descriptive):
+  C1 false splits need the mismatched pulse and the move step (matched pulses 0/200; without moves 5/200 but pair
+  recall about 0); the noise-free C3 control splits 11/40; seeds started at their true block times remove every
+  clean false split (35 to 0 of 40 with sources on nodes) but at SNR 12 take C3 only from 27 to 18 of 200 and C1
+  not at all. The declared reading of step 3 is not met; the seed block-time defect explains 9 of 27 realistic C3
+  false splits and the rest is still under diagnosis. `ArmSConfig.reacquire` / `reacquire_seeds` added as a draft,
+  default off, not adopted (a wide search moves weak P blocks onto other events' arrivals).
+- ARM-S-CAL card drafted (`P1-ARM-S/cal_card.md`), not approved, nothing run.
+
+## 2026-12-07
+
+- RAY1D side by side (`experiments/exploratory/RAY1D/side_by_side.py`, `_out.txt`; descriptive, from the recorded
+  `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
+  0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
+  0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
+- P1 arm S runner (pre-P1 checklist B3), `ttmt.p1.arm_s`: the comparator's detections plus the M6 "one against
+  two" test on each (seeds at the detections, second atom near the tested one, ADCG move step, thr 23.8 of M6-CAL
+  step 3, continuous relocation of split atoms). Known-truth tests (merged pairs split, isolated not split, test off
+  = comparator bit for bit); control 3 of the P1 card declared in `experiments/exploratory/P1-ARM-S/card.md`.
 
 ## 2026-12-06
 
@@ -302,6 +358,24 @@ Dated record of changes to the project's process, code and documents. Results ar
   origin times per scene). Gate score of a tested atom min(s, pair gain), chosen by the owner on 15 November 2026,
   14:05 UTC (gain alone printed as secondary). Bootstrap by scene, stratified, with operating points re-chosen in
   each replicate (ADR-0008 item 5; found by the independent review of PR #58). False splits at thr 23.8 descriptive.
+
+- CR-16 flags: `ttmt.qc.teleseism_windows` (rule fixed before any flag: ComCat M >= 5.5 anywhere, iasp91 first P
+  - 30 s to distance / 2.5 km/s + 600 s; test in `tests/test_registry.py`) and `tools/data/teleseism_flags.py` for
+  the development spans used by time-slide nulls (2M noise days of Alto Tiberina, R0, R1).
+- Reservation amendment (sealed SHA-256 996f70ad... -> c0deacc5...): Antelope Valley 2021 and Bodie 2020 fail
+  criterion 4 (6 and 6 three-component stations within 50 km on the sampled day; GM.AE01-06 have no archived data)
+  and are withdrawn but kept sealed. By the replacement rule written before the search (same criteria, ComCat
+  regional catalogues 2020-2026), `conf_kilauea_2024` (HV, 36 stations) is confirmatory and `conf_magna_2020` (UU) the
+  spare. New `tools/data/criterion4_stations.py`; `scan_catalogue.py --types`.
+- CR-04 measured on Ridgecrest 2019 with the QTM catalogue (`experiments/exploratory/CR04-PREVALENCE/ridgecrest_qtm/`,
+  laptop run, pre-run decisions written first): Y = 1.50 %, 1.67 % and 1.42 % for k = 4, 6 and 8 (95 % intervals of
+  about +-0.1 points; 111,918 events, 21 days; epochs only), against a Poisson reference of 17-19 %, so the claim
+  states both values; Y is a lower bound. Fix: `traveltime.first_arrival` gave infinite times for sources at or above
+  the surface (217 QTM events), now the surface direct wave (test in `tests/test_prevalence.py`); `run.py` writes LF
+  so the recorded SHA-256 matches the file on Windows. First run kept in `run1_before_fix/`.
+- Real data: checksums of the laptop downloads (NN StationXML for the Antelope Valley and Bodie discs, ComCat
+  M >= 5.5 2010-2026, QTM Ridgecrest) in `data/manifests/laptop_meta_2026-11-15.tsv`; download scripts
+  `tools/data/laptop_fetch.py` and `tools/data/hinet_jma_fetch.py` (JMA phase readings; the NIED account is active).
 - Thesis: the [pending #45] mark and the draft note removed after PR #45 merged. The G-M5c sentence now says it
   failed on the noise of both 2M seeds (three days: 101231; 100210-11), not on one day.
 - Comparators added after registration 1 (T4.17, PR #51; no registered number changes). HARPA (Nat. Commun.
