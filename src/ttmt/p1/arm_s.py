@@ -31,7 +31,7 @@ from ..atlas.schema import Detections
 from ..kernel import LEGACY as KERNEL
 from ..v2.loop import RANK_DEFAULT, default_reader, refine_times
 from ..v2.m1 import read_vectors
-from scipy.optimize import minimize_scalar
+from scipy.optimize import minimize, minimize_scalar
 
 from ..v2.m6 import _Resp, _place, fit_tensors, free_one_event_joint, joint_refit, model, onset_candidates
 from .arm_d import ArmD, onset_evidence, front_end
@@ -121,7 +121,7 @@ def relocate(a, t_abs, STA, model, lag_s, terms=None, dt=KERNEL.dt):
     return np.array([p[0], p[1], p[2]]), float(p[3])
 
 
-def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2):
+def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2, pairs=True):
     """P1-ARM-S-AUDIT fix: every block time of the seed atoms searched over anchor +- wide samples (grid of half a
     sample on the residual without that block, then a bounded search of +-0.5 sample), the other blocks fixed,
     ``rounds`` sweeps with closed-form tensors in between; the anchors move to the new times and the bounds are kept.
@@ -156,7 +156,58 @@ def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2):
                     _place(M[i], g[b, i], a["T"][b, i], resp, -1.0)
                     a["T"][b, i] = a["anchor"][b, i] = float(t_new)
                     _place(M[i], g[b, i], a["T"][b, i], resp, +1.0)
+        if pairs:
+            _pair_step(Y, atoms, G, resp, M, min(wide, 6.0))
     return atoms
+
+
+def _pair_step(Y, atoms, G, resp, M, wide):
+    """joint search of two overlapping blocks of different seeds at one station (whole-sample grid +- wide around
+    their current times, then the coordinate step is redone by the caller's next sweep). Two blocks closer than one
+    pulse support can block each other in a one-at-a-time search. In place (atoms and M)."""
+    ns, _, nt = Y.shape
+    blocks = []
+    for k, a in enumerate(atoms):
+        g = (G[a["gi"]] @ a["m"]).reshape(2, ns, 3)
+        for b in range(2):
+            for i in range(ns):
+                if np.any(g[b, i]):
+                    blocks.append((i, k, b, g[b, i]))
+    offs = np.arange(-wide, wide + 1e-9, 1.0)
+    for x in range(len(blocks)):
+        for y in range(x + 1, len(blocks)):
+            i, k1, b1, g1 = blocks[x]
+            i2, k2, b2, g2 = blocks[y]
+            if i != i2 or k1 == k2:
+                continue
+            a1, a2 = atoms[k1], atoms[k2]
+            t1, t2 = a1["T"][b1, i], a2["T"][b2, i]
+            if abs(t1 - t2) > 2 * resp.H:
+                continue
+            base = Y[i] - M[i]
+            _place(base, g1, t1, resp, +1.0)
+            _place(base, g2, t2, resp, +1.0)
+
+            def cost(u, v):
+                tmp = np.zeros((3, nt))
+                _place(tmp, g1, u, resp)
+                _place(tmp, g2, v, resp)
+                d = base - tmp
+                return float((d * d).sum())
+            best = (cost(t1, t2), t1, t2)
+            grid = sorted((cost(t1 + o1, t2 + o2), t1 + o1, t2 + o2) for o1 in offs for o2 in offs)
+            for c0, u0, v0 in grid[:3]:                     # sub-sample refinement of the three best grid points
+                r = minimize(lambda th: cost(th[0], th[1]), [u0, v0], method="Nelder-Mead",
+                             options={"xatol": 1e-3, "fatol": 1e-9,
+                                      "initial_simplex": np.array([[u0, v0], [u0 + 0.5, v0], [u0, v0 + 0.5]])})
+                if r.fun < best[0]:
+                    best = (float(r.fun), float(r.x[0]), float(r.x[1]))
+            _place(M[i], g1, t1, resp, -1.0)
+            _place(M[i], g2, t2, resp, -1.0)
+            a1["T"][b1, i] = a1["anchor"][b1, i] = float(best[1])
+            a2["T"][b2, i] = a2["anchor"][b2, i] = float(best[2])
+            _place(M[i], g1, best[1], resp, +1.0)
+            _place(M[i], g2, best[2], resp, +1.0)
 
 
 def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=None, kernel=KERNEL):
