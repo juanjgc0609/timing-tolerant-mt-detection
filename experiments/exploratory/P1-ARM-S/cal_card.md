@@ -193,3 +193,29 @@ Question: is "no split in any clean scene" reachable at all? The test's own fals
 true block times is measured on 200 clean C1 and 200 clean-snapped C3 scenes (`cal_oracle_rate.py`, A0
 configuration, thr 23.8). No criterion is changed by this run; any change to the clean check goes to the owner
 (rule 14).
+
+### Result (run once; `cal_oracle_rate_out.txt` unchanged)
+- Oracle (seeds at the true block times), clean C1: 0/200 [0, 0.018]. Clean-snapped C3: **5/200 = 0.025
+  [0.008, 0.057]**, with the seeds at noise level (relative RSS at most 1.9e-6).
+- So the check as written (no split in 40 clean-snapped C3 scenes) is failed by the known truth itself with
+  probability about 1 - 0.975^40 = 0.64. It mixes two questions: whether the search finds the optimum, and the
+  test's own false-split rate with unit noise ("clean" scenes scale the signal, not the noise).
+
+## Proposal for the owner (rule 14): split the clean check into its two questions (NOT approved, nothing run)
+This changes a validity check after seeing data, so it needs the owner's approval with the reason.
+1. **Search check (replaces "no split" in clean-snapped C3).** On new clean-snapped C3 scenes, per scene, the
+   variant's seeds-only RSS must be no higher than the RSS of the fit started at the true block times plus 1.0
+   (tolerance fixed now: 1.0 is 1/24 of thr 23.8, so a search gap below it cannot by itself carry a gain over the
+   threshold). Sample and margin (rule 30): 200 scenes; pass only with 0 failures (95 % CP upper bound 0.018 on
+   the search-failure rate). Exploration seeds 960-969 (20 per seed), new.
+2. **Noise-free check (added, stricter than before).** 40 clean-snapped C3 scenes with NO noise at all (noise term
+   set to zero): no split in any scene and seeds-only relative RSS below 1e-8. Here the truth is exact, so 0 is
+   required.
+3. **False splits stay where they are already written:** stages B and C measure them with the 0.05 target and the
+   CP <= 0.10 bound, 400 scenes per block. The clean C1 check (no split in 40) stays as written.
+Why this does not relax anything: the old check tested the test's false-alarm rate with n = 40 and k = 0 (bound
+0.088), which C already tests with n = 400 at a bound of 0.10 under realistic noise; and it tested the search only
+through the split outcome. The new search check compares residuals scene by scene against the known truth with a
+fixed tolerance and n = 200, and the noise-free check demands exactness. A variant that fails the search can no
+longer hide behind a lucky threshold, and one that matches the truth is no longer failed by the noise.
+Candidate for the checks: A6p (the only one that matched the true-time start on development scenes).
