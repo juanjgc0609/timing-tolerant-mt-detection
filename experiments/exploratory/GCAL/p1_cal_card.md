@@ -155,3 +155,28 @@ off the peak even with the registered operator. Nothing in the frozen configurat
   with the registered operator. The picks here are analyst picks; arm D's onset evidence comes from the picker, whose
   bias against analyst picks was not measured. The frozen configuration is not changed. A per-dataset lag (Hi-net
   0.25, Ridgecrest ~0.13) is a declared change that the owner decides.
+
+## 9. TOW2 and SRT: metadata and picks (rule 35; review of 9a7caa7; `diag/tow2_srt_check.py`, `diag/sp_ratio_by_station.py`)
+
+- **Metadata are right.** The SCEDC StationXML (`scedc-pds/FDSNstationXML/CI`, copies in `diag/stationxml/`) gives
+  for July-August 2019 the same coordinates as `stations.csv` and the set manifest: TOW2 35.80856, −117.76488; SRT
+  35.69235, −117.75051. The frame x, y are equal to the manifest to the last digit. Orientation is standard (HHN az 0,
+  HHE az 90, HHZ dip −90) and sensitivities are 6.27e8 and 6.30e8. No swap: TOW2 is 13 km north of SRT in both.
+- **TOW2 analyst S picks are mostly wrong in the SCSN catalogue itself (measured fact).** Over the whole D-3 list,
+  70.6 % of TOW2's S picks give S−P below 0.6 × the S−P expected from its own P travel time (median ratio 0.38). At
+  every other station this is 0-13 % (median 1.02-1.19). Our parser is not the cause: the raw SCEDC `.phase` files
+  carry the same numbers (event 38639023: TOW2 P 2.848 s, S 3.618 s at 13.0 km). On the 550 events, TOW2's horizontal
+  energy maximum comes **2.38 s after** the analyst S (IQR 1.66-2.67); elsewhere it comes 0.11-0.39 s after (SLA
+  0.96). So TOW2's catalogue "S" is not the S arrival.
+- **SRT is real structure, not an error.** Its S−P is 1.27 × predicted (slow S under the station), and its horizontal
+  maximum comes 0.13 s after the analyst S, like the other stations.
+- **What it affects** (checked in the code): anything that reads SCSN analyst picks.
+  - The P1 calibration builder (§1, §6) is affected: this explains TOW2 S gain ≈ 0 and its −0.51 s delay.
+  - The lag measure (§8) is affected only slightly: it is a median over station-phases.
+  - The D-3 list (V-3 generator checks) is affected if it uses TOW2 S analyst picks.
+  - Not affected: the EGF sets and the comparators' station terms, which use automatic picks on the waveforms
+    (`realdata.egf_library`, `pick_event`; `associate.station_terms`). Nor GaMMA, PyOcto and HARPA, which use
+    PhaseNet picks and those terms; nor confirm_ext's statistic, which reads at automatic picks (analyst picks only
+    counted for eligibility); nor P1, which uses the picker.
+- The frozen tune fit behind the +73 % muting TOW2 S (0.07) is therefore not a reaction to bad analyst picks. It came
+  from the tune EGF rows with automatic picks, so it is a separate fact, still to be explained.

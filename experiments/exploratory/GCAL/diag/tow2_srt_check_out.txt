@@ -1,0 +1,91 @@
+CCC {'n': 149, 'dist_median': 24.026, 'SP_obs_over_pred_median': 1.193, 'Hmax_minus_S_median': 0.112, 'Hmax_minus_S_iqr': [0.07200002670288086, 0.46199989318847656]}
+CLC {'n': 210, 'dist_median': 15.998, 'SP_obs_over_pred_median': 1.114, 'Hmax_minus_S_median': 0.112, 'Hmax_minus_S_iqr': [0.07200002670288086, 0.29200005531311035]}
+JRC2 {'n': 324, 'dist_median': 24.111, 'SP_obs_over_pred_median': 1.083, 'Hmax_minus_S_median': 0.158, 'Hmax_minus_S_iqr': [0.07200002670288086, 0.4719999432563782]}
+LRL {'n': 121, 'dist_median': 28.299, 'SP_obs_over_pred_median': 1.067, 'Hmax_minus_S_median': 0.292, 'Hmax_minus_S_iqr': [0.12199997901916504, 0.5820000171661377]}
+MPM {'n': 245, 'dist_median': 28.867, 'SP_obs_over_pred_median': 1.047, 'Hmax_minus_S_median': 0.192, 'Hmax_minus_S_iqr': [0.10199999809265137, 1.241999864578247]}
+SLA {'n': 49, 'dist_median': 31.449, 'SP_obs_over_pred_median': 1.056, 'Hmax_minus_S_median': 0.957, 'Hmax_minus_S_iqr': [0.5819997787475586, 1.371999979019165]}
+SRT {'n': 163, 'dist_median': 22.098, 'SP_obs_over_pred_median': 1.272, 'Hmax_minus_S_median': 0.132, 'Hmax_minus_S_iqr': [0.07700002193450928, 0.44700002670288086]}
+TOW2 {'n': 148, 'dist_median': 12.964, 'SP_obs_over_pred_median': 0.431, 'Hmax_minus_S_median': 2.377, 'Hmax_minus_S_iqr': [1.6619999408721924, 2.671999990940094]}
+WBM {'n': 162, 'dist_median': 35.426, 'SP_obs_over_pred_median': 1.055, 'Hmax_minus_S_median': 0.387, 'Hmax_minus_S_iqr': [0.21950000524520874, 0.9002500176429749]}
+WCS2 {'n': 232, 'dist_median': 16.8, 'SP_obs_over_pred_median': 1.049, 'Hmax_minus_S_median': 0.387, 'Hmax_minus_S_iqr': [0.21199989318847656, 0.6019999980926514]}
+WRC2 {'n': 418, 'dist_median': 16.988, 'SP_obs_over_pred_median': 1.106, 'Hmax_minus_S_median': 0.272, 'Hmax_minus_S_iqr': [0.1119999885559082, 0.7820000648498535]}
+{
+ "TOW2": {
+  "channels": [
+   [
+    "HHE",
+    35.80856,
+    -117.76488,
+    90.0,
+    0.0,
+    626910814.5186613,
+    "2014-10-08"
+   ],
+   [
+    "HHN",
+    35.80856,
+    -117.76488,
+    0.0,
+    0.0,
+    626910814.5186613,
+    "2014-10-08"
+   ],
+   [
+    "HHZ",
+    35.80856,
+    -117.76488,
+    0.0,
+    -90.0,
+    626838832.1559094,
+    "2014-10-08"
+   ]
+  ],
+  "xy_from_xml": [
+   -20.423086443208067,
+   14.326884871199665
+  ],
+  "xy_manifest": [
+   -20.423086443208067,
+   14.326884871199665
+  ]
+ },
+ "SRT": {
+  "channels": [
+   [
+    "HHE",
+    35.69235,
+    -117.75051,
+    90.0,
+    0.0,
+    629865078.5149846,
+    "2016-08-23"
+   ],
+   [
+    "HHN",
+    35.69235,
+    -117.75051,
+    0.0,
+    0.0,
+    629865078.5149846,
+    "2016-08-23"
+   ],
+   [
+    "HHZ",
+    35.69235,
+    -117.75051,
+    0.0,
+    -90.0,
+    629865078.5149846,
+    "2016-08-23"
+   ]
+  ],
+  "xy_from_xml": [
+   -19.125209031835833,
+   1.4054949711994023
+  ],
+  "xy_manifest": [
+   -19.125209031835833,
+   1.4054949711994023
+  ]
+ }
+}
