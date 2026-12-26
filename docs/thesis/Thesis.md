@@ -21,7 +21,11 @@ Task 2M was checked and is not affected: its noise is levelled per channel when 
 (`code/t2m_data.py:32-33`), the synthetic events are added without any division by station, and the matched filter is
 divided by one deviation for the whole window (`code/t2m_lib.py:328`), so data and subspace stay consistent. The same
 holds for exploration C18f, gate G-M5c and the 2M part of gate G-M5a. Simulations with equal noise at every station
-and the comparators (PhaseNet, PyOcto, GaMMA, QuakeMigrate) are not affected either.*
+and the comparators (PhaseNet, PyOcto, GaMMA, QuakeMigrate) are not affected either.
+Status on 25 December 2026: the defect is error E66 and its fix is ADR-0012 (`docs/decisions/ADR-0012-weighted-operator.md`),
+which weights the operator like the data in every later run of the model. PR #68 was merged as a record, and the
+WHITEN-REVIEW outputs re-run with the merged ADR-0012 code are identical to the recorded ones (CHANGELOG, 27 November
+2026). R1 has not been re-run with the fix, so the marks stay until it is.*
 
 ---
 
@@ -107,7 +111,7 @@ The contributions are the following, stated at the level the evidence supports.
    paired bootstrap intervals. Table 3 states, for each, whether its registration was hashed before the run, whether
    its code was frozen by a hash list, whether it was run once and whether it was verified; not all of them had every
    step. Positive and negative results are reported in the same way, and a register of the errors found during
-   the work (sixty-four so far, E1 to E64) is part of
+   the work (sixty-six so far, E1 to E66) is part of
    the record.
 2. **Bounded influence helps in noise with transients.** A per-station cap or a Huber fit adds detections in
    dense sequences on synthetic data and on one day of real noise with transients and injected events, against a
@@ -371,6 +375,14 @@ inactive in all but about one window in three thousand. In $2\times10^5$ simulat
 quantile of $\sigma$ was 7.18 for both the identity and the cap and 6.78 for the logarithmic map, against a bound of
 14.59 (28.50 with the factor $\kappa=2.146$ of the earlier version): the bound holds and is conservative by a factor of
 about two, which is the union over the $L^{n_b}$ read positions.
+
+**Formal check** (`formal/`, `formal/README.md`; Lean 4 with Mathlib, standard axioms only, with negative controls).
+The deterministic part of Proposition AB.C.1, Gaussian concentration with the constant $1/2$, the maximal inequality
+and the second-moment bound $E f_s\le\sqrt6$ are machine-checked, so the tail of (b) holds as written and the formal
+bound equals 14.59 for the values above (`abc1_tail_six`). The formal statement takes $\|Qy\|\le\|y\|$ and
+$\dim F\le6$, which the written orthonormal $Q_h$ implies; it covers Gaussian noise and the readings of AB.C.1, not
+the greedy deflation, the grid or real noise. A machine check of the formal statement does not replace the director's
+review of the proofs, which is pending.
 
 **What the theory explains and what it does not.** Together the propositions describe a trade-off rather than an
 optimum. Under Gaussian noise the cap changes any tail probability by at most $9.4\times10^{-6}$ per hypothesis
@@ -983,6 +995,16 @@ that it tunes four associator parameters as PyOcto does, and repeats 60 trials i
 same budget and the same number of tuned parameters, but one search per method and no intervals, these numbers order
 neither method above the other.
 
+*Update (25 December 2026).* Under ATLAS-0 amendment 6 (`reg/ATLAS-0/amendment-6`, commit 98a6b05) both associators
+were re-tuned with independent catalogue station terms for Ridgecrest, 60 of 60 valid trials each, on the same
+development partition: PyOcto reached 0.2814 (recall 0.215 in T, 0.348 in C) and GaMMA 0.2838 (0.233 and 0.334)
+(`experiments/exploratory/ST-RETUNE/README.md`, `results/st_retune/retune_a6.json`). The `_a6` configurations are
+frozen and replace the earlier ones as the comparators of the doctoral line. Each is the best of 60 trials on the
+partition that chose it, so both are optimistic in the same way. HARPA entered as a comparator under amendment 5
+(`COMPARATORS/frozen/phasenet+harpa_a5.json`, objective 0.188 without station terms; its re-tuning with terms has not
+run). The model of the doctoral line has no number on this partition yet: its pilot P1 is declared
+(`experiments/exploratory/P1/card.md`, read with the zones of ADR-0011 and ADR-0013) and nothing has been run.
+
 ---
 
 ## 9. Reproducibility
@@ -1000,14 +1022,16 @@ one-to-one rescoring by the commands in `results/rescore_duplicates/README.md`. 
 results/taskR1/run docs/thesis/figures`. The data are public and `data/README.md` gives their sources and checksums. Paths in the scripts refer to the
 original working directory and must be adapted.
 
-The error register (`docs/artifact_manifest_and_error_log.md`) lists sixty-four errors found during the work (E1 to
-E64), from claims in the text to implementation defects, each with its cause, its scope and whether it affected a
+The error register (`docs/artifact_manifest_and_error_log.md`) lists sixty-six errors found during the work (E1 to
+E66), from claims in the text to implementation defects, each with its cause, its scope and whether it affected a
 registered result; five of them (E51 to E55) were found by an audit of the code made by a separate AI session before
 the last real test, one (E56) by the verification of that test, and six (E57 to E62) by the research audit of 18 October
 2026, among them C18j out of sample (E59), two defects of the R1 analysis (E60, E61) and the deflation on the sample
 grid (E62); E63, the GMM method of the pinned GaMMA that cannot run, was found in the tuning of
 the failure atlas (Section 8), and E64, the false-alarm calibration failure of the deployable R1 threshold, was declared
-by the integrity checks of phase 2.
+by the integrity checks of phase 2. E65, a gap in the layered travel-time routine for a source exactly on a layer top,
+and E66, the moment-tensor operator left unweighted when each station is divided by its noise level (the cause of the
+**[whitening review]** marks), were found in the doctoral line (Section 8).
 
 ---
 

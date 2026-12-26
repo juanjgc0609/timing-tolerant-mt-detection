@@ -25,7 +25,8 @@ associator and scores them by the picks they explain found 23 of 54 against 22 f
 McNemar p = 0.50): no gain demonstrated. A short theory of the deployed statistic (Appendix AA.9) shows why the cap
 helps with transients and hurts in continuous seismicity. The contribution is the registered benchmark with its
 positive and negative results, the bounded-influence result and its theory, and a measured account of why the
-pick-free detector does not transfer to real sequences.
+pick-free detector does not transfer to real sequences. The real-data figures of the detector (R0, R1) are under
+review after error E66 (operator not weighted like the data; fix in ADR-0012), as the thesis's draft note says.
 
 ## Hypotheses and confirmatory results
 
@@ -61,7 +62,7 @@ docs/
   executive_summary.md                                decision document: what is measured, discarded and pending
   method_design.md                                    design of the method and its hypotheses
   tasks_and_real_data_plan.md                         every task: design, rules, results, next steps
-  artifact_manifest_and_error_log.md                  artifacts and the register of errors E1-E63
+  artifact_manifest_and_error_log.md                  artifacts and the register of errors E1-E66
   audit_status.md, audits/                            independent audits and the status after them
   task1_step_by_step.md
 preregistration/                                      append-only registration log, hash chain, drafts
