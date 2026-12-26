@@ -31,6 +31,18 @@ R.SEED = 20261231
 SUB = {"<=5": [(0, 2), (2, 3), (3, 4), (4, 5)], "5-15": [(5, 7), (7, 10), (10, 15)], ">15": [(15, np.inf)]}
 BAND = {"<=5": (-np.inf, 5.0), "5-15": (5.0, 15.0), ">15": (15.0, np.inf)}
 MIN_COMMON = 150
+DEFF = {"P": 0.95, "S": 1.16}        # plan_confirm.py: design effect measured on V4, inflated to the 10-use cap
+GAP_PLAN = -0.05                     # gap assumed in the power plan (result.md, "Propuesta")
+
+
+def power(ph, p, n):
+    """plan_confirm.py formula: P(|gap estimate| <= 0.10) when the true gap is GAP_PLAN, se = sqrt(2p(1-p)/n) * deff."""
+    from math import erf, sqrt
+    Phi = lambda z: 0.5 * (1 + erf(z / sqrt(2)))
+    se = sqrt(2 * p * (1 - p) / max(n, 1)) * DEFF[ph]
+    if se == 0:
+        return 1.0
+    return Phi((0.10 - GAP_PLAN) / se) - Phi((-0.10 - GAP_PLAN) / se)
 
 
 def stage_count(a):
@@ -89,6 +101,20 @@ def common_table(rows, events):
 def _wrsd(x, w):
     m = np.isfinite(x) & (w > 0)
     return V3._rsd(np.repeat(x[m], w[m])) if m.any() else np.nan
+
+
+def cell_mix(K, ph, band):
+    """per sub-band: real blocks, injected blocks; and the real mass dropped by the reweighting (no injected block)."""
+    lo, hi = BAND[band]
+    rm = (K["ph"] == ph) & (K["snr_r"] > lo) & (K["snr_r"] <= hi)
+    im = (K["ph"] == ph) & np.isfinite(K["snr_i"]) & (K["snr_i"] > lo) & (K["snr_i"] <= hi)
+    out, drop = [], 0
+    for a_, b_ in SUB[band]:
+        nr = int((rm & (K["snr_r"] > a_) & (K["snr_r"] <= b_)).sum())
+        ni = int((im & (K["snr_i"] > a_) & (K["snr_i"] <= b_)).sum())
+        out.append(f"{a_:g}-{b_:g}: real {nr} inj {ni}")
+        drop += nr if ni == 0 else 0
+    return out, drop, int(rm.sum())
 
 
 def cell_stats(K, ph, band, cnt):
@@ -150,7 +176,11 @@ def stage_report(a):
             judged = n >= V3.MIN_CELL
             body.append(f"{ph:5} {band:5} {n:6d}  {rr:.3f}     {rw:.3f}       {g:+.3f} [{ci_g[0]:+.3f}, {ci_g[1]:+.3f}]"
                         f"   {sdr:.2f} [{ci_r[0]:.2f}, {ci_r[1]:.2f}]" + ("" if judged else "  (n < 10: not judged)")
-                        + ("" if band != "<=5" or n >= MIN_COMMON else f"  (below {MIN_COMMON}: power reported)"))
+                        + ("" if not judged or n >= MIN_COMMON else
+                           f"  (below {MIN_COMMON}: power at gap {GAP_PLAN} = {power(ph, rr, n):.2f})"))
+            mix, drop, nr_all = cell_mix(K, ph, band)
+            body.append(f"      sub-bands {'; '.join(mix)}; real mass dropped by the reweighting "
+                        f"{drop}/{nr_all} = {drop / nr_all if nr_all else 0:.3f}")
             if judged:
                 m1[(ph, band)] = abs(g) / 0.10
                 m2[(ph, band)] = max(0.5 / sdr, sdr / 2.0) if np.isfinite(sdr) and sdr > 0 else np.inf

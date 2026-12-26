@@ -4,12 +4,18 @@ common blocks 5486; donor groups 212
 
 [inj vs real, common blocks; measure 1 reweighted to the real sub-band mix]
 phase band   n_real rate_real rate_inj_rw  gap [95% CI]           sd ratio [95% CI]
-P     <=5      148  0.649     0.601       -0.047 [-0.147, +0.052]   1.22 [0.84, 1.94]  (below 150: power reported)
+P     <=5      148  0.649     0.601       -0.047 [-0.147, +0.052]   1.22 [0.84, 1.94]  (below 150: power at gap -0.05 = 0.83)
+      sub-bands 0-2: real 3 inj 177; 2-3: real 22 inj 110; 3-4: real 50 inj 85; 4-5: real 73 inj 94; real mass dropped by the reweighting 0/148 = 0.000
 P     5-15     759  0.976     0.950       -0.026 [-0.043, -0.011]   1.07 [0.88, 1.24]
+      sub-bands 5-7: real 120 inj 186; 7-10: real 267 inj 300; 10-15: real 372 inj 436; real mass dropped by the reweighting 0/759 = 0.000
 P     >15     2687  0.995     0.994       -0.001 [-0.006, +0.004]   1.38 [1.25, 1.54]
+      sub-bands 15-inf: real 2687 inj 2206; real mass dropped by the reweighting 0/2687 = 0.000
 S     <=5      159  0.774     0.726       -0.048 [-0.147, +0.050]   0.91 [0.62, 1.67]
+      sub-bands 0-2: real 5 inj 122; 2-3: real 39 inj 49; 3-4: real 68 inj 36; 4-5: real 47 inj 53; real mass dropped by the reweighting 0/159 = 0.000
 S     5-15     332  0.979     0.921       -0.058 [-0.097, -0.021]   0.96 [0.78, 1.27]
+      sub-bands 5-7: real 81 inj 79; 7-10: real 109 inj 115; 10-15: real 142 inj 175; real mass dropped by the reweighting 0/332 = 0.000
 S     >15     1401  0.946     0.942       -0.004 [-0.021, +0.010]   0.98 [0.79, 1.20]
+      sub-bands 15-inf: real 1401 inj 1126; real mass dropped by the reweighting 0/1401 = 0.000
 f_an_w median: real 0.409, inj 0.389, diff -0.021 [-0.072, +0.030]
 measure 1 worst 0.58 x tol at ('S', '5-15'); measure 2 worst 0.69 x tol at ('P', '>15'); measure 3 0.21 x tol
 zone (Ridgecrest only, corrected criterion): Pasa

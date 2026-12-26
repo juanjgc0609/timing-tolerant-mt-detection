@@ -160,3 +160,12 @@ dueño", sin cambios:
   dato ya se había visto al escribir el criterio. Por eso la prueba es la ventana nueva.
 - **Alcance:** solo valida la forma de onda a igual SNR en las estaciones que el analista picó, en el evento y en el
   donante. P1 también inyecta en estaciones débiles sin pick, y esas siguen sin validar.
+- **Potencia (revisión de 195deec, punto A; regla 30).** La calcula `report` para cada celda juzgable con menos de
+  150 bloques comunes reales, en cualquier franja, con la fórmula de `plan_confirm.py`:
+  - P(|brecha estimada| ≤ 0.10) con brecha verdadera −0.05;
+  - se = √(2p(1−p)/n) × efecto de diseño;
+  - p es la tasa real de la celda; el efecto de diseño vale 0.95 en P y 1.16 en S.
+- **Mezcla (punto B).** `report` imprime, por celda, los bloques reales e inyectados de cada subfranja. También
+  imprime la masa real que la reponderación descarta, que es la de las subfranjas sin ningún bloque inyectado.
+- **Trazabilidad (punto C).** Antes de `picks` se hace commit de tres cosas: el sha256 de `isolated.json` de la
+  ventana nueva, la salida de `count` y la decisión sobre la ampliación. Van en `out/confirm_count_ridgecrest.txt`.
