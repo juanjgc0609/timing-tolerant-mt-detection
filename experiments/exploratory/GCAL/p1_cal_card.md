@@ -621,3 +621,19 @@ is (3.0, 1.6, 0.4, 16), and the sanity check fails again. The split passes: +117
   ≥ +75 %.
 So the operator's advantage is stable, but its individual gains are not identified. That is a property of the
 empirical form (ADR-0014), not a data error. The owner decides (rule 14); the options are on the 2026-12-26 card.
+
+## 17. Known-truth audit of the gain fit (rule 39; declared before running; no new event read; sixth attempt, counted)
+
+`diag/fit_gains_audit.py` uses the real geometry, operators and weights of the 550 events at 2 Hz (§16 rows,
+TOW2 S out), but synthetic read vectors: v_e = diag(c_true · a(p3_true)) G_e m_e + noise. Here m_e is a random
+tensor, c_true is drawn in [0.5, 1.5] per (station, phase), p3_true = (1.0, 0.2, 0.2, 2.0), and the noise level is
+set so the mean captured fraction matches the real one. Checks:
+1. **Recovery.** With p3 known, `fit_gains` recovers c_true (median relative error < 10 %, no gain < 0.2), and
+   converges with 200 iterations and with 2000.
+2. **Start.** Three starts (ones, random, c_true) give the same gains within 1e-3.
+3. **Scale.** The degeneracy between r and the mean S gain, and between the gains and m, is checked by refitting
+   with the law fitted on the grid (as the builder does).
+4. **Polarity (hypothesis for the muted rows).** One S row's sign is flipped in half of the events. If its gain goes
+   to ≈ 0, a sign inconsistency between data and model explains muted rows. The real rows are then tested for it by
+   the sign of their per-event least-squares fit.
+A defect found here (non-convergence, a missing normalisation) is fixed as a bug, not as a rule change.
