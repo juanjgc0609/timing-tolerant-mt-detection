@@ -100,3 +100,13 @@ changes. What is added or fixed now, before the real run:
 - **Consequence (owner, 26 December 2026).** NULL BROKEN with C1 and C2 as stated: PR #49 is closed, its branch kept
   as the record. NULL HOLDS: M7.1 on independent slides is viable on this day; the owner decides whether false-alarm
   control comes back.
+
+### Addendum 1: control results (fake days only; no real noise analysed yet)
+- C1 (i.i.d. fake day, B = 99, 681 windows): **NULL HOLDS** as required. P(p <= 0.05) = 0.043 [0.034, 0.050],
+  P(p <= 0.1) = 0.103 [0.094, 0.112], P(p <= 0.01) = 0.007; same as the 9 November smoke on the old code.
+  `ctl_C1_iid_out.txt`.
+- C2 (same day, common burst in 20 % of slots): **NULL BROKEN** as required. P(p <= 0.05) = 0.110 [0.097, 0.127],
+  P(p <= 0.1) = 0.170 [0.150, 0.190], P(p <= 0.01) = 0.059; 78 % of the windows with p <= 0.01 are flagged
+  "simultaneous" by the coherence diagnostic (18 % of all windows). `ctl_C2_coh_out.txt`.
+- C3 on both fake days: P(p <= 0.05) = 0.996 of 240 catalogue windows (rule >= 0.80).
+The instrument separates a valid null from a coherent-transient one. Real run waits for the independent review.
