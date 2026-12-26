@@ -147,10 +147,10 @@ No cambia la lectura de arriba: la zona sigue siendo **Falla** y no hay más rep
 escritas, sin leer ninguna forma de onda. Guion `diag_repeat.py`, semilla 20261227 (bootstrap por eventos, 2,000
 remuestreos), salida `out/diag_repeat_ridgecrest.txt` (reproducible byte a byte).
 
-**Causa principal [hecho medido]: la mezcla de SNR dentro de la franja.** Con ruido doble (el propio de la EGF más el
-nuevo), la etiqueta corregida es 0.68 veces la SNR real del mismo bloque (mediana; cuartiles 0.49 y 0.84), cerca del
-1/√2 que da duplicar la varianza del ruido. La etiqueta registra esa pérdida sin error, pero llena la franja ≤ 5 de
-casos más débiles: SNR media 3.24 en inyectado frente a 3.98 en real, y el 14 % de los casos inyectados está en (0, 2]
+**Causa principal [hecho medido]: la mezcla de SNR dentro de la franja.** La etiqueta corregida es 0.68 veces la SNR
+real del mismo bloque (mediana; cuartiles 0.49 y 0.84), y eso llena la franja ≤ 5 de casos más débiles. Que esa
+pérdida venga del ruido doble (el propio de la EGF más el nuevo) es una hipótesis: encaja con el 1/√2 que da duplicar
+la varianza del ruido, pero no se midió aparte. Lo medido: SNR media 3.24 en inyectado frente a 3.98 en real, y el 14 % de los casos inyectados está en (0, 2]
 frente al 0.8 % real. Si se repondera la tasa inyectada con la mezcla real de subfranjas (0-2, 2-3, 3-4, 4-5), la
 brecha pasa de −0.183 [−0.225, −0.136] a −0.053 [−0.100, −0.004]. La mezcla explica el 71 % de la brecha.
 
@@ -174,7 +174,8 @@ del ruido sumado). Por tiempo de llegada P, después de reponderar: −0.16 con 
   comparadores, eso subestima su rendimiento en sismos débiles. El efecto sobre nuestro método y sobre la ganancia
   sigue sin medir; la prueba que lo cerraría es la comparación en los conjuntos fk ya descrita arriba.
 
-**Arreglo posible del generador [hipótesis]:** usar solo EGF con SNR propia alta (por ejemplo ≥ 20 en su ventana) y
+**Arreglo posible del generador [hipótesis, apoyada en la hipótesis anterior]:** usar solo EGF con SNR propia alta (por ejemplo ≥ 20 en su ventana) y
 llevarlas a la SNR objetivo bajando la escala. Así el ruido propio, atenuado por la escala, se vuelve despreciable
 frente al nuevo, y la etiqueta y la mezcla dentro de cada franja se parecen a las del dato real. Validarlo exige una
-ficha nueva y datos que V-3 no haya leído (Hi-net, o la ampliación declarada de Ridgecrest del 08-08 al 08-22).
+ficha nueva y datos que V-3 no haya leído (Hi-net, o la ampliación declarada de Ridgecrest del 08-08 al 08-22). La reserva sellada (`data/reserved/reservation.json`) lista Ridgecrest 2019
+(CI) como red de desarrollo, no reservada. La ficha nueva, con su potencia por franja, se escribe antes de leer nada.
