@@ -31,6 +31,8 @@ Dated record of changes to the project's process, code and documents. Results ar
 - GCAL Hi-net reading (card §16.1, declared before any Hi-net download is read): `confirm_ext --set hinet` on the
   V-3 isolated list (gcal half), each method with its filter chosen on Hi-net tune; shared core `_ext_measure`
   (Ridgecrest smoke identical before/after); unit test `test_hinet_sample_and_window`; laptop smoke script.
+  §16.2: new windows are nm/s (win2sac_32) and get the tune's 2-8 Hz zero-phase band (`hinet_match_tune`); unit check
+  on every file; incomplete stations zeroed.
 - GCAL laptop run (commit 9059cda, outputs 4f8bee9): `select` chose C4 (Hi-net +70.6 % [+9.5, +175.2], Ridgecrest
   +28.1 % [+2.2, +47.8] over the 1-D ray, tune). Confirmation on new catalogued events: Hi-net n = 1 (below n 15, not
   read); Ridgecrest n = 15, C4 +34.4 % [-7.6, +91.5], controls pass. Zone "near" (card §6): the owner decides.

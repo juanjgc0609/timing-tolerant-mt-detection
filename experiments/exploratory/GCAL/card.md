@@ -404,6 +404,32 @@ Orden, en el portátil, entre ensayos de HARPA:
    (`SMOKE_FC=<paso 3> python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`).
    Esa prueba arma archivos V-3 falsos con objetivos tune y debe terminar sin parada, con los dos controles pasando.
 
+### 16.2 Unidades, banda y hora de Hi-net (revisión 6513065411, A-C; declarado antes de leer nada nuevo)
+
+- **Tune:** los SAC del registro tune (Match&Locate2, 2012-09-02) son velocidad en **nm/s**. Además vienen limitados en
+  banda como un Butterworth de fase cero de 4 polos de 2-8 Hz. Eso se midió en el dispositivo el 2026-11-23 (ficha
+  ATLAS-0, enmienda 5, errata 2; CHANGELOG 2026-11-23). El filtro es un ajuste: correlación mediana 0.998.
+- **Datos nuevos:** `hinet_isolated_fetch.py` extrae con HinetPy 0.13.0 `win32.extract_sac`. Según su propio código,
+  esa función usa `win2sac_32`, que "siempre quita la sensibilidad del instrumento": los SAC salen en **nm/s**, no en
+  cuentas (`HinetPy/win32.py`, líneas 42-44 de la rueda 0.13.0). La unidad coincide con el tune y no hace falta
+  factor; el docstring del guion de V-3 que dice "counts" está mal y se avisa a ese hilo. **Dependencia:** si en el
+  portátil `win2sac_32` no está y la extracción se hace de otra manera (cuentas leídas en Python), entonces hace falta
+  la conversión por canal, LSB / (S·10^(G/20))·1e9, con la tabla de canales guardada. En ese caso se para y se declara
+  antes de medir.
+- **Banda:** cada ventana nueva pasa por el mismo Butterworth de fase cero de 4 polos de 2-8 Hz (`hinet_match_tune`)
+  antes del front end, para que candidata, rayo y controles vean la banda del tune. Test:
+  `test_hinet_tune_band_match` (4 Hz pasa con ganancia ~1 y sin desfase; 0.5 Hz y 20 Hz se cortan).
+- **Comprobación de unidades en cada archivo** (B): el cociente entre el RMS de ruido previo al origen y el RMS del
+  tune debe estar en [0.1, 10]; si un archivo sale de ahí, la corrida se para. Límite declarado: detecta errores de
+  unidad grandes (m/s frente a nm/s, 1e9), pero **no** distingue cuentas de nm/s (factor ~0.6). Eso lo cubre la
+  dependencia anterior, no este control.
+- **Hora:** los tiempos de los SAC tune están en JST (misma nota de ATLAS-0), y `t0_utc` de `datasets.HINET` es en
+  realidad JST. Para GCAL solo afecta a la parada "evento dentro del registro tune": el registro empieza 9 h antes de
+  lo que indica la etiqueta y sigue cayendo el 2012-09-02, fuera de la ventana de V-3 (desde el 2012-09-03 JST). El
+  guion de V-3 trabaja con instantes absolutos (JST con zona), así que origen y ventana usan la misma referencia.
+- **Estaciones incompletas:** cualquier hueco pone toda la estación a cero y la deja sin uso, como en Ridgecrest.
+- **M (C):** la magnitud JMA se guarda tal cual; si falta, queda `null` (no NaN). Es solo descriptiva.
+
 ## 17. Exploración: frecuencia del pulso del filtro adaptado (declarado 2026-12-26, antes de correr; solo tune)
 
 **Motivo.** El hilo del brazo S midió en los 12 EGF de tune de Ridgecrest (hecho medido, aún sin revisar) que los
