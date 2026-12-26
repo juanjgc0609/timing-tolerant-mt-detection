@@ -43,3 +43,36 @@ def test_reacquire_repairs_overlapping_blocks():
     reacquire_seeds(Y, atoms, G, resp, 6.0)
     _a, _R, rss = joint_refit(Y, atoms, G, resp, 3)
     assert rss < 1e-6 * float((Y ** 2).sum())
+
+
+def _near_coincident():
+    Y, G, resp, start = _world()
+    rng = np.random.default_rng(20261227)
+    T1 = start[1]["T"].copy()
+    T1[0, 0] = 100.8                                     # P blocks of the two seeds 0.8 samples apart at station 0
+    true = [dict(start[0], T=start[0]["T"].copy()), dict(start[1], T=T1)]
+    true[0]["T"][0, 0] = 100.0
+    for a, m in zip(true, (rng.normal(size=6), rng.normal(size=6))):
+        a["m"] = m
+    Y = model(true, G, (NS, 3, NT), resp)
+    s = [dict(a, T=a["T"].copy(), m=np.zeros(6)) for a in true]
+    s[0]["T"][0, 0] += 0.6
+    s[1]["T"][0, 0] -= 0.5
+    for a in s:
+        a["anchor"] = a["T"].copy()
+    return Y, G, resp, s
+
+
+def test_polish_converges_near_coincident_blocks():
+    """ARM-S-CAL A1p: two blocks 0.8 samples apart, started 0.6 / -0.5 samples off. Without the polish the fit stays
+    above 1e-12 of the energy (1.7e-9); with it (3 sweeps) it falls below (6e-31)."""
+    Y, G, resp, s = _near_coincident()
+    e = float((Y ** 2).sum())
+    a0, _R, _ = joint_refit(Y, [dict(x, T=x["T"].copy(), anchor=x["anchor"].copy()) for x in s], G, resp, 3)
+    reacquire_seeds(Y, a0, G, resp, 6.0)
+    _a, _R, rss0 = joint_refit(Y, a0, G, resp, 3)
+    a1, _R, _ = joint_refit(Y, s, G, resp, 3)
+    reacquire_seeds(Y, a1, G, resp, 6.0, polish=3)
+    _a, _R, rss1 = joint_refit(Y, a1, G, resp, 3)
+    assert rss0 > 1e-12 * e                          # without the polish: 1.7e-9 of the energy
+    assert rss1 < 1e-12 * e                          # with it: about 6e-31

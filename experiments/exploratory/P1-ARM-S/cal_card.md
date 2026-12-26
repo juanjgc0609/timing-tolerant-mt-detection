@@ -118,3 +118,28 @@ candidate "before it counts", and they were not run; A0 is known to fail clean C
   selected variant against A2 as declared there.
 - Stage B (review recommendation, adopted before any stage-B run): thr = max(p95 C1, p95 C3) of the largest gain per
   scene, per block, never below 23.8; not the pooled p95.
+
+### Result of the known-truth checks (run once, 26 December 2026; `cal_clean_out.txt` unchanged)
+| variant | clean C1 | clean-snapped C3 | check |
+|:--|--:|--:|:--|
+| A0 | 0/40 | 35/40 | FAILS |
+| A1 | 0/40 | 14/40 | FAILS |
+| A2 | 0/40 | 32/40 | FAILS |
+| A3 | 0/40 | 8/40 | FAILS |
+- **No variant is eligible.** By the rule above, nothing runs in stages B and C.
+- The stage-A run of A1 and A3 queued after the checks was stopped right after it started (no number printed or
+  read): the two variants had already failed the eligibility check, and running them costs about 40 min (rule 10).
+- Diagnosis of A3's remaining failures (exploration seed 999, scene 0; descriptive): two P blocks of different
+  seeds 0.8 samples apart, each about 0.1 sample from the truth; with amplitudes of about 7000 (SNR 1e4) that leaves
+  about 4 times the noise RSS. The block-by-block refinement converges too slowly for near-coincident blocks.
+
+## A1p and A3p (declared 26 December 2026 after the result above, before any run)
+- `reacquire_seeds(..., polish=3)` (`ArmSConfig.polish`): after the coordinate and pair steps, 3 sweeps of a joint
+  Nelder-Mead over all block times at a station whose blocks lie within one pulse support of another seed's block
+  (tensors refitted between sweeps). Development on exploration seed 999 (clean-snapped C3, 8 scenes): seeds-only
+  RSS at noise level in 8 of 8 (9.4e3 to 1.13e4). Unit test `test_polish_converges_near_coincident_blocks`: two
+  blocks 0.8 samples apart; without the polish 1.7e-9 of the energy, with it 6e-31 (mark 1e-12, fails without it).
+- A1p = A1 + polish 3; A3p = A3 + polish 3. Same known-truth checks (`VARIANTS=A1p,A3p python cal_clean.py`, same
+  scenes, eligibility = no split in either block), then stage A (`VARIANTS=A1p,A3p python cal_stageA.py`) only for
+  those that pass. Selection as declared above, among eligible variants (A0 is not eligible, so the recall reference
+  "against A0" stays A0's stage-A number, 66/80, as a fixed reference).

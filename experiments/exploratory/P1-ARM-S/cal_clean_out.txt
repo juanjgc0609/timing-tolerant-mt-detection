@@ -1,0 +1,12 @@
+A0 clean C1: split 0/40; largest gain median -1482433.8, max -73250.7
+A0 clean C3-snapped: split 35/40; largest gain median 54149.9, max 29817765.7
+A0 KNOWN-TRUTH CHECK: FAILS
+A1 clean C1: split 0/40; largest gain median -1482588.6, max -73228.2
+A1 clean C3-snapped: split 14/40; largest gain median -0.3, max 30024694.9
+A1 KNOWN-TRUTH CHECK: FAILS
+A2 clean C1: split 0/40; largest gain median -1482687.3, max -73518.0
+A2 clean C3-snapped: split 32/40; largest gain median 34673.1, max 19530414.2
+A2 KNOWN-TRUTH CHECK: FAILS
+A3 clean C1: split 0/40; largest gain median -1482842.1, max -73495.5
+A3 clean C3-snapped: split 8/40; largest gain median -178.8, max 19839147.3
+A3 KNOWN-TRUTH CHECK: FAILS

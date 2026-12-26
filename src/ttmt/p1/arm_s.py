@@ -51,6 +51,7 @@ class ArmSConfig:
     moves: int = 2                        # move rounds of the pair (ADCG local step) after the split
     relocate: bool = True                 # split atoms located from their refined block times (``relocate``)
     shape_null: bool = False              # ARM-S-CAL A2 (draft ADR-0015): one-event alternative with pulse + derivative
+    polish: int = 0                       # ARM-S-CAL A1p: sweeps of joint per-station time polish after reacquire
     reacquire: float = 0.0                # P1-ARM-S-AUDIT fix: seed block times searched over +- reacquire samples
                                           # after the first joint fit (0 = off, the reviewed behaviour of efaa87d)
 
@@ -121,7 +122,7 @@ def relocate(a, t_abs, STA, model, lag_s, terms=None, dt=KERNEL.dt):
     return np.array([p[0], p[1], p[2]]), float(p[3])
 
 
-def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2, pairs=True):
+def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2, pairs=True, polish=0):
     """P1-ARM-S-AUDIT fix: every block time of the seed atoms searched over anchor +- wide samples (grid of half a
     sample on the residual without that block, then a bounded search of +-0.5 sample), the other blocks fixed,
     ``rounds`` sweeps with closed-form tensors in between; the anchors move to the new times and the bounds are kept.
@@ -158,7 +159,46 @@ def reacquire_seeds(Y, atoms, G, resp, wide, rounds=2, pairs=True):
                     _place(M[i], g[b, i], a["T"][b, i], resp, +1.0)
         if pairs:
             _pair_step(Y, atoms, G, resp, M, min(wide, 6.0))
+    if polish:
+        for _ in range(polish):
+            fit_tensors(Y, atoms, G, resp)
+            _polish(Y, atoms, G, resp)
     return atoms
+
+
+def _polish(Y, atoms, G, resp):
+    """joint sub-sample search of all block times of the seeds at one station whose blocks lie within one pulse
+    support of another seed's block (tensors fixed), so that near-coincident blocks converge together. In place."""
+    ns, _, nt = Y.shape
+    M = model(atoms, G, Y.shape, resp)
+    for i in range(ns):
+        bl = []
+        for k, a in enumerate(atoms):
+            g = (G[a["gi"]] @ a["m"]).reshape(2, ns, 3)
+            bl += [(k, b, g[b, i]) for b in range(2) if np.any(g[b, i])]
+        grp = [x for x in bl if any(y[0] != x[0] and abs(atoms[y[0]]["T"][y[1], i] - atoms[x[0]]["T"][x[1], i])
+                                    <= 2 * resp.H for y in bl)]
+        if len(grp) < 2:
+            continue
+        base = Y[i] - M[i]
+        t0 = np.array([atoms[k]["T"][b, i] for k, b, _g in grp])
+        for (k, b, g), t in zip(grp, t0):
+            _place(base, g, t, resp, +1.0)
+
+        def cost(th):
+            tmp = np.zeros((3, nt))
+            for (k, b, g), t in zip(grp, th):
+                _place(tmp, g, t, resp)
+            d = base - tmp
+            return float((d * d).sum())
+        sim = np.vstack([t0] + [t0 + 0.25 * np.eye(len(t0))[j] for j in range(len(t0))])
+        r = minimize(cost, t0, method="Nelder-Mead", options={"xatol": 1e-4, "fatol": 1e-9, "maxiter": 4000,
+                                                              "initial_simplex": sim})
+        th = r.x if r.fun < cost(t0) else t0
+        for (k, b, g), t_old, t in zip(grp, t0, th):
+            _place(M[i], g, t_old, resp, -1.0)
+            atoms[k]["T"][b, i] = atoms[k]["anchor"][b, i] = float(t)
+            _place(M[i], g, t, resp, +1.0)
 
 
 def _pair_step(Y, atoms, G, resp, M, wide):
@@ -232,7 +272,7 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
         atoms.append(a)
     atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
     if cfg.reacquire > 0:
-        reacquire_seeds(Y, atoms, E.G, resp, cfg.reacquire)
+        reacquire_seeds(Y, atoms, E.G, resp, cfg.reacquire, polish=cfg.polish)
         atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
     mask = _near_cells(E, seeds[j][0], seeds[j][1], cfg.near_km, cfg.near_s)
     mask[cells[j][0]] = False

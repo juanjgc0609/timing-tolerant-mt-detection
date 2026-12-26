@@ -1,2 +1,8 @@
 ARM-S-CAL robustness; exploration seeds 980-989; thr {'A0': 144.9, 'A2': -430.4}; levels (0.5, 1.0, 1.5, 2.0)
 s 0.5 A0 C1: false-split scenes 0/200 = 0.000 [0.000, 0.018]
+s 0.5 A0 C3: false-split scenes 4/200 = 0.020 [0.005, 0.050]
+s 0.5 A0 pairs: recall 0.85 / 0.80 / 0.90 / 1.00; pooled 71/80; max(C1, C3) 0.020; 439 s
+s 0.5 A2 C1: false-split scenes 65/200 = 0.325 [0.261, 0.395]
+s 0.5 A2 C3: false-split scenes 143/200 = 0.715 [0.647, 0.776]
+s 0.5 A2 pairs: recall 0.85 / 0.80 / 0.90 / 1.00; pooled 71/80; max(C1, C3) 0.715; 1019 s
+s 1.0 A0 C1: false-split scenes 2/200 = 0.010 [0.001, 0.036]
