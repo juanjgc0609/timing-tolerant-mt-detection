@@ -1,0 +1,6 @@
+# Output of: python experiments/exploratory/ST-RETUNE/tow2_s_ratio_desc.py <scedc_dir> (cloud, 2026-12-26; same catalogue as tow2_s_terms_out.txt)
+TOW2 S picks 677, with a P pick of the same event 620
+ratio quantiles 10/50/90: 0.241 / 0.508 / 1.263
+window [0.9, 1.4]: n 159, median S residual +0.8014 s
+window [0.8, 1.6]: n 202, median S residual +0.7585 s
+window [0.7, 2.0]: n 240, median S residual +0.6582 s

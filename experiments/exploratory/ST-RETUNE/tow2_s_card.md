@@ -34,6 +34,16 @@ Script `tow2_s_term.py` (its docstring is part of this card).
   term; the cheapest repair is to re-score each frozen configuration (PyOcto, GaMMA, HARPA) with the corrected file,
   and to repeat the 60 trials only if the ranking of trials could change.
 - Otherwise (interval wider than +-0.01 around a small estimate): reported as not resolved at this sample size.
+- Precedence (added after the review of e6eaf91, before the rescore): if one method reads material and the other
+  negligible, material wins. Descriptive: the order of PyOcto and GaMMA by objective with each file (their frozen
+  objectives differ by 0.0024, so even a negligible change can swap them); it follows from the recalls in the output.
+
+## Known biases of the correction (descriptive, `tow2_s_ratio_desc.py`, `_out.txt`; added before the rescore)
+- The plausibility filter raises S terms slightly: 9 of the other 10 stations go up by +0.01 to +0.05 s (LRL down).
+- TOW2's ratio, 10/50/90 % quantiles over the 620 S picks with a P pick of the same event: 0.241 / 0.508 / 1.263. The corrected term depends on the window: +0.801 s with [0.9, 1.4] (n 159), +0.759 s with
+  [0.8, 1.6] (the rule, n 202), +0.658 s with [0.7, 2.0] (n 240): it moves by more than 0.1 s across windows. Every
+  window gives a positive term 1.0-1.1 s above the registered -0.329 s, so the sign of the correction is robust, its
+  size within about 0.15 s is not.
 
 ## Scope
 - HARPA a6 (running now) uses the same file: `corridas-portatil-eqnet2-harpa.md` section 3, `--terms
