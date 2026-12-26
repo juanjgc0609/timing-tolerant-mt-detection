@@ -106,3 +106,39 @@ dispersa que el objetivo. Por la regla 44, se añade una variante que ataca esa 
   una prueba unitaria.
 - Con ella son 11 variantes. Como la añadí después de ver O-desc, si gana su confirmación con datos nuevos es la única
   prueba que cuenta.
+
+## Prueba H1 frente a H2 (diagnóstico; escrita el 2026-12-26 ~22:40 UTC, antes de correrla)
+**Pregunta.** Con una sola definición de SNR (la de registro), el inyectado se pica menos que el real en ≤ 5 (ver
+`result.md`). Hay dos explicaciones posibles:
+- **H1, fidelidad:** el donante escalado es de verdad más difícil de picar.
+- **H2, selección:** los bloques reales débiles solo entran si el analista los picó.
+
+**Diseño** (`allblocks.py`). Repite la inyección de la confirmación con la misma semilla (20261231), los mismos
+eventos y PhaseNet. La diferencia es que se evalúan **todas** las estaciones con datos:
+- La llegada de referencia es el pick de analista si existe y, si no, la del modelo 1-D (`media.first_arrival`, P y
+  S), en los dos brazos (objetivo y donante).
+- La SNR se mide con la definición de registro, `card_snr(x, x)`, en los dos brazos.
+- Cada bloque lleva una marca: con pick de analista o predicho.
+
+**Predicciones**, escritas antes de correr. Se miran sobre todos los bloques, en las celdas ≤ 5 reponderadas a la
+mezcla real de subfranjas de registro:
+- **H2 se sostiene** si la brecha en ≤ 5 queda en |d| ≤ 0.05 en P y en S, y la tasa real en ≤ 5 baja al menos 0.10
+  respecto de la tasa con solo picks de analista.
+- **H1 se sostiene** si la brecha en ≤ 5 sigue siendo ≤ −0.10 en P o en S.
+- Entre las dos, el resultado es mixto y se informa tal cual.
+
+**Controles:**
+- **Positivo:** el brazo pos frente al real, en todos los bloques, con |d| ≤ 0.02 por celda.
+- **Del modelo de llegada:** en los bloques con pick de analista, se mide el residuo del modelo 1-D (mediana de
+  |modelo − analista|) en P y en S. Si en P pasa de 0.5 s, la parte predicha no es interpretable y se informa así.
+
+**Memoria:** corre después de la medida de D+, nunca a la vez que otra corrida de PhaseNet.
+
+## Variante preparada por si sale H1: donante de magnitud parecida (Mmag)
+- Mismas reglas que D+, pero entre los donantes elegibles se elige el de |M_d − M_e| mínima, y la distancia solo
+  desempata.
+- Como la SNR propia exige un donante fuerte, se relaja la razón solo dentro de lo ya permitido: SNR ≥ max(32, 4 ×
+  objetivo), sin cambios.
+- Se juzga con los dos criterios y con las dos definiciones de SNR.
+- Otras opciones razonables si H1 persiste, pendientes de diseño: un filtro de corrección espectral por la diferencia
+  de magnitud (cociente de espectros tipo Brune) y donantes de la misma familia de eventos.
