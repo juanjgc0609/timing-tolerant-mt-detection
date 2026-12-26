@@ -415,3 +415,24 @@ biblioteca EGF.
   Hipótesis (regla 18): la calibración de C4t ya compensa parte del desajuste de pulso, y por eso un rayo con un filtro
   mejor ajustado acorta la distancia. La cerraría la misma medida en Hi-net y en eventos nuevos.
 - El nivel de ruido no sube: q0.999 baja con fc mayor.
+
+### 17.2 Potencia frente a una ventaja de ~+8 % (regla 30; cálculo previo, sin leer ningún evento nuevo)
+
+Supuesto: si la base decisiva fuera el rayo con su mejor filtro, la ventaja esperada de C4t sería de ~+8 % (17.1,
+tune, optimista para el rayo). Criterio aprobado: cota inferior del IC 95 % > 0. Se usa α = 0.05 bilateral y una
+aproximación normal sobre el log-cociente por evento.
+
+| sd del log-cociente | potencia con n 150 para +8 % | efecto detectable con n 150 (potencia 0.80) | n para potencia 0.80 (media log) | n para potencia 0.80 (cociente de medianas, ×1.31) |
+|---|---|---|---|---|
+| 0.49 (sección 12, C4 frente al rayo, eventos nuevos) | 0.49 | +12 % | 319 | 547 |
+| 0.62 (tune, C4t con 2 Hz frente al rayo con 4 Hz, n 61) | 0.33 | +15 % | 516 | 884 |
+
+- Con 150 eventos, un +8 % real tendría entre un 33 % y un 49 % de probabilidad de dejar la cota inferior por encima
+  de 0. Es poca potencia.
+- Elegibles en la mitad gcal (solo metadatos de la lista: ≥ 6 picks de analista y snr_med ≥ 5): **1259**. Caben entre
+  319 y 884 eventos. Bajar más ondas cuesta solo tiempo de descarga desde scedc-pds (regla 10: unos 6 minutos para
+  la ventana entera, según el hilo de realismo).
+- La sd de tune sale de reinyecciones de solo 12 fuentes y no es independiente. Se tomaría como cota pesimista.
+- Ni la base ni la muestra cambian aquí: dependen de la decisión del dueño (tarjeta del 2026-12-26). Si aprueba el
+  rayo con su mejor filtro, la propuesta es subir n a 550 (≈ potencia 0.80 con sd 0.49 en cociente de medianas),
+  con la misma regla de sorteo y semilla. Sería un cambio declarado antes de leer.
