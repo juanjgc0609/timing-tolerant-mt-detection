@@ -203,11 +203,23 @@ configuration, thr 23.8). No criterion is changed by this run; any change to the
 
 ## Proposal for the owner (rule 14): split the clean check into its two questions (NOT approved, nothing run)
 This changes a validity check after seeing data, so it needs the owner's approval with the reason.
-1. **Search check (replaces "no split" in clean-snapped C3).** On new clean-snapped C3 scenes, per scene, the
-   variant's seeds-only RSS must be no higher than the RSS of the fit started at the true block times plus 1.0
-   (tolerance fixed now: 1.0 is 1/24 of thr 23.8, so a search gap below it cannot by itself carry a gain over the
-   threshold). Sample and margin (rule 30): 200 scenes; pass only with 0 failures (95 % CP upper bound 0.018 on
-   the search-failure rate). Exploration seeds 960-969 (20 per seed), new.
+1. **Search check (replaces "no split" in clean-snapped C3).** On new clean-snapped C3 scenes, per scene, BOTH
+   fits that make the gain must reach the residual of the same fit started at the truth, within a tolerance of
+   1.0 (fixed now: 1.0 is 1/24 of thr 23.8, so a search gap below it cannot by itself carry a gain over the
+   threshold):
+   (a) the two-atom fit (seeds, move step, relocation): RSS <= RSS of the same fit started at the true block
+       times + 1.0;
+   (b) the one-event null fit (`free_one_event_joint`, with the variant's options): RSS <= RSS of the same null
+       fit started at the true block times of the tested source + 1.0.
+   A scene fails if (a) or (b) fails. (a) guards recall, and (b) guards false splits, because a null fit that stops
+   above its optimum inflates the gain.
+   Target and power (rule 30, review 3 item B), set by the effect on stage C and not by any observed rate. In the
+   worst case every search failure turns into a false split, so a failure rate f adds up to f to the stage-C rate.
+   At the 0.05 target, stage C passes (k <= 28 of 400) with probability 0.97; at 0.06 with 0.83; at 0.08 with
+   0.26. Tolerable rate f0 = 0.01 (stage C keeps power >= 0.83); unacceptable rate f1 = 0.03 (stage C power falls
+   to 0.26). Sample 400 scenes; pass if at most 6 fail. P(pass) = 0.89 at f = 0.01, 0.31 at f = 0.02, 0.044 at
+   f = 0.03, 0.996 at f = 0.005. Exploration seeds 960-969 (40 per seed), new and disjoint from development
+   (999), the oracle rate (970-979), robustness (980-989), stage A (990-999), and stages B and C.
 2. **Noise-free check (added, stricter than before).** 40 clean-snapped C3 scenes with NO noise at all (noise term
    set to zero): no split in any scene and seeds-only relative RSS below 1e-8. Here the truth is exact, so 0 is
    required.
@@ -215,7 +227,10 @@ This changes a validity check after seeing data, so it needs the owner's approva
    CP <= 0.10 bound, 400 scenes per block. The clean C1 check (no split in 40) stays as written.
 Why this does not relax anything: the old check tested the test's false-alarm rate with n = 40 and k = 0 (bound
 0.088), which C already tests with n = 400 at a bound of 0.10 under realistic noise; and it tested the search only
-through the split outcome. The new search check compares residuals scene by scene against the known truth with a
-fixed tolerance and n = 200, and the noise-free check demands exactness. A variant that fails the search can no
+through the split outcome. The new search check compares both residuals scene by scene against the known truth with a
+fixed tolerance, a declared tolerable failure rate and n = 400, and the noise-free check demands exactness. A variant that fails the search can no
 longer hide behind a lucky threshold, and one that matches the truth is no longer failed by the noise.
+What is lost: the test's own false-split rate on clean C3 scenes at SNR 1e4 is no longer a pass/fail check. The
+oracle puts it at about 2.5 % (5/200 [0.008, 0.057]); with it, the written check (0 of 40) would fail the truth
+itself about 64 % of the time (1 - 0.975^40). It is still reported as a descriptive figure.
 Candidate for the checks: A6p (the only one that matched the true-time start on development scenes).
