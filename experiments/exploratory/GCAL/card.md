@@ -443,3 +443,11 @@ Potencia para un +8 % con muestras mayores (misma aproximación; "medianas" apli
 |---|---|---|---|---|---|
 | 550 | 0.96 | 0.80 | 0.83 | 0.60 | 709 |
 | 1259 (todos los elegibles) | 1.00 | 0.99 | 0.99 | 0.92 | 0 |
+
+### 17.3 Ampliación de la rejilla del rayo (declarada 2026-12-26 tras la revisión 6512495784, antes de correrla)
+
+El rayo sigue mejorando en el borde de la rejilla (4 Hz), así que se mide además con fc ∈ {4.5, 5.0, 6.0} Hz. Es la
+misma cadena de d10, solo Ridgecrest tune, con salidas `diag/d10b_pulse_out.txt` y `.json`. Con un muestreo de
+16 Hz, el Ricker de 6 Hz queda cerca de Nyquist (8 Hz), así que ese punto se marca. El "mejor filtro del rayo" será la
+fc con mayor mediana de m del rayo en la rejilla completa (2 a 6 Hz). Si el máximo vuelve a caer en el borde (6 Hz),
+se escribe que la elección queda acotada.

@@ -1,12 +1,12 @@
 """Card section 17 (declared before running; tune only): C4t and the 1-D ray with a Ricker matched filter of fc Hz
 instead of 2 Hz, leave-one-source-out as select2. Run from experiments/exploratory/GCAL with TTMT_WORK_ROOT set."""
-import json, sys, numpy as np, warnings; warnings.filterwarnings("ignore")
+import os, json, sys, numpy as np, warnings; warnings.filterwarnings("ignore")
 sys.argv = ["x"]; sys.path.insert(0, ".")
 import run as G
 from ttmt.kernel import Kernel
 from ttmt.radiation import basis
 N = G.n1(); R1 = G.ray1d()
-FCS = (2.0, 2.5, 3.0, 3.5, 4.0)
+FCS = tuple(float(x) for x in os.environ.get("D10_FCS", "2.0,2.5,3.0,3.5,4.0").split(","))   # 17.3: D10_FCS
 import os
 SETS = os.environ.get("D10_SETS", ",".join(G.SETS)).split(",")   # cloud: Ridgecrest only (no Hi-net waveforms)
 rows = []
@@ -55,4 +55,4 @@ for sid in SETS:
         print(f"{sid} fc {fc}: n {len(pr)}; C4t vs C4t@2Hz {s['C4t']['gain']:+.1%} [{s['C4t']['ci95'][0]:+.1%}, "
               f"{s['C4t']['ci95'][1]:+.1%}]; ray vs ray@2Hz {s['ray']['gain']:+.1%}; C4t vs best ray same fc "
               f"{vb['gain']:+.1%}; noise q999 of C4t {qr:+.1%}")
-json.dump({"rows": rows, "summary": out}, open("diag/d10_pulse.json", "w"), indent=1)
+json.dump({"rows": rows, "summary": out}, open(os.environ.get("D10_OUT", "diag/d10_pulse.json"), "w"), indent=1)
