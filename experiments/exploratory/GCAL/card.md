@@ -511,3 +511,9 @@ log / sd 0.62 medianas:
 
 Con n 550, C4t-k queda cubierta (≥ 0.96) y C4t con 2 Hz entre 0.49 y 0.93. La propuesta sigue siendo n 550, y el dueño
 decide si prefiere los 1259 para cubrir también C4t con 2 Hz.
+
+**Recomendación final, antes de leer nada (2026-12-26).** Una sola comparación principal: **C4t-k frente al mejor rayo
+1-D, cada uno con su mejor filtro elegido en tune**, con α 0.05 y la regla "pasa" de la sección 6. C4t con 2 Hz se
+informa como descriptiva, frente a esa base y frente al rayo con 2 Hz de la base original. Con n 550 y un +15 % real,
+la potencia va de 0.98 (sd 0.62, medianas) a 1.00. Repartir α con Holm dejaría C4t con 2 Hz entre 0.49 y 0.93 sin
+mejorar la prueba de C4t-k. Quedan 709 elegibles sin gastar. Es un cambio declarado: lo decide el dueño.
