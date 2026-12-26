@@ -326,7 +326,7 @@ stratum; pairs 8 / 8 / 7 / 6).
   signal energy is detectable on these scenes (minimum detectable ratio: the lowest stratum).
 - Real scenes (neighbour templates): null thresholds 15,641 (low SNR) and 13,546,704 (high SNR), i.e. 28 to
   27,600 times the synthetic ones: the residual of an imperfect neighbour template grows with the event's energy,
-  as review note 3 warned. Detected 2/8 in [0.3, 1], 0/8, 1/7, 0/6. **Rule: 0.25 in [0.3, 1] -> fails.**
+  as review note 3 warned. Detected 2/8 in [0.3, 1], 0/8, 1/7, 0/6. **Rule: 0.25 in [0.3, 1] -> fails on these scenes** (see "D2b with co-located pairs" below).
 Reading (development, n 32 + 36): the one-against-two idea works when the pulse is the event's own waveform, but a
 neighbour's waveform within 3 km is not close enough: its misfit is as large as a second event. This was the
 last attempt declared for this line; it goes back to the owner. Attempts on real waveforms, all recorded (rule 28):
@@ -336,3 +336,20 @@ arm S K2-null and K2-A2 (smoke), oracle audit, D1 (same-class Ricker), D2 (contr
 Chose "Registrar el límite y pausar": the limit is recorded as above (own-waveform pulses separate down to < 3 %
 energy ratio on 32 pairs; neighbour templates within 3 km do not, 2/8 in the [0.3, 1] stratum); arm S is paused
 until P1's result. Not closed as negative; nothing more runs now.
+
+## D2b with co-located pairs (26 December 2026, development; review addenda 19 and 21)
+**Measured** (`diag/egf_pair_separation.py`, `diag/egf_pair_separation_out.txt`): the pairs of D2b's first run
+were far apart, with a median separation of 6 to 23 km per stratum, a maximum of 40 km, and only 3 of 32 pairs
+within 3 km. The project's target is co-located overlapping events. D2's scenes were not measured here.
+- **Redo** with D2b's own script (`egf_d2b.py W near`, `diag/egf_d2b_near_out.txt`). Everything is as declared
+  except the pair draw: pairs within 3 km over the first 20,000 draws, then within 5 km for strata still short.
+  This gives 8, 7, 8 and 3 pairs per stratum, with median separations of 2.1 to 2.8 km and a maximum of 4.3 km.
+  4 scenes are left out and 36 nulls remain.
+- **Synthetic control:** PASS, 8/8, 7/7, 8/8 and 3/3.
+- **Real neighbour templates:** 2/8, 1/7, 0/8 and 0/3 (thresholds 15,833 and 22,529,569). **Rule: 0.25 in
+  [0.3, 1] -> fails**, the same as with the far pairs. Pair distance was not the cause.
+- **Registered as a negative for the real neighbour template** (review addendum 21). The known-truth control
+  passes, so the residual of an imperfect neighbour template, which grows with the event's energy, is the
+  measured cause.
+- The later paths (the neighbour subspace D3, the echo D4, Kf with ADR-0015 D5, and S pre-calibration D6) are
+  on branch `brazo-s/subespacio` and come in a separate PR.
