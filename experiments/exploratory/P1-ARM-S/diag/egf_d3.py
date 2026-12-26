@@ -70,6 +70,25 @@ def basis(temps, ph, r):
     return out
 
 
+OUTSIDE = {}
+
+
+def outside_fraction(tf, Bp, Bs):
+    """energy fraction of a template's P and S windows outside the rank-r basis (all stations)."""
+    f, T = tf
+    num = den = 0.0
+    for ph, Bl in (("P", Bp), ("S", Bs)):
+        w = cut(T, ES.PRE + D.tp(D.xyz(f), ph), ph)
+        for i in range(w.shape[0]):
+            v = w[i].ravel()
+            Q = Bl[i].reshape(Bl[i].shape[0], -1)
+            best = min(float(np.sum((np.roll(w[i], s, -1).ravel() - Q.T @ (Q @ np.roll(w[i], s, -1).ravel())) ** 2))
+                       for s in range(-3, 4))
+            num += best
+            den += float(v @ v)
+    return num / max(den, 1e-30)
+
+
 def source_model(Bp, Bs, e, t):
     """[(basis per station, phase window offset a, predicted phase times)] for P and S of source e at origin t."""
     x = D.xyz(e)
@@ -128,11 +147,11 @@ def prepare(scenes, pool, K, r, R):
             Bp, Bs = basis(first, "P", r), basis(first, "S", r)
             models.append(source_model(Bp, Bs, e, t))
             signals.append((first[0][0], first[0][1], e, t))
-            if kind == "C1":                     # held-out signal: rank 2K+1 if present, else the first (in span)
-                hf = nb[2 * K] if len(nb) > 2 * K else nb[0]
-            else:                                # rank K+1 if present, else the first (in span)
-                hf = nb[K] if len(nb) > K else nb[0]
-            held.append((hf[0], hf[1], e, t))
+            hk = 2 * K if kind == "C1" else K         # held-out signal: the neighbour ranked just past those used
+            held.append((nb[hk][0], nb[hk][1], e, t) if len(nb) > hk else None)   # none: excluded and counted
+            for (tag, tf) in (("plus", first[0]), ("held", nb[hk] if len(nb) > hk else None)):
+                if tf is not None:
+                    OUTSIDE.setdefault(tag, []).append(outside_fraction(tf, Bp, Bs))
             if kind == "C1":
                 sec = nb[K:2 * K]
                 Bp2, Bs2 = basis(sec, "P", r), basis(sec, "S", r)
@@ -176,6 +195,8 @@ def evaluate(prepared, mode):
             raw16 = D.front(noise + sum(ES.place(ES.egf(W, e, D.CODES), n, t - ES.PRE) for e, t in parts))
         else:
             use = signals if mode == "syn" else held
+            if any(u is None for u in use[:1 if kind == "C1" else len(use)]):
+                continue
             raw16 = N16 + synth_signal(N16, parts, use[:1] if kind == "C1" else use)
         Y, sd = D.scaled(raw16)
         M = [[(Bi_scaled(p[0], sd), p[1], p[2]) for p in m] for m in models]
@@ -252,8 +273,14 @@ def main():
         sc = scenes_for_day(B.SEED)               # D2b's development scenes (07-29, seed 20270101)
         passed = {}
         for v, (K, r, R) in VARIANTS.items():
+            OUTSIDE.clear()
             prep, left = prepare(sc, pool, K, r, R)
-            print(f"{v} (K {K}, r {r}, R {R} km): scenes left out {left}", flush=True)
+            nh = sum(1 for p in prep for u in (p[6][:1] if p[0] == "C1" else p[6]) if u is None)
+            print(f"{v} (K {K}, r {r}, R {R} km): scenes left out {left}; held-out signals missing {nh}", flush=True)
+            for tag, xs in OUTSIDE.items():
+                xs = np.array(xs)
+                print(f"{v} {tag} template energy outside the basis: median {np.median(xs):.3f}, "
+                      f"below 1 % {int((xs < 0.01).sum())}/{xs.size}", flush=True)
             det = read(evaluate(prep, "syn"), f"{v} control (+)")
             if det is None:
                 continue

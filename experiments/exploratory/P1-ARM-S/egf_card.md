@@ -354,10 +354,10 @@ waveforms may contain it closely enough, while a second event still adds energy 
   (R 3 km otherwise). Discarded, with reason: r = K (the full span also absorbs the second event; equals a free
   waveform), learned templates (no labelled training set), free per-station shape (D1: fits the coda).
 - Controls on the development day 2019-07-29 (D2b's scenes, already spent in development), per variant, before
-  any real scene: (+) each source's signal is one of its own K templates (exactly in the span), pairs must beat the
+  any real scene: (+) each source's signal is one of its own K templates (exactly in the span only when r = K; for r < K it lies near the span, and its energy fraction outside the rank-r basis is reported per variant), pairs must beat the
   null as D2b's control (8/8 in [0.3, 1], >= 75 % in [0.1, 0.3)); (-) the null thresholds are read on single events
   with the same subspaces (5 % by construction, reported). Also reported, not a gate: (+held-out) signal = a
-  neighbour outside the K (the realistic case without the event's own waveform).
+  neighbour outside the K (the realistic case without the event's own waveform). Scenes without such a neighbour are excluded from this read and counted; held-out templates whose energy outside the rank-r basis is below 1 % (in effect inside the subspace) are counted and reported (review addendum 16).
 - Development read (07-29 real scenes) only for variants whose control passes; selection: the variant with the
   highest detected fraction in [0.3, 1], ties to the smaller r, then smaller K.
 - Confirmation (once, new data): the selected variant on 2019-07-30 (or the next of 07-27, 07-25 with >= 40 sources
