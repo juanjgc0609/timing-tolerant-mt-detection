@@ -32,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 NEAR_S, SHIFT_S, SEED, B = 3.0, 150.0, 20261207, 10000
 EPS, GOAL, SMAX = 1e-4, 0.10, 0.96
+REL_GOAL = 0.20     # the same demand as 0.10 on a gap of about 0.5 (card, item 3): a fifth of the headroom
 
 
 def group_of(t_ev, te, group):
@@ -214,6 +215,22 @@ def main(argv=None):
         d_all = np.array([r["near"] - r["ref"] for r in rows])
         out["main_with_catalogue_descriptive"] = dict(zip(("median", "lo95", "hi95"),
                                                          boot(d_all, [r["label"] for r in rows], rng)))
+        # rule 44 (attempt 4): the original demand and a relative measure with the same demand, separate stream so
+        # every figure above is unchanged
+        rng2 = np.random.default_rng(SEED + 1)
+        out["original_rule"] = {k: ("pass" if out[k]["median"] >= GOAL and out[k]["lo95"] > 0 else "fail")
+                                for k in ("main", "positive", "negative")}
+        for k, (n_, r_) in {"main": ("near", "ref"), "positive": ("pos_near", "pos_ref"),
+                            "negative": ("neg_near", "neg_ref")}.items():
+            ref_k = np.array([r[r_] for r in use])
+            hk = SMAX - ref_k
+            mk = hk > 0.01
+            rel = np.array([r[n_] - r[r_] for r in use])[mk] / hk[mk]
+            gk = [l for l, z in zip(g, mk) if z]
+            med, lo, hi = boot(rel, gk, rng2) if rel.size else (float("nan"),) * 3
+            out.setdefault("relative", {})[k] = dict(median=med, lo95=lo, hi95=hi, n=int(mk.sum()),
+                                                     n_headroom_below_goal=int((hk < GOAL).sum()),
+                                                     outcome="pass" if med >= REL_GOAL and lo > EPS else "fail")
         out["rows"] = rows
         res.append(out)
         print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))

@@ -838,3 +838,15 @@ December, reopens the option of the card of 26 December not taken ("Intento 4 qu
   positive control has ample margin; on the real blocks the main statistic is open (Hi-net subset +0.031).
 - Cost: about 500 inferences of 1-2 s on the laptop GPU (about 10 min), in a gap between HARPA trials, after the work
   that leads to P1. Known-truth test of `group_of` in `tests/test_associate.py`.
+- The original demand, reported and not lowered (rule 44 audit, 26 December 2026, row 7: moving 0.10 from rule to
+  goal lowered the yardstick after the context control was seen). The output also gives, per set, (i) the original
+  rule of a9be0a2 (pass if median d >= 0.10 and bootstrap bound > 0, else fail) for the main statistic and both
+  controls, with the median and interval; (ii) a relative measure with the same demand: r_e = d_e / (0.96 - ref_e)
+  over targets with headroom > 0.01, pass if median r >= 0.20 and bound > 1e-4. 0.20 is the original demand restated:
+  0.10 was a fifth of a gap of about 0.5 (item 3), so r asks for a fifth of the headroom each target actually has;
+  (iii) the number of targets whose headroom 0.96 - ref_e is below 0.10, where the absolute 0.10 cannot be reached
+  by construction. If (i) fails while (ii) passes and (iii) is large, the ceiling is shown by the run itself rather
+  than assumed; if (ii) fails too, the demand is not met and the report says so. The positive control must pass (ii)
+  as well. These are reported next to the registered outcome; which one stands is the owner's decision with the
+  figures in front of him (rules 14, 36 and 44). Bootstraps of (ii) use seed 20261208, so every figure of the
+  registered outcome is unchanged.
