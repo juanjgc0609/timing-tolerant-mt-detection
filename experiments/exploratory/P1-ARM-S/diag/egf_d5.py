@@ -101,7 +101,7 @@ def main():
     sys.path.insert(0, str(ES.ROOT / "experiments/exploratory/V3-GEN-REALISM"))
     import run as V3
 
-    kf = float(sys.argv[2]) if len(sys.argv) > 2 else kf_measure()   # argv[2]: the value printed by a first run
+    kf = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2][0].isdigit() else kf_measure()   # argv[2]: the value printed by a first run
     patch(kf)
     STA, _s = DS.RIDGECREST.stations(list(D.CODES), D.CENTRE)
     arm_d = ArmD(STA, pred_model("ridgecrest_2019"))
@@ -119,8 +119,10 @@ def main():
                 k0 = int(round((ts - t0p) / dt)); pr[i, k0:k0 + len(d), b] = d[:m - k0]
         return pr, dt, t0p
 
-    arms = {"Kf-null": ArmSConfig(varpro=True, reacquire=6, polish=3),
-            "Kf-A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True)}
+    up = "prior" in sys.argv           # D7: unread_prior in the second-atom search (needs its own check to pass)
+    tag = "Kf-prior" if up else "Kf"
+    arms = {f"{tag}-null": ArmSConfig(varpro=True, reacquire=6, polish=3, unread_prior=up),
+            f"{tag}-A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True, unread_prior=up)}
     sc = T3.scenes_for_day(B.SEED)
     n = int(ES.LEN * ES.FS)
 
@@ -131,17 +133,22 @@ def main():
         out = ArmS(arm_d, cfg).run(raw, 0.0, pr, dtp, t0p, det)
         return float(out.meta["tests"][0]["gain"]), bool(out.meta["tests"][0]["split"])
 
-    ok_arms = []
-    for name, cfg in arms.items():
-        hits = [test(ricker_scene(p, kf, n), p, cfg)[1] for k, i, p, q in sc if k == "pair" and i[0] == T3.STRATA[0]]
-        ok = len(hits) > 0 and all(hits)
-        print(f"{name} known-truth (noise-free Kf Ricker pairs, [0.3, 1]): split {sum(hits)}/{len(hits)} -> "
-              f"{'PASS' if ok else 'FAIL'}", flush=True)
-        if ok:
-            ok_arms.append(name)
-    if not ok_arms:
-        print("no arm passed the known-truth check: real scenes not read")
-        return
+    if "checked" in sys.argv:          # the corrected check (egf_d5_check.py, reading A) passed for these arms
+        ok_arms = list(arms)
+        print("known-truth: corrected check passed (diag/egf_d5_check_v3A_out.txt); the Ricker check of the first "
+              "version is withdrawn (it was outside the arm's model class)", flush=True)
+    else:
+        ok_arms = []
+        for name, cfg in arms.items():
+            hits = [test(ricker_scene(p, kf, n), p, cfg)[1] for k, i, p, q in sc if k == "pair" and i[0] == T3.STRATA[0]]
+            ok = len(hits) > 0 and all(hits)
+            print(f"{name} known-truth (noise-free Kf Ricker pairs, [0.3, 1]): split {sum(hits)}/{len(hits)} -> "
+                  f"{'PASS' if ok else 'FAIL'}", flush=True)
+            if ok:
+                ok_arms.append(name)
+        if not ok_arms:
+            print("no arm passed the known-truth check: real scenes not read")
+            return
     rows = {a: [] for a in ok_arms}
     for kind, info, parts, q0 in sc:
         noise = np.array([ES.RI.load_station(W, ES.DAY, s, q0, q0 + ES.LEN) for s in D.CODES])

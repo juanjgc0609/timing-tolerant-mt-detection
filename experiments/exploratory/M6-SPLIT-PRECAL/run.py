@@ -7,6 +7,8 @@ Arms:
               and re-acquisition, ``estimate_iso_split``), the one-event start fix (free_atom_start, 23 Nov audit)
               and the exact-delay generator (M6-SPLIT2c ``gen_fix``).
   fixoracle : the same, with the TRUE splitting held fixed (``fixed_split``): separates estimator error from design.
+  fixfixed0 : negative control (review addendum 24): as fixfixed on data WITHOUT splitting; its control scenes split
+              must stay at arm i's level (registered 1/200), since an estimated splitting of ~0 should change nothing.
 Reference: M6-SPLIT3's registered arms i (1/200, pooled 0.906, AUC 0.962) and fixed (57/200, 0.806, 0.873).
 
     ARMS=fixfixed,fixoracle python run.py [NCTRL] [NPAIR] [PROCS] >> run_out.txt
@@ -19,7 +21,7 @@ from pathlib import Path
 os.environ["OMP_NUM_THREADS"] = "1"
 HERE = Path(__file__).resolve().parent
 _argv = list(sys.argv)
-os.environ.setdefault("ARMS", "fixfixed,fixoracle")
+os.environ.setdefault("ARMS", "fixfixed0,fixfixed,fixoracle")
 spec = importlib.util.spec_from_file_location("s3", HERE.parent / "M6-SPLIT3" / "run.py")
 S3 = importlib.util.module_from_spec(spec)
 sys.modules["s3"] = S3
@@ -31,18 +33,25 @@ GF.install(S3)
 
 import numpy as np  # noqa: E402
 
-for a in ("fixfixed", "fixoracle", "fixed"):
-    S3.SPLIT_ARM[a] = True
+for a in ("fixfixed", "fixoracle", "fixed", "fixfixed0"):
+    S3.SPLIT_ARM[a] = a != "fixfixed0"
     S3.MISMATCH[a] = True
 _scene0, _loops0 = S3.scene, S3.loops
 
 
 def scene(key, kind, arm, dtau=None):
+    if arm == "fixfixed0":             # negative control (review addendum 24): data WITHOUT splitting (scenes and
+        keep = S3.SPLIT_ARM["fixed"]   # isolated windows), model with the splitting estimated from them, held fixed
+        S3.SPLIT_ARM["fixed"] = False
+        try:
+            return _scene0(key, kind, "fixed", dtau)
+        finally:
+            S3.SPLIT_ARM["fixed"] = keep
     return _scene0(key, kind, "fixed" if arm == "fixfixed" else arm, dtau)
 
 
 def loops(arm, Y, q, thr, iso):
-    if arm == "fixfixed":
+    if arm in ("fixfixed", "fixfixed0"):
         return S3.m6split.adcg_loop(S3.R.E, Y, q, S3.R.KMAX, S3.R.LAG, thr=thr, near_km=S3.R.NEAR_KM, mode="fixed",
                                     iso_windows=iso, joint_ts=True, free_atom_start=True)
     if arm == "fixoracle":
