@@ -1,0 +1,2 @@
+ARM-S-CAL robustness; exploration seeds 980-989; thr {'A0': 144.9, 'A2': -430.4}; levels (0.5, 1.0, 1.5, 2.0)
+s 0.5 A0 C1: false-split scenes 0/200 = 0.000 [0.000, 0.018]

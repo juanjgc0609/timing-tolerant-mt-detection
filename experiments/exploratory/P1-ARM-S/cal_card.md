@@ -100,3 +100,21 @@ pulses differ by another amount. Before the confirmation seed is spent, test tha
   Otherwise A0 stays, as selected by stage A.
 - If A2 is preferred, that changes stage A's selection after seeing data: it goes to the owner with ADR-0015 and the
   numbers (rule 14) before stages B and C. If not, stages B and C run for A0 as written.
+
+## Known-truth checks of every candidate and A1/A3 (declared 26 December 2026, before any of these runs)
+Review of stage A (`brazo-s/revision-arm-s-cal-2026-12-26.md`): the card requires known-truth checks for each
+candidate "before it counts", and they were not run; A0 is known to fail clean C3 (audit step 3: 35/40).
+- A1 now has a version: `reacquire_seeds` (+-6 samples, 2 sweeps) with a **pair step** (joint sub-sample search of
+  two overlapping blocks of different seeds at one station). Development on exploration seed 999, clean-snapped C3,
+  8 scenes: seeds-only RSS at noise level (about 1e4) in 7 of 8, against 0 of 8 without it (first scene 1.05e5, was
+  6.2e6). Unit test `tests/test_arm_s_reacquire.py` (joint_refit alone stays stuck; with the fix the RSS falls below
+  1e-6 of the energy). The pair step's need is not isolated by the unit test.
+- `cal_clean.py`: clean C1 and clean-snapped C3, 40 scenes each (exploration seeds 990-993), thr 23.8, variants
+  A0-A3. **A variant is eligible only if it splits no scene in either block** (as the card says; not relaxed).
+- `cal_stageA.py` with `VARIANTS=A1,A3`: stage A numbers for the two new candidates on the same exploration scenes.
+- **Selection, unchanged in substance:** among the eligible variants, the stage-A rule as written (lowest max(C1, C3)
+  false-split rate at thr 23.8 among those losing at most 0.05 pooled pair recall against A0). If no variant is
+  eligible, nothing runs and the numbers go to the owner. The mismatch-robustness rule above is applied to the
+  selected variant against A2 as declared there.
+- Stage B (review recommendation, adopted before any stage-B run): thr = max(p95 C1, p95 C3) of the largest gain per
+  scene, per block, never below 23.8; not the pooled p95.
