@@ -705,3 +705,17 @@ cosas. Lo que ya está medido en cada filtro:
   umbral si n ≥ 30. El n elegible de Hi-net aún no se conoce.
 - **Riesgo para P1:** un error de ±0.06 s en el lag baja la puntuación de los aciertos verdaderos entre un 54 % y un
   60 % (diag/armd_lag_sensitivity, en la rama p1/operador-senal).
+
+### 19.2 Decisión del dueño (2026-12-26 12:45 Bogotá, tarjeta): "2 Hz"
+
+- El modelo nuevo (C4t) entra a P1 con el filtro de 2 Hz (LEGACY) y los lags confirmados: Hi-net 0.25 s, Ridgecrest
+  P 0.125 s y S 0.19 s.
+- **La primaria de Hi-net es C4t a 2 Hz frente al mejor rayo 1-D, que va a 3.0 Hz (su máximo interior en tune).** Se
+  fija aquí antes de leer ningún evento nuevo de Hi-net. La parada del borde (sección 19) queda resuelta así: el
+  filtro de C4t ya no se elige con d10.
+- Órdenes del portátil, que sustituyen los `<cand>` y `<ray>` de 16.1:
+  - `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`
+  - `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc 2.0 --ray-fc 3.0
+    --out confirm_ext_hinet.json > confirm_ext_hinet_out.txt`
+- La regla de paso (sección 6) no cambia. La zona final junta Ridgecrest y Hi-net. En Ridgecrest, la primaria
+  registrada sigue siendo la de 4.5 Hz (+73.3 %). La fila de 2 Hz (+68.3 %) se informa al lado, como lo que usará P1.
