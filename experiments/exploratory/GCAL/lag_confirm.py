@@ -7,7 +7,9 @@ Estimate: diag/lag_picker_ridgecrest.py (PhaseNet original v2 onset, R1 estimato
 Rule (declared before running): it passes if, for each phase, |lag - fixed| <= 0.03 s and the 95 % bootstrap CI lies
 inside fixed +/- 0.05 s (P 0.125, S 0.19). Otherwise it fails, and the owner decides.
 Controls (rule 40), on the same sample before the rule counts:
-  positive: picker onsets shifted by -0.05 s -> each lag must grow by 0.05 +/- 0.02 s;
+  wiring (passes by construction, review of 013af77 B): picker onsets shifted by -0.05 s -> each lag +0.05 +/- 0.02 s;
+  positive (waveform): the waveforms delayed by 5 samples (0.05 s at 100 Hz, zero-filled) with the picker onsets kept
+    -> each lag must grow by 0.05 +/- 0.02 s;
   negative: the rule applied to the frozen 0.25 s must fail for P.
 Run from experiments/exploratory/GCAL with SEISBENCH_CACHE_ROOT and both TTMT_*_ROOT:
     python lag_confirm.py <work dir>"""
@@ -61,10 +63,12 @@ ns["E"], ns["names"], ns["STA"], ns["model"] = P.load(work, ids)
 ns["DROP"] = set()
 exec(pick, ns)
 picks = [e["arr"].copy() for e in ns["E"]]
+segs = [e["seg"].copy() for e in ns["E"]]
 
-def estimate(shift):
-    for e, p in zip(ns["E"], picks):
+def estimate(shift, wave_delay=0):
+    for e, p, g in zip(ns["E"], picks, segs):
         e["arr"] = p + shift
+        e["seg"] = g if not wave_delay else np.concatenate([np.zeros(g.shape[:-1] + (wave_delay,)), g[..., :-wave_delay]], -1)
     exec(est, ns)
     r = ns["res"]
     return {"P": (r["lag_P"], r["ci95_P"]), "S": (r["lag_S"], r["ci95_S"]), "energy_ratio": r["energy_ratio_at_0p25_vs_measured_median"]}
@@ -75,11 +79,15 @@ def rule(m, fixed):
 
 main = estimate(0.0)
 shifted = estimate(-0.05)
-pos = {ph: bool(abs(shifted[ph][0] - main[ph][0] - 0.05) <= 0.02) for ph in "PS"}
+wire = {ph: bool(abs(shifted[ph][0] - main[ph][0] - 0.05) <= 0.02) for ph in "PS"}
+delayed = estimate(0.0, wave_delay=5)
+pos = {ph: bool(abs(delayed[ph][0] - main[ph][0] - 0.05) <= 0.02) for ph in "PS"}
+estimate(0.0)
 neg = not rule(main, {"P": 0.25, "S": 0.25})["P"]
-ok_controls = all(pos.values()) and neg
+ok_controls = all(wire.values()) and all(pos.values()) and neg
 res = {"n": len(ids), "n_eligible": n_elig, "seed": SEED, "ids": ids, "fixed": FIXED, "measured": main,
-       "controls": {"positive_shift_-0.05": shifted, "positive_pass": pos, "negative_0.25_P_fails": neg},
+       "controls": {"wiring_onsets_-0.05": shifted, "wiring_pass": wire, "positive_waveform_+0.05": delayed,
+                    "positive_pass": pos, "negative_0.25_P_fails": neg},
        "controls_ok": ok_controls, "rule": rule(main, FIXED) if ok_controls else None,
        "verdict": None if not ok_controls else ("pasa" if all(rule(main, FIXED).values()) else "no pasa")}
 print(json.dumps({k: v for k, v in res.items() if k != "ids"}, indent=1))

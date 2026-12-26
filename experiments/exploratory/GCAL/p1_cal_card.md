@@ -346,3 +346,18 @@ Written in full in the script's docstring:
 - **Controls.** Positive: onsets shifted by −0.05 s must raise each lag by 0.05 ± 0.02 s. Negative: the rule must
   fail for P at 0.25 s.
 - **Order.** It runs once, after review.
+
+### 12.3 Power of the §12.2 rule (review of 013af77, A; `diag/lag_power.py`, `.json`, `_out.txt`)
+
+Method: subsample n of the 550 already measured; 400 subsamples per n, 400 bootstrap draws each. The true lag is
+taken equal to the fixed value. Probability that the rule passes:
+- n 150: P 1.00, S 0.88, both 0.88.
+- n 250: both 0.97.
+So n 150 (the owner's approved size) reaches 0.8. n is not changed and no card is needed. The tolerance is not
+touched.
+
+### 12.4 Controls corrected (review of 013af77, B)
+
+The onset-shift control passes by construction, because it moves the read window too. It is now labelled a
+**wiring** control. The **positive** control is now a waveform shift: the waveforms are delayed by 5 samples
+(0.05 s), the picker onsets are kept, and each lag must grow by 0.05 ± 0.02 s. The negative control is unchanged.
