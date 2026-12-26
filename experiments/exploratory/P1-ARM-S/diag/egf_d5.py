@@ -120,14 +120,30 @@ def main():
         return pr, dt, t0p
 
     up = "prior" in sys.argv           # D7: unread_prior in the second-atom search (needs its own check to pass)
-    tag = "Kf-prior" if up else "Kf"
+    tag = ("Kf-prior" if up else "Kf") + ("-tp" if "truepicks" in sys.argv else "")
     arms = {f"{tag}-null": ArmSConfig(varpro=True, reacquire=6, polish=3, unread_prior=up),
             f"{tag}-A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True, unread_prior=up)}
     sc = T3.scenes_for_day(B.SEED)
     n = int(ES.LEN * ES.FS)
 
+    TP = "truepicks" in sys.argv       # addendum 25: picker effect vs arm effect; picks at model-predicted onsets of
+    from ttmt.p1.arm_d import travel_times  # every true event (sd DT), replacing PhaseNet on the same real scenes
+    STA_xyz = np.asarray(STA, float)
+
+    def true_q(pr, dtp, t0p, parts):
+        q = np.zeros_like(pr)
+        kk = t0p + dtp * np.arange(pr.shape[1])
+        for e, t in parts:
+            tt = travel_times(np.asarray(D.xyz(e), float)[None], STA_xyz, pred_model("ridgecrest_2019"))[0]
+            for b in range(2):
+                for i in range(K):
+                    q[i, :, b] = np.maximum(q[i, :, b], np.exp(-0.5 * ((kk - (t + tt[b, i])) / DT) ** 2))
+        return q
+
     def test(raw, parts, cfg):
         pr, dtp, t0p = probs(raw)
+        if TP:
+            pr = true_q(pr, dtp, t0p, parts)
         e, t = parts[0]
         det = Detections([t], [D.xyz(e)], [1.0])
         out = ArmS(arm_d, cfg).run(raw, 0.0, pr, dtp, t0p, det)

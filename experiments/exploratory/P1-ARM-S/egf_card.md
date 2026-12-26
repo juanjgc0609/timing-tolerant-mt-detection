@@ -595,3 +595,31 @@ this redo.
     and fixfixed0 are not run.
   - If it passes, fixfixed and fixfixed0 run on a declared subset (50 controls, 10 pairs per delay), with the
     full run left for the owner to decide.
+
+## Review addendum 25 (26 December 2026, 23:12 UTC), declared before any further run
+
+- **D6, assumption written down.** fixoracle fixes the true splitting, so it is an upper bound on the estimator:
+  *if pre-calibration fails with the true splitting fixed, it fails with the estimated one.* This is an assumption
+  (the estimated splitting could, in principle, absorb noise in the other direction and split less); it is the
+  basis for not running fixfixed if fixoracle fails validity.
+- **D6 subset, reduced power** (50 controls, 10 pairs per delay; validity limit scaled to <= 3/50, about 6 %):
+  - The subset passes with probability 0.98, 0.94 or 0.76 if the true false-split rate is 2 %, 3 % or 5 %.
+  - It still passes with probability 0.25 at 10 %, and 0.05 at 15 %.
+  - Recall needs >= 8 of 10 per delay. That is met with probability 0.93, 0.68 or 0.38 if true recall is 0.9, 0.8
+    or 0.7.
+  - So the subset only screens: a pass justifies proposing the full run (10 h) to the coordinator, and it is not a
+    result. A failure at <= 3/50 is reported with its interval.
+- **Kf, picker vs arm.** New reading `truepicks` of `diag/egf_d5.py` on the same real development scenes and
+  arms. PhaseNet's probabilities are replaced with Gaussian picks (sd DT) at the onsets of every true event,
+  predicted by the 1-D model (Hadley-Kanamori) from its catalogue position and origin time.
+  - Model onset error (~0.1 s) stays in, as it would for any picker.
+  - The same thresholds as the PhaseNet reading are used, with no recalibration.
+  - C1 nulls are read with the same picks (one event), so the false-split side is measured as well.
+  - Reading, written before:
+    - truepicks >= 75 % in [0.3, 1] with C1 false splits within the D2b bar, while PhaseNet is not: the limit is
+      the picker.
+    - Both fail: the limit is the arm on real waves.
+- **D7** stays a negative (10/26 against 3). A threshold of its own would be a new variant, calibrated on other
+  scenes at the same false-alarm bar. It is not declared now: D7's gain over the base arm exists only when the
+  picker misses the second event, and the truepicks reading above says first whether that is the binding limit.
+  If it is, D7 with its own threshold is declared next, calibrated on 07-28 development scenes.
