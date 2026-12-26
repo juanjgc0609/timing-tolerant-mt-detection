@@ -690,3 +690,18 @@ Los tramos se concatenan, así que un origen cerca del final de un tramo lee alg
     por red.
   - Ampliar la rejilla por encima de 6 Hz. No: la banda del front end y la del tune de Hi-net (2-8 Hz) acaban cerca
     de ahí.
+
+### 19.1 Corrección tras la revisión (incoherencia entre la primaria de Hi-net y el filtro de P1)
+
+La primaria de Hi-net debe probar el filtro con el que el modelo entraría en P1. La tarjeta del dueño junta las dos
+cosas. Lo que ya está medido en cada filtro:
+- **2 Hz.** Ridgecrest: +68.3 % [+57.4, +90.7] (n 550). Es una fila declarada de confirm_ext, no la primaria; en tune
+  daba +8 %. Hi-net tune: +47 % frente al mejor rayo (3 Hz), descriptivo, cociente de medianas de d10, n 49. Lag
+  confirmado en las dos redes.
+- **4.5 Hz.** Ridgecrest: +73.3 % [+56.1, +91.1], primaria confirmada. Hi-net tune: +99 %, descriptivo. El lag de S
+  a este filtro no se puede confirmar con la regla actual (p1_cal_card §15.1).
+- **Potencia en Hi-net** (sección 16; sd 0.49, potencia 0.80): el efecto detectable es +28 % con n 30 y +20 % con
+  n 57. Con dos coprimarias y Holm (α 0.025 cada una) sube a unos +31 % y +22 %. Los dos efectos de tune pasan ese
+  umbral si n ≥ 30. El n elegible de Hi-net aún no se conoce.
+- **Riesgo para P1:** un error de ±0.06 s en el lag baja la puntuación de los aciertos verdaderos entre un 54 % y un
+  60 % (diag/armd_lag_sensitivity, en la rama p1/operador-senal).
