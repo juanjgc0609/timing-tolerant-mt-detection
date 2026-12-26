@@ -52,6 +52,20 @@ def day_catalogue():
     return [e["t"] for e in cat] + ES.all_day_origins()
 
 
+def sig_energy(e):
+    """signal energy of an EGF (review addendum 10 C): per station, front end from predicted P - 0.5 s to predicted
+    S + 3 s, minus samples x noise variance of the window before predicted P - 0.5 s; clipped at 0; summed."""
+    T = D.front(ES.egf(W, e, D.CODES))
+    x = D.xyz(e)
+    tP, tS = ES.PRE + D.tp(x, "P"), ES.PRE + D.tp(x, "S")
+    tot = 0.0
+    for i in range(T.shape[0]):
+        a, b = int((tP[i] - 0.5) / D.DT), int((tS[i] + 3.0) / D.DT)
+        pre = T[i, :, :max(a, 2)]
+        tot += max(float(np.sum(T[i, :, a:b] ** 2)) - (b - a) * 3 * float(np.mean(pre ** 2)), 0.0)
+    return tot
+
+
 def frac(v):
     return sum(v) / len(v) if v else float("nan")
 
@@ -60,13 +74,16 @@ def main():
     fetch_day()
     rng = np.random.default_rng(SEED)
     src = [e for e in ES.sources() if ES.egf(W, e, D.CODES) is not None]
-    En = {e["scsn_id"]: float(np.sum(D.front(ES.egf(W, e, D.CODES)) ** 2)) for e in src}
+    En = {e["scsn_id"]: sig_energy(e) for e in src}
     orig = day_catalogue()
     quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
              if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
     quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in D.CODES)]
     rng.shuffle(quiet)
     print(f"day {ES.DAY.date()}: usable cal sources {len(src)}; quiet windows {len(quiet)}", flush=True)
+    if len(quiet) < 72:
+        print("fewer than 72 quiet windows: stop")
+        return
     # pairs by energy-ratio stratum
     pairs, use, dt_i = {s: [] for s in STRATA}, {}, 0
     for _ in range(20000):
@@ -154,6 +171,9 @@ def main():
         med = float(np.median([en for _g, en in nl]))
         lo = [g for g, en in nl if en <= med]; hi = [g for g, en in nl if en > med]
         thr = (float(np.percentile(lo, 95)), float(np.percentile(hi, 95)))
+        if min(len(lo), len(hi)) < 15:
+            print(f"{mode}: fewer than 15 usable nulls in an SNR stratum ({len(lo)}, {len(hi)}): no reading")
+            return None
         print(f"{mode}: null energy median {med:.4g}; thresholds (p95) low-SNR {thr[0]:.1f} (n {len(lo)}),"
               f" high-SNR {thr[1]:.1f} (n {len(hi)})", flush=True)
         det = {}
@@ -167,6 +187,8 @@ def main():
         return det
 
     det = run("syn")
+    if det is None:
+        return
     a, b = det.get(STRATA[0], []), det.get(STRATA[1], [])
     if len(a) < 4 or len(b) < 4:
         print("fewer than 4 pairs in [0.3, 1] or [0.1, 0.3): no reading")
@@ -179,6 +201,8 @@ def main():
     if not ok:
         return
     det = run("real")
+    if det is None:
+        return
     f = frac(det.get(STRATA[0], []))
     print(f"rule: {f:.2f} detected in [0.3, 1] ->", "separates" if f >= 0.75 else ("near (owner decides)" if f >= 0.5 else "fails"))
 

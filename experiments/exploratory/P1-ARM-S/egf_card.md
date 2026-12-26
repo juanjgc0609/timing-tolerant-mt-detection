@@ -298,3 +298,10 @@ Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
   synthetic control passes if every pair of [0.3, 1] is detected and at least 75 % of [0.1, 0.3); the real rule
   is >= 75 % in [0.3, 1] (separates), 50-74 % (near), below 50 % (fails). A stratum with fewer than 4 pairs is
   reported but not read; if [0.3, 1] or [0.1, 0.3) has fewer than 4, there is no reading.
+
+### D2b changes after review addendum 10 (declared before any run)
+- C: the energy used for the ratio strata is the signal energy only: per station, the front-end EGF window from
+  0.5 s before the predicted P to 3 s after the predicted S, minus (number of samples) x (noise variance from the
+  EGF window before predicted P - 0.5 s), clipped at 0, summed over stations.
+- At least 72 quiet windows (40 nulls + 32 pairs) or the run stops; at least 15 usable nulls in each SNR stratum or
+  no reading.
