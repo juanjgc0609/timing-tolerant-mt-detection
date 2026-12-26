@@ -370,3 +370,28 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
 - **Orden:** primero se cuenta el n elegible solo con el catálogo (stages de catálogo y selección, sin formas de
   onda). Ese n y su fila de potencia se escriben aquí antes de leer ondas. Con n < 15 no hay lectura de Hi-net
   (sección 6), y el veredicto de la sección 6 no puede ser "pasa".
+
+## 17. Exploración: frecuencia del pulso del filtro adaptado (declarado 2026-12-26, antes de correr; solo tune)
+
+**Motivo.** El hilo del brazo S midió en los 12 EGF de tune de Ridgecrest (hecho medido, aún sin revisar) que los
+pulsos reales se centran cerca de 3.3-3.7 Hz, mientras que el filtro adaptado (`kernel.LEGACY`) es un Ricker de 2 Hz.
+GCAL calibró la amplitud y no la forma del pulso. C4t congelada no se toca y se confirma tal como está escrita.
+
+**Qué se mide.** Es la misma cadena de `select2` para C4t: calibración tune con la fuente del objetivo excluida,
+retardos excluyendo esa fuente y base el mejor rayo 1-D. Solo cambia el Ricker del filtro adaptado, con
+fc ∈ {2.0 (referencia), 2.5, 3.0, 3.5, 4.0} Hz. La desviación típica por estación, la máscara de ruido, el q0.999 y
+las filas de calibración se recalculan con cada fc. Una sola fc no añade dimensiones: Q sigue teniendo 6 columnas.
+La banda de entrada (0.5-6 Hz, 16 Hz) no cambia, así que no toca la decisión de FE-FIX sobre la banda. El blanqueo
+sigue siendo diag(1/sd), con sd del mismo filtro (ADR-0012).
+
+**Lectura, fijada ahora.** Por conjunto y fc: la mediana de m de C4t frente a C4t con 2 Hz, y la del rayo con fc
+frente al rayo con 2 Hz, con bootstrap por realización (B 10000, semilla 20261228). Se informa también el q0.999 de
+ruido, para ver si el nivel de ruido sube. Se dice que el pulso "promete" si una fc da ≥ +10 % sobre C4t con 2 Hz
+en los dos conjuntos, con la cota inferior > 0 al menos en uno. Si promete, se propone declarar antes de la
+confirmación ampliada una candidata adicional, C4t-k con la fc elegida por la regla del mínimo entre conjuntos. Se
+confirmaría en la misma muestra, junto a C4t y con corrección de Holm para dos comparaciones, en vez de gastar otra
+muestra. Una base de varios pulsos o una fc por fase solo se exploran si la fc única promete. Todo esto es de
+selección sobre tune, que ya se usó para elegir C4t: nada de esta sección es un resultado confirmado.
+
+**Entorno.** En la nube: conjuntos tune y datos R0 verificados; Hi-net tune sin el registro. C4t no necesita la
+biblioteca EGF.
