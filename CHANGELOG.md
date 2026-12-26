@@ -37,6 +37,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   `confirm` (new catalogued events, never read blocks). Cloud code check of the Ridgecrest half of `select`
   (`select_cloud_ridgecrest_out.txt`): C4 +28.1 % [+2.2, +47.8] over the 1-D ray on 61 tune targets, C1-C3 within
   ±10 %; no candidate is chosen until both sets run. Not used by the model unless an ADR adopts it.
+- Arm D of P1: GCAL operator option, OFF by default and not adopted (draft ADR-0014): `operator="gcal_c4t"` with a
+  frozen calibration file (`load_gcal`, must declare `not_p1_targets`), C4t = diag(c4 a(x)) G_ray_fs plus station
+  delays in the node travel times, `matched_fc` for the matched filter / deflation kernel (2.0 = LEGACY object).
+  Defaults give identical detections to main on the arm-D known-truth record
+  (`experiments/exploratory/GCAL/diag/armd_default_equivalence.json`); tests `tests/test_p1_arm_d_gcal.py`.
 - GCAL Hi-net reading (card §16.1, declared before any Hi-net download is read): `confirm_ext --set hinet` on the
   V-3 isolated list (gcal half), each method with its filter chosen on Hi-net tune; shared core `_ext_measure`
   (Ridgecrest smoke identical before/after); unit test `test_hinet_sample_and_window`; laptop smoke script.

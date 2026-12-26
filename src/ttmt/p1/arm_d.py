@@ -23,6 +23,15 @@ Chain, fixed by the P1 card (configuration "fixed now"), with the details this m
    both sides and the waveform slice that covers every arrival; only atoms whose origin falls in the core are kept,
    so an event is reported by exactly one window and an event just outside the core is explained there, not twice.
 
+GCAL operator (draft, OFF by default; GCAL card §16-18, draft ADR-0014, not adopted): ``operator="gcal_c4t"`` with a
+frozen calibration file ``gcal_file`` (``load_gcal``) uses G = diag(c4 * a(x)) G_ray_fs(x), the 1-D ray with free
+surface times per-(phase, station) gains c4 and the 4-parameter attenuation law a(x) (``ttmt.gcal``), and adds the
+file's per-station P and S delays to the node travel times (so onsets and the waveform read both move, as in GCAL's
+C4t); then ``matched_fc`` sets the Ricker of the matched filter (front end, onset grid, M6 deflation), 2.0 = LEGACY.
+The row factors are per (phase, station), so they commute with the per-station M0 whitening. The file must come from
+events that are not P1 targets (rule 16; P1 targets are reinjections of the tune EGF sources). With the defaults
+nothing changes (tests/test_p1_arm_d_gcal.py, equivalence).
+
 Not here: the arm-S runner (B3), the scoring (``ttmt.associate.tune.objective``), M6 with S splitting.
 """
 from dataclasses import dataclass, field
@@ -31,6 +40,7 @@ import numpy as np
 
 from ..atlas.schema import Detections
 from ..kernel import LEGACY as KERNEL
+from ..kernel import Kernel
 from ..radiation import radiation_operator
 from ..station_terms import OnsetDelay
 from ..v2.loop import default_reader
@@ -55,15 +65,23 @@ class ArmDConfig:
     thr: float = -np.inf                  # every candidate kept (route B); the gate score does the selection
     lag_s: float = 0.25                   # onset-to-peak lag of the filtered arrivals (R1: 0.24-0.27 s)
     m0: bool = True
-    operator: str = "straight"            # "straight" (registered) or "ray" (RAY1D, only if the card adopts it)
+    operator: str = "straight"            # "straight" (registered) or "ray" (RAY1D, only if the card adopts it);
+                                          # "gcal_c4t" only if ADR-0014 is adopted (draft, off)
+    gcal_file: str = ""                   # frozen GCAL calibration (load_gcal), required by "gcal_c4t"
+    matched_fc: float = 2.0               # Ricker of the matched filter; 2.0 = kernel.LEGACY (registered)
     noise_step: int = 4                   # decimation of the samples of the M0 covariance
     max_cells: float = 6e7                # guard: N nodes x T origins x 6 ns of one window
     extra: dict = field(default_factory=dict)
 
 
-def front_end(raw):
+def kernel_for(fc):
+    """the matched-filter kernel of fc Hz: the LEGACY object itself for 2.0 (registered path untouched)."""
+    return KERNEL if float(fc) == 2.0 else Kernel(fc=float(fc))
+
+
+def front_end(raw, kernel=KERNEL):
     """(ns, 3, n) at 100 Hz -> matched-filter output at 16 Hz, components (E, N, Z down): datasets._preprocess and
-    the legacy matched filter."""
+    the matched filter (legacy unless a kernel is given)."""
     from scipy.signal import butter, resample_poly, sosfiltfilt
     x = np.array(raw, float, copy=True)
     x -= x.mean(-1, keepdims=True)
@@ -73,7 +91,7 @@ def front_end(raw):
     sos = butter(4, [0.5, 6.0], btype="band", fs=FS_RAW, output="sos")
     d16 = resample_poly(sosfiltfilt(sos, x, axis=-1), 4, 25, axis=-1)
     d16[:, 2] *= -1.0
-    return KERNEL.matched(d16)[0]
+    return kernel.matched(d16)[0]
 
 
 def onset_evidence(prob, dt_p, t0_p, t0, nt, dt=KERNEL.dt):
@@ -113,13 +131,44 @@ def travel_times(XN, STA, model, dx=0.25):
     return out
 
 
-def operators(XN, STA, model, kind):
+def load_gcal(path, ns):
+    """frozen GCAL calibration (JSON): c4 (6 ns,) row gains, p3 (a, bP, bS, r) attenuation law, delays (ns, 2) P and
+    S station delays in s, matched_fc, and the provenance fields. Stops on a wrong shape or a missing field."""
+    import hashlib
+    import json
+    raw = open(path, "rb").read()
+    d = json.loads(raw)
+    for k in ("c4", "p3", "delays", "matched_fc", "stations", "calibration_events", "not_p1_targets"):
+        if k not in d:
+            raise ValueError(f"{path}: field {k!r} missing")
+    if d["not_p1_targets"] is not True:
+        raise ValueError(f"{path}: calibration events must be declared as not P1 targets (rule 16)")
+    c4, p3, dl = np.asarray(d["c4"], float), tuple(float(v) for v in d["p3"]), np.asarray(d["delays"], float)
+    if c4.shape != (6 * ns,) or len(p3) != 4 or dl.shape != (ns, 2) or not np.all(np.isfinite(c4)):
+        raise ValueError(f"{path}: shapes c4 {c4.shape}, p3 {len(p3)}, delays {dl.shape} for {ns} stations")
+    return {"c4": c4, "p3": p3, "delays": dl, "matched_fc": float(d["matched_fc"]), "stations": list(d["stations"]),
+            "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def gcal_operator(x, STA, model, tt_x, cal):
+    """C4t operator at x (6 ns, 6), unweighted: diag(c4 * a) G_ray_fs; tt_x (2, ns) the node's travel times."""
+    from ..gcal import attenuation_rows
+    from ..ray_operator import ray_operator
+    a = attenuation_rows(np.linalg.norm(np.asarray(STA, float) - x, axis=1), tt_x, cal["p3"])
+    return (cal["c4"] * a)[:, None] * ray_operator(x, STA, model, free_surface=True)
+
+
+def operators(XN, STA, model, kind, tt=None, cal=None):
     if kind == "straight":
         return np.stack([radiation_operator(x, STA) for x in XN])
     if kind == "ray":
         from ..ray_operator import ray_operator
         return np.stack([ray_operator(x, STA, model) for x in XN])
-    raise ValueError(f"operator {kind!r}: 'straight' or 'ray'")
+    if kind == "gcal_c4t":
+        if tt is None or cal is None:
+            raise ValueError("operator 'gcal_c4t' needs the node travel times and the calibration file")
+        return np.stack([gcal_operator(x, STA, model, tt[k], cal) for k, x in enumerate(XN)])
+    raise ValueError(f"operator {kind!r}: 'straight', 'ray' or 'gcal_c4t'")
 
 
 def gate_score(a):
@@ -138,8 +187,23 @@ class ArmD:
         self.terms = OnsetDelay(np.zeros((self.ns, 2)) if terms is None else np.asarray(terms, float))
         self.XN = lattice(self.STA, self.cfg)
         self.tt = travel_times(self.XN, self.STA, model)
-        self.G = operators(self.XN, self.STA, model, self.cfg.operator)
+        self.cal = None
+        if self.cfg.operator == "gcal_c4t":
+            self.cal = load_gcal(self.cfg.gcal_file, self.ns)
+            if terms is not None and np.any(np.asarray(terms, float) != 0):
+                raise ValueError("gcal_c4t carries its own station delays: onset terms must be zero (no double count)")
+            if self.cal["matched_fc"] != float(self.cfg.matched_fc):
+                raise ValueError(f"matched_fc {self.cfg.matched_fc} differs from the calibration file's "
+                                 f"{self.cal['matched_fc']}")
+            G = operators(self.XN, self.STA, model, "gcal_c4t", tt=self.tt, cal=self.cal)
+            self.tt = self.tt + self.cal["delays"].T[None]              # C4t: delays move onsets and the read
+        else:
+            G = operators(self.XN, self.STA, model, self.cfg.operator)
+        self.G = G
+        self.kernel = kernel_for(self.cfg.matched_fc)
         dt = KERNEL.dt
+        if self.kernel.dt != dt:
+            raise ValueError("matched-filter kernel with another sample interval")
         c = self.cfg
         step = c.tau_step * dt
         self.taus = np.round(np.arange(0.0, c.core_s + 2 * c.pad_s - 1e-9, step), 10)        # window time, s
@@ -162,7 +226,7 @@ class ArmD:
         """raw (ns, 3, n) at 100 Hz starting at record time t0 (s); prob (ns, n_p, 2) picker P/S probabilities from
         t0_p every dt_p; detections with origin in [t0, t1) (t1 default: end of the record)."""
         c, dt = self.cfg, KERNEL.dt
-        MF = front_end(raw)
+        MF = front_end(raw, self.kernel)
         n16 = MF.shape[-1]
         L = noise_covariance(MF, step=c.noise_step) if c.m0 else None
         Y = whiten(MF, L) if c.m0 else MF / (np.median(np.abs(MF), axis=(1, 2)) / 0.6745)[:, None, None]
@@ -179,7 +243,7 @@ class ArmD:
             if b > a:
                 sl[:, :, a - j0:b - j0] = Y[:, :, a:b]
                 qs[:, :, a - j0:b - j0] = q[:, :, a:b]
-            atoms = adcg_loop(E, sl, qs, c.kmax, self.lag, thr=c.thr, near_km=c.near_km)
+            atoms = adcg_loop(E, sl, qs, c.kmax, self.lag, thr=c.thr, near_km=c.near_km, kernel=self.kernel)
             for at in atoms:
                 tor = t0 + j0 * dt + float(at["tau"])                  # record time of the origin
                 if start <= tor < min(start + c.core_s, t1):
@@ -192,7 +256,8 @@ class ArmD:
             start += c.core_s
         return Detections(np.array(det_t), np.array(det_x).reshape(-1, 3), np.array(det_s),
                           {"method": "arm_d", "atoms": meta, "atoms_per_window": per_window, "window_scores": win_scores,
-                           "windows_at_kmax": int(sum(k >= c.kmax for k in per_window)), "config": {k: v for k, v in c.__dict__.items()
+                           "windows_at_kmax": int(sum(k >= c.kmax for k in per_window)),
+                           "gcal_sha256": None if self.cal is None else self.cal["sha256"], "config": {k: v for k, v in c.__dict__.items()
                                                                         if k != "extra"}})
 
 
