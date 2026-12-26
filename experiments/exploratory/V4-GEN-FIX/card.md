@@ -22,6 +22,12 @@ ficha pase, toda cifra del generador sigue siendo "solo simulación" y P1 no la 
   modo que la SNR_med de etiqueta del evento inyectado sea igual a la objetivo.
 - Todo lo demás del generador queda igual: ventana de EGF [origen − 5, origen + 35] s, `_taper` 0.5 s, `_shift`
   sub-muestra y suma sobre ruido real.
+- Pares (punto F de la revisión, 26-12):
+  - Si un miembro de un par se queda sin fuente, se descarta el par entero. `dropped_targets` en la verdad cuenta los
+    descartes.
+  - El segundo miembro nunca toma la EGF del primero, salvo en los pares propios que el plan ya fija (p_self).
+  - La fuente usada queda en la verdad, así que las cuentas por fuente (ARM-S-EGF) se hacen después de la sustitución.
+  - Nada de esto entra en la validación V4, que empareja eventos sueltos con su donante.
 - Código en `ttmt.synth.inject`: opciones `egf_own_ratio` (`pick_source`) y `egf_min_own_snr` (`eligible_sources`),
   apagadas por defecto para que los conjuntos congelados no cambien. Configuración del arreglo: `egf_own_ratio` = 4,
   `egf_min_own_snr` = 32, `max_egf_scale` = 0.25 y `egf_noise_in_snr` = verdadero. Los tests de verdad conocida
@@ -105,6 +111,8 @@ datos nuevos. Supuestos:
 - celdas independientes;
 - 150 bloques en cada celda ≤ 5, y las demás escaladas por su tamaño relativo en la repetición;
 - brechas iguales a las de la repetición, con P ≤ 5 a su valor reponderado (−0.053).
+  **Supuesto declarado**: usar −0.053 en P ≤ 5 supone que el arreglo quita la mezcla de SNR, que es justo lo que se
+  valida. Si no la quita y la brecha sigue en −0.183, esa celda falla casi seguro.
 
 Resultados:
 - Potencia de la medida 1 conjunta: **0.79**. Sin brecha verdadera: 0.92.

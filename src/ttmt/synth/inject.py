@@ -148,12 +148,13 @@ def eligible_sources(sources, c):
     return [s for s in sources if s.kind != "egf" or egf_own_snr(s) >= thr]
 
 
-def pick_source(sources, own, k, need):
+def pick_source(sources, own, k, need, exclude=None):
     """index of source k if it is an fk source or an EGF with own SNR >= need, else of the nearest (hypocentre) EGF
-    that has it; None when no EGF has it (option ``egf_own_ratio``, V4-GEN-FIX)."""
-    if sources[k].kind != "egf" or own[k] >= need:
+    that has it, never ``exclude`` (the other member of a pair); None when no EGF has it (option ``egf_own_ratio``,
+    V4-GEN-FIX)."""
+    if k != exclude and (sources[k].kind != "egf" or own[k] >= need):
         return k
-    ok = [j for j in own if sources[j].kind == "egf" and own[j] >= need]
+    ok = [j for j in own if j != exclude and sources[j].kind == "egf" and own[j] >= need]
     if not ok:
         return None
     return min(ok, key=lambda j: float(np.linalg.norm(sources[j].xyz - sources[k].xyz)))
@@ -282,17 +283,31 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
     rows, tmeta = [], []
     ratio = c.get("egf_own_ratio")
     own = {k: egf_own_snr(x) for k, x in enumerate(sources)} if ratio else {}
+    dropped_pairs, n_dropped = set(), 0
     for e in ev:
         snr_t = float(np.exp(rng.uniform(*np.log(c["snr_range"]))))
         if ratio:
             # V4-GEN-FIX: an EGF must be at least `ratio` times cleaner than its target, so the source is chosen per
             # target (the nearest one that is, by hypocentre); a target no EGF can reach is dropped
-            if e["pair"] >= 0 and any(r[0]["pair"] == e["pair"] for r in rows):
-                tgt = next(r[4] for r in rows if r[0]["pair"] == e["pair"]) * e["rel"]
-            else:
-                tgt = snr_t
-            src = pick_source(sources, own, e["src"], ratio * tgt)
+            # a pair stays a pair: if one member has no source the whole pair is dropped, and the second member never
+            # takes the first one's source unless the plan made it a self pair (p_self)
+            if e["pair"] in dropped_pairs:
+                n_dropped += 1
+                continue
+            first = next((r for r in rows if r[0]["pair"] == e["pair"]), None) if e["pair"] >= 0 else None
+            tgt = first[4] * e["rel"] if first is not None else snr_t
+            excl = None
+            if first is not None and first[0]["src0"] != e["src"]:
+                excl = first[0]["src"]
+            e["src0"] = e["src"]
+            src = pick_source(sources, own, e["src"], ratio * tgt, excl)
             if src is None:
+                n_dropped += 1
+                if e["pair"] >= 0:
+                    dropped_pairs.add(e["pair"])
+                    if first is not None:                  # its first member is already in rows: take it out
+                        rows = [r for r in rows if r[0]["pair"] != e["pair"]]
+                        n_dropped += 1
                 continue
             e["src"] = src
         s = sources[e["src"]]
@@ -389,6 +404,7 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
                   meta={"seed": None if isinstance(seed, np.random.Generator) else int(seed), "config_hash": config_hash(c), "config": c, "dataset": rec.dataset,
                         "block": [a, b], "targets": tmeta, "kmec_empirical": kmec_emp.tolist(),
                         "max_cc": [x["max_cc"] for x in tmeta] + [float("nan")] * nn,
+                        "dropped_targets": n_dropped if c.get("egf_own_ratio") else None,
                         "stations": rec.codes, "xyz": rec.xyz.tolist(), "fs": fs,
                         "components": "E, N, Z up", "label": label})
     return sig, noise, truth

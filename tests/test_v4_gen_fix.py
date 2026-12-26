@@ -80,3 +80,43 @@ def test_unreachable_target_is_dropped():
     cfg = {"snr_range": (100.0, 100.0001), "egf_noise_in_snr": True, "max_egf_scale": 0.25, "egf_own_ratio": 4.0}
     _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _sources(), 1, cfg)
     assert int(t.target.sum()) == 0                                  # 4 x 100 > 240: no EGF qualifies
+
+
+PAIRS = {"snr_range": (8.0, 8.0001), "energy_ratio": (1.0,), "egf_noise_in_snr": True, "max_egf_scale": 0.25,
+         "egf_own_ratio": 4.0, "p_single": 0.0, "p_self": 0.0}
+
+
+def _three():
+    w, c1 = _sources()
+    c2, _, _ = _src(0.2, 3)
+    c2.id, c2.xyz = "clean2", np.array([2.0, 0.0, 5.0])
+    return [w, c1, c2]
+
+
+def test_pair_without_a_second_source_is_dropped_whole():
+    # one usable EGF only: the second member may not reuse the first's source, so every pair goes, none half-kept
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _sources(), 1, PAIRS)
+    assert int(t.target.sum()) == 0 and t.meta["dropped_targets"] > 0
+    assert not np.any(t.pair[t.target] >= 0)
+
+
+def test_pair_members_never_share_an_egf_unless_planned():
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _three(), 1, PAIRS)
+    src = [m["source"] for m in t.meta["targets"]]
+    pr = t.pair[t.target]
+    assert len(src) > 0 and all(np.sum(pr == p) == 2 for p in set(pr.tolist()))      # whole pairs only
+    for p in set(pr.tolist()):
+        a, b = [src[i] for i in np.flatnonzero(pr == p)]
+        assert a != b and "weak" not in (a, b)
+
+
+def test_planned_self_pair_keeps_one_source_and_sources_are_recorded():
+    cfg = dict(PAIRS, p_self=1.0)
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _three(), 1, cfg)
+    src = [m["source"] for m in t.meta["targets"]]
+    pr = t.pair[t.target]
+    for p in set(pr.tolist()):
+        a, b = [src[i] for i in np.flatnonzero(pr == p)]
+        assert a == b                                                # K_mec = 0 pairs survive the substitution
+    # the source actually used is in the truth, so per-source counts (ARM-S-EGF) are taken after substitution
+    assert set(src) <= {"clean", "clean2"}
