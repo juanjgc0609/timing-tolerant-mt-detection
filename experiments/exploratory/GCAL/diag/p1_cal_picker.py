@@ -2,6 +2,7 @@
 picker as reference instead of SCSN analyst picks. PhaseNet "original" v2 onsets (prob >= 0.3) searched within
 +/-1.0 s of the 1-D predicted arrival; then p1_cal's fit, split-half check, sanity numbers and lag (2 and 4.5 Hz).
 Run from experiments/exploratory/GCAL with SEISBENCH_CACHE_ROOT: python diag/p1_cal_picker.py <work dir>
+CAL_FC=<Hz> (candidate filter, default p1_cal.FC) and R_FIX=1 (wide grid restricted to r = 1) for §13.4;
 PICK_WIN=<s> (default 1.0) and WIDE=1 (attenuation grid GC.ATT_GRID_WIDE) for §13.2; output "_w<s>_wide"."""
 import json, sys, warnings
 sys.argv, a = sys.argv[:1], sys.argv[1:]
@@ -17,8 +18,15 @@ E, names, STA, model = P.load(a[0])
 ns = len(names)
 import os
 PW = float(os.environ.get("PICK_WIN", "1.0")); WIDE = os.environ.get("WIDE") == "1"
-TAG = "" if (PW == 1.0 and not WIDE) else f"_w{PW:g}" + ("_wide" if WIDE else "")
-if WIDE:
+RFIX = os.environ.get("R_FIX") == "1"
+if "CAL_FC" in os.environ:
+    P.FC = float(os.environ["CAL_FC"])
+TAG = "" if (PW == 1.0 and not WIDE and not RFIX) else f"_w{PW:g}" + ("_wide" if WIDE else "") + ("_r1" if RFIX else "") + ("" if "CAL_FC" not in os.environ else f"_fc{P.FC:g}")
+if RFIX:
+    from ttmt import gcal as GC
+    _fa1 = GC.fit_attenuation
+    GC.fit_attenuation = lambda *x, **k: _fa1(*x, **(k | {"grid": tuple(g for g in GC.ATT_GRID_WIDE if g[3] == 1.0)}))
+elif WIDE:
     from ttmt import gcal as GC
     _fa = GC.fit_attenuation
     GC.fit_attenuation = lambda *x, **k: _fa(*x, **(k | {"grid": GC.ATT_GRID_WIDE}))
@@ -47,7 +55,7 @@ for e in E:
                 pick[k, b] = t0 + j / fs
     n_an += int(np.isfinite(e["arr"]).sum()); n_pk += int(np.isfinite(pick).sum())
     e["arr"] = pick
-out = {"picks_analyst": n_an, "picks_picker": n_pk, "lag_2hz": P.lag(E, 2.0), "lag_45hz": P.lag(E, P.FC)}
+out = {"picks_analyst": n_an, "picks_picker": n_pk, "lag_2hz": P.lag(E, 2.0), "lag_cand_fc": P.lag(E, P.FC), "cand_fc": P.FC}
 rc, rr = P.rows_for(E, P.FC, STA, model), P.rows_for(E, P.FC_RAY, STA, model)
 F = P.fit(rc, ns, STA, model)
 g = F["c4"].reshape(2, ns, 3)[:, :, 0]

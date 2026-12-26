@@ -494,3 +494,14 @@ attenuation grid, with the same outputs. Reading:
   before any new rule: fix r = 1, or alternate law and gains, as the review suggested. The gain-stability rule of §14
   would probably fail between halves, because the muted station can change. §14 is kept as a draft and is **not**
   brought to the owner until a declared fix is tested.
+
+### 13.4 Third attempt (declared before running; last one under instruction 1): the owner's 2 Hz pairing with r fixed
+
+After the owner's "2 Hz" decision (GCAL card §19.2), P1 needs a 2 Hz file. The run is
+`CAL_FC=2.0 R_FIX=1 PICK_WIN=2.0 python diag/p1_cal_picker.py <work>`: candidate filter 2 Hz, the wide grid
+restricted to r = 1 (which removes the r / S-gain trade-off of §13.3), picker onsets within ±2 s, and the same split
+and sanity outputs. Reading:
+- If the split passes, no gain < 0.1 and the law is off the edges, the r = 1 form is the candidate fix for the
+  owner, with the rule change of §14.
+- If not, the calibration file is recorded as not achievable in this form (rule 39: the code is audited, and the
+  attempts are counted: §6, §7, §13.1, §13.3, §13.4).
