@@ -180,3 +180,23 @@ off the peak even with the registered operator. Nothing in the frozen configurat
     counted for eligibility); nor P1, which uses the picker.
 - The frozen tune fit behind the +73 % muting TOW2 S (0.07) is therefore not a reaction to bad analyst picks. It came
   from the tune EGF rows with automatic picks, so it is a separate fact, still to be explained.
+
+## 10. How much of the +73 % comes from muting TOW2/SRT S? (descriptive; `diag/confirm_ext_drop_ts.py`)
+
+The registered confirm_ext run is repeated with one change: the S rows of TOW2 and SRT are removed from **both**
+methods' operators, and so from S_mt of the events and of the noise reference. The sample, seeds, filters (4.5 / 4 Hz)
+and controls are the same. Reported: the ratio against the best 1-D ray and its interval, next to the registered
++73.3 %. Descriptive only (it changes no criterion; written when the run was launched, before its output).
+
+## 11. Lag against the picker (declared before running; descriptive; `diag/lag_picker_ridgecrest.py`)
+
+Where the lag enters arm D (code, `ttmt.v2.m6.select` / `adcg_loop`): M1 reads each block's onset from the picker's
+probability q (local maximum within ±4 samples of the node's predicted onset, `OnsetReader`). The waveform is read at
+**that picker onset + lag_s** (`read_vectors(R, s_on + lag)`), and that read gives the detection score s. Blocks
+without an onset are read at the prediction + lag. Then `refine_times` and `joint_refit` move each block time within
+±2 samples (0.125 s) of that anchor (±4 for unread blocks). These moved times serve for the fit and the pair test,
+not for the score s. So the score does not absorb a lag error. The refit absorbs up to 0.125 s.
+- Measure: PhaseNet "original" weights (the comparators' and P1's picker) on the same 550 events. Per station-phase,
+  the PhaseNet probability maximum within ±0.5 s of the analyst pick (kept when ≥ 0.3) is the picker onset. Then
+  R1's estimator (§8) with the picker onset in place of the analyst pick. Also reported: the median picker − analyst
+  offset per phase, with 95 % bootstrap intervals.
