@@ -1,0 +1,171 @@
+# Output of: python experiments/exploratory/COMPARATORS/eqnet2_same_context.py <T>/tune/ss_ridgecrest_2019_egf_v1/tune_eqnet2.json <T>/tune/ss_hinet_2012_egf_v1/tune_eqnet2.json --checkpoint <T>/eqnet2/eqnet_base_noprompt_v0.pth --eqnet-path <T>/eqnet2/EQNet --scale ridgecrest_2019=1e6 --scale hinet_2012=1e-3 --out experiments/exploratory/COMPARATORS/eqnet2_same_context_out.json
+# commit 116e414, env ttmt-gpu, laptop, started 2026-12-25T22:59:19Z; <T> = C:/Users/juanj/ttmt. Amendment 7b, attempt 2 (attempt 1 at f46d9d0 stopped by wiring control (ii): eqnet2_same_context_out_attempt1.txt).
+Stage 0, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0000
+Stage 0, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0136
+Stage 1, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0273
+Stage 1, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0409
+Stage 2, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.0545
+Stage 2, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.0682
+Stage 2, Layer 2, Window Size: [16, 16], Stochastic Depth Prob: 0.0818
+Stage 2, Layer 3, Window Size: [16, 16], Stochastic Depth Prob: 0.0955
+Stage 2, Layer 4, Window Size: [16, 16], Stochastic Depth Prob: 0.1091
+Stage 2, Layer 5, Window Size: [16, 16], Stochastic Depth Prob: 0.1227
+Stage 3, Layer 0, Window Size: [16, 16], Stochastic Depth Prob: 0.1364
+Stage 3, Layer 1, Window Size: [16, 16], Stochastic Depth Prob: 0.1500
+ss_ridgecrest_2019_egf_v1_02100.0_000: 12 injected events rebuilt, sum vs stored sig rel. max error 2.99e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 0, used 12
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_001: 11 injected events rebuilt, sum vs stored sig rel. max error 4.98e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 0, used 11
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_002: 13 injected events rebuilt, sum vs stored sig rel. max error 4.37e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 13, within +-3 s of a catalogued event 0, used 13
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_003: 12 injected events rebuilt, sum vs stored sig rel. max error 4.97e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 2, used 10
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_004: 11 injected events rebuilt, sum vs stored sig rel. max error 4.45e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 0, used 11
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_005: 12 injected events rebuilt, sum vs stored sig rel. max error 4.18e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 0, used 12
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_006: 12 injected events rebuilt, sum vs stored sig rel. max error 4.73e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 2, used 10
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_007: 14 injected events rebuilt, sum vs stored sig rel. max error 3.49e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 14, within +-3 s of a catalogued event 0, used 14
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_008: 10 injected events rebuilt, sum vs stored sig rel. max error 5.75e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 10, within +-3 s of a catalogued event 1, used 9
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_ridgecrest_2019_egf_v1_02100.0_009: 11 injected events rebuilt, sum vs stored sig rel. max error 4.34e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 0, used 11
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+{
+ "set_id": "ss_ridgecrest_2019_egf_v1",
+ "n_targets": 118,
+ "n_near_catalogue": 5,
+ "n_used_per_record": {
+  "ss_ridgecrest_2019_egf_v1_02100.0_000": 12,
+  "ss_ridgecrest_2019_egf_v1_02100.0_001": 11,
+  "ss_ridgecrest_2019_egf_v1_02100.0_002": 13,
+  "ss_ridgecrest_2019_egf_v1_02100.0_003": 10,
+  "ss_ridgecrest_2019_egf_v1_02100.0_004": 11,
+  "ss_ridgecrest_2019_egf_v1_02100.0_005": 12,
+  "ss_ridgecrest_2019_egf_v1_02100.0_006": 10,
+  "ss_ridgecrest_2019_egf_v1_02100.0_007": 14,
+  "ss_ridgecrest_2019_egf_v1_02100.0_008": 9,
+  "ss_ridgecrest_2019_egf_v1_02100.0_009": 11
+ },
+ "main": {
+  "median": -0.039805829524993896,
+  "lo95": -0.06842172145843506,
+  "hi95": -0.020253479480743408,
+  "outcome": "fail"
+ },
+ "positive": {
+  "median": -0.0011878376826643944,
+  "lo95": -0.007178813219070435,
+  "hi95": 0.001149022951722145,
+  "outcome": "fail"
+ },
+ "negative": {
+  "median": 0.0,
+  "lo95": 0.0,
+  "hi95": 0.0,
+  "outcome": "fail"
+ },
+ "controls_ok": false,
+ "result": "not read (a control fails)",
+ "descriptive": {
+  "median_ref": 0.7780534625053406,
+  "median_headroom": 0.1819465374946594,
+  "n_headroom_le_0.01": 3,
+  "median_relative_effect": -0.2869372334654353
+ },
+ "main_with_catalogue_descriptive": {
+  "median": -0.03352358192205429,
+  "lo95": -0.05594825744628906,
+  "hi95": -0.019087612628936768
+ }
+}
+ss_hinet_2012_egf_v1_00000.0_000: 11 injected events rebuilt, sum vs stored sig rel. max error 3.73e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 7, used 4
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_001: 11 injected events rebuilt, sum vs stored sig rel. max error 3.60e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 5, used 6
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_002: 12 injected events rebuilt, sum vs stored sig rel. max error 5.25e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 5, used 7
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_003: 10 injected events rebuilt, sum vs stored sig rel. max error 4.76e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 10, within +-3 s of a catalogued event 4, used 6
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_004: 11 injected events rebuilt, sum vs stored sig rel. max error 2.95e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 4, used 7
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_005: 11 injected events rebuilt, sum vs stored sig rel. max error 4.00e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 5, used 6
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_006: 13 injected events rebuilt, sum vs stored sig rel. max error 3.15e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 13, within +-3 s of a catalogued event 7, used 6
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_007: 12 injected events rebuilt, sum vs stored sig rel. max error 4.35e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 12, within +-3 s of a catalogued event 8, used 4
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_008: 11 injected events rebuilt, sum vs stored sig rel. max error 4.03e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 11, within +-3 s of a catalogued event 5, used 6
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+ss_hinet_2012_egf_v1_00000.0_009: 9 injected events rebuilt, sum vs stored sig rel. max error 4.96e-08, origin times max |diff| 0.00e+00 s -> ok
+  targets 9, within +-3 s of a catalogued event 6, used 3
+  re-scored record vs stage-1 scores: max |diff| 0.00e+00
+{
+ "set_id": "ss_hinet_2012_egf_v1",
+ "n_targets": 111,
+ "n_near_catalogue": 56,
+ "n_used_per_record": {
+  "ss_hinet_2012_egf_v1_00000.0_000": 4,
+  "ss_hinet_2012_egf_v1_00000.0_001": 6,
+  "ss_hinet_2012_egf_v1_00000.0_002": 7,
+  "ss_hinet_2012_egf_v1_00000.0_003": 6,
+  "ss_hinet_2012_egf_v1_00000.0_004": 7,
+  "ss_hinet_2012_egf_v1_00000.0_005": 6,
+  "ss_hinet_2012_egf_v1_00000.0_006": 6,
+  "ss_hinet_2012_egf_v1_00000.0_007": 4,
+  "ss_hinet_2012_egf_v1_00000.0_008": 6,
+  "ss_hinet_2012_egf_v1_00000.0_009": 3
+ },
+ "main": {
+  "median": -0.011993015184998512,
+  "lo95": -0.048082590103149414,
+  "hi95": -0.00037514232099056244,
+  "outcome": "fail"
+ },
+ "positive": {
+  "median": 0.07795405015349388,
+  "lo95": 0.01698082685470581,
+  "hi95": 0.16767841577529907,
+  "outcome": "near"
+ },
+ "negative": {
+  "median": 0.0,
+  "lo95": 0.0,
+  "hi95": 0.0,
+  "outcome": "fail"
+ },
+ "controls_ok": false,
+ "result": "not read (a control fails)",
+ "descriptive": {
+  "median_ref": 0.31929126381874084,
+  "median_headroom": 0.6407087361812591,
+  "n_headroom_le_0.01": 0,
+  "median_relative_effect": -0.0167622054706465
+ },
+ "main_with_catalogue_descriptive": {
+  "median": -0.008413533680140972,
+  "lo95": -0.02703898400068283,
+  "hi95": -0.00037514232099056244
+ }
+}
+# exit 0, ended 2026-12-25T23:08:40Z
