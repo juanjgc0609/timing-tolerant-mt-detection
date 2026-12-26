@@ -451,3 +451,49 @@ misma cadena de d10, solo Ridgecrest tune, con salidas `diag/d10b_pulse_out.txt`
 16 Hz, el Ricker de 6 Hz queda cerca de Nyquist (8 Hz), así que ese punto se marca. El "mejor filtro del rayo" será la
 fc con mayor mediana de m del rayo en la rejilla completa (2 a 6 Hz). Si el máximo vuelve a caer en el borde (6 Hz),
 se escribe que la elección queda acotada.
+
+#### 17.3 Lectura (salidas `diag/d10b_pulse_out.txt`, `.json`; Ridgecrest tune, n 61)
+
+Mediana de m en la rejilla completa (C4t / rayo / rayo con retardos):
+
+| fc (Hz) | 2.0 | 2.5 | 3.0 | 3.5 | 4.0 | 4.5 | 5.0 | 6.0* |
+|---|---|---|---|---|---|---|---|---|
+| C4t | 0.849 | 0.806 | 0.769 | 0.815 | 0.904 | **0.951** | 0.936 | 0.926 |
+| rayo | 0.610 | 0.609 | 0.650 | 0.731 | **0.783** | 0.748 | 0.755 | 0.714 |
+| rayo con retardos | 0.542 | 0.725 | 0.679 | 0.653 | 0.590 | 0.588 | 0.602 | 0.600 |
+
+\* 6 Hz queda cerca de Nyquist.
+
+- El mejor filtro del rayo es el de **4 Hz**, un máximo interior, así que la elección no queda acotada por la rejilla.
+  El de C4t es el de **4.5 Hz**.
+- Las tres lecturas, todas de selección en tune:
+  - C4t congelada (2 Hz) frente al mejor rayo (4 Hz): **+8.4 %**.
+  - Con el mismo filtro, 4 Hz: **+15.5 %**.
+  - Cada uno con su mejor filtro (C4t con 4.5 Hz frente al rayo con 4 Hz): **+21.4 %**. La sd del log-cociente es
+    0.62.
+  Las dos fc se eligieron en la misma muestra que se lee, y eso favorece por igual a los dos métodos.
+- **Intentos (regla 28):** en tune se probaron 8 operadores (secciones 5 y 13) y C4t con 8 filtros. El rayo se midió
+  con 8 filtros. Hi-net tune sin medir con otros filtros, porque sus ondas están solo en el portátil.
+
+#### 17.4 Propuesta para el dueño (cambio declarado; no se aplica sin su visto bueno)
+
+Comparación más justa (regla 26): cada método con su mejor filtro, elegido en tune con la misma rejilla.
+
+- **Candidata nueva C4t-k:** C4t con el filtro de mayor mediana de m en tune. En Ridgecrest eso es 4.5 Hz. La base es
+  el mejor de las lecturas del rayo (con y sin retardos) con su mejor filtro: 4 Hz en Ridgecrest. Hi-net elige sus
+  dos filtros en su tune, en el portátil, antes de leer nada nuevo. Un filtro por red es razonable porque la
+  frecuencia del pulso cambia con la atenuación de cada red.
+- **C4t congelada no se toca.** Si el dueño acepta la base nueva, C4t (2 Hz) y C4t-k se confirman en la misma muestra
+  contra esa base, con Holm para dos comparaciones.
+- **Potencia** (α 0.05 bilateral; un +15 % como efecto real conservador frente al +21 % de selección):
+
+  | n | sd 0.49, media log | sd 0.49, medianas | sd 0.62, media log | sd 0.62, medianas |
+  |---|---|---|---|---|
+  | 150 | 0.94 | 0.76 | 0.78 | 0.55 |
+  | 300 | 1.00 | 0.97 | 0.98 | 0.86 |
+
+  Para un +8 % (C4t con 2 Hz) véase 17.2: hacen falta 550 o más.
+- **Muestra propuesta para Ridgecrest:** 550 eventos de la mitad gcal, con el mismo sorteo (semilla 20261229,
+  ampliando los 150 ya declarados: los 150 primeros del orden de sorteo son los mismos). Cubre C4t-k con potencia ≥ 0.98
+  y C4t con 2 Hz con ≥ 0.60. Quedan 709 elegibles sin gastar. Para cubrir también C4t con 2 Hz con potencia ~0.92 en
+  el peor caso, harían falta los 1259, sin dejar reserva.
