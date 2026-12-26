@@ -64,7 +64,7 @@ En V-3 esto no pasaba, porque se re-inyectaba el mismo evento con sus propias ll
 **2. En los bloques comunes, la brecha sigue siendo sobre todo de composición [hecho medido, a posteriori].**
 | Fase | Real ≤ 5 | Inyectado ≤ 5 | Reponderado a la mezcla real de subfranjas |
 |:--|:--|:--|:--|
-| P | 0.649 (n 148, SNR media 3.87) | 0.408 (n 466, SNR media 2.58) | 0.601, brecha −0.048 |
+| P | 0.649 (n 148, SNR media 3.87) | 0.408 (n 466, SNR media 2.58) | 0.601, brecha −0.047 |
 | S | 0.774 (n 159, SNR media 3.51) | 0.519 (n 260, SNR media 2.38) | 0.726, brecha −0.048 |
 
 Retiro la frase de la versión anterior "a igual SNR de bloque, el generador ya coincide (−0.001)". Esa cifra mezclaba
