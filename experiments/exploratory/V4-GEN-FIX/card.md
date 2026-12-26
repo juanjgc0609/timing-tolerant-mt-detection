@@ -141,6 +141,10 @@ Si un control falla, el informe sella las medidas reales y no se lee nada más.
 
 ## Confirmación con el criterio corregido (decisión del dueño, 2026-12-26 11:18 UTC: "Criterio corregido y confirmar")
 
+> **Nota de resultado (2026-12-26, regla 19):** la confirmación dio "Pasa con cobertura parcial" solo con la SNR de
+> etiqueta. Con la SNR de registro en los dos brazos falla en ≤ 5 (P −0.215, S −0.233; `result.md`). El generador no
+> sostiene afirmaciones en SNR ≤ 5.
+
 Escrita antes de leer ningún dato de la ventana nueva. El criterio es el de `result.md`, sección "Propuesta para el
 dueño", sin cambios:
 
