@@ -717,5 +717,7 @@ cosas. Lo que ya está medido en cada filtro:
   - `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`
   - `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc 2.0 --ray-fc 3.0
     --out confirm_ext_hinet.json > confirm_ext_hinet_out.txt`
-- La regla de paso (sección 6) no cambia. La zona final junta Ridgecrest y Hi-net. En Ridgecrest, la primaria
-  registrada sigue siendo la de 4.5 Hz (+73.3 %). La fila de 2 Hz (+68.3 %) se informa al lado, como lo que usará P1.
+- La regla de paso (sección 6) no cambia. La zona final no mezcla filtros: para el operador que usa P1 (C4t a
+  2 Hz), la evidencia de Ridgecrest es la fila de 2 Hz, +68.3 % [+57.4, +90.7] (n 550), declarada antes de correr, y
+  la de Hi-net es su primaria a 2 Hz. La primaria registrada de Ridgecrest a 4.5 Hz (+73.3 %) se informa aparte, como
+  resultado de ese filtro (revisión de 09b4d16).
