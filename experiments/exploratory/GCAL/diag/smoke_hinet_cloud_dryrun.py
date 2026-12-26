@@ -1,0 +1,47 @@
+"""Cloud dry run of diag/smoke_confirm_ext_hinet_tune.py with fake data (learning-log rule: a laptop script runs
+first in the cloud). The laptop-only pieces are replaced by fakes: the Hi-net tune set (SetReader), the SAC headers
+(HiNet._sac), the JMA frame (HiNet.frame), the calibration state (run._kstate) and the measurement (run._ext_measure,
+which here only consumes the windows and checks their shape). Everything else of the smoke and of
+confirm_ext_hinet_stage runs as is: the fake V-3 files, windows.sha256, the split rule, hinet_sample, the stops and
+the unit check on every file. Run from experiments/exploratory/GCAL: python diag/smoke_hinet_cloud_dryrun.py"""
+import os, runpy, sys, types
+sys.argv = ["x"]; sys.path.insert(0, ".")
+import numpy as np
+import run as G
+from ttmt import datasets as DS
+from ttmt.synth import sets as SETS
+rng = np.random.default_rng(20261226)
+ns, n = len(G.HN_STATIONS), 100 * 2400
+LAT0, LON0 = 36.0, 140.0
+sta_ll = {s: (LAT0 + 0.05 * i, LON0 + 0.04 * (i % 3)) for i, s in enumerate(G.HN_STATIONS)}
+DS.HiNet.frame = lambda self: (LAT0, LON0)
+DS.HiNet._sac = lambda self, name, comp: types.SimpleNamespace(stats=types.SimpleNamespace(
+    sac=types.SimpleNamespace(stla=sta_ll[name][0], stlo=sta_ll[name][1])))
+m = 400
+truth = types.SimpleNamespace(t=np.linspace(100.0, 2200.0, m), t0=0.0, target=np.ones(m, bool),
+                              xyz=np.c_[rng.uniform(-5, 5, (m, 2)), rng.uniform(5, 15, m)])
+class FakeReader:
+    def __init__(self, set_id, part, verify=None):
+        self.labels = ["fake"]; self.man = {"stations": list(G.HN_STATIONS)}
+    def arrays(self, lab):
+        return rng.normal(size=(ns, 3, n)), rng.normal(size=(ns, 3, n))
+    def truth(self, lab):
+        return truth
+SETS.SetReader = FakeReader
+centre = (LAT0, LON0)
+STA = np.array([[*DS.HINET.to_xy(*sta_ll[s], centre), 0.0] for s in G.HN_STATIONS], float)
+G._kstate = lambda fc, var, sid=None: {"rd": FakeReader(None, None), "STA": STA, "model": None,
+                                        "noise": rng.normal(size=(ns, 3, 30000)) * np.sqrt(2)}
+seen = {}
+def fake_measure(a, var, S, STA_, model, items, ukey, n_elig, label):
+    k = 0
+    for _id, t, mag, x, seg, have in items:
+        assert seg.shape[:2] == (ns, 3) and have.all(), (seg.shape, have)
+        k += 1
+    seen.update(n=k, n_elig=n_elig, label=label)
+    print(f"dry run: {k} windows read through confirm_ext_hinet_stage ({label}, {n_elig} eligible)")
+G._ext_measure = fake_measure
+os.environ.setdefault("SMOKE_FC", "2.0,3.0")
+runpy.run_path("diag/smoke_confirm_ext_hinet_tune.py", run_name="__main__")
+assert seen.get("n", 0) >= 5, seen
+print("dry run passes")

@@ -2,7 +2,7 @@
 Fake V-3 files (isolated.json, win/*.npz, windows.sha256) are built in a temporary folder from the tune arrays; no
 downloaded event is read. The tune-record stop is moved one day for the smoke only (the fake events are tune events).
 Not a measurement. Run from experiments/exploratory/GCAL with both TTMT_*_ROOT; SMOKE_FC="cand,ray"."""
-import hashlib, json, os, sys, tempfile, types, warnings
+import dataclasses, hashlib, json, os, sys, tempfile, types, warnings
 from pathlib import Path
 import numpy as np
 warnings.filterwarnings("ignore")
@@ -39,7 +39,8 @@ stl = {s: DS.HINET._sac(s, "U").stats.sac for s in names}
 json.dump({"rule": {"split": "d3-split-v1"}, "stations": {s: [float(h.stla), float(h.stlo), 0.0] for s, h in stl.items()},
            "isolated": iso}, open(W / "isolated.json", "w"))
 (W / "windows.sha256").write_text("\n".join(rows) + "\n")
-DS.HINET.eval = (DS.HINET.eval[0], -86400.0)          # smoke only: the fake events are tune events
+DS.HINET = dataclasses.replace(DS.HINET, eval=(DS.HINET.eval[0], -86400.0))   # smoke only (fake events are tune
+# events); HINET is a frozen dataclass, so a modified copy replaces it in this process only, never in a file
 json.dump({"rows": []}, open(W / "c.json", "w")); json.dump({"frozen": "C4t"}, open(W / "s2.json", "w"))
 a = types.SimpleNamespace(select2=str(W / "s2.json"), confirm=str(W / "c.json"), work=str(W), n=10, cand_fc=fc_c,
                           ray_fc=fc_r, out=os.environ.get("SMOKE_OUT", "diag/smoke_confirm_ext_hinet_tune.json"))
