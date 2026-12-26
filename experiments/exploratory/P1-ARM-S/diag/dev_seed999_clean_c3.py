@@ -17,5 +17,5 @@ def job(a):
     return any(r["split"] for r in rs)
 if __name__=="__main__":
     with mp.Pool(4) as p:
-        for v in ("A4","A4p","A5"):
+        for v in ("A6p",):
             o=p.map(job,[(c,v) for c in range(8)]); print(v, sum(o),'/8', o, flush=True)

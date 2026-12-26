@@ -178,3 +178,12 @@ of seed 999 (`diag/dev_seed999_clean_c3*`); split scenes of 8, against 7 for A0:
   amplitudes by linear least squares, i.e. variable projection) is the route not tried yet. It is a larger piece
   of work than the patches above.
 - Flags `multistart`, `free_others` stay in the code, default off, as records (rule 28); not candidates.
+- A6 (prototype of a joint per-station solver, `varpro_times`: every block a free 3-vector pulse, amplitudes by
+  linear least squares, times of blocks closer than 16 samples searched jointly on a grid +-6 then Nelder-Mead; the
+  lattice fit restarts from those times and the lower RSS is kept): 2/8. A6p (A6 + reacquire + polish): **1/8**.
+- The one remaining scene (5) has its seeds at noise level (RSS 9.35e3) and splits on seed 2 with gain 30.1 (thr
+  23.8; second atom at node 277, 8.0 s). **The same scene started at the true block times also splits (gain
+  29.8).** So on these 8 scenes A6p reaches the known-truth start: what is left is not a search failure but the
+  test's own false split on a clean scene with ordinary noise (the "clean" scenes have unit noise; only the signal
+  is scaled). Hypothesis, to be measured: the oracle's own clean-C3 rate is small but not 0 (0/40 on control 3's
+  seed, 1/8 here).

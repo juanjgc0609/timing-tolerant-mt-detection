@@ -51,6 +51,7 @@ class ArmSConfig:
     moves: int = 2                        # move rounds of the pair (ADCG local step) after the split
     relocate: bool = True                 # split atoms located from their refined block times (``relocate``)
     shape_null: bool = False              # ARM-S-CAL A2 (draft ADR-0015): one-event alternative with pulse + derivative
+    varpro: bool = False                  # ARM-S-CAL A6: seed block times from a joint per-station fit (variable projection)
     free_others: bool = False             # ARM-S-CAL A5: the other seeds are free per-station pulses in BOTH hypotheses
     multistart: bool = False              # ARM-S-CAL A4: second start of the seeds from free per-station pulse times
     polish: int = 0                       # ARM-S-CAL A1p: sweeps of joint per-station time polish after reacquire
@@ -302,6 +303,73 @@ def _mixed_rss(Y, lat, free, G, resp, rounds=3, half=16, sweeps=2):
     return float((Rr * Rr).sum())
 
 
+def varpro_times(Y, atoms, G, resp, wide=6, close=16.0, sweeps=3):
+    """ARM-S-CAL A6 (prototype): block times of all seeds re-estimated station by station with every block a free
+    3-vector pulse, amplitudes by linear least squares (variable projection). Blocks closer than ``close`` samples
+    form a group whose times are searched jointly on a whole-sample grid +- ``wide`` (then Nelder-Mead from the best
+    grid point), the other groups fixed; ``sweeps`` passes. Returns new atoms with anchors at the new times (bounds
+    kept); tensors are refitted by the caller."""
+    from itertools import product
+    ns, _, nt = Y.shape
+    out = [dict(a, T=a["T"].copy(), anchor=np.array(a.get("anchor", a["T"]), float).copy(), m=a["m"].copy())
+           for a in atoms]
+    cache = {}
+
+    def col(t):
+        key = round(float(t), 4)
+        if key not in cache:
+            tmp = np.zeros((1, nt))
+            _place(tmp, np.ones(1), t, resp)
+            cache[key] = tmp[0]
+        return cache[key]
+    for i in range(ns):
+        idx = [(k, b) for k in range(len(out)) for b in range(2)]
+        t = {kb: float(out[kb[0]]["T"][kb[1], i]) for kb in idx}
+
+        def rss(tt):
+            A = np.stack([col(tt[kb]) for kb in idx], 1)
+            V, *_ = np.linalg.lstsq(A, Y[i].T, rcond=None)
+            d = Y[i] - (A @ V).T
+            return float((d * d).sum())
+        order = sorted(idx, key=lambda kb: t[kb])
+        groups, cur = [], [order[0]]
+        for kb in order[1:]:
+            if t[kb] - t[cur[-1]] <= close:
+                cur.append(kb)
+            else:
+                groups.append(cur)
+                cur = [kb]
+        groups.append(cur)
+        for _ in range(sweeps):
+            for g in groups:
+                g = g[:3]
+                base = dict(t)
+                best = (rss(t), tuple(t[kb] for kb in g))
+                offs = np.arange(-wide, wide + 1e-9, 1.0)
+                for o in product(offs, repeat=len(g)):
+                    tt = dict(base)
+                    for kb, oo in zip(g, o):
+                        tt[kb] = base[kb] + oo
+                    c = rss(tt)
+                    if c < best[0]:
+                        best = (c, tuple(tt[kb] for kb in g))
+
+                def f(x):
+                    tt = dict(base)
+                    for kb, xx in zip(g, x):
+                        tt[kb] = float(xx)
+                    return rss(tt)
+                x0 = np.array(best[1])
+                sim = np.vstack([x0] + [x0 + 0.5 * np.eye(len(g))[j] for j in range(len(g))])
+                r = minimize(f, x0, method="Nelder-Mead", options={"xatol": 1e-3, "fatol": 1e-9, "initial_simplex": sim})
+                xb = r.x if r.fun < best[0] else x0
+                for kb, xx in zip(g, xb):
+                    t[kb] = float(xx)
+        for (k, b), v in t.items():
+            out[k]["T"][b, i] = out[k]["anchor"][b, i] = v
+    return out
+
+
 def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=None, kernel=KERNEL):
     """seeds: [(x (3,), tau window seconds)] of the comparator detections in the window; j: the one tested.
     Returns dict(split, gain, atoms=[seed j atom, new atom] or None)."""
@@ -323,6 +391,11 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
             onset_candidates(q[:, b], E.tpred[gi, tj, b], cfg.cand_half))] for b in range(2)]
         atoms.append(a)
     atoms, R, _rss = joint_refit(Y, atoms, E.G, resp, cfg.rounds)
+    if cfg.varpro:
+        alt = varpro_times(Y, atoms, E.G, resp)
+        alt, R_b, rss_b = joint_refit(Y, alt, E.G, resp, cfg.rounds)
+        if rss_b < _rss:
+            atoms, R, _rss = alt, R_b, rss_b
     if cfg.multistart:
         alt = free_time_start(Y, atoms, E.G, resp)
         alt, R_b, rss_b = joint_refit(Y, alt, E.G, resp, cfg.rounds)
