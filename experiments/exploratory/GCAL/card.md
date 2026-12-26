@@ -493,7 +493,8 @@ Comparación más justa (regla 26): cada método con su mejor filtro, elegido en
   | 300 | 1.00 | 0.97 | 0.98 | 0.86 |
 
   Para un +8 % (C4t con 2 Hz) véase 17.2: hacen falta 550 o más.
-- **Muestra propuesta para Ridgecrest:** 550 eventos de la mitad gcal, con el mismo sorteo (semilla 20261229,
-  ampliando los 150 ya declarados: los 150 primeros del orden de sorteo son los mismos). Cubre C4t-k con potencia ≥ 0.98
+- **Muestra propuesta para Ridgecrest:** 550 eventos de la mitad gcal, con la misma regla y semilla (20261229) y
+  n = 550 en `ext_sample`. No es una ampliación anidada de los 150 (`choice` sin reemplazo no anida), pero no hace
+  falta, porque no se ha leído ningún evento de la muestra. Cubre C4t-k con potencia ≥ 0.98
   y C4t con 2 Hz con ≥ 0.60. Quedan 709 elegibles sin gastar. Para cubrir también C4t con 2 Hz con potencia ~0.92 en
   el peor caso, harían falta los 1259, sin dejar reserva.
