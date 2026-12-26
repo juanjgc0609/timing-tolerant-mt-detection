@@ -127,7 +127,7 @@ is the model class (the lattice-kernel two-event fit explains real waveforms wor
 even at the truth), not the search; if they are positive, the search or the seeding is at fault.
 
 ### Result of the known-truth audit (run once; `egf_audit_out.txt` unchanged)
-With both members seeded at the truth, the oracle two-event fit still explains only 9-41 % of the window energy,
+With both members seeded at the truth, the oracle two-event fit still explains only 8-41 % of the window energy,
 and the oracle gain is negative in 5 of 8 pairs with the plain null (-12,523 to -58,136,097) and in 7 of 8 with
 A2. The search is not the cause: the lattice-kernel two-event model fits real waveforms worse than one free pulse
 per station even at the truth. Reading as declared: model class.
@@ -174,3 +174,11 @@ the same-class Ricker test separates a second event from coda on real waveforms.
 event's own waveform (D0) does. A test usable in P1 would need empirical templates (for example the waveform of a
 nearby catalogued event as the pulse in both hypotheses), which is a new line of work. Variants tried in this
 development: D0, D1 (one Ricker family), plus the C1 null; S as control (rule 28).
+
+### Addendum (declared 26 December 2026 before its run; review addendum 4; development, 8 + 8 scenes)
+- A: the D1 pair gains as a fraction of the scene energy, same scenes and code (`egf_sameclass.py W pairs_frac`),
+  set beside the C1 null fractions (0.02-0.37).
+- B: a null for D0: each pair's first EGF alone, noise-free; H2 = that EGF plus the same EGF 0.375 s later (per
+  component amplitudes), H1 = the single EGF with free shift. Reading written now: the gain / energy must be within
+  +-0.001 of 0 in all 8 (H1 is exact), so D0's positive gains (0.002-0.282) come from the second event; if any null
+  exceeds the smallest pair gain (0.002), D0 does not separate either.

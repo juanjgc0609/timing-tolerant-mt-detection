@@ -176,5 +176,46 @@ def c1_null():
         print(f"C1 {k}: D1 gain {g:.1f} (energy {float(np.sum(Y ** 2)):.3g})", flush=True)
 
 
+def addendum():
+    """review addendum 4: A (pair D1 gains as energy fractions), B (D0 null: one EGF against itself twice)."""
+    centre = DS.RIDGECREST.frame()
+    src = ES.sources()
+    targets, rest = src[:ES.NT], src[ES.NT:]
+    codes = ES.RI.STATIONS[:8]
+    STA, _ = DS.RIDGECREST.stations(codes, centre)
+    xyz = lambda e: np.r_[DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre), float(e["depth_km"])]
+    pairs = [(rest[(2 * k) % len(rest)], targets[k], ES.DTAUS[k % 4]) for k in range(ES.NPAIR)]
+    rng2 = np.random.default_rng(ES.SEED)
+    orig = ES.all_day_origins()
+    quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
+             if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
+    quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in codes)]
+    rng2.shuffle(quiet)
+    n = int(ES.LEN * ES.FS)
+    for k, (e1, e2, dt) in enumerate(pairs):
+        w1, w2 = ES.egf(W, e1, codes), ES.egf(W, e2, codes)
+        sig = [ES.place(w1, n, ES.T_ORIG - ES.PRE), ES.place(w2, n, ES.T_ORIG + dt - ES.PRE)]
+        noise = np.array([ES.RI.load_station(W, ES.DAY, s, quiet[40 + k], quiet[40 + k] + ES.LEN) for s in codes])
+        noise -= noise.mean(-1, keepdims=True)
+        Y = scaled(noise + sum(sig))
+        g1 = gain(Y, 0.0, STA, [(xyz(e1), ES.T_ORIG), (xyz(e2), ES.T_ORIG + dt)])
+        # B: D0 null
+        y = sig[0]
+        twin = ES.place(w1, n, ES.T_ORIG + 0.375 - ES.PRE)
+        r2 = r1 = 0.0
+        for i in range(8):
+            for c in range(3):
+                B = np.stack([y[i, c], twin[i, c]], 1)
+                co, *_ = np.linalg.lstsq(B, y[i, c], rcond=None)
+                r2 += float(np.sum((y[i, c] - B @ co) ** 2))
+            best = np.inf
+            for s in range(-100, 101, 5):
+                w = np.roll(y[i], s, axis=-1)
+                best = min(best, sum(float(np.sum((y[i, c] - (y[i, c] @ w[c]) / max(w[c] @ w[c], 1e-30) * w[c]) ** 2)) for c in range(3)))
+            r1 += best
+        print(f"pair {k} dtau {dt:.2f}: A D1 gain/energy {g1 / float(np.sum(Y ** 2)):.3f}; B D0 null gain/energy"
+              f" {(r1 - r2) / float(np.sum(y ** 2)):+.5f}", flush=True)
+
+
 if __name__ == "__main__":
-    c1_null() if len(sys.argv) > 2 and sys.argv[2] == "c1" else main()
+    {"c1": c1_null, "addendum": addendum}.get(sys.argv[2] if len(sys.argv) > 2 else "", main)()
