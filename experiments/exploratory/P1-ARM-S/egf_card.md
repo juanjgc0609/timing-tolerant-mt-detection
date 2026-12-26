@@ -336,3 +336,35 @@ arm S K2-null and K2-A2 (smoke), oracle audit, D1 (same-class Ricker), D2 (contr
 Chose "Registrar el límite y pausar": the limit is recorded as above (own-waveform pulses separate down to < 3 %
 energy ratio on 32 pairs; neighbour templates within 3 km do not, 2/8 in the [0.3, 1] stratum); arm S is paused
 until P1's result. Not closed as negative; nothing more runs now.
+
+## D3, neighbour subspace (declared 26 December 2026 before any run; owner rule 44: try every reasonable path at the same bar; arm S stays paused for P1, which runs with arm D only and does not wait for this)
+Hypothesis: one neighbour's waveform is too far from the event's own (D2b), but the span of several neighbours'
+waveforms may contain it closely enough, while a second event still adds energy outside that span.
+- Templates: per source, the K nearest usable `cal` events within R km (never the event itself or another source
+  of the scene). Each template split into P and S parts as D2; per station and part, the K parts are aligned on
+  their predicted times, then by cross-correlation to the first within +-3 samples, normalised, and reduced by SVD
+  to rank r (per station and part; components stacked).
+- Model: per source, station and part, the rank-r basis with free coefficients per component, placed at the
+  source's predicted time +- 2 samples (coordinate descent as D2). H1 = best single source; H2 = both. Null (C1):
+  H2's second source = a subspace from the target's next K neighbours (disjoint from the first K), 0.375 s later.
+- Statistic, strata, nulls and thresholds exactly as D2b: G = RSS1 - RSS2 in noise units; pairs in four
+  weak/strong signal-energy strata; nulls split at their median energy, threshold = null 95th percentile per
+  stratum; >= 15 nulls per stratum; >= 72 quiet windows (all SCSN origins excluded).
+- Variants (rule 28), all reported: V1 K 5, r 1; V2 K 5, r 3; V3 K 10, r 3; V4 K 10, r 5; V5 K 10, r 3, R 5 km
+  (R 3 km otherwise). Discarded, with reason: r = K (the full span also absorbs the second event; equals a free
+  waveform), learned templates (no labelled training set), free per-station shape (D1: fits the coda).
+- Controls on the development day 2019-07-29 (D2b's scenes, already spent in development), per variant, before
+  any real scene: (+) each source's signal is one of its own K templates (exactly in the span), pairs must beat the
+  null as D2b's control (8/8 in [0.3, 1], >= 75 % in [0.1, 0.3)); (-) the null thresholds are read on single events
+  with the same subspaces (5 % by construction, reported). Also reported, not a gate: (+held-out) signal = a
+  neighbour outside the K (the realistic case without the event's own waveform).
+- Development read (07-29 real scenes) only for variants whose control passes; selection: the variant with the
+  highest detected fraction in [0.3, 1], ties to the smaller r, then smaller K.
+- Confirmation (once, new data): the selected variant on 2019-07-30 (or the next of 07-27, 07-25 with >= 40 sources
+  and >= 72 quiet windows; never used by arm S), new seed 20270102, same rule as D2b: >= 75 % detected in [0.3, 1]
+  separates, 50-74 % near, below 50 % fails. Power with 8 pairs: P(pass) 0.96 if the true rate is 0.90, 0.68 at
+  0.75, 0.32 at 0.60. The bar is not lowered for any variant.
+- Polarity hypothesis (signal-model thread): free coefficients absorb a reversed station polarity here and in D1,
+  D2, D2b; the arm-S smoke and the oracle audit (lattice kernel) do not. If reversed polarities are confirmed, those
+  two runs are repeated with the corrected polarities before any reading of them is reused.
+Script `diag/egf_d3.py`; output `diag/egf_d3_out.txt`.
