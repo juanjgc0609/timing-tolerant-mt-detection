@@ -371,6 +371,26 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
   onda). Ese n y su fila de potencia se escriben aquí antes de leer ondas. Con n < 15 no hay lectura de Hi-net
   (sección 6), y el veredicto de la sección 6 no puede ser "pasa".
 
+### 16.1 Órdenes de Hi-net tras la decisión del dueño de 2026-12-26 (declarado antes de leer nada de Hi-net nuevo)
+
+La decisión "Cada uno con su mejor filtro, n 550" se aplica igual en Hi-net: cada método usa su mejor filtro adaptado,
+elegido **en el tune de Hi-net** con la rejilla de la sección 17 (2.0 a 6.0 Hz), antes de leer la muestra. La sección
+16 sigue en vigor para los datos, la partición, la muestra (hasta 150) y la potencia.
+
+Orden, en el portátil, entre ensayos de HARPA:
+
+1. **Permiso** del dueño: la frase única del hilo de realismo.
+2. **Descarga y recuento solo con catálogo** (los hace el hilo de realismo con su guion; rama claude/v3-gen-fix):
+   `python tools/data/hinet_isolated_fetch.py arrivals --work C:/Users/juanj/ttmt/v3_hinet`, después `parse` y
+   `select`. El n elegible de la mitad gcal y su fila de potencia se escriben en esta sección antes de `waves`.
+3. **Filtro en tune** (rama claude/project-thread-bu2bja, desde `experiments/exploratory/GCAL`; no lee la descarga):
+   `D10_SETS=ss_hinet_2012_egf_v1 D10_FCS=2.0,2.5,3.0,3.5,4.0,4.5,5.0,6.0 D10_OUT=diag/d10_hinet_pulse.json
+   python diag/d10_pulse.py > diag/d10_hinet_pulse_out.txt`, con los dos TTMT_*_ROOT. El máximo de la mediana de m
+   fija cand_fc y ray_fc de Hi-net. Si un máximo cae en el borde (6 Hz), se para y se declara.
+4. **Medida:** hace falta un modo Hi-net de `confirm_ext` (lector de la descarga de V-3 y unidades de la sección 16).
+   Ese modo aún **no está escrito**: se escribe, se prueba con la humo de tune y se revisa antes del paso 2 `waves`.
+   La orden quedará `python run.py confirm_ext --set hinet --n 150 --cand-fc <paso 3> --ray-fc <paso 3>`.
+
 ## 17. Exploración: frecuencia del pulso del filtro adaptado (declarado 2026-12-26, antes de correr; solo tune)
 
 **Motivo.** El hilo del brazo S midió en los 12 EGF de tune de Ridgecrest (hecho medido, aún sin revisar) que los
