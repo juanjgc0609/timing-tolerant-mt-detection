@@ -1,0 +1,13 @@
+common blocks 10775; <=5 sub-bands: real binned by its record SNR, inj by its record SNR; pick rate
+  P  0-2 : real n    5 rate 0.200 | inj n   37 rate 0.081
+  P  2-3 : real n   35 rate 0.314 | inj n  188 rate 0.144
+  P  3-4 : real n  106 rate 0.585 | inj n  283 rate 0.360
+  P  4-5 : real n  114 rate 0.684 | inj n  214 rate 0.631
+  P  5-7 : real n  226 rate 0.907 | inj n  314 rate 0.780
+  P  7-10: real n  505 rate 0.958 | inj n  535 rate 0.929
+  S  0-2 : real n   10 rate 0.500 | inj n   23 rate 0.391
+  S  2-3 : real n   82 rate 0.573 | inj n  130 rate 0.338
+  S  3-4 : real n  146 rate 0.842 | inj n  192 rate 0.531
+  S  4-5 : real n   96 rate 0.865 | inj n  113 rate 0.814
+  S  5-7 : real n  132 rate 0.932 | inj n  132 rate 0.909
+  S  7-10: real n  237 rate 0.983 | inj n  234 rate 0.962

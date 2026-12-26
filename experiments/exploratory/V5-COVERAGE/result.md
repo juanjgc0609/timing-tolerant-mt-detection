@@ -53,3 +53,38 @@ La primera versión de este párrafo atribuía la diferencia a que el generador 
   semilla y sin PhaseNet, y calcula la SNR de cada bloque inyectado con la definición real. Está en cola.
 - **Error de proceso:** un primer intento corrió a la vez que la medida de D+ y el sistema mató la medida por falta de
   memoria, en el evento 33. Se relanza entera.
+
+## Resultado de `record_snr.py` (2026-12-26 ~22:50 UTC; `out/record_snr_confirm.txt`, `out/record_snr_subbands.txt`)
+Se repitió exactamente la inyección de la confirmación (1114 eventos) y a cada bloque inyectado se le midió la SNR con
+la definición del brazo real.
+
+**Hechos medidos:**
+1. **La definición explica el montón en 0-2.** Con la SNR de etiqueta, el 4.6 % de los bloques P comunes inyectados
+   cae en 0-2; con la SNR de registro, el 0.5 % (en los reales, 0.1 %). De los bloques con etiqueta ≤ 5, la SNR de
+   registro tiene mediana 3.67, y el 84 % sigue en ≤ 5.
+2. **Pero no explica la Falla.** Con una sola definición (la de registro en los dos brazos), el criterio original
+   sobre los bloques comunes da **Falla, y peor**: P ≤ 5 −0.215 [−0.291, −0.135] y S ≤ 5 −0.233 [−0.312, −0.151].
+   La medida 2 en P ≤ 5 queda en 1.95, al borde.
+3. **Por subfranja de SNR de registro, el inyectado se pica menos que el real con la misma SNR:**
+
+| Subfranja | P real | P inyectado | S real | S inyectado |
+|:--|:--|:--|:--|:--|
+| 2-3 | 0.31 (n 35) | 0.14 (n 188) | 0.57 (n 82) | 0.34 (n 130) |
+| 3-4 | 0.59 (n 106) | 0.36 (n 283) | 0.84 (n 146) | 0.53 (n 192) |
+| 4-5 | 0.68 (n 114) | 0.63 (n 214) | 0.87 (n 96) | 0.81 (n 113) |
+| 5-7 | 0.91 (n 226) | 0.78 (n 314) | 0.93 (n 132) | 0.91 (n 132) |
+
+**Consecuencia (regla 15).** El "Pasa" del criterio corregido descansaba en reponderar por la SNR de etiqueta, que
+infravalora la SNR en el extremo bajo. Con una definición única, la confirmación no pasa en SNR ≤ 5. Esto hay que
+llevárselo al dueño: reaplicar el criterio con una sola definición es un cambio de criterio (regla 14).
+
+**Dos hipótesis compiten, y ninguna está probada:**
+- **H1, fidelidad:** a igual SNR baja, el donante escalado es de verdad más difícil de picar que un evento real.
+  Posibles causas: el contenido espectral de un evento grande frente a uno pequeño, o la coda.
+- **H2, selección:** los bloques reales de SNR baja solo entran si el analista picó esa estación, es decir, si el
+  arribo era visible. Los inyectados no pasan por ese filtro. Esto sesga a favor del brazo real justo en SNR baja.
+
+**Prueba que las separa:** repetir la comparación con todos los bloques de las estaciones con datos, picados o no
+por el analista. La llegada de referencia de los no picados sale del modelo 1-D, en los dos brazos, y la SNR se mide
+con una sola definición. Si la brecha desaparece, era H2. Si queda, es H1, y la cura apunta a la forma del donante
+(por ejemplo, elegir donantes de magnitud parecida al objetivo).
