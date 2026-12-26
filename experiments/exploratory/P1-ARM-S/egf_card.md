@@ -11,35 +11,59 @@ then owner approval (rule 14: replaces a declared plan after seeing data).
   1,225 events, analyst picks, days 206-219; no overlap with R0, the reserved windows, M2-GP or the EQNet2 test
   window). The gcal half stays whole for GCAL. The v3 half has served its use (the V-3 repeat may not be run
   again) and was read only for the generator check, never for any arm-S choice; so it is development data for
-  arm S. The R0 EGF sources that P1 reinjects are not used. Allocation written in `docs/DATA_USE_LEDGER.md` before
+  arm S. V-3 read the waveforms of 847 of the 1,225 events (PhaseNet picks and SNR, runs of 25 and 26 December;
+  generator check only, nothing of arm S tuned on them); the other 378 were never read. The declared Ridgecrest
+  extension 08-08 to 08-22 is set aside for generator validation and is not used. The lists depend on PR #94
+  (reviewed at c024713, not merged): nothing is read before it is merged (rule 21). The R0 EGF sources that P1
+  reinjects are not used. Allocation written in `docs/DATA_USE_LEDGER.md` before
   any read, and the GCAL and realism threads told.
+- Exclusions, closed now (rule 16): the gcal half whole (it holds GCAL's 150 `confirm_ext` events, seed
+  20261229, and any later GCAL sample); the R0 EGF sources (another day, not in D-3 anyway). Nothing else in the
+  v3 half is declared for any use as of 26 December 2026, so no event of it is excluded. The list is the v3 rows of
+  `isolated_events.tsv` at sha256 88add3d4...cdfe2; it does not change after this card.
 - Split by source event, fixed now: u = first 8 bytes LE of sha256(f"{scsn_id}|arm-s-v1") / 2^64; u < 0.5 ->
   `cal`, else `conf` (592 and 633 events; all have snr_med > 5). Every scene of a source stays on its side.
 - Noise: noise-role blocks of the same day files, at least 60 s from any catalogued origin; noise blocks are also
   split by the same salt on their start time, so cal and conf share no noise sample.
-- SNR: injections only at card SNR > 5, because the injected-SNR generator still fails V-3 at SNR <= 5 (realism
-  thread). Results are reported in SNR strata (5-10, 10-20, > 20).
+- SNR and the V-3 failure (rules 14, 36): V-3 ended in Falla (review of 81448ff: P picks at SNR <= 5 differ by
+  -0.183 against a tolerance of 0.10), and that review wrote that with Falla the injection generator counts as
+  "simulation only" and that using it at SNR > 5 needs the owner's decision and a card that declares the residual
+  deficit by stratum. This card asks for that decision. Declared deficit: the injected scenes give a pick rate 1 to
+  5 points below real in the SNR 5-15 strata (V-3 report). Injections only at card SNR > 5; results in SNR strata
+  (5-10, 10-20, > 20). **Depends on the owner's decision on the generator.**
 
 ## Scenes (same builder as P1: `ttmt.synth.inject.realise` on real waveforms)
 - C1: one real source, real noise. C3: target + a second real source overlapping in time (dtau 0.1-1 s) at another
   position + an isolated source. Pairs (recall): two distinct sources, dtau 0.10 / 0.25 / 0.50 / 1.00 s.
-- Within a class each source is the target of at most one scene, so the unit is the source event and the scenes of
-  a class are independent. A source may be the target in C1 and in C3 and serve as neighbour or pair partner
-  (the classes are separate tests; this dependence across classes is accepted and stated).
+- Source counts (review item 2): a C1 scene uses 1 source, a C3 scene 3 (target, overlapping second, isolated), a
+  pair 2. Within a class, each source is the target of at most one scene; in C3 every source appears at most twice
+  over all roles (400 x 3 = 1,200 <= 2 x 633 in `conf`; in `cal` C3 has 390 scenes, 1,170 <= 2 x 592); pairs use
+  320 distinct sources. Classes are separate tests and may reuse sources across classes (stated).
+- Because C3 sources repeat, C3 scenes are not fully independent: the pass rule uses the CP bound on scenes, and a
+  bootstrap clustered by source (all sources of a scene, 2000 draws, seed 20261228) is reported beside it. If the
+  clustered 97.5 % bound is above 0.10 while CP passes, the outcome is "near" and goes to the owner.
 - Arm S as in `ttmt.p1.arm_s` with the A6p solver (variable projection + reacquire + polish). Search truth = the
   analyst picks shifted to the injection times.
 
-## Arms
-- Kernel K2 (2 Hz, as now) and kernel Kf (Ricker at the median best-fit frequency of the `cal` sources, measured
-  on `cal` only, rounded to 0.25 Hz). The one-event null admits pulse + coda in both: per station, the EGF-shaped
-  alternative = the free-shape null with r, r', r'' (A2 columns) on the chosen kernel. Two arms only (rule 28).
+## Arms (four, all reported; rule 28)
+- Kernel K2 (2 Hz, as now) or Kf (Ricker at the median best-fit frequency of the `cal` sources, measured on `cal`
+  only, rounded to 0.25 Hz), crossed with the one-event null as now (`free_one_event_joint`, shape off) or the
+  shape null (r, r', r'' per pulse, A2). The shape null is the design change of the draft ADR-0015 (not approved,
+  rule 20): arms with it can be chosen only if the owner approves ADR-0015 with this card; otherwise only the two
+  arms without it are eligible.
 
 ## Stage 1, calibration (`cal` sources only)
-- Per arm: thr = the larger of the per-class 95th percentiles of the null gain over C1 and C3 scenes (400 sources
-  each, from `cal`). Arm choice: the higher pooled pair recall at its own thr (160 pairs, 40 per dtau); tie -> K2.
+- Per arm: thr = the larger of the per-class 95th percentiles of the null gain over C1 (400) and C3 (390) `cal`
+  scenes, and never below 23.8 (the floor of `cal_card.md` is kept, not changed). Arm choice: the higher pooled pair recall at its own thr (160 pairs, 40 per dtau); tie -> K2.
 - Search check (from the proposal in `cal_card.md`, unchanged): per scene both fits <= the fit started at the truth
-  + 1.0; 400 C3 scenes from `cal`; pass with at most 6 failures (f0 0.01, f1 0.03). Noise-free check: 40 scenes,
-  0 splits, relative RSS < 1e-8 (Ricker-free here: the EGF waveform itself with zero noise).
+  + 1.0, the truth being the analyst picks shifted to the injection times; 400 C3 `cal` scenes (390 here: pass
+  with at most 6 failures, same f0 0.01 and f1 0.03). This is the only exactness question that real EGFs can
+  answer: an EGF is not representable by the Ricker kernel (that is the s_eff > 3 result) and carries its own noise.
+- Exactness check (review item 1): on pulses made with the arm's own kernel, as in `cal_card.md`: 40 clean-snapped
+  C3 kernel scenes with no noise; 0 splits and relative RSS < 1e-8.
+- Stop rule (review item 7): if the search check or the exactness check fails for an arm, that arm is not
+  calibrated or confirmed; if it fails for all eligible arms, nothing is confirmed and the result goes back to the
+  owner. The A6p solver has not yet passed the search check anywhere.
 
 ## Stage 2, confirmation (`conf` sources only, once)
 - False splits: C1 and C3, 400 sources each; target 0.05, pass if the 95 % CP upper bound <= 0.10 in both (k <= 28
