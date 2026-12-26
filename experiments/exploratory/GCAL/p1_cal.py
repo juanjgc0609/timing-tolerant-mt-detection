@@ -69,20 +69,27 @@ def load(work):
     return out, names, STA, model
 
 
-def front(seg, fc):
+def front(seg, fc, have):
+    """matched output divided by each station's sd from its own pre-origin noise [t-28, t-3] s; a station without
+    data (have False) gets sd inf, so its read rows and its operator rows are 0 (never a huge weight)."""
     N = G.n1()
     K = LEGACY if fc == 2.0 else Kernel(fc=fc)
     R = K.matched(N.pre16(seg))[0]
-    pre = R[:, :, 32:int(29 * 16) - 32]                                  # [t-30, t-1] s minus the filter edges
-    sd = np.maximum(N.station_sd(pre), 1e-30)
-    return R / sd[:, None, None], sd
+    pre = R[:, :, 32:int(29 * 16) - 32]                                  # [t-28, t-3] s (2 s filter edges dropped)
+    sd = np.where(have, N.station_sd(pre), np.inf)
+    if np.any(have & ~(sd > 0)):
+        sys.exit("a station with data has zero pre-origin noise: stop")
+    return np.where(have[:, None, None], R / np.where(have, sd, 1.0)[:, None, None], 0.0), sd
 
 
 def rows_for(E, fc, STA, model):
     N = G.n1(); out = []
     for e in E:
-        R, sd = front(e["seg"], fc)
-        w = G.ray1d()._weights(sd)
+        R, sd = front(e["seg"], fc, e["have"])
+        w = G.ray1d()._weights(sd)                                        # 0 on stations without data
+        wp = w[w > 0]
+        if wp.size and wp.max() > 1e3 * np.median(wp):                    # control: no runaway weight
+            sys.exit(f"{e['id']}: a weight above 1e3 x the median: stop")
         tt = G._tt(model, e["x"], STA)
         out.append(dict(e, R=R, w=w, tt=tt, v=N.read_at_best(R, e["arr"], e["a0"]).reshape(-1),
                         d=e["arr"] - (e["te"] + tt.T)))
@@ -134,7 +141,7 @@ def lag(E, fc):
     """median onset-to-peak lag (s) of the 3-component norm of the matched output, analyst picks with peak >= 3 sd."""
     out = []
     for e in E:
-        R, _sd = front(e["seg"], fc)
+        R, _sd = front(e["seg"], fc, e["have"])
         Eg = np.sqrt((R * R).sum(1))
         for k in range(len(e["have"])):
             for b in range(2):
@@ -157,6 +164,8 @@ if __name__ == "__main__":
     a = ap.parse_args(_args)
     E, names, STA, model = load(a.work)
     ns = len(names)
+    miss = int(sum((~e["have"]).sum() for e in E)); nmiss = int(sum((~e["have"]).any() for e in E))
+    print(f"stations without data: {miss} station-events in {nmiss} events (rows set to 0 in v and G)")
     print(f"calibration events: {len(E)} (GCAL confirmation, Ridgecrest gcal half); halves "
           f"A {sum(half(e['id']) == 'A' for e in E)}, B {sum(half(e['id']) == 'B' for e in E)}")
     L2, L45 = lag(E, 2.0), lag(E, FC)
@@ -177,7 +186,7 @@ if __name__ == "__main__":
     ok = sane and split_ok and ctrl_ok
     print(f"calibration file: {'PASSES' if ok else 'FAILS'} (split {split_ok}, sanity {sane}, lag control {ctrl_ok})")
     rep = {"lag_2hz": L2, "lag_45hz": L45, "lag_control_passes": ctrl_ok, "split": sc, "sanity": sane,
-           "passes": ok, "n_events": len(E)}
+           "passes": ok, "n_events": len(E), "missing_station_events": miss, "events_with_missing": nmiss}
     if ok:
         cal = {"c4": F["c4"].tolist(), "p3": list(F["p3"]), "delays": F["delays"].tolist(), "matched_fc": FC,
                "lag_s": round(L45["lag_s"], 4), "stations": names, "not_p1_targets": True,

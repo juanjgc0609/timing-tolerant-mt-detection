@@ -9,8 +9,9 @@ Status: preparation only. Nothing is adopted; the operator stays OFF in arm D un
   seed and day files, sha256-checked). They are not P1 targets: P1 targets are reinjections of the tune EGF sources,
   and §15 already stopped on any tune source inside the sample; the builder stops again if one appears. This is a
   new use of spent measurement events (calibration for another test), written in `docs/DATA_USE_LEDGER.md`.
-- **Weights:** no tune noise is read. Per event, the station sd comes from its own pre-origin window [t−30, t−1] s
-  (as §18.1), through the 4.5 Hz front end; v and G are weighted by 1/sd as in GCAL.
+- **Weights:** no tune noise is read. Per event, the station sd comes from its own pre-origin window [t−28, t−3] s
+  (filter edges of 2 s dropped from [t−30, t−1]), through the 4.5 Hz front end; a station without data gets weight 0
+  (its rows are 0 in v and G), the count is reported, and a weight above 1e3 × the event's median stops the run; v and G are weighted by 1/sd as in GCAL.
 - **Fit:** exactly `Cal.fit` of GCAL C4t (ray with free surface, gains with ridge 0.1, attenuation grid `ATT_GRID`)
   and `Cal.terms` for the delays (median of analyst pick − predicted arrival). The read and the picks: 4.5 Hz matched
   filter, analyst picks of `isolated_picks.tsv` (≥ 6 per event, as §15).
@@ -57,3 +58,13 @@ Command (cloud, the confirm_ext work folder holds the verified day files):
 `cd experiments/exploratory/GCAL && python p1_cal.py --work <work> > p1_cal_out.txt` (writes `p1_cal.json`, and
 `p1_calibration_ridgecrest.json` only if §1 and the §2 control pass). The lag runs before the file and its control
 gates the file (`lag_s` goes into it).
+
+## 5. Same defect in confirm_ext and the registered +73 %? (review of 1b947df, checked 2026-12-26)
+
+No. In `confirm_ext` the sd and the weights come from the tune noise reference, where every station has data, so no
+weight is ever built from a missing station; a station without data in an event enters as zeros in the event's
+segment, so its read rows are 0 for **both** methods, and its operator rows keep the same finite weight in both. The
+two methods see the same stations in every event. Count, from `confirm_ext.json` (`n_sta`): 327 of 550 events have
+all 11 stations, 219 have 10 and 4 have 9 (223 events with 1-2 missing stations). Descriptive split of the registered
+ratio (not a new test): all stations +84.9 %, 1-2 missing +47.9 %; both positive, so the +73.3 % does not come from the
+events with missing stations.
