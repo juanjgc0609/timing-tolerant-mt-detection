@@ -263,23 +263,48 @@ def test_excluded_row_counts_as_absent_without_penalty(net, tmp_path):
 V4X = Path(__file__).resolve().parents[1] / "experiments/exploratory/GCAL/diag/s176/V4x.cal.json"
 
 
-def test_known_truth_with_the_confirmed_v4x_file():
-    """p1_cal_card 17.10: the confirmed P1 calibration file V4x (11 stations, TOW2 S excluded, SRT S delay exempt).
-    Positive: records made with V4x and read with V4x hit >= 90 % of the sources. Negative: noise only, picker
-    silent, scores below the lowest true hit. Lag per network and phase as approved (P 0.125 s, S 0.19 s)."""
+@pytest.fixture(scope="module")
+def v4x():
+    """p1_cal_card 17.10: the confirmed P1 calibration file V4x (11 stations, TOW2 S excluded, SRT S delay exempt),
+    lag per network and phase as approved (P 0.125 s, S 0.19 s). Sources at |x| >= 4 km so that the mirrored
+    geometry moves every one of them beyond the location tolerance."""
     d = json.loads(V4X.read_text())
     ns = len(d["stations"])
     rng = np.random.default_rng([SEED, 17])
     STA = np.c_[rng.uniform(-15, 15, (ns, 2)), np.zeros(ns)]
     model = pred_model("ridgecrest_2019")
     cal = load_gcal(str(V4X), ns)
-    assert cal["excluded"] == [("TOW2", "S")] or cal["excluded"] == [["TOW2", "S"]]
     cfg = ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=str(V4X), lag_ps=(0.125, 0.19))
-    src = [(np.array([rng.uniform(-8, 8), rng.uniform(-8, 8), rng.uniform(4, 12)]), tau) for tau in ORIGINS]
+    src = [(np.array([sg * rng.uniform(4, 8), rng.uniform(-8, 8), rng.uniform(4, 12)]), tau)
+           for sg, tau in zip((1, -1, 1), ORIGINS)]
     raw, prob = _record(rng, STA, model, src, cal, lags=(0.125, 0.19))
     best = _best(ArmD(STA, model, cfg=cfg).run(raw, 0.0, prob, 1.0 / FS, 0.0), src)
-    assert np.isfinite(best).sum() >= 0.9 * len(src), best
-    noise = np.random.default_rng([SEED, 18]).normal(size=raw.shape)
-    det0 = ArmD(STA, model, cfg=cfg).run(noise, 0.0, np.zeros_like(prob), 1.0 / FS, 0.0)
-    top0 = float(np.max(det0.s)) if len(det0) else -np.inf
-    assert top0 < np.min(best), (top0, best)
+    return dict(STA=STA, model=model, cal=cal, cfg=cfg, src=src, raw=raw, prob=prob, best=best)
+
+
+def test_v4x_positive_hits_the_sources(v4x):
+    assert [list(e) for e in v4x["cal"]["excluded"]] == [["TOW2", "S"]]
+    assert np.isfinite(v4x["best"]).sum() >= 0.9 * len(v4x["src"]), v4x["best"]
+
+
+def test_v4x_negative_noise_only_picker_silent(v4x):
+    noise = np.random.default_rng([SEED, 18]).normal(size=v4x["raw"].shape)
+    det0 = ArmD(v4x["STA"], v4x["model"], cfg=v4x["cfg"]).run(noise, 0.0, np.zeros_like(v4x["prob"]), 1.0 / FS, 0.0)
+    assert len(det0) == 0 or np.all(det0.s < np.min(v4x["best"])), (det0.s, v4x["best"])
+
+
+def test_v4x_negative_a2_noise_with_the_picks_kept(v4x):
+    """(a2) as test_p1_arm_d.py: the picks of the three sources kept, waveforms replaced by noise. The picker alone
+    must not produce scores at the level of a true hit, and this negative can fail (the picker is not silent)."""
+    noise = np.random.default_rng([SEED, 19]).normal(size=v4x["raw"].shape)
+    det0 = ArmD(v4x["STA"], v4x["model"], cfg=v4x["cfg"]).run(noise, 0.0, v4x["prob"], 1.0 / FS, 0.0)
+    print("V4x pick-only scores", np.sort(det0.s)[::-1][:5], "lowest true hit", np.min(v4x["best"]))
+    assert len(det0) > 0, "with the picks kept the arm must still propose candidates, or the negative is empty"
+    assert np.all(det0.s < np.min(v4x["best"])), (det0.s, v4x["best"])
+
+
+def test_v4x_negative_b_mirrored_geometry_loses_the_sources(v4x):
+    STA = v4x["STA"] * np.array([-1.0, 1.0, 1.0])
+    best = _best(ArmD(STA, v4x["model"], cfg=v4x["cfg"]).run(v4x["raw"], 0.0, v4x["prob"], 1.0 / FS, 0.0),
+                 v4x["src"])
+    assert not np.isfinite(best).any(), best
