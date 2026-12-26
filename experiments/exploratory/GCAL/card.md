@@ -255,3 +255,31 @@ declarado (regla 14). Para Ridgecrest, 150 eventos de una mitad fija de la lista
 del generador (PR #94, ventana 2019-07-25 a 08-08). Para Hi-net, datos nuevos del portátil. La muestra y la potencia se
 fijan antes de medir; los 15 eventos de la sección 12 no cuentan. Orden: primero `select2` (sección 13) congela la
 variante; después se fija la muestra ampliada en una ficha anexa, y solo entonces se mide.
+
+## 15. Muestra de la confirmación ampliada (declarado 2026-12-26, antes de leer ninguna forma de onda de ella)
+
+- **Lista y partición** (fijadas por el hilo de realismo del generador, PR #94, commit 18e332c, anotadas en
+  `docs/DATA_USE_LEDGER.md`): `data/manifests/d3_ridgecrest_2019/isolated_events.tsv`
+  (sha256 88add3d4…4cdfe2) e `isolated_picks.tsv` (sha256 390ae9ef…a8237). Un evento va a GCAL si
+  los primeros 8 bytes little-endian de sha256(f"{scsn_id}|d3-split-v1") / 2^64 < 0.5. Así quedan 1266 eventos
+  en GCAL y 1225 en V-3. GCAL nunca usa la mitad de V-3.
+- **Elegibles:** eventos de la mitad GCAL con ≥ 6 picks y snr_med ≥ 5. Se excluyen las 12 fuentes EGF de tune
+  (`split_sources`; la corrida se detiene si hay una discrepancia de formato) y los 15 eventos de la sección 12.
+- **Muestra:** 150 eventos sacados de los elegibles con `numpy.random.default_rng(20261229)`, sin reemplazo y
+  ordenados por scsn_id antes del sorteo. Si hay menos de 150 elegibles, se usan todos y se informa n.
+- **Operador:** la variante que congele `select2` (sección 13), contra el mejor de los dos rayos 1-D. No se mide
+  nada aquí antes de que `select2_out.txt` esté en el repositorio.
+- **Criterio:** el de la sección 6, sin cambios. Pasa con ≥ +20 % y cota inferior del IC 95 % > 0. "Cerca" si hay
+  ganancia útil sin cumplir eso. Falla en otro caso. Bootstrap por evento, B = 10000, semilla 20261228.
+- **Potencia (regla 30):** se usa la sd del log-cociente observada en la sección 12 (0.49). Con n = 150, α = 0.05
+  bilateral y potencia 0.80, el efecto detectable es +12 % con la media logarítmica y unos +16 % con el cociente de
+  medianas (la misma corrección ×1.31 de la sección 12). La meta de +20 % queda dentro de lo detectable.
+- **Uso previo, declarado:** la corrida 1 de V-3 leyó ambas mitades, pero solo para validar el generador, sin
+  elegir ni ajustar ningún operador. La snr_med de la lista es la SNR de ficha del registro real, no la del
+  generador.
+- **Pendiente antes de medir:** la etapa `confirm_ext` (código nuevo, con revisión). Descarga las formas de onda
+  desde scedc-pds con `tools/data/ridgecrest_isolated.py fetch` y usa las 11 estaciones CI de la lista. El ruido de
+  referencia es la masa de ruido tune ya usada. Repite los controles +/− de la sección 7. Además, un control que
+  detiene la corrida si algún evento no pertenece a la mitad GCAL.
+- **Regla 21:** la lista vive en una rama sin fusionar (PR #94). No se mide hasta que su último commit esté revisado.
+- **Hi-net:** se declarará aparte cuando haya datos nuevos del portátil.
