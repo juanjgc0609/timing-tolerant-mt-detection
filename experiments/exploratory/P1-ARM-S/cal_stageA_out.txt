@@ -1,0 +1,15 @@
+ARM-S-CAL stage A; exploration seeds 990-999; thr 23.8; variants ['A0', 'A2']
+A0 C1: false-split scenes 18/400 = 0.045 [0.027, 0.070]; largest gain per scene p90 -13.6, p95 10.2, p97.5 67.6
+A0 C3: false-split scenes 55/400 = 0.138 [0.105, 0.175]; largest gain per scene p90 69.3, p95 144.9, p97.5 238.7
+A0 pairs dtau 0.10 s: recall 0.80 (n 20); median gain 1399.4
+A0 pairs dtau 0.25 s: recall 0.75 (n 20); median gain 1543.1
+A0 pairs dtau 0.50 s: recall 0.80 (n 20); median gain 1365.1
+A0 pairs dtau 1.00 s: recall 0.95 (n 20); median gain 1649.4
+A0 SUMMARY: max(C1, C3) false-split rate 0.138; pooled pair recall 66/80; 543 s
+A2 C1: false-split scenes 0/400 = 0.000 [0.000, 0.009]; largest gain per scene p90 -486.2, p95 -448.5, p97.5 -406.1
+A2 C3: false-split scenes 3/400 = 0.007 [0.002, 0.022]; largest gain per scene p90 -463.1, p95 -430.4, p97.5 -400.8
+A2 pairs dtau 0.10 s: recall 0.60 (n 20); median gain 281.6
+A2 pairs dtau 0.25 s: recall 0.70 (n 20); median gain 397.9
+A2 pairs dtau 0.50 s: recall 0.75 (n 20); median gain 349.0
+A2 pairs dtau 1.00 s: recall 0.85 (n 20); median gain 777.6
+A2 SUMMARY: max(C1, C3) false-split rate 0.007; pooled pair recall 58/80; 1298 s

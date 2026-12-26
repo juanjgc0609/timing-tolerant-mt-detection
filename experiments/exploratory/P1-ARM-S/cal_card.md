@@ -59,3 +59,25 @@ clean-snapped C3 (matched, SNR 1e4, seeds at the truth) give no split; thr = +in
 
 Rules: 12, 14 (thr change declared here, owner approval needed), 16 (exploration, calibration and confirmation on
 disjoint seeds), 21, 28, 30, 36, 39, 40, 43.
+
+## Result of stage A (run once, 26 December 2026; exploration seeds 990-999 only; `cal_stageA_out.txt` unchanged)
+| variant | C1 false-split scenes | C3 false-split scenes | pair recall 0.10 / 0.25 / 0.50 / 1.00 s | pooled |
+|:--|--:|--:|:--|--:|
+| A0 (as efaa87d) | 18/400 = 0.045 [0.027, 0.070] | 55/400 = 0.138 [0.105, 0.175] | 0.80 / 0.75 / 0.80 / 0.95 | 66/80 |
+| A2 (shape null) | 0/400 [0, 0.009] | 3/400 = 0.007 [0.002, 0.022] | 0.60 / 0.70 / 0.75 / 0.85 | 58/80 |
+- A1 and A3 were not run: the seed re-acquisition has no working version yet (audit.md, step 3 note) and no unit
+  test, so by this card it cannot count. They stay listed as not attempted (rule 28).
+- **Selection by the rule as written:** A2 loses 8/80 = 0.10 of pooled pair recall against A0 (limit 0.05), so it
+  is not eligible; **A0 is selected.** Stage B calibrates thr for A0.
+- Descriptive follow-up, written after reading the table (`cal_stageA_pairs.py`, `_out.txt`, `_read.txt`): the
+  rule compared the variants at the same thr 23.8, but A2's gain scale is lower (its largest null gain per scene has
+  p95 -430 against A0's 10 / 145 in C1 / C3), so a fixed thr is not a fair comparison; draft ADR-0015 itself says
+  the threshold must be recalibrated per variant. Read at the thr that gives at most 0.05 per block on these
+  scenes (A0 144.9, A2 -430.4), both variants give the same pair recall, 65/80 (0.80 / 0.75 / 0.80 / 0.90). A0
+  recalibrated loses only 1 pair against itself at 23.8. This does not change the selection (a tie goes to the
+  simpler variant, A0) and it is not a calibration (exploration seeds, thresholds read after seeing the data).
+- Hypothesis for the owner (not tested): A2 makes the test independent of how strongly real pulses differ from the
+  kernel, whereas A0's calibrated thr is tied to the generator's mismatch; on real data that could favour A2. It
+  would need a check on real waveforms before it is claimed.
+- Next: stage B (new calibration seed) and stage C (fresh seed, 400 per block) for A0, after the independent review
+  of this card.
