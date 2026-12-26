@@ -66,7 +66,7 @@ def run(kname, fc, cfgs, scenes):
             on = a["T"] - lagT
             for b in range(2):
                 for i in range(len(D.CODES)):
-                    qs[i, b] = np.maximum(qs[i, b], np.exp(-0.5 * (kk - on[b, i]) ** 2))
+                    qs[i, b] = np.maximum(qs[i, b], np.exp(-0.5 * ((kk - on[b, i]) / PICK_SD) ** 2))
         if ORACLE:                     # audit (rule 39): fits started at the true atoms, gain >= 0 expected
             from ttmt.v2.m6 import joint_refit, free_one_event_joint
             tr = [dict(a, T=a["T"].copy(), anchor=a["T"].copy(), bound=np.full(a["T"].shape, 2.0)) for a in atoms]
@@ -104,7 +104,8 @@ def run(kname, fc, cfgs, scenes):
 
 
 ORACLE = "oracle" in sys.argv
-FIRST_ONLY = "first" in sys.argv      # check v3 reading B (descriptive): picks of the first event only
+FIRST_ONLY = "first" in sys.argv
+PICK_SD = 2.0 if "sd2" in sys.argv else 1.0   # addendum 23: the gate reading uses sd 1 sample; sd 2 reported      # check v3 reading B (descriptive): picks of the first event only
 AUDIT = "audit" in sys.argv          # print found vs true atoms (descriptive, rule 39)
 
 

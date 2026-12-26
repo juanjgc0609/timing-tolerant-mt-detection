@@ -541,3 +541,13 @@ this redo.
   - Reading A (gate): picks of both events; K2 first; the negative control uses the single event's picks; then
     Kf.
   - Reading B (descriptive): picks of the first event only.
+- **Review addendum 23 (D5 check v3, approved).**
+  - Readings: A (gate), with picks of both events, sd 1 sample. A2, the same with sd 2 samples. B, with picks of
+    the first event only. C, a picker measure: on the real near-pair scenes, in how many station-phases PhaseNet
+    has a pick peak (prob >= 0.3) within +-0.1 s of the second event's predicted onset that is separate from the
+    first event's (script `diag/egf_d5_picker.py`).
+  - If A passes and B fails, the main limit is that arm S needs the picker to see the second event. Then paths
+    that do not depend on it are proposed (for example a second atom seeded from the residual), not a closure
+    (rule 44).
+  - The first D5 audit with Ricker scenes (`diag/egf_d5_audit_out.txt`) also used q = 0. Its conclusions about
+    the scene construction stand, but its gains say nothing about arm S's search.
