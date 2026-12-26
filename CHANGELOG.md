@@ -5,6 +5,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
+  owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
+  Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
+  and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
+  longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
+  the M6-CAL card. Approved by the owner on 26 December 2026, 11:25 UTC (decision card, "Aprobar las dos").
 - Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
   merged into its base branch `claude/p1-arm-d-1796589551` (09dfc5b) instead of main; this change carries that
   content to main unchanged, with main brought in (CHANGELOG conflict resolved keeping both entries).
