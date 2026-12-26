@@ -1,0 +1,31 @@
+sample: 150 of 559 eligible gcal-half events not used before; seed 20261232
+file diag/s176/V4x.cal.json
+usable 150; dropped by the section 12 usability rule 0 (not replaced)
+  FILE (2.0 Hz) vs best 1-D ray reading (4.0 Hz) ['ray', 'ray_d', 'ray_dx']: +55.5% [95 % +29.4%, +100.3%], improved in 70% (PRIMARY, Ridgecrest only)
+  frozen@2_vs_same_base: +55.5% [95 % +29.4%, +100.3%] (descriptive)
+  frozen@2_vs_ray@2: +71.3% [95 % +47.8%, +127.2%] (descriptive)
+  cand_vs_ray_read_same_way: +79.7% [95 % +44.2%, +132.8%] (descriptive)
+  controls: + +74.2% (passes), - -54.7% (passes)
+  top-station share median: ray 0.29, candidate 0.49
+Ridgecrest reading only; the pass / near / fail verdict needs both sets (section 6)
+file diag/s176/V2i.cal.json
+usable 150; dropped by the section 12 usability rule 0 (not replaced)
+  FILE (2.0 Hz) vs best 1-D ray reading (4.0 Hz) ['ray', 'ray_d', 'ray_dx']: +66.9% [95 % +30.2%, +106.3%], improved in 66% (PRIMARY, Ridgecrest only)
+  frozen@2_vs_same_base: +66.9% [95 % +30.2%, +106.3%] (descriptive)
+  frozen@2_vs_ray@2: +83.8% [95 % +49.8%, +135.3%] (descriptive)
+  cand_vs_ray_read_same_way: +92.9% [95 % +46.7%, +140.4%] (descriptive)
+  controls: + +75.0% (passes), - -52.2% (passes)
+  top-station share median: ray 0.29, candidate 0.50
+Ridgecrest reading only; the pass / near / fail verdict needs both sets (section 6)
+file diag/s176/V5.cal.json
+usable 150; dropped by the section 12 usability rule 0 (not replaced)
+  FILE (2.0 Hz) vs best 1-D ray reading (4.0 Hz) ['ray', 'ray_d', 'ray_dx']: +70.8% [95 % +30.9%, +111.6%], improved in 67% (PRIMARY, Ridgecrest only)
+  frozen@2_vs_same_base: +70.8% [95 % +30.9%, +111.6%] (descriptive)
+  frozen@2_vs_ray@2: +88.1% [95 % +50.9%, +147.2%] (descriptive)
+  cand_vs_ray_read_same_way: +97.4% [95 % +47.0%, +147.4%] (descriptive)
+  controls: + +69.0% (passes), - -52.9% (passes)
+  top-station share median: ray 0.29, candidate 0.50
+Ridgecrest reading only; the pass / near / fail verdict needs both sets (section 6)
+diag/s176/V2i.cal.json: p 0.0000, Holm threshold 0.0083, rejects True, gain +66.9%; zone passes
+diag/s176/V4x.cal.json: p 0.0000, Holm threshold 0.0125, rejects True, gain +55.5%; zone passes
+diag/s176/V5.cal.json: p 0.0000, Holm threshold 0.0250, rejects True, gain +70.8%; zone passes

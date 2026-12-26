@@ -874,3 +874,26 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
 V4x, V2i and V5 are confirmed once on the 150 new events (§17.6-17.8). The order if more than one passes is V4x,
 then V2i, then V5. The run is the §17.8 command at this commit, in the cloud. The events read are logged in
 docs/DATA_USE_LEDGER.md.
+
+### 17.10 Result of the one confirmation on 150 new events (run once, 2026-12-26 23:03-23:20 UTC, f232edd)
+
+- Run: `run.py confirm_calfile --files V4x V2i V5`, seed 20261232, 150 of 559 eligible gcal-half events never used
+  before. Usable: 150 for each file, none dropped. Output in `confirm_calfile.json` (+ `_0/_1/_2`) and
+  `confirm_calfile_out.txt`.
+- Primary, each file at 2 Hz vs the best 1-D ray reading at 4 Hz, with bases ray, ray_d and ray_dx:
+
+  | File | Gain [95 % CI] | Improved | One-sided p | Holm threshold | Controls + / − | Zone |
+  |:--|:--|:--|:--|:--|:--|:--|
+  | V4x (keeps SRT S, delay exempt) | +55.5 % [+29.4, +100.3] | 70 % | < 1e-4 | 0.0125 | +74.2 % / −54.7 % pass | passes |
+  | V2i (−TOW2 S −SRT S, 5000 iterations) | +66.9 % [+30.2, +106.3] | 66 % | < 1e-4 | 0.0083 | +75.0 % / −52.2 % pass | passes |
+  | V5 (−TOW2 S −SRT S, ridge 1) | +70.8 % [+30.9, +111.6] | 67 % | < 1e-4 | 0.0250 | +69.0 % / −52.9 % pass | passes |
+
+- **Reading (rules 15, 16, 36).**
+  - All three meet the rule as registered: Holm rejects, gain ≥ +20 %, controls pass, n ≥ 15.
+  - By the order declared before reading (§17.8: V4x, V2i, V5), **V4x is the P1 calibration file**. It keeps the
+    most data.
+  - Its point estimate is the lowest of the three. The intervals overlap widely, so the data do not separate the
+    three. That V4x is weaker than the others is a hypothesis, not a measured fact.
+- **What these figures are.** A ratio of margins on Ridgecrest only, not a detection gain. The file is used only if
+  the owner adopts the operator after Hi-net.
+- Events spent: logged in docs/DATA_USE_LEDGER.md. 409 eligible gcal-half events remain unread.
