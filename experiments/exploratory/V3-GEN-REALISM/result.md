@@ -169,7 +169,9 @@ del ruido sumado). Por tiempo de llegada P, después de reponderar: −0.16 con 
 
 **Qué significa para P1 y los comparadores [hipótesis hasta que una ficha nueva lo pruebe]:**
 - En las franjas de SNR > 5, la tasa de picks inyectada queda dentro de la tolerancia (P 5-15 −0.028, > 15 −0.000;
-  S todas ≤ 0.008). Esos rangos son utilizables, con un déficit residual de 1 a 5 puntos que conviene declarar.
+  S todas ≤ 0.008). Aun así, con la zona en Falla, todo el generador queda como "solo simulación". Usar las
+  franjas > 5 exige decisión del dueño y una ficha nueva que declare el déficit por franja (1 a 5 puntos) antes de
+  que P1 las use.
 - En SNR ≤ 5 de etiqueta, el generador da menos picks que la realidad. Para un método basado en picks, como los
   comparadores, eso subestima su rendimiento en sismos débiles. El efecto sobre nuestro método y sobre la ganancia
   sigue sin medir; la prueba que lo cerraría es la comparación en los conjuntos fk ya descrita arriba.
