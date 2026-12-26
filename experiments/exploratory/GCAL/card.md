@@ -545,3 +545,8 @@ Equivalencia con 2/2 (revisión 6512543448, A): la misma prueba de humo con `SMO
 revisado de la sección 15) y sobre esta rama da diferencia 0 en las 6 filas (cand↔C4t, ray, ray_d y las columnas @2),
 en los 12 controles, en la ganancia, en el IC y en los controles +/−. Salida en `diag/smoke_2_2_equivalence.json`.
 Solo objetivos tune.
+
+**Aprobado por el dueño el 2026-12-26 a las 00:36 (Bogotá), en la tarjeta: "Cada uno con su mejor filtro, n 550".**
+Corrida de Ridgecrest: `confirm_ext --n 550 --cand-fc 4.5 --ray-fc 4.0`. Prueba principal: C4t con 4.5 Hz frente al mejor
+rayo 1-D con 4 Hz, α 0.05. C4t con 2 Hz es descriptiva. La regla "pasa" de la sección 6 no cambia: sin Hi-net válido,
+lo máximo es "cerca". Hi-net elige sus dos filtros en su tune, en el portátil, antes de leer nada nuevo.
