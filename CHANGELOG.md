@@ -16,6 +16,9 @@ Dated record of changes to the project's process, code and documents. Results ar
   has no valid verdict as registered. Injected pick rate is lower in the low SNR bands (P <= 5: -0.27); the injected
   record's own SNR is 0.69 of the real one (the EGF keeps its own noise under the new noise). Injected timing and
   f_an_w agree. Owner decides on the declared sub-sample change and the generator fix.
+- D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
+  2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
+  `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
 
 ## 2026-12-06
 

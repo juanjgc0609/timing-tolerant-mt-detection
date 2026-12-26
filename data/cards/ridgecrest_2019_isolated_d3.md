@@ -23,4 +23,9 @@
 - Status: development data, first used by V-3 (25 December 2026); entered in `docs/DATA_USE_LEDGER.md`.
 - Limits: one region and one network; aftershock sequence (background seismicity high, the +-30 s isolation removes
   catalogued neighbours only).
-- Split (26 December 2026, before GCAL reads waveforms): column `split` of `isolated_events.tsv`, sha256("{id}|d3-split-v1") < 0.5 -> gcal; see `docs/DATA_USE_LEDGER.md`.
+- Split (26 December 2026, before GCAL reads any waveform), column `split` of `isolated_events.tsv` and
+  `isolated_picks.tsv`, made by `tools/data/d3_split.py`. Exact rule: u = the little-endian integer of the first 8
+  bytes of sha256(f"{scsn_id}|d3-split-v1"), divided by 2^64; u < 0.5 -> `gcal` (1,266 events), otherwise `v3`
+  (1,225). sha256: `isolated_events.tsv` 88add3d4...4cdfe2, `isolated_picks.tsv` 390ae9ef...8caa8237. Use: GCAL
+  (#93) measures on 150 events of the gcal half (seed 20261229, >= 6 picks and snr_med >= 5) and chooses nothing
+  with them; V-3 uses both halves for the generator only. See `docs/DATA_USE_LEDGER.md`.
