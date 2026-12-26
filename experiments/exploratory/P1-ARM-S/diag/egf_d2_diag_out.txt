@@ -1,0 +1,8 @@
+pair 0 dtau 0.10: mags 2.35/0.9; energy ratio weak/strong 0.0005; synthetic gain fraction 0.0010
+pair 1 dtau 0.25: mags 1.07/1.15; energy ratio weak/strong 0.3723; synthetic gain fraction 0.1332
+pair 2 dtau 0.50: mags 2.74/1.66; energy ratio weak/strong 0.0121; synthetic gain fraction 0.0077
+pair 3 dtau 1.00: mags 1.52/1.02; energy ratio weak/strong 0.1115; synthetic gain fraction 0.0099
+pair 4 dtau 0.10: mags 0.79/0.96; energy ratio weak/strong 0.7111; synthetic gain fraction 0.2669
+pair 5 dtau 0.25: mags 1.97/0.77; energy ratio weak/strong 0.0022; synthetic gain fraction 0.0011
+pair 6 dtau 0.50: mags 1.02/1.53; energy ratio weak/strong 0.6692; synthetic gain fraction 0.4106
+pair 7 dtau 1.00: mags 0.77/0.85; energy ratio weak/strong 0.2971; synthetic gain fraction 0.3149

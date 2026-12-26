@@ -255,3 +255,18 @@ Second stop (`diag/egf_d2_out_v2.txt`, again before the synthetic control; nothi
 nearest neighbour often falls on a day or station where a day file is missing (CLC on days 213-215, others), and
 the code then gave up on the source instead of taking the next one. Fixed to the reading of the card that can be
 applied: the nearest neighbours within 3 km that have complete data at the 8 stations (at most 50 tried).
+
+### D2 result (run once; `diag/egf_d2_out.txt` unchanged)
+No scene left out. Synthetic control (exact templates, real noise, real amplitudes): C1 null fractions n 20,
+max 0.0275 (p95 0.0213); pair fractions 0.0010-0.4106, only 4 of 8 above the largest null. **The control FAILS as
+written, so the real scenes were not read** (D2 as declared ends here).
+Diagnosis (post hoc, descriptive; `diag/egf_d2_diag_out.txt`): the four failing pairs are those whose weaker member
+carries 0.05 % to 11 % of the stronger one's front-end energy (magnitude gaps 0.5-1.45); the four passing pairs have
+ratios 0.30-0.71. The statistic divides by the scene energy, so a weak second event can never reach the null's
+level, even with exact templates. The failure is in the statistic's normalisation and in the uncontrolled
+magnitude ratio of the smoke pairs, not in the templates (the passing pairs gain 0.13-0.41 against a null max of
+0.03).
+Possible D2b (proposal, NOT run; needs review): the same fit with the gain in noise units (the data are already
+divided by the noise sd, so RSS1 - RSS2 is a chi-square-like quantity) against the C1 nulls in the same units, and
+the pairs reported by energy-ratio stratum; or pairs drawn with a controlled magnitude gap. A weak member under a
+strong one may be undetectable by any method: that is a limit to state, not a defect to tune away.
