@@ -865,3 +865,6 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
   - Three files: `python run.py confirm_calfile --work <work> --files diag/s176/V4x.cal.json diag/s176/V2i.cal.json
     diag/s176/V5.cal.json --out confirm_calfile.json`
   - Fewer files: the same command with only the files the owner keeps.
+- **Note (review of 8535e75):** in V2i and V5 the largest bounded delay is CCC S at 0.918 s, close to the 1.0 s
+  bound. A small shift in the calibration events could make it fail, and that shift would not be a reason to move
+  the bound.
