@@ -74,7 +74,7 @@ P1 no espera a esto. Si una variante gana y se confirma, el alcance del generado
   - Si ninguna variante sube 10 puntos la cobertura de eventos, o ninguna de las medidas sale "Pasa", se queda B,
     se informa "Pasa con cobertura parcial" (lo de V4) y no hay confirmación.
   - C solo puede ganar si se mide en el paso 2 como las demás; nunca gana solo por cobertura.
-  - El umbral de 10 puntos y el número de variantes probadas (hasta 9: B, R5, R8, U20, Uinf, D+, Q3, S3/S3b, C) van
+  - El umbral de 10 puntos y el número de variantes probadas (10: B, R5, R8, U20, Uinf, D+, Q3, S3/S3b, Bst, C) van
     al libro de uso de datos.
 - **E. Cobertura que quita la etiqueta.** Con los datos de V4, la etiqueta desaparece si quedan sin donante menos del
   25 % de los eventos (hoy 40 %) y se pierde menos del 15 % de los bloques reales de cada celda ≤ 5 (hoy 38 % en P y
@@ -91,3 +91,6 @@ de V4 (tasa por franja sin reponderar, tolerancias 0.10, [0.5, 2] y 0.10):
    donde el objetivo lo tiene. Así los dos brazos contienen los mismos bloques por construcción. Se juzga con el
    criterio original **y** con el corregido. Entra en la regla de elección como las demás; con ella el número de
    variantes sube a 10.
+- **Adenda de la revisión de d73d301.** Si Bst falla con el criterio original y pasa con el corregido, el informe da
+  la mezcla de subfranjas de cada brazo en las celdas afectadas. La diferencia puede deberse a la composición y no a
+  la fidelidad.

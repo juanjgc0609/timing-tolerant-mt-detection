@@ -1,0 +1,10 @@
+O-desc: original criterion (not reweighted) on 10775 common blocks of the confirmation picks
+phase band   n    rate_real rate_inj  d_rate [95% CI]        ratio [95% CI]
+P     <=5     260  0.585     0.408    -0.177 [-0.254, -0.097]  1.85 [1.30, 2.41]
+P     5-15   1438  0.964     0.933    -0.030 [-0.050, -0.012]  1.03 [0.90, 1.23]
+P     >15    4756  0.997     0.993    -0.004 [-0.009, +0.001]  1.37 [1.22, 1.58]
+S     <=5     334  0.772     0.570    -0.202 [-0.280, -0.122]  1.11 [0.80, 1.65]
+S     5-15    594  0.972     0.948    -0.025 [-0.053, +0.003]  1.08 [0.89, 1.33]
+S     >15    2322  0.943     0.941    -0.002 [-0.021, +0.014]  0.93 [0.76, 1.17]
+measure 1 worst 2.02 x tol at ('S', '<=5'); measure 2 worst 0.92 x tol at ('P', '<=5'); measure 3 0.23 x tol
+zone (descriptive, original criterion on common blocks): Falla
