@@ -349,10 +349,10 @@ within 3 km. The project's target is co-located overlapping events. D2's scenes 
 - **Real neighbour templates:** 2/8, 1/7, 0/8 and 0/3 (thresholds 15,833 and 22,529,569). **Rule: 0.25 in
   [0.3, 1] -> fails**, the same as with the far pairs. Pair distance was not the cause.
 - **Registered as a negative for the real neighbour template** (review addendum 21). The known-truth control
-  passes, so the failure comes with the real templates. The explanation that the residual of an imperfect
-  neighbour template grows with the event's energy is a hypothesis: the high-SNR null threshold is 22,529,569
-  against 15,833 at low SNR (`diag/egf_d2b_near_out.txt`). That is consistent with it but does not measure it.
-  The test that would close it: the null gain against signal energy (`diag/egf_d2b_near_out.txt` prints both per
-  scene), with a rank correlation and its interval.
+  passes, so the failure comes with the real templates. Measured (`diag/egf_d2b_null_energy.py`, output
+  `diag/egf_d2b_null_energy_out.txt`): on the 36 real C1 nulls, the null gain rises with the scene energy
+  (Spearman 0.877 [0.729, 0.940], bootstrap 95 %). The threshold therefore grows with SNR, from 15,833 at low SNR
+  to 22,529,569 at high SNR. That an imperfect neighbour template leaves a residual proportional to the energy is
+  the reading that this measure supports; the correlation itself does not prove it is the only cause.
 - The later paths (the neighbour subspace D3, the echo D4, Kf with ADR-0015 D5, and S pre-calibration D6) are
   on branch `brazo-s/subespacio` and come in a separate PR.
