@@ -251,3 +251,7 @@ The first run drew neighbour templates only from the `cal` sources of 2019-07-28
 pool as all `cal` D-3 events. With that narrower pool 8 of 20 C1 targets lacked two neighbours within 3 km (and
 one pair a neighbour), so the 15-null minimum stopped it before the synthetic control; nothing was read. The code
 now uses the declared pool (all 14 days, day files fetched for the neighbours only). Rerun unchanged otherwise.
+Second stop (`diag/egf_d2_out_v2.txt`, again before the synthetic control; nothing read): with the full pool, the
+nearest neighbour often falls on a day or station where a day file is missing (CLC on days 213-215, others), and
+the code then gave up on the source instead of taking the next one. Fixed to the reading of the card that can be
+applied: the nearest neighbours within 3 km that have complete data at the 8 stations (at most 50 tried).

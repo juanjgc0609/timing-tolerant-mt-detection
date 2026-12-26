@@ -1,0 +1,58 @@
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+pair0.10: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+pair0.50: not enough neighbours within 3 km, left out
+pair1.00: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+pair0.10: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+pair0.50: not enough neighbours within 3 km, left out
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+pair1.00: not enough neighbours within 3 km, left out
+scenes left out for lack of neighbours: 17 (C1, C1, C1, C1, C1, C1, C1, C1, C1, C1, C1, pair0.10, pair0.50, pair1.00, pair0.10, pair0.50, pair1.00)
+fewer than 15 usable nulls: no reading

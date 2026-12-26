@@ -152,14 +152,19 @@ def main():
         ids = {e["scsn_id"] for e, _ in parts}
         srcs = []                                   # per hypothesis source: [P part, S part] with source times
         for e, t in parts:
-            nb = neighbours(e, pool, ids, 2 if kind == "C1" else 1)
-            if len(nb) < (2 if kind == "C1" else 1):
-                break
-            for m, f in enumerate(nb):
-                tt = 0.375 if m == 1 else 0.0
+            need = 2 if kind == "C1" else 1
+            got = []
+            for f in neighbours(e, pool, ids, 50):          # nearest usable: complete data at the 8 stations
                 tf = template16(f)
-                if tf is None:
+                if tf is not None:
+                    got.append((f, tf))
+                if len(got) == need:
                     break
+            if len(got) < need:
+                break
+            nb = [f for f, _tf in got]
+            for m, (f, tf) in enumerate(got):
+                tt = 0.375 if m == 1 else 0.0
                 srcs.append([(T, tph, t + tt + tp(xyz(e), ph)) for (T, tph), ph in zip(tf, "PS")])
             ids |= {f["scsn_id"] for f in nb}
         if len(srcs) < 2 or (kind != "C1" and len(srcs) < len(parts)):
