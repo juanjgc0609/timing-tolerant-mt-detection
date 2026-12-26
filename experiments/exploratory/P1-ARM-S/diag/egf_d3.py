@@ -20,7 +20,7 @@ ES.DAY = datetime(2019, 7, 29, tzinfo=timezone.utc)     # after the imports (egf
 
 W = D.W
 DT = D.DT
-VARIANTS = {"V1": (5, 1, 3.0), "V2": (5, 3, 3.0), "V3": (10, 3, 3.0), "V4": (10, 5, 3.0), "V5": (10, 3, 5.0)}
+VARIANTS = {"V0": (1, 1, 3.0), "V1": (5, 1, 3.0), "V2": (5, 3, 3.0), "V3": (10, 3, 3.0), "V4": (10, 5, 3.0), "V5": (10, 3, 5.0)}
 WIN = {"P": (-0.5, 3.0), "S": (-0.5, 6.0)}
 STRATA = B.STRATA
 
@@ -226,6 +226,9 @@ def read(res, tag):
     return det
 
 
+NEAR = "near" in sys.argv          # D2b/D3/D4 redo with co-located pairs (review of 26 Dec, rule 39)
+
+
 def scenes_for_day(seed):
     """the D2b construction (sources, quiet windows, pairs by stratum, 40 nulls) for ES.DAY with the given seed."""
     B.fetch_day()
@@ -241,9 +244,13 @@ def scenes_for_day(seed):
     rng.shuffle(quiet)
     En = {e["scsn_id"]: B.sig_energy(e) for e in src}
     pairs, use, dt_i = {s: [] for s in STRATA}, {}, 0
-    for _ in range(20000):
+    for it in range(40000 if NEAR else 20000):
         a, b = rng.choice(len(src), 2, replace=False)
         e1, e2 = src[a], src[b]
+        if NEAR:                       # first 20000 draws: <= 3 km; then <= 5 km for strata still short
+            sep = float(np.linalg.norm(D.xyz(e1) - D.xyz(e2)))
+            if sep > (3.0 if it < 20000 else 5.0):
+                continue
         if En[e1["scsn_id"]] < En[e2["scsn_id"]]:
             e1, e2 = e2, e1
         if use.get(e1["scsn_id"], 0) >= 2 or use.get(e2["scsn_id"], 0) >= 2 or En[e1["scsn_id"]] <= 0:
@@ -257,6 +264,11 @@ def scenes_for_day(seed):
         use[e2["scsn_id"]] = use.get(e2["scsn_id"], 0) + 1
         if all(len(v) >= 8 for v in pairs.values()):
             break
+    if NEAR:
+        for st, v in pairs.items():
+            sp = [float(np.linalg.norm(D.xyz(a_) - D.xyz(b_))) for a_, b_, _d, _r in v]
+            print(f"near pairs [{st[0]}, {min(st[1], 1)}]: n {len(v)}, separation max {max(sp) if sp else float('nan'):.1f} km, "
+                  f"> 3 km {sum(x > 3 for x in sp)}", flush=True)
     nulls = [src[i] for i in rng.choice(len(src), min(40, len(src)), replace=False)]
     qi = iter(quiet)
     sc = [("C1", None, [(e, ES.T_ORIG)], next(qi)) for e in nulls]

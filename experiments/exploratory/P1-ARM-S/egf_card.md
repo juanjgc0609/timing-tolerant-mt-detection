@@ -432,3 +432,27 @@ All three are development only, on data already spent, with D2b's bar unchanged 
 - **D5 is not recorded as a negative.** A corrected check is proposed for review before any rerun: pairs from
   the project's generator (`ttmt.synth`, the model class arm S was built for) with a Kf pulse, at the D-3 station
   geometry, co-located (<= 3 km), with real 07-29 noise, as ARM-S-CAL's control 3.
+
+## Redo with co-located pairs (declared 26 December 2026 before any run; review of 26 Dec, rule 39)
+**Measured** (`diag/egf_pair_separation_out.txt`): D2b's development pairs, reused by D3 and D4, are far apart.
+Their median separation runs from 6 to 23 km depending on the stratum, up to 40 km, and only 3 of the 32 pairs
+are within 3 km. The project's target is co-located overlapping events, so these scenes did not test it. The
+D2b, D3 and D4 results on them stay recorded as descriptive, and none of them is registered as a negative before
+this redo.
+- **Scenes:** same day (07-29), seed, noise pool, nulls and per-stratum rule as D2b. The only change is the pair
+  draw: pairs must be within 3 km over the first 20,000 draws, then within 5 km for strata still short of 8. The
+  number per stratum and the maximum separation are printed. Candidate pairs within 3 km (before the two-use cap):
+  14, 8, 7 and 7 per stratum; within 5 km: 38, 16, 21 and 13. Fewer than 8 in a stratum lowers its power, and that
+  is reported.
+- **D2b redone as D3's V0 (K 1, r 1).** One neighbour template, with free per-component coefficients for P and S
+  and shifts of +-2. The difference from D2b's own script: D3's fixed windows (P -0.5 to +3 s, S -0.5 to +6 s)
+  instead of D2b's split 0.3 s before S.
+- **D3 (V0-V5) and D4 (D4, D4w)** use `egf_d3.py W dev near` and `egf_d4.py W near` (the flag only changes the
+  pair draw).
+- **D5 corrected check (approved):** `diag/egf_d5_check.py W near 3.25`.
+  - Truth comes from arm S's own model (`m6.model`, lattice radiation x kernel response), with each source's energy
+    set to its real EGF's whitened energy, on the near pairs, in real 07-29 noise.
+  - K2 runs first as the reference: if it fails, the check does not work and Kf is not judged.
+  - Then Kf-null and Kf-A2; the gate is 8/8 split in [0.3, 1].
+  - The real development scenes (`egf_d5.py`) are read only for arms that pass, on the near pairs, with
+    per-stratum thresholds.
