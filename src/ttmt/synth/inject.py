@@ -129,6 +129,25 @@ def label_snr(unit, noise, fs, tP, sc, t0=0.0, egf_noise=False):
     return card_snr(sc * unit, noise + sc * unit if egf_noise else noise, fs, tP, t0)
 
 
+def egf_own_snr(s):
+    """network median card SNR of an EGF source in its own recorded window (untapered; P at pre + arr[:, 0]).
+    Used by the option ``egf_min_own_snr`` (V4-GEN-FIX, 26 Dec 2026); nan for fk sources."""
+    if s.kind != "egf":
+        return np.nan
+    v = card_snr(s.wave, s.wave, s.fs, s.pre + s.arr[:, 0], 0.0)
+    return float(np.nanmedian(v)) if np.isfinite(v).any() else np.nan
+
+
+def eligible_sources(sources, c):
+    """sources the generator may draw. Option ``egf_min_own_snr`` (off by default, frozen sets unchanged): EGF
+    sources whose own network SNR is below it are dropped, so that scaled down (``max_egf_scale``) their recorded
+    noise is negligible next to the new noise (V4-GEN-FIX card)."""
+    thr = c.get("egf_min_own_snr")
+    if not thr:
+        return list(sources)
+    return [s for s in sources if s.kind != "egf" or egf_own_snr(s) >= thr]
+
+
 def solve_scale(unit, noise, fs, tP, target, cap, t0=0.0, egf_noise=False, tol=1e-4):
     """scale sc in (0, cap] whose network median label SNR is the target (cap when the target is out of reach).
     egf_noise=False: the closed form target / median(SNR at unit scale), as the frozen generator; True: bisection
@@ -239,6 +258,7 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
     deflation library for CR-06."""
     c = config(c)
     rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
+    sources = eligible_sources(sources, c)
     fs = rec.fs
     a, b = block
     noise = rec.cut(a, b).copy()

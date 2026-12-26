@@ -29,7 +29,9 @@ ficha pase, toda cifra del generador sigue siendo "solo simulación" y P1 no la 
 3. |Δ mediana f_an_w| ≤ 0.10.
 
 Zonas: Pasa (las tres dentro), Cerca (una fuera por menos de 1.5 veces su tolerancia; decide el dueño) y Falla. El
-juicio va sobre la estimación puntual, con el intervalo al lado (10 000 remuestreos de eventos, semilla 20261128).
+juicio va sobre la estimación puntual. El intervalo va al lado: 10 000 remuestreos, semilla 20261128, **por grupos**.
+Un grupo es el conjunto de eventos reales unidos por compartir donante (componentes conexas del grafo
+evento–donante), de modo que la dependencia por donante repetido queda dentro del remuestreo.
 Pick, PhaseNet, medida 2 y medida 3: idénticos a "V-3: detalles de interfaz". Pick sub-muestra como en la repetición.
 
 **Lo único que cambia frente a V-3, declarado (regla 14).** En V-3 el brazo inyectado re-inyectaba el mismo evento a
@@ -49,7 +51,18 @@ versión fuerte. Por eso el brazo inyectado es lo que el generador fabricará de
   y la escala iguala la SNR_med, se espera que la mezcla dentro de cada franja se parezca. Esto es una **hipótesis**:
   la mezcla por subfranjas (0-2, 2-3, 3-4, 4-5) y la brecha reponderada se informan como diagnóstico, pero **el juicio
   va sobre la franja tal como la define el criterio**, sin reponderar.
-- Si e no tiene donante que cumpla, e queda fuera de los dos brazos y se cuenta.
+- Si e no tiene donante que cumpla, e queda fuera de los dos brazos. El informe da cuántos eventos quedan sin donante
+  y cuántos bloques reales pierde cada celda (fase × franja).
+- **Etiqueta "cobertura parcial"** (fijada ahora): se aplica si queda sin donante más del 25 % de los eventos, o más
+  del 15 % de los bloques reales de alguna celda ≤ 5. En ese caso la salida se lee "Pasa (o Cerca, o Falla) con
+  cobertura parcial", y vale solo para el rango de SNR cubierto. El ensayo con D-3 da un 19 % de eventos y un 9 % de
+  los débiles sin donante.
+- **Por qué 4 veces y no c > 0.25** (punto A de la revisión): con c ≤ 0.25, el ruido propio de la EGF sube la
+  desviación total como mucho un 3 %, que es lo que corrige el arreglo. Permitir c > 0.25 volvería a mezclar ruido
+  doble (con c = 0.5 la desviación sube un 12 %) justo en las franjas altas, donde no se medía el problema. Se prefiere
+  perder cobertura a reintroducir el defecto.
+- **Alcance**: la ficha valida solo donantes a ≤ 3 km (horizontal y profundidad) de su objetivo. El uso del generador
+  con fuentes más lejanas no queda validado.
 
 ## Datos nuevos (D-3 ampliación, ya declarada en `../V3-GEN-REALISM/card.md`)
 
@@ -73,12 +86,21 @@ Con n = 150:
 - si la brecha verdadera es 0, P(|Δ̂| ≤ 0.10) = 0.94;
 - si la brecha verdadera es −0.05 (el resto medido en V-3), la probabilidad es 0.82.
 
-**Mínimo: 150 bloques reales en cada celda ≤ 5 (P y S).** En la repetición, P ≤ 5 tuvo 387 bloques en 1754 eventos,
+**Mínimo: 150 bloques reales en cada celda ≤ 5 (P y S), contados después de quitar los eventos sin donante.** En la repetición, P ≤ 5 tuvo 387 bloques en 1754 eventos,
 y S ≤ 5 tuvo 667.
 - Si alguna celda ≤ 5 queda por debajo de 150, la ventana se amplía una sola vez, hasta el 2019-09-05. Esa decisión se
   toma solo con los recuentos, antes de correr PhaseNet.
 - Si aun así queda corta, la celda se juzga igual y se informa su potencia.
 - Las celdas con menos de 10 bloques no se juzgan, como en V-3.
+
+**Potencia conjunta de "Pasa".** Exige todas las celdas dentro a la vez, así que es menor que la de cada celda.
+Cálculo: celdas tratadas como independientes, n mínimo de 150 en las celdas ≤ 5, y n de las demás escalado de la
+repetición a unos 800 eventos con donante. Las brechas supuestas son las de V-3 después de reponderar: P ≤ 5 −0.05,
+P 5-15 −0.03 y las demás −0.01.
+- Potencia de la medida 1 conjunta: **0.77**. Sin brecha verdadera: 0.88.
+- Las medidas 2 y 3 pasaron en V-3 con mucho margen (cociente de 0.84 a 1.22 frente a [0.5, 2]; Δf 0.007 frente a
+  0.10), y se toman con potencia ≈ 1.
+- Riesgo declarado: aunque el generador sea fiel, hay una probabilidad de 0.12 a 0.23 de no pasar por azar.
 
 ## Controles (regla 40), antes de que cuente la cifra real
 
