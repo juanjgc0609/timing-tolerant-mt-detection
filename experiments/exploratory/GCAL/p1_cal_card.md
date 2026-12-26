@@ -279,3 +279,25 @@ not for the score s. So the score does not absorb a lag error. The refit absorbs
   the PhaseNet probability maximum within ±0.5 s of the analyst pick (kept when ≥ 0.3) is the picker onset. Then
   R1's estimator (§8) with the picker onset in place of the analyst pick. Also reported: the median picker − analyst
   offset per phase, with 95 % bootstrap intervals.
+
+### 10.1 Result (descriptive; `diag/confirm_ext_drop_ts.json`, `_out.txt`)
+
+With the S rows of TOW2 and SRT removed from both methods, C4t (4.5 Hz) vs the best 1-D ray reading (4 Hz) is
+**+82.7 % [+61.5, +98.6]**, improved in 76 % of events (n 550). The registered figure is +73.3 % [+56.1, +91.1]. Same
+ray read the same way: +87.1 %. Both controls pass (+97.5 %, −49.1 %). So the +73 % does **not** come from C4t
+silencing those two station-phases. With them gone from both methods, the ratio is higher, not lower: those rows
+helped the 1-D ray more than C4t. The registered result does not change.
+
+### 11.1 Result (descriptive; `diag/lag_picker_ridgecrest.json`, `_out.txt`)
+
+Measured from the PhaseNet onset, which is arm D's actual reference, on the same 550 events:
+- **P lag 0.125 s [0.120, 0.130].** **S lag 0.190 s [0.175, 0.217].**
+- Reading at +0.25 s keeps 70 % [63, 77] of the energy at the measured lag (a proxy).
+- The picker is 0.022 s later than the analyst for P (n 3900) and 0.058 s earlier for S (n 2285).
+- Against the analyst pick (§8) the figures were P 0.127 s and S 0.139 s. So P does not depend on the reference,
+  and S moves by the picker's S offset.
+- **Absorption by arm D.** The score s is read at the fixed onset + lag_s, so it absorbs none of the offset. The
+  refit moves block times by ±0.125 s at most. The P offset (0.25 − 0.125 = 0.125 s) sits exactly at that bound; the
+  S offset (0.06 s) is inside it. So the refit can recover P only at its limit and S fully, but the detection score
+  still pays the energy cost above.
+- The frozen Hi-net value (0.25 s) is not changed here. A per-dataset lag is an amendment for the owner (rule 14/20).
