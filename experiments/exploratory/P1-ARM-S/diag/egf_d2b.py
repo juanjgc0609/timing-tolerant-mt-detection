@@ -85,13 +85,16 @@ def main():
         print("fewer than 72 quiet windows: stop")
         return
     # pairs by energy-ratio stratum
-    pairs, use, dt_i = {s: [] for s in STRATA}, {}, 0
+    pairs, use, dt_i, zero = {s: [] for s in STRATA}, {}, 0, 0
     for _ in range(20000):
         a, b = rng.choice(len(src), 2, replace=False)
         e1, e2 = src[a], src[b]
         if En[e1["scsn_id"]] < En[e2["scsn_id"]]:
             e1, e2 = e2, e1
         if use.get(e1["scsn_id"], 0) >= 2 or use.get(e2["scsn_id"], 0) >= 2:
+            continue
+        if En[e1["scsn_id"]] <= 0.0:              # both signal energies 0 (e1 is the larger): skipped, counted
+            zero += 1
             continue
         r = En[e2["scsn_id"]] / En[e1["scsn_id"]]
         st = next(s for s in STRATA if s[0] <= r < s[1])
@@ -102,6 +105,7 @@ def main():
         use[e2["scsn_id"]] = use.get(e2["scsn_id"], 0) + 1
         if all(len(v) >= 8 for v in pairs.values()):
             break
+    print(f"draws skipped with both signal energies 0: {zero}", flush=True)
     print("pairs per stratum: " + ", ".join(f"[{a}, {b}): {len(v)}" for (a, b), v in pairs.items()), flush=True)
     nulls = [src[i] for i in rng.choice(len(src), min(40, len(src)), replace=False)]
     qi = iter(quiet)

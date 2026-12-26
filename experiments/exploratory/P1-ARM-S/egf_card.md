@@ -305,3 +305,6 @@ Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
   EGF window before predicted P - 0.5 s), clipped at 0, summed over stations.
 - At least 72 quiet windows (40 nulls + 32 pairs) or the run stops; at least 15 usable nulls in each SNR stratum or
   no reading.
+- (review addendum 11) Draws whose two signal energies are both 0 are skipped and counted. The synthetic
+  control scales each template per station to the energy of the WHOLE front-end EGF window (as D2), not to the
+  signal-only energy used for the strata.
