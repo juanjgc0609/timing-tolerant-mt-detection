@@ -583,3 +583,10 @@ recortan 2 s en cada borde y se concatenan. El q0.999 de cada operador sale de 1
 con semilla 20261230. Operadores, pesos (sd del 4 de julio) y S_mt de los eventos no cambian. No se lee ningún dato
 nuevo: son los mismos archivos diarios ya verificados. Es una lectura descriptiva de comparación justa (regla 26), no
 cambia la zona y no sustituye la prueba principal. Guion: `diag/d11_noise_same_date.py`.
+Criterio de lectura, escrito antes de ver el resultado: si la ganancia con el ruido de la misma fecha queda con la cota
+inferior > 0, el +73 % se presenta junto a esta cifra como robusto a la fecha del ruido. Si la cota cruza 0, o el
+punto baja de +20 %, el +73 % se presenta como dependiente del ruido de referencia, y la comparación justa queda
+abierta hasta resolverlo. En los dos casos se informan las dos cifras con su intervalo.
+
+**Escala (revisión 6513010316, B).** El 96 % de los eventos tiene m < 1 con la candidata y el 98 % con el rayo.
+La cifra es un cociente de márgenes por debajo del umbral de 0.999 del ruido, no una ganancia en tasa de detección.
