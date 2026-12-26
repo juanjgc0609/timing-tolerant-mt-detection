@@ -314,3 +314,5 @@ Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
 72. Stopped as declared. Proposal (needs review before any change): take the first day, in the order 07-29, 07-30,
 07-27, 07-25 (days with at least 40 `cal` sources, never used by arm S), that has at least 72 quiet windows, the
 check made from the phase files and day-file completeness only.
+Day choice approved (review addendum 13): the output logs usable sources and quiet windows of every day tried; if
+none of the four meets both minimums, the run stops without relaxing 72 or 40.

@@ -18,6 +18,7 @@ import egf_d2 as D  # noqa: E402
 
 W = D.W
 SEED = 20270101
+DAYS = [datetime(2019, 7, d, tzinfo=timezone.utc) for d in (29, 30, 27, 25)]
 STRATA = ((0.3, 1.01), (0.1, 0.3), (0.03, 0.1), (0.0, 0.03))
 
 
@@ -71,19 +72,26 @@ def frac(v):
 
 
 def main():
-    fetch_day()
-    rng = np.random.default_rng(SEED)
-    src = [e for e in ES.sources() if ES.egf(W, e, D.CODES) is not None]
-    En = {e["scsn_id"]: sig_energy(e) for e in src}
-    orig = day_catalogue()
-    quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
-             if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
-    quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in D.CODES)]
-    rng.shuffle(quiet)
-    print(f"day {ES.DAY.date()}: usable cal sources {len(src)}; quiet windows {len(quiet)}", flush=True)
-    if len(quiet) < 72:
-        print("fewer than 72 quiet windows: stop")
+    chosen = None
+    for day in DAYS:                                     # review addenda 12-13: first day with >= 40 and >= 72
+        ES.DAY = day
+        fetch_day()
+        src = [e for e in ES.sources() if ES.egf(W, e, D.CODES) is not None]
+        orig = day_catalogue()
+        quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
+                 if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
+        quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in D.CODES)]
+        print(f"day {day.date()}: usable cal sources {len(src)}; quiet complete windows {len(quiet)}", flush=True)
+        if len(src) >= 40 and len(quiet) >= 72:
+            chosen = (src, quiet)
+            break
+    if chosen is None:
+        print("no day meets >= 40 sources and >= 72 quiet windows: stop (thresholds not relaxed)")
         return
+    src, quiet = chosen
+    rng = np.random.default_rng(SEED)
+    rng.shuffle(quiet)
+    En = {e["scsn_id"]: sig_energy(e) for e in src}
     # pairs by energy-ratio stratum
     pairs, use, dt_i, zero = {s: [] for s in STRATA}, {}, 0, 0
     for _ in range(20000):
