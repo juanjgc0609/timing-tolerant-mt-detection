@@ -187,10 +187,19 @@ development: D0, D1 (one Ricker family), plus the C1 null; S as control (rule 28
 - A: D1 pair gains as energy fractions 0.008-0.156 (median 0.041; 8 pairs); C1 null fractions from
   `egf_sameclass_c1_out.txt` 0.015-0.366 (median 0.035; 8 scenes). The two ranges overlap almost entirely: the
   same-class Ricker test does not separate pairs from single events on these scenes (development, n 8 + 8).
-- B: D0 null gain / energy 0.00000 in all 8 (reading as declared: within +-0.001), against 0.002-0.282 for the
+- B (noise-free; this null could not fail, so it checks the code, not the separation): D0 null gain / energy 0.00000 in all 8 (reading as declared: within +-0.001), against 0.002-0.282 for the
   pairs: with the event's own waveform as the pulse, the comparison separates (development; D0 uses the true
   waveforms, which real data do not give).
 What a usable test would need (hypothesis, to be tested): templates taken from other catalogued events near each
 source (the empirical Green's functions of neighbours, not the event itself), used as the pulse in both
 hypotheses. The next development step would be D2: D0 with each source's EGF replaced by the EGF of its nearest
 other `cal` event, with noise, against the same null.
+
+### D2, minimal design (proposal, NOT approved; a new line the owner decides)
+Neighbour templates: per source, the pulse at each station is the recorded waveform of the nearest other `cal`
+D-3 event (within 3 km; never the event itself), used in both hypotheses with per-component amplitudes and times
+tied to the lattice (+-2 samples). Real noise (the quiet windows, with the catalogue check). Nulls: C1 scenes read
+with the same neighbour templates. Rule fixed before any run: separation if every pair gain fraction exceeds the
+95th percentile of the C1 null fractions on a development set, then a declared confirmation on `conf`. Synthetic
+known-truth control first: pairs and singles built from neighbour templates themselves (the template is exact),
+where pairs must beat every single.
