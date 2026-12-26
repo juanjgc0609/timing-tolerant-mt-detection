@@ -203,3 +203,8 @@ with the same neighbour templates. Rule fixed before any run: separation if ever
 95th percentile of the C1 null fractions on a development set, then a declared confirmation on `conf`. Synthetic
 known-truth control first: pairs and singles built from neighbour templates themselves (the template is exact),
 where pairs must beat every single.
+
+## Owner decision (26 December 2026, 11:18 UTC, card "¿Cómo sigo con el brazo S, si con ondas reales no separa pares?")
+Chose "P1 solo con el brazo D y probar D2": P1 is amended to run without arm S (the claim of separating pairs
+hidden in a comparator detection is dropped from P1); D2 (neighbour templates) is explored in parallel, with the
+minimal design above, synthetic control first, rule fixed before any run.
