@@ -590,3 +590,11 @@ abierta hasta resolverlo. En los dos casos se informan las dos cifras con su int
 
 **Escala (revisión 6513010316, B).** El 96 % de los eventos tiene m < 1 con la candidata y el 98 % con el rayo.
 La cifra es un cociente de márgenes por debajo del umbral de 0.999 del ruido, no una ganancia en tasa de detección.
+
+**Lectura de 18.1** (`diag/d11_noise_same_date_out.txt` y `.json`). El criterio se escribió (8d0c9c0) con la corrida
+ya lanzada, pero antes de ver su salida. Con el ruido de la misma fecha (220 000 muestras, 10 000 orígenes), C4t con
+4.5 Hz frente al mejor rayo 1-D con 4 Hz da **+98.7 % [IC 95 % +76.0, +114.9]**, con mejora en el 79 % de los
+eventos. La registrada es +73.3 % [+56.1, +91.1]. La cota inferior sigue > 0 y el punto ≥ +20 %. Por el criterio
+escrito, **el resultado es robusto a la fecha del ruido**. Los márgenes absolutos suben (medianas: candidata 0.799,
+rayo 0.399), porque el ruido de finales de julio es más tranquilo que el del 4 de julio. La cifra que cuenta sigue
+siendo la registrada.
