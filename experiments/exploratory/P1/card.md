@@ -140,10 +140,9 @@ are measured in the smoke run before the full run is launched.
 ## Amendment 1: arm S withdrawn (declared 26 December 2026, before any run of any P1 arm)
 
 Owner's decision, 26 December 2026, 11:18 UTC (card "¿Cómo sigo con el brazo S, si con ondas reales no separa
-pares?"): "P1 solo con el brazo D y probar D2". Reason (development, not a P1 number; `ARM-S-EGF` card and outputs
-`/mnt/project-files/brazo-s/egf_card.md`, to be committed with the arm S record): on real-EGF scenes the M6 lattice-kernel test has a negative gain even when seeded
-at the truth (5 of 8 pairs with the plain null, 7 of 8 with the shape null), and a same-class Ricker test does not
-separate pairs from single events (pair gain fractions 0.008-0.156 against 0.015-0.366 for the C1 null; n 8 + 8).
+pares?"): "P1 solo con el brazo D y probar D2". Reason (development on real-EGF scenes, not a P1 number; card ARM-S-EGF of the arm S thread): the M6 test did not
+separate pairs from single events on real waveforms. Its figures are cited here only once that card and its outputs
+are in `main` (rule 17); this amendment does not rest on them, it records the owner's decision.
 No P1 number exists; this amendment is made before any run of any arm (rule 14).
 
 What changes (each item replaces the text it names; everything else in this card is unchanged):
