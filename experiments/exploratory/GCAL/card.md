@@ -421,9 +421,11 @@ Orden, en el portátil, entre ensayos de HARPA:
   llevar el campo `unit="nm/s"`, escrito por el guion después de la conversión. Si falta o dice otra cosa, la corrida
   se para (test con un caso sin campo y otro con "counts"). Así se distinguen cuentas y nm/s, que el cociente de RMS
   no separa.
-- **Banda:** cada ventana nueva pasa por el mismo Butterworth de fase cero de 4 polos de 2-8 Hz (`hinet_match_tune`)
+- **Banda:** cada ventana nueva pasa por `butter(N=4, 2-8 Hz)` de scipy aplicado en fase cero (`hinet_match_tune`; |H|² 0.418
+  a 1.95 Hz y 0.50 a 8 Hz, como la transferencia medida 0.41 y 0.50; revisión 6513073977 D)
   antes del front end, para que candidata, rayo y controles vean la banda del tune. Test:
-  `test_hinet_tune_band_match` (4 Hz pasa con ganancia ~1 y sin desfase; 0.5 Hz y 20 Hz se cortan).
+  `test_hinet_tune_band_match` (4 Hz pasa con ganancia ~1 y sin desfase; 0.5 Hz y 20 Hz se cortan; 1.95 Hz → 0.41 ± 0.02
+  y 8 Hz → 0.50 ± 0.02).
 - **Comprobación de unidades en cada archivo** (B): el cociente entre el RMS de ruido previo al origen y el RMS del
   tune debe estar en [0.1, 10]; si un archivo sale de ahí, la corrida se para. Límite declarado: detecta errores de
   unidad grandes (m/s frente a nm/s, 1e9), pero **no** distingue cuentas de nm/s (factor ~0.6). Eso lo cubre la

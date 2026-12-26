@@ -836,15 +836,16 @@ HN_STATIONS = ["ATKH", "INWH", "NAZH", "ONIH", "THTH", "TSTH", "YNZH"]   # tools
 HN_WIN0 = -60.0                                       # V-3 window start (fetch tool WIN[0]); the files hold 150 s
 UNIT_RATIO = (0.1, 10.0)                              # section 16: same order of magnitude as the tune noise
 HN_TUNE_BAND = (2.0, 8.0, 4)                          # ATLAS-0 amendment 5 erratum 2: the tune SAC are nm/s, band
-                                                      # limited like a zero-phase 4-pole 2-8 Hz Butterworth (a fit)
+                                                      # limited like scipy butter(N=4, 2-8 Hz) applied zero-phase:
+                                                      # |H|^2 0.418 at 1.95 Hz, 0.50 at 8 Hz (measured 0.41, 0.50)
 
 
 def hinet_match_tune(seg):
     """card 16.2: new Hi-net windows (win2sac_32 output through HinetPy 0.13.0 extract_sac, velocity in nm/s with the
-    sensitivity removed, the same unit as the tune SAC) band-limited like the tune record: zero-phase 4-pole
-    Butterworth 2-8 Hz at 100 Hz, per trace. Linear, so the matched filter and the controls see the tune's band."""
+    sensitivity removed, the same unit as the tune SAC) band-limited like the tune record: scipy butter(N=4) 2-8 Hz
+    at 100 Hz through sosfiltfilt, per trace. Linear, so the matched filter and the controls see the tune's band."""
     from scipy.signal import butter, sosfiltfilt
-    sos = butter(HN_TUNE_BAND[2] // 2, HN_TUNE_BAND[:2], btype="band", fs=100.0, output="sos")
+    sos = butter(HN_TUNE_BAND[2], HN_TUNE_BAND[:2], btype="band", fs=100.0, output="sos")
     x = np.asarray(seg, float)
     return sosfiltfilt(sos, x - x.mean(-1, keepdims=True), axis=-1)
 

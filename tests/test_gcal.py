@@ -178,6 +178,10 @@ def test_hinet_tune_band_match():
         y = R.hinet_match_tune(np.sin(2 * np.pi * f * t)[None])[0][1000:-1000]
         return np.std(y) / np.std(np.sin(2 * np.pi * f * t)[1000:-1000])
     assert abs(gain(4.0) - 1.0) < 0.05 and gain(0.5) < 0.01 and gain(20.0) < 0.05
+    from scipy.signal import butter, sosfreqz                       # the transfer measured on the tune (ATLAS-0)
+    sos = butter(R.HN_TUNE_BAND[2], R.HN_TUNE_BAND[:2], btype="band", fs=100.0, output="sos")
+    h2 = np.abs(sosfreqz(sos, worN=[1.95, 8.0], fs=100.0)[1]) ** 2  # zero phase: |H|^2
+    assert abs(h2[0] - 0.41) <= 0.02 and abs(h2[1] - 0.50) <= 0.02
     x = np.sin(2 * np.pi * 4.0 * t)
     y = R.hinet_match_tune(x[None])[0]
     assert np.argmax(np.correlate(y[1000:-1000], x[1000:-1000], "full")) == 6999        # zero lag
