@@ -151,5 +151,30 @@ def main():
         print(f"pair {k} dtau {dt:.2f}: D0 gain/total {(r1 - r2) / tot:+.3f} ({'>0' if r1 > r2 else '<=0'}); D1 gain {g1:.1f}", flush=True)
 
 
+
+
+def c1_null():
+    """the declared same-class null of D1: the first 8 C1 smoke scenes (same noise windows), H2's second source at the
+    target's position shifted by 0.375 s (added after the first output, which omitted it)."""
+    centre = DS.RIDGECREST.frame()
+    src = ES.sources()
+    codes = ES.RI.STATIONS[:8]
+    STA, _ = DS.RIDGECREST.stations(codes, centre)
+    xyz = lambda e: np.r_[DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre), float(e["depth_km"])]
+    rng2 = np.random.default_rng(ES.SEED)
+    orig = ES.all_day_origins()
+    quiet = [q for q in np.arange(0, 86400 - ES.LEN, ES.LEN) + ES.DAY.timestamp()
+             if not any(q - 60 <= t <= q + ES.LEN + 60 for t in orig)]
+    quiet = [q for q in quiet if all(ES.RI.load_station(W, ES.DAY, s, q, q + ES.LEN) is not None for s in codes)]
+    rng2.shuffle(quiet)
+    n = int(ES.LEN * ES.FS)
+    for k, e in enumerate(src[:8]):
+        noise = np.array([ES.RI.load_station(W, ES.DAY, s, quiet[2 * k], quiet[2 * k] + ES.LEN) for s in codes])
+        noise -= noise.mean(-1, keepdims=True)
+        Y = scaled(noise + ES.place(ES.egf(W, e, codes), n, ES.T_ORIG - ES.PRE))
+        g = gain(Y, 0.0, STA, [(xyz(e), ES.T_ORIG), (xyz(e), ES.T_ORIG + 0.375)])
+        print(f"C1 {k}: D1 gain {g:.1f} (energy {float(np.sum(Y ** 2)):.3g})", flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    c1_null() if len(sys.argv) > 2 and sys.argv[2] == "c1" else main()

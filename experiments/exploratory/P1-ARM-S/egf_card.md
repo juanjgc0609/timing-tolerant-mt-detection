@@ -160,3 +160,17 @@ they can hold other catalogued aftershocks. Checked post hoc (`diag/egf_noise_ca
 origins that day within 100 km): 20 of the 48 windows hold at least one catalogued origin, but none of the 3
 K2-null C1 splits has one inside its window (one has an origin within 60 s of it), so catalogued aftershocks do
 not explain them.
+
+### Result of the development (run once each; `diag/egf_sameclass_out.txt`, `diag/egf_sameclass_c1_out.txt`)
+- S (synthetic known truth): PASS. S+ gains min 3,669 (median 4,445), S- max 189 (median 147).
+- D0 (noise-free, the real EGFs as pulses): gain > 0 in 8/8 pairs (0.002 to 0.282 of the energy). The comparison
+  code is right; with the true waveform as the pulse, two events beat one.
+- D1 (Ricker family, times tied, real scenes): gain > 0 in 8/8 pairs (2,130 to 7.4 x 10^7). The declared C1
+  null was omitted from the first output and run afterwards, unchanged in design (8 C1 smoke scenes, second
+  source 0.375 s after the target): gains 479 to 486,726, i.e. 0.02 to 0.37 of the scene energy, all positive.
+Reading (development, 8 + 8 scenes): a same-class pulse comparison removes the model-class gap, but a single real
+event also gains a lot from a second pulse, because its coda is not one pulse. Neither the lattice-kernel test nor
+the same-class Ricker test separates a second event from coda on real waveforms. Only a model whose pulse is the
+event's own waveform (D0) does. A test usable in P1 would need empirical templates (for example the waveform of a
+nearby catalogued event as the pulse in both hypotheses), which is a new line of work. Variants tried in this
+development: D0, D1 (one Ricker family), plus the C1 null; S as control (rule 28).

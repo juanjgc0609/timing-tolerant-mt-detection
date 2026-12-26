@@ -1,0 +1,8 @@
+C1 0: D1 gain 405649.3 (energy 1.84e+06)
+C1 1: D1 gain 486726.4 (energy 1.33e+06)
+C1 2: D1 gain 15989.7 (energy 1.09e+06)
+C1 3: D1 gain 15064.6 (energy 4.78e+05)
+C1 4: D1 gain 15125.9 (energy 4.04e+05)
+C1 5: D1 gain 1768.6 (energy 7.83e+04)
+C1 6: D1 gain 479.3 (energy 2.13e+04)
+C1 7: D1 gain 29985.6 (energy 4.35e+05)
