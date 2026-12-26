@@ -21,7 +21,7 @@ R, V3 = CF.R, CF.V3
 SUB = ((0, 2), (2, 3), (3, 4), (4, 5))
 
 
-def patch(W):
+def patch(W, ref="analyst"):
     from ttmt.synth import realdata as RD
     from ttmt.synth.media import first_arrival
     from ttmt.synth.inject import card_snr
@@ -46,7 +46,7 @@ def patch(W):
             X = np.hypot((lo - e["lon"]) * kx, (la - e["lat"]) * 111.19)
             for j, ph in enumerate("PS"):
                 pred = float(first_arrival(M, max(e["dep"], 0.5), np.array([X]), ph)[0][0])
-                if not np.isfinite(a[i, j]):
+                if ref == "model" or not np.isfinite(a[i, j]):
                     a[i, j] = pred
                 else:
                     state.setdefault("model_res", {"P": [], "S": []})[ph].append(pred - an[i, j])
@@ -76,10 +76,11 @@ def stage_picks(a):
     a.donors = "/home/user/v3work"
     out = W / "v4_picks_ridgecrest.json"
     assert not out.exists(), "would overwrite"
-    rec, state = patch(W)
+    rec, state = patch(W, a.ref)
     R.stage_picks(a)
-    out.rename(W / "allblocks_picks.json")
-    json.dump(dict(rec=rec, model_res=state.get("model_res", {})), open(W / "allblocks_snr.json", "w"))
+    tag = "" if a.ref == "analyst" else "_ref" + a.ref
+    out.rename(W / f"allblocks_picks{tag}.json")
+    json.dump(dict(rec=rec, model_res=state.get("model_res", {})), open(W / f"allblocks_snr{tag}.json", "w"))
 
 
 def stage_report(a):
@@ -102,6 +103,28 @@ def stage_report(a):
         x = np.abs(np.array(mres.get(ph, [])))
         print(f"1-D model vs analyst, {ph}: n {len(x)}, median |res| {np.median(x):.3f} s, p90 {np.quantile(x, .9):.3f} s"
               + ("  (P > 0.5 s: predicted part not interpretable)" if ph == "P" and np.median(x) > 0.5 else ""))
+    HALF = {"P": 1.0, "S": 1.5}
+    for ph in "PS":
+        x = np.abs(np.array(mres.get(ph, [])))
+        print(f"tolerance check {ph}: half window {HALF[ph]} s; analyst blocks with |1-D - analyst| > half window: "
+              f"{np.mean(x > HALF[ph]):.3f}" + ("  (> 0.10 in S: card asks a reading with S half window 2.5 s)"
+                                            if ph == "S" and np.mean(x > HALF[ph]) > 0.10 else ""))
+    fb = W / "allblocks_picks_refmodel.json"
+    if fb.exists():
+        db = {(r["id"], r["sta"], r["ph"], r["arm"]): bool(r["picked"]) for r in json.load(open(fb))["rows"]}
+        print("\nbias check (analyst-picked blocks in both arms, SNR <= 5 record, events in both runs): "
+              "rate with analyst ref - rate with 1-D ref")
+        for ph in "PS":
+            dd = {}
+            for k, v in blk.items():
+                if k[2] != ph or "real" not in v or "inj" not in v or not (v["real"][2] and v["inj"][2]):
+                    continue
+                for arm in ("real", "inj"):
+                    if v[arm][0] <= 5 and (k[0], k[1], ph, arm) in db:
+                        dd.setdefault(arm, []).append(v[arm][1] - db[(k[0], k[1], ph, arm)])
+            r_, i_ = np.mean(dd.get("real", [np.nan])), np.mean(dd.get("inj", [np.nan]))
+            print(f"  {ph}: real {r_:+.3f} (n {len(dd.get('real', []))}), inj {i_:+.3f} (n {len(dd.get('inj', []))}), "
+                  f"difference {r_ - i_:+.3f} -> {'symmetric' if abs(r_ - i_) <= 0.03 else 'ASYMMETRIC: predicted blocks not interpretable'}")
     for subset, keep in (("analyst-picked in both arms (as the confirmation)", lambda v: v["real"][2] and v["inj"][2]),
                          ("ALL stations with data", lambda v: True)):
         print(f"\n[{subset}]")
@@ -128,5 +151,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["picks", "report"])
     ap.add_argument("--work", required=True); ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--ref", choices=["analyst", "model"], default="analyst",
+                    help="model: 1-D reference at every station (bias check on analyst-picked blocks)")
     a = ap.parse_args()
     {"picks": stage_picks, "report": stage_report}[a.stage](a)

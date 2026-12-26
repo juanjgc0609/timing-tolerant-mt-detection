@@ -142,3 +142,18 @@ mezcla real de subfranjas de registro:
 - Se juzga con los dos criterios y con las dos definiciones de SNR.
 - Otras opciones razonables si H1 persiste, pendientes de diseño: un filtro de corrección espectral por la diferencia
   de magnitud (cociente de espectros tipo Brune) y donantes de la misma familia de eventos.
+
+### Ajustes tras la revisión de c2847ae (antes de correr)
+1. **Dónde va el donante.** La inyección coloca el registro completo del donante en una ventana de ruido, sin moverlo
+   por estación (`V4-GEN-FIX/run.py`, `V3.place` con un solo desplazamiento de red). Su llegada verdadera en cada
+   estación es, por tanto, la del propio donante. La referencia del brazo inyectado es el pick de analista del donante
+   o, si no lo hay, **la llegada 1-D del donante**, con el mismo tipo de error de modelo que en el brazo real. Por
+   construcción, la referencia 1-D no es exacta en ningún brazo. Esto no se da por supuesto: se mide en el punto 2.
+2. **Medida del sesgo.** Segunda corrida `--ref model`, con la llegada 1-D en todas las estaciones, sobre los
+   primeros 600 eventos (mismo orden y semilla). En los bloques con pick de analista en los dos brazos y SNR de
+   registro ≤ 5, se calcula la tasa con referencia de analista menos la tasa con referencia 1-D, por brazo. Si las
+   dos diferencias difieren en más de 0.03, la lectura de los bloques predichos no se interpreta.
+3. **Tolerancia.** Las semiventanas de pick son 1.0 s en P y 1.5 s en S, mayores que la mediana del error 1-D en S
+   (0.41 s en la prueba de 3 eventos; p90 0.84 s). El informe da la fracción de bloques de analista con error mayor
+   que la semiventana. Si en S pasa del 10 %, se da también una lectura con semiventana S de 2.5 s, valor fijado
+   ahora.
