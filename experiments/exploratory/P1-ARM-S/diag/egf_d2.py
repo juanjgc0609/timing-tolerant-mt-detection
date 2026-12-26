@@ -111,12 +111,12 @@ def main():
     scenes = [("C1", [(e, ES.T_ORIG)], quiet[2 * k]) for k, e in enumerate(targets)]
     scenes += [(f"pair{dt:.2f}", [(e1, ES.T_ORIG), (e2, ES.T_ORIG + dt)], quiet[40 + k]) for k, (e1, e2, dt) in enumerate(pairs)]
     pool = src
-    prepared = []
+    prepared, left_out = [], []
     for kind, parts, q0 in scenes:
         ids = {e["scsn_id"] for e, _ in parts}
         srcs = []                                   # per hypothesis source: [P part, S part] with source times
         for e, t in parts:
-            nb = neighbours(e, pool, ids | {x["scsn_id"] for x in []}, 2 if kind == "C1" else 1)
+            nb = neighbours(e, pool, ids, 2 if kind == "C1" else 1)
             if len(nb) < (2 if kind == "C1" else 1):
                 break
             for m, f in enumerate(nb):
@@ -125,6 +125,7 @@ def main():
             ids |= {f["scsn_id"] for f in nb}
         if len(srcs) < 2:
             print(f"{kind}: not enough neighbours within 3 km, left out", flush=True)
+            left_out.append(kind)
             continue
         prepared.append((kind, parts, q0, srcs))
 
@@ -135,15 +136,22 @@ def main():
             noise -= noise.mean(-1, keepdims=True)
             N16 = front(noise)
             n16 = N16.shape[-1]
-            if mode == "syn":                     # signal = the H2 sources' templates for pairs, the first only for C1
-                use = tpls if kind != "C1" else tpls[:1]
-                raw16 = N16 + np.array([sum(placed1(T, tt, ts, 0, n16, i) for src in use for T, tt, ts in src)
-                                        for i in range(N16.shape[0])])
+            if mode == "syn":                     # signal = the H2 sources' templates for pairs, the first only for C1,
+                use = tpls if kind != "C1" else tpls[:1]          # scaled per station to the real EGF's energy
+                reals = [front(ES.egf(W, e, CODES)) for e, _t in parts]
+                sig = np.zeros_like(N16)
+                for m, src in enumerate(use):
+                    er = np.sum(reals[m] ** 2, axis=(1, 2))
+                    for i in range(N16.shape[0]):
+                        x = sum(placed1(T, tt, ts, 0, n16, i) for T, tt, ts in src)
+                        et = float(np.sum(sum(T[i] ** 2 for T, _a, _b in src)))
+                        sig[i] += x * np.sqrt(er[i] / max(et, 1e-30))
+                raw16 = N16 + sig
             else:
                 raw16 = front(noise + sum(ES.place(ES.egf(W, e, CODES), n, t - ES.PRE) for e, t in parts))
             Y, sd = scaled(raw16)
             T_s = [[(T / sd[:, None, None], tt, ts) for T, tt, ts in src] for src in tpls]
-            r1, r2 = fit(Y, T_s[0]), fit(Y, T_s[0] + T_s[1])
+            r1, r2 = min(fit(Y, T_s[0]), fit(Y, T_s[1])), fit(Y, T_s[0] + T_s[1])
             res.append((kind, (r1 - r2) / float(np.sum(Y ** 2))))
             print(f"{mode} {kind}: gain fraction {res[-1][1]:.4f}", flush=True)
         c1 = [g for k, g in res if k == "C1"]
@@ -153,6 +161,10 @@ def main():
               f" pairs above max C1 {sum(g > max(c1) for g in pr)}, above p95 {sum(g > p95 for g in pr)}", flush=True)
         return c1, pr, p95
 
+    print(f"scenes left out for lack of neighbours: {len(left_out)} ({', '.join(left_out) or 'none'})", flush=True)
+    if sum(k == "C1" for k, *_ in prepared) < 15:
+        print("fewer than 15 usable nulls: no reading")
+        return
     c1, pr, _ = run("syn")
     ok = min(pr) > max(c1)
     print("synthetic control:", "PASS" if ok else "FAIL: real scenes not read", flush=True)

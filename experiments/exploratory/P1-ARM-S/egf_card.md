@@ -238,3 +238,10 @@ Script `diag/egf_d2.py`; outputs `diag/egf_d2_out.txt`.
   per-component amplitudes.
 - C: with 20 nulls and 8 pairs, the result holds only for these scenes; power and sample size go in the declared
   confirmation, written before it.
+
+### D2 changes after review addendum 7 (declared before any run)
+- E: the one-source hypothesis is the best single source, for pairs and nulls: RSS1 = min over the two H2 sources
+  of the fit with that source alone.
+- F: in the synthetic control each template is scaled per station to the front-end energy of the real EGF it
+  stands for (the scene's source), so the control has the real scenes' amplitudes.
+- Minimum usable nulls: 15 of 20; with fewer, no reading. Scenes left out for lack of neighbours are counted.
