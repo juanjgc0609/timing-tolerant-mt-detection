@@ -576,3 +576,22 @@ this redo.
 - **If it passes:** the real development scenes with PhaseNet (`egf_d5.py`-style reading with unread_prior), with
   per-stratum thresholds. Development only; P1 is not touched (an amendment and the owner's approval would be
   needed).
+- **D5 check v3, reading A with Kf 3.25 Hz** (`diag/egf_d5_check_v3A_out.txt`):
+  - Kf-null: negative 0/26, positive 8/8 in [0.3, 1] (7/7, 8/8, 3/3). PASS.
+  - Kf-A2: negative 0/26, positive 8/8 in [0.3, 1] (7/7, 7/8, 3/3). PASS.
+  - Both arms are read on the real development scenes (`egf_d5.py W 3.25 near checked`,
+    `diag/egf_d5_near_out.txt`).
+- **D7 gate** (`diag/egf_d7_check_out.txt`, picks of the first event only, unread_prior on, thr 23.8 unchanged),
+  K2: positive 8/8 in [0.3, 1] (7/7, 8/8, 3/3), but **10/26 single events split, against the limit of 3. D7
+  fails as declared.** Reading cells with no picks recovers the second event, but at this threshold it also
+  creates false second events. A threshold recalibrated for the flag would be a new declared variant (review
+  addendum 24 asked for none). Recorded as a negative (rule 15).
+- **D6 cost** (`../M6-SPLIT-PRECAL`, smoke run of 2 controls + 4 pairs per arm): fixfixed takes about 400 s per
+  scene and process (the fixed estimator), fixoracle about 19 s. The full fixfixed run (360 scenes) would take
+  about 10 h on 4 cores.
+  - Order (rule 10), declared before the full run: **fixoracle first in full** (200 controls, 40 pairs per
+    delay).
+  - If fixoracle fails validity (> 12/200), pre-calibration fails by design whatever the estimator, and fixfixed
+    and fixfixed0 are not run.
+  - If it passes, fixfixed and fixfixed0 run on a declared subset (50 controls, 10 pairs per delay), with the
+    full run left for the owner to decide.
