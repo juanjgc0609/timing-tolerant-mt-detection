@@ -3,7 +3,9 @@ onset in place of the analyst pick. Picker: seisbench PhaseNet "original" (v2 we
 run on each station's 90 s window (E, N, Z at 100 Hz). Picker onset = time of the phase-probability maximum within
 ±0.5 s of the analyst pick, kept when >= 0.3. Also: median picker - analyst offset per phase with 95 % bootstrap CI.
 Run from experiments/exploratory/GCAL with SEISBENCH_CACHE_ROOT holding the weights:
-    python diag/lag_picker_ridgecrest.py <work dir>"""
+    python diag/lag_picker_ridgecrest.py <work dir> [STATION ...]
+Stations named after the work dir are left out (review of 316da57: S lag without TOW2); the output name gets
+"_without_<stations>"."""
 import json, sys, warnings
 sys.argv, a = sys.argv[:1], sys.argv[1:]
 sys.path.insert(0, ".")
@@ -15,11 +17,12 @@ import p1_cal as P
 torch.set_num_threads(4)
 pn = sbm.PhaseNet.from_pretrained("original", version_str="2", update=False)
 E, names, STA, model = P.load(a[0])
+DROP = set(a[1:]); TAG = "" if not DROP else "_without_" + "_".join(sorted(DROP))
 off = [[], []]
 for e in E:
     pick = np.full_like(e["arr"], np.nan)
     for k in range(len(names)):
-        if not e["have"][k] or not np.isfinite(e["arr"][k]).any():
+        if names[k] in DROP or not e["have"][k] or not np.isfinite(e["arr"][k]).any():
             continue
         st = obspy.Stream([obspy.Trace(e["seg"][k, c].astype(np.float32),
                                        header=dict(network="CI", station="X", channel="HH" + ch, sampling_rate=100.0,
@@ -47,6 +50,6 @@ offs = {ph: {"median_s": float(np.median(off[b])), "n": len(off[b]),
 src = open("diag/lag_r1_ridgecrest.py").read()
 body = src[src.index("rows = []"):src.index("print(json.dumps(res")]
 ns = dict(globals()); exec(body, ns)
-res = ns["res"]; res["picker_minus_analyst"] = offs; res["reference"] = "PhaseNet original v2 onset"
+res = ns["res"]; res["picker_minus_analyst"] = offs; res["reference"] = "PhaseNet original v2 onset"; res["left_out"] = sorted(DROP)
 print(json.dumps(res, indent=1))
-json.dump(res, open("diag/lag_picker_ridgecrest.json", "w"), indent=1)
+json.dump(res, open(f"diag/lag_picker_ridgecrest{TAG}.json", "w"), indent=1)

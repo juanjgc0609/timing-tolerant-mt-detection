@@ -301,3 +301,31 @@ Measured from the PhaseNet onset, which is arm D's actual reference, on the same
   S offset (0.06 s) is inside it. So the refit can recover P only at its limit and S fully, but the detection score
   still pays the energy cost above.
 - The frozen Hi-net value (0.25 s) is not changed here. A per-dataset lag is an amendment for the owner (rule 14/20).
+
+### 11.2 S lag without TOW2 (review of 316da57; `diag/lag_picker_ridgecrest_without_TOW2.json`)
+
+P 0.126 s [0.122, 0.133], S 0.196 s [0.180, 0.213], energy kept at 0.25 s 71 % [65, 78]. These are the same as with
+TOW2 (§11.1). TOW2's bad analyst S does not drive the S lag measured from the picker.
+
+## 12. P1 lag: options for the owner (proposal; nothing changed in the frozen config)
+
+- **Hi-net.** In the R1 run (thesis §6.6; `results/taskR1/verif_r1/r1_verification.txt` §4.5), the frozen 0.25 s came
+  from onset-to-peak lags measured where PhaseNet read the record: P 0.272 s, S 0.244 s. So, per that record, it is
+  already referred to the picker. It was not re-measured here, because the Hi-net waveforms are only on the laptop.
+- **Option A (recommended): lag per dataset and phase.**
+  - Hi-net stays at 0.25 s.
+  - Ridgecrest is fixed at P 0.125 s and S 0.19 s, measured on these 550 confirmation events (not P1 targets).
+  - Confirmation: 150 events, by seed 20261230, from the 709 eligible gcal-half events not in the 550. Never the v3
+    half and never P1 targets.
+  - It passes if each phase's lag lies within ±0.03 s of the fixed value (half a sample at 16 Hz is 0.031 s), with
+    its 95 % CI inside ±0.05 s.
+- **Option B: one lag per dataset** (Ridgecrest 0.16 s for both phases). Simpler, but it leaves 0.035 s of offset
+  on each phase. Fixed and confirmed the same way.
+- **Option C: keep 0.25 s everywhere.** Ridgecrest then reads about 70 % of the energy at its measured lag, and P sits
+  at the refit's ±0.125 s bound.
+- **Controls to repeat in arm D for A or B** (rules 39/40, before P1):
+  - known-truth positive and negative controls with the Ridgecrest lag;
+  - the default-equivalence check (Hi-net config byte-identical to main);
+  - a lag-sensitivity check: the true lag injected and read at ±0.06 s.
+  - The change goes in as a P1 amendment (ArmDConfig.lag_s becomes a per-dataset, per-phase table) with the owner's
+    words and date.
