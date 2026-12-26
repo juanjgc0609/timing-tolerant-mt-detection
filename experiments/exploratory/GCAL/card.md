@@ -269,11 +269,17 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
   ordenados por scsn_id antes del sorteo. Si hay menos de 150 elegibles, se usan todos y se informa n.
 - **Operador:** la variante que congele `select2` (sección 13), contra el mejor de los dos rayos 1-D. No se mide
   nada aquí antes de que `select2_out.txt` esté en el repositorio.
-- **Criterio:** el de la sección 6, sin cambios. Pasa con ≥ +20 % y cota inferior del IC 95 % > 0. "Cerca" si hay
+- **Criterio:** el de la sección 6, sin cambios. Pasa con ≥ +20 % y cota inferior del IC 95 % > 0 **en los dos
+  conjuntos**. Ridgecrest da aquí solo su lectura por conjunto. El veredicto pasa / cerca / falla espera a Hi-net,
+  que se declara aparte. Con un solo conjunto no hay "pasa" global. "Cerca" si hay
   ganancia útil sin cumplir eso. Falla en otro caso. Bootstrap por evento, B = 10000, semilla 20261228.
 - **Potencia (regla 30):** se usa la sd del log-cociente observada en la sección 12 (0.49). Con n = 150, α = 0.05
   bilateral y potencia 0.80, el efecto detectable es +12 % con la media logarítmica y unos +16 % con el cociente de
-  medianas (la misma corrección ×1.31 de la sección 12). La meta de +20 % queda dentro de lo detectable.
+  medianas (la misma corrección ×1.31 de la sección 12). Esto es el efecto con el que la cota
+  inferior > 0 sale con probabilidad 0.80. Con un efecto real de exactamente +20 %, la probabilidad de que el punto
+  quede ≥ +20 % es ~0.5. Para alcanzarlo con probabilidad 0.80 hace falta un efecto real de ~+24 % en media
+  logarítmica (ln 1.20 + 0.84·0.49/√150 = 0.216) o ~+33 % en cociente de medianas. La meta es detectable como
+  efecto > 0, no garantizada como "pasa".
 - **Uso previo, declarado:** la corrida 1 de V-3 leyó ambas mitades, pero solo para validar el generador, sin
   elegir ni ajustar ningún operador. La snr_med de la lista es la SNR de ficha del registro real, no la del
   generador.
