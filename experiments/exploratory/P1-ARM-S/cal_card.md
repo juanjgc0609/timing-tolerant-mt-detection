@@ -234,3 +234,26 @@ What is lost: the test's own false-split rate on clean C3 scenes at SNR 1e4 is n
 oracle puts it at about 2.5 % (5/200 [0.008, 0.057]); with it, the written check (0 of 40) would fail the truth
 itself about 64 % of the time (1 - 0.975^40). It is still reported as a descriptive figure.
 Candidate for the checks: A6p (the only one that matched the true-time start on development scenes).
+
+## Real pulse mismatch (declared 26 December 2026, before any waveform is read; descriptive)
+Question: how large is the pulse mismatch of real arrivals, on the scale s of the robustness check (s = 1 is the
+generator: centre frequency x U[0.7, 1.4], phase U[-45, 45] deg; rms of ln k 0.200, rms of phase 26.0 deg)?
+- Data: Ridgecrest 2019 R0 hour (sha256 verified), only the events of `realdata.egf_library` (EGF-role blocks, the
+  tune EGF sources that the semisynthetic tune sets and GCAL already use; tuning data in the data-use ledger). No
+  read block, no reserved window, no GCAL or V-3 confirmation event, no Hi-net.
+- Arrivals: every station and phase with an accepted AIC pick and pick SNR >= 8. Front end as `arm_d.front_end`
+  before the matched filter (detrend, 0.5-6 Hz, 16 Hz). P on Z; S on the horizontal direction of most energy in the
+  window. Window pick -0.75 s to +1.25 s.
+- Fit per arrival: a [cos(phi) w_k(t - tau) + sin(phi) H w_k(t - tau)], w_k = Ricker(2 k Hz); k on a log grid
+  0.35-2.8 (121 values), tau +-0.25 s (1/16 s steps, then parabolic), phi and a by linear least squares (polarity
+  folded into a, phi in [-90, 90] deg). Keep arrivals with fit correlation >= 0.8; report how many were kept.
+- Statistic: s_k = rms(ln k)/0.200 and s_phi = rms(phi)/26.0 deg, for P, S and all; median ln k (systematic
+  part); 95 % intervals by bootstrap over events (2000 draws, seed 20261226). s = max(s_k, s_phi).
+- Controls (rule 40), same fit code, run first: (+) 200 synthetic arrivals drawn from the generator (s = 1) with
+  unit noise at peak SNR 10 must give s_k and s_phi in [0.85, 1.15]; (-) 200 matched arrivals (s = 0) must give
+  s_k, s_phi < 0.15. If a control fails, the real figures are not read.
+- Reading: s <= 1 -> the generator is at least as mismatched as real data, and the A0 threshold 144.9 held at
+  s <= 1 in the robustness check; 1 < s <= 1.5 -> partial; s > 1.5 -> thresholds calibrated at s = 1 do not hold
+  for real data and the level must be raised before B and C. Caveat: real pulses are not Ricker pulses; the
+  correlation cut and the kept fraction are reported, and a low kept fraction limits the reading.
+Script `cal_realmismatch.py`; output `cal_realmismatch_out.txt`.
