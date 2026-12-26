@@ -848,3 +848,26 @@ Written before any new Hi-net event is read.
   distant event, or the coda of an earlier one, can be in them, the same for both methods. The stage prints the share
   of (c)'s samples in loud stretches (> 10× the station floor), so the report gives that fraction next to the (c)
   figures.
+
+### 16.3 Hi-net sample size and power, written before any gcal-half waveform is read (2026-12-26 23:20 UTC)
+
+- **Source.** The realism thread reported n eligible from the V-3 isolated list:
+  - its literal line: "candidates 221; isolated with SNR_med >= 8.0 on >= 5 stations: 173 (gcal 80, v3 93)";
+  - isolated.json sha256 67f81c8e…c57c46; windows.sha256 0fcb852c…4fe185.
+- **Sample.** `hinet_sample` takes min(150, eligible), so the run reads every gcal-half event that also passes this
+  card's own rule (≥ 6 JMA picks at the 7 stations and snr_med ≥ 5). The n is at most 80.
+- **Smallest detectable gain.** Paired log-ratio, one-sided α 0.025 (T1 of the fixed sequence §19.4), power 0.80,
+  n 80:
+
+  | Margin sd | Smallest gain at power 0.80 | Power at +20 % | Power at +30 % |
+  |:--|:--|:--|:--|
+  | 0.49 (Ridgecrest 550) | +16.6 % | 0.91 | 1.00 |
+  | 0.62 (Ridgecrest tune) | +21.4 % | 0.75 | 0.97 |
+
+- **Power of "pasa" is not the power of "ventaja demostrada".** "Pasa" also needs the point estimate ≥ +20 %.
+  - At a true +30 %, P(estimate ≥ +20 %) is 0.93 (sd 0.49) and 0.87 (sd 0.62).
+  - At a true +20 %, it is about 0.5.
+- **Missing data.** NIED answered "Fail to request some data. Skipped." 8 times during the download. Windows with
+  missing stations are handled as in Ridgecrest §12: the usability rule drops them, they are not replaced, and the
+  run prints and records the reasons (`dropped_why`). If fewer than 15 events remain, the zone is "invalid" (§16).
+- **Reading.** This row stands as written. If the real n is smaller, the report gives the power at that n.
