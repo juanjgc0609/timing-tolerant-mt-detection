@@ -59,3 +59,20 @@ in the ledger), 36, 39, 40, 43.
   should have been 36 (40 minus the two 2-sample bounds); the error is in the mark (learning register), not in the
   bound. Reading C ("beyond 24 = outside the re-acquisition range") is unaffected: the bound does not drift.
 - The first `PART=diag` run (started 25 December) was cut with no output; it is repeated unchanged.
+
+## Result of part 1 (`PART=diag`, second start, run once, 26 December 2026; `diag_out.txt` unchanged; 2355 s) — DESCRIPTIVE ONLY
+(The positive control failed as written, so these numbers do not count as part 1; see above.)
+- Reproduction: 17/100 above the truth start, as EST2 step 1.
+- Classes: **A convergence 0, B splitting 0, C nuisance basin 17.** Converging the final state with its own splitting
+  changes nothing (still 17/100; median gap -219.6 as in EST2); substituting the true splitting does not remove the
+  gap in any of the 17 (it lowers it in 4 and raises it in 13).
+- In the 17, the splitting is recovered at 7 or 8 of 8 stations; overall 771/800 = 0.964, as EST2.
+- The 17 have block times far from the truth: largest error 22.7 to 46.5 samples (1.4-2.9 s), above 24 samples in
+  15 of 17, and 19 to 34 blocks more than 2 samples off (the truth start: at most 2.0).
+- Reading (descriptive; the declared reading "B or C dominate" is the one that applies): the remainder is **not** a
+  defect of the splitting estimator and not a convergence asymmetry of the check. It is gross onset misreads of block
+  times, mostly beyond the +-24-sample re-acquisition, which leave the nuisance fit in another basin while the
+  splitting is still recovered. The same family as the seed-time defect of P1-ARM-S-AUDIT (#90). Hypothesis, to
+  test: a wider or candidate-based re-acquisition removes most of the 17; it would be a new fix with its own test
+  and new seeds.
+- Part 2 (exploratory arm iii) is still not run: it waits for the review of this result.
