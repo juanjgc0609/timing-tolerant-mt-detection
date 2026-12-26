@@ -84,3 +84,19 @@ disjoint seeds), 21, 28, 30, 36, 39, 40, 43.
 - Seeds for stages B and C, declared now (26 December 2026, before any run of either): calibration 20261226
   (C1 key 7, C3 key 8, 400 scenes each), confirmation 20261227 (C1, C3, C1s keys 7, 8, 9, 400 each; pairs 40 per
   dtau). Both new, disjoint from 20261110 (M6-CAL), 20261207 (control 3) and 990-999 (stage A).
+
+## Robustness to pulse mismatch (declared 26 December 2026 after stage A, before its run; exploration seeds 980-989)
+Asked by the coordinator: A0's recalibrated thr is tied to how much pulse mismatch the generator has, and real
+pulses differ by another amount. Before the confirmation seed is spent, test that hypothesis.
+- Fixed thresholds: A0 144.9, A2 -430.4 (each gives at most 0.05 per block at the generator's mismatch on 990-999,
+  read in stage A's descriptive follow-up).
+- Mismatch level s: centre frequency x exp(s U[ln 0.7, ln 1.4]), phase U[-45 s, 45 s] degrees; s = 0.5, 1, 1.5, 2
+  (s = 1 is the current generator). Real-pulse (EGF) mismatch from the tune partition cannot be measured from the
+  cloud (the waveforms are on the laptop only), so the range is the generator's own, halved and doubled. A real
+  range would need a laptop run (rule 24).
+- Per variant and level: C1 and C3 false-split scenes (200 each) and pair recall (20 per dtau). `cal_robust.py`.
+- **Rule fixed now: A2 is preferred if** (a) its worst max(C1, C3) false-split rate over the four levels is at most
+  0.05 while A0's worst exceeds 0.10, and (b) A2's pooled pair recall is not more than 0.05 below A0's at s = 1.
+  Otherwise A0 stays, as selected by stage A.
+- If A2 is preferred, that changes stage A's selection after seeing data: it goes to the owner with ADR-0015 and the
+  numbers (rule 14) before stages B and C. If not, stages B and C run for A0 as written.
