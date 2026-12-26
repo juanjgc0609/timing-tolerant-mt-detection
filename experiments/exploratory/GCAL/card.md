@@ -782,3 +782,14 @@ Written before any new Hi-net event is read.
     prints the share of unmasked 2-s windows above 10× the floor (descriptive) to measure it.
 - **New smoke order** (laptop, between HARPA trials, at this commit):
   `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`
+- **If the tune noise has many loud stretches (declared before the real confirmation).** The stage prints the
+  share of unmasked 2-s windows above 10× the floor. These are probably uncatalogued events.
+  - **The primary is read as registered whatever the share.** The noise reference is shared by both methods. A
+    loud stretch raises the null's tail for the candidate and for the ray alike, so it makes the test conservative,
+    not biased towards C4t.
+  - **If the share is > 5 %, a sensitivity is reported beside the primary**, labelled descriptive. It is the same
+    statistic with those windows (and ±2 s around them) added to the catalogue mask in the noise reference.
+    - If it agrees in zone with the primary, the primary stands as is.
+    - If it changes the zone, the result goes to the owner with both readings and is not used for P1 until he
+      decides (rules 14 and 36).
+  - Neither the 0.1-10 unit limits nor the pass rule change.
