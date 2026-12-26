@@ -36,3 +36,47 @@ def test_scaled_donor_hits_target_and_adds_little_noise():
     i = slice(int(20 * FS), int(29 * FS))                            # pre-P noise window
     tot = np.std((noise + sc * s.wave)[:, 2, i]); new = np.std(noise[:, 2, i])
     assert tot / new - 1 <= 0.03
+
+
+class _Rec:
+    """minimal record for realise: Gaussian noise on 5 stations, 300 s, no catalogue."""
+
+    def __init__(self, ns=5, seed=9):
+        self.fs, self.catalogue, self.dataset, self.meta = FS, [], "test", {}
+        self.codes = [f"S{i}" for i in range(ns)]
+        self.xyz = np.zeros((ns, 3))
+        self.data = np.random.default_rng(seed).standard_normal((ns, 3, int(320 * FS)))
+
+    def cut(self, a, b):
+        return self.data[:, :, int(a * FS):int(b * FS)]
+
+
+def _sources():
+    weak, _, _ = _src(3.0, 0)                                        # own SNR ~16: too noisy for any target >= 4
+    clean, _, _ = _src(0.2, 1)                                       # own SNR ~240
+    weak.id, clean.id = "weak", "clean"
+    clean.xyz = np.array([1.0, 0.0, 5.0])
+    return [weak, clean]
+
+
+def test_source_is_chosen_per_target():
+    cfg = {"snr_range": (8.0, 8.0001), "energy_ratio": (1.0,), "egf_noise_in_snr": True, "max_egf_scale": 0.25,
+           "egf_own_ratio": 4.0}
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _sources(), 1, cfg)
+    used = {m["source"] for m in t.meta["targets"]}
+    assert used == {"clean"}                                         # positive: the weak EGF is never drawn
+    assert all(m["scale"] <= 0.25 for m in t.meta["targets"])
+    lab = np.nanmedian(t.snr[t.target], axis=1)
+    assert np.all(np.abs(lab / 8.0 - 1) < 0.02)                      # target reached, not capped
+
+
+def test_without_the_option_the_weak_egf_is_used():
+    cfg = {"snr_range": (8.0, 8.0001), "energy_ratio": (1.0,), "egf_noise_in_snr": True, "max_egf_scale": 0.25}
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _sources(), 1, cfg)
+    assert "weak" in {m["source"] for m in t.meta["targets"]}        # negative: the defect is visible without it
+
+
+def test_unreachable_target_is_dropped():
+    cfg = {"snr_range": (100.0, 100.0001), "egf_noise_in_snr": True, "max_egf_scale": 0.25, "egf_own_ratio": 4.0}
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), _sources(), 1, cfg)
+    assert int(t.target.sum()) == 0                                  # 4 x 100 > 240: no EGF qualifies

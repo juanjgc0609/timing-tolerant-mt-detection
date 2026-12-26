@@ -9,17 +9,23 @@ ficha pase, toda cifra del generador sigue siendo "solo simulación" y P1 no la 
 
 ## Qué cambia en el generador (el arreglo que se valida)
 
-- Solo se usan como fuente EGF con **SNR de red propia ≥ 32** (SNR_med de ficha en su propio registro), y la escala
-  queda topada en c ≤ 0.25 (`max_egf_scale` = 0.25). Un objetivo por encima de 0.25 veces la SNR propia no se alcanza
-  y la etiqueta registra la SNR real conseguida, como ya hace el generador con su tope. Así su ruido propio queda atenuado por c: la desviación del ruido total
-  sube como mucho un 3 % (√(1 + c²)).
+- **La fuente se elige por objetivo** (cambio D de la revisión, 26-12, antes de leer datos; así el generador hace lo
+  mismo que se valida). Una EGF solo sirve para un objetivo T si su SNR de red propia (SNR_med de ficha en su propio
+  registro) es ≥ max(32, 4 × T). Si la fuente sorteada no cumple, se toma la EGF más cercana en hipocentro que sí
+  cumpla. Si ninguna cumple, el objetivo se descarta (sin inyectar), y el conjunto debe informar cuántos.
+- La escala queda topada en c ≤ 0.25 (`max_egf_scale` = 0.25), que con la regla de 4 veces no se alcanza. El ruido
+  propio queda atenuado por c, y la desviación del ruido total sube como mucho un 3 % (√(1 + c²)).
+- Consecuencia declarada: en el uso (ARM-S-EGF, P1), los objetivos altos tienen menos fuentes posibles. Con D-3, solo
+  el 49 % de los eventos de SNR_med ≥ 50 tendría donante a ≤ 3 km. Lo que se pierde son objetivos, no SNR: ningún
+  evento queda por debajo de su objetivo.
 - La escala se resuelve con la etiqueta corregida (`label_snr` con `egf_noise_in_snr`, ya revisada en ccb383c), de
   modo que la SNR_med de etiqueta del evento inyectado sea igual a la objetivo.
 - Todo lo demás del generador queda igual: ventana de EGF [origen − 5, origen + 35] s, `_taper` 0.5 s, `_shift`
   sub-muestra y suma sobre ruido real.
-- Código: opción `egf_min_own_snr` (por defecto apagada; la configuración del arreglo es `egf_min_own_snr` = 32,
-  `max_egf_scale` = 0.25 y `egf_noise_in_snr` = verdadero; para que los conjuntos congelados no cambien) en
-  `ttmt.synth.inject`, con tests de verdad conocida. Se escriben **antes** de bajar los datos nuevos.
+- Código en `ttmt.synth.inject`: opciones `egf_own_ratio` (`pick_source`) y `egf_min_own_snr` (`eligible_sources`),
+  apagadas por defecto para que los conjuntos congelados no cambien. Configuración del arreglo: `egf_own_ratio` = 4,
+  `egf_min_own_snr` = 32, `max_egf_scale` = 0.25 y `egf_noise_in_snr` = verdadero. Los tests de verdad conocida
+  (`tests/test_v4_gen_fix.py`) se escribieron **antes** de bajar los datos nuevos.
 
 ## Criterio
 
@@ -43,7 +49,7 @@ versión fuerte. Por eso el brazo inyectado es lo que el generador fabricará de
   - Estar en el mismo grupo de estaciones leídas que e.
   - Ser el más cercano a e en hipocentro, con ≤ 3 km en horizontal y ≤ 3 km en profundidad.
   Un donante se usa como mucho 3 veces, y el sorteo usa la semilla 20261228.
-  Con D-3 como ensayo (la mitad gcal como objetivos, sin formas de onda nuevas), el 81 % de los eventos tiene
+  Con D-3 como ensayo (`coverage_power.py`: la mitad gcal como objetivos, sin formas de onda nuevas), el 81 % de los eventos tiene
   donante, y el 91 % de los que tienen SNR_med ≤ 12, que son los que llenan las franjas bajas.
 - La escala del donante deja su SNR_med de etiqueta igual a la SNR_med real de e. El donante se suma sobre ruido
   tranquilo de la ventana nueva en las mismas estaciones.
@@ -94,13 +100,17 @@ y S ≤ 5 tuvo 667.
 - Las celdas con menos de 10 bloques no se juzgan, como en V-3.
 
 **Potencia conjunta de "Pasa".** Exige todas las celdas dentro a la vez, así que es menor que la de cada celda.
-Cálculo: celdas tratadas como independientes, n mínimo de 150 en las celdas ≤ 5, y n de las demás escalado de la
-repetición a unos 800 eventos con donante. Las brechas supuestas son las de V-3 después de reponderar: P ≤ 5 −0.05,
-P 5-15 −0.03 y las demás −0.01.
-- Potencia de la medida 1 conjunta: **0.77**. Sin brecha verdadera: 0.88.
+Guion `coverage_power.py`, salida `out/coverage_power.txt`. Solo usa metadatos de D-3 y la repetición de V-3, sin
+datos nuevos. Supuestos:
+- celdas independientes;
+- 150 bloques en cada celda ≤ 5, y las demás escaladas por su tamaño relativo en la repetición;
+- brechas iguales a las de la repetición, con P ≤ 5 a su valor reponderado (−0.053).
+
+Resultados:
+- Potencia de la medida 1 conjunta: **0.79**. Sin brecha verdadera: 0.92.
 - Las medidas 2 y 3 pasaron en V-3 con mucho margen (cociente de 0.84 a 1.22 frente a [0.5, 2]; Δf 0.007 frente a
   0.10), y se toman con potencia ≈ 1.
-- Riesgo declarado: aunque el generador sea fiel, hay una probabilidad de 0.12 a 0.23 de no pasar por azar.
+- Riesgo declarado: aunque el generador sea fiel, hay una probabilidad de 0.08 a 0.21 de no pasar por azar.
 
 ## Controles (regla 40), antes de que cuente la cifra real
 

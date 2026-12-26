@@ -5,6 +5,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- V4-GEN-FIX (owner's choice of 26 December, "Arreglar y validar con datos nuevos"): card written before any new data;
+  `ttmt.synth.inject` options `egf_own_ratio` (source chosen per target, own SNR >= 4 x target) and `egf_min_own_snr`,
+  off by default (frozen sets unchanged); known-truth tests `tests/test_v4_gen_fix.py`; planning numbers
+  `experiments/exploratory/V4-GEN-FIX/coverage_power.py` (coverage 81 %, joint power 0.79 / 0.92).
 - V-3 repeat diagnosis (descriptive, `experiments/exploratory/V3-GEN-REALISM/diag_repeat.py`, seed 20261227): 71 % of
   the P <= 5 pick-rate gap is the SNR mix inside the band (double noise puts injected cases lower; reweighted gap
   -0.053 [-0.100, -0.004]); a small residual deficit remains at equal label up to SNR 15. Zone stays Falla.

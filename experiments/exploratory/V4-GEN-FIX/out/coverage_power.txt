@@ -1,0 +1,16 @@
+coverage proxy: targets 1266 (gcal half), donors 1225 (v3 half), 398 with SNR_med >= 32
+  with donor: 0.810 of all; 0.910 of SNR_med <= 12 (n 266)
+  SNR_med [8,12): 0.910 (n 266)
+  SNR_med [12,20): 0.934 (n 320)
+  SNR_med [20,50): 0.881 (n 387)
+  SNR_med [50,inf): 0.488 (n 293)
+
+power per cell (n per arm; gap assumed; p real)
+  P  <=5: n   150  p 0.685  gap -0.053  power 0.807  (no gap 0.938)
+  P 5-15: n   860  p 0.962  gap -0.028  power 1.000  (no gap 1.000)
+  P  >15: n  3942  p 0.995  gap -0.000  power 1.000  (no gap 1.000)
+  S  <=5: n   150  p 0.829  gap -0.003  power 0.978  (no gap 0.979)
+  S 5-15: n   327  p 0.969  gap -0.008  power 1.000  (no gap 1.000)
+  S  >15: n  1409  p 0.940  gap -0.008  power 1.000  (no gap 1.000)
+
+joint power of 'Pasa' on measure 1: 0.790 with the V-3 gaps, 0.918 with no gap

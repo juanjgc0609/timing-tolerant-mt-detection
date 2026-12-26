@@ -148,6 +148,17 @@ def eligible_sources(sources, c):
     return [s for s in sources if s.kind != "egf" or egf_own_snr(s) >= thr]
 
 
+def pick_source(sources, own, k, need):
+    """index of source k if it is an fk source or an EGF with own SNR >= need, else of the nearest (hypocentre) EGF
+    that has it; None when no EGF has it (option ``egf_own_ratio``, V4-GEN-FIX)."""
+    if sources[k].kind != "egf" or own[k] >= need:
+        return k
+    ok = [j for j in own if sources[j].kind == "egf" and own[j] >= need]
+    if not ok:
+        return None
+    return min(ok, key=lambda j: float(np.linalg.norm(sources[j].xyz - sources[k].xyz)))
+
+
 def solve_scale(unit, noise, fs, tP, target, cap, t0=0.0, egf_noise=False, tol=1e-4):
     """scale sc in (0, cap] whose network median label SNR is the target (cap when the target is out of reach).
     egf_noise=False: the closed form target / median(SNR at unit scale), as the frozen generator; True: bisection
@@ -269,9 +280,22 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
         e["t"] += a                                     # block-relative -> record time
     st_static = rng.normal(0.0, c["timing_static_sd"], ns) if c["timing_static_sd"] > 0 else np.zeros(ns)
     rows, tmeta = [], []
+    ratio = c.get("egf_own_ratio")
+    own = {k: egf_own_snr(x) for k, x in enumerate(sources)} if ratio else {}
     for e in ev:
-        s = sources[e["src"]]
         snr_t = float(np.exp(rng.uniform(*np.log(c["snr_range"]))))
+        if ratio:
+            # V4-GEN-FIX: an EGF must be at least `ratio` times cleaner than its target, so the source is chosen per
+            # target (the nearest one that is, by hypocentre); a target no EGF can reach is dropped
+            if e["pair"] >= 0 and any(r[0]["pair"] == e["pair"] for r in rows):
+                tgt = next(r[4] for r in rows if r[0]["pair"] == e["pair"]) * e["rel"]
+            else:
+                tgt = snr_t
+            src = pick_source(sources, own, e["src"], ratio * tgt)
+            if src is None:
+                continue
+            e["src"] = src
+        s = sources[e["src"]]
         # scale for the target network SNR at unit scale, measured against this block's noise
         w = s.wave * _taper(s.wave.shape[-1], fs, c["taper_s"])
         arr_rel = s.arr
