@@ -813,7 +813,8 @@ signal check before stage 2 (first check, amendment 7, amendment 7b) is closed w
 EQNet2 is fed correctly, is taken as shown by the frame check (known truth: each target alone on Gaussian noise read
 in EQNet2's origin frame, 0.948 / 0.737; origin error of tt 0.10 / 1.24 s; units, channels, station order and
 geometry as in stage 1). Not shown, and recorded as a risk: EQNet2's response on the real noise of the blocks (the
-7b hypothesis subset suggests it is weak in Hi-net, +0.031, n 25). Stage 2 (60 trials in `tuning_ledger_a5.csv`, as
+7b hypothesis subset suggests it is weak in Hi-net, +0.031, n 25). [Update 26 December 2026: attempt 4, run afterwards under rule 44,
+PASSES in both sets; see its result below. The decision above stands; the check is no longer 'without a pass'.] Stage 2 (60 trials in `tuning_ledger_a5.csv`, as
 in the runbook) runs when HARPA frees the laptop. If EQNet2's tuned recall in Hi-net is far below the other
 comparators', its input on Hi-net is audited before that figure is used (rules 26 and 39). The cause of the 7b failure
 stays a hypothesis; no attempt 4.
@@ -878,4 +879,5 @@ contrafactual on the same rows). What it does not support: the response of one e
 partner (the group is removed together), and anything on Hi-net near catalogued events. Limits stated before the
 run still apply (events 3-4.5 s away remain; four attempts on the same targets, declared under rule 14). The owner's
 decision of 26 December (signal check closed, 60 tuning trials) stands; this result removes the Hi-net
-weak-response risk recorded then, except near catalogued events.
+weak-response risk recorded then for the 55 Hi-net targets away from catalogued events; for the other 56 of 111
+(half the set) the risk stays open, and P1 will have catalogued events nearby (review of bbe61b4, rule 22).
