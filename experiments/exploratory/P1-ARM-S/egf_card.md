@@ -416,3 +416,19 @@ All three are development only, on data already spent, with D2b's bar unchanged 
 - The misses are the 0.1 s and 0.25 s pairs, where the echo sits inside the prewhitened wavelet (16 Hz sampling,
   AR(4) prewhitening). That is a resolution limit of the method, not a code defect.
 - Recorded as a negative for D4 as declared (rule 15).
+
+### D5 first run (development, 26 December 2026; `diag/egf_d5_out.txt`, audit `diag/egf_d5_audit_out.txt`)
+- Kf = 3.25 Hz, the median over 20 `cal` sources from other days (per-source medians 2.75 to 3.75 Hz;
+  `diag/egf_d5_out_v1.txt`, which stopped at the singular M0 covariance).
+- **The known-truth check failed, 0/8 for both arms, so the real scenes were not read.** The audit shows the
+  check itself is faulty, so this is not evidence against Kf: K2 at 2 Hz, the arm's own kernel, also gives huge
+  negative gains (about -8e10) on the same Ricker scenes, for pairs and singles alike.
+- Causes (rule 39), all in my design of the check:
+  - D2b's pairs are random sources of the day, 19 to 40 km apart, while the arm's window is seeded at the first
+    member only.
+  - The scene puts P on Z and S on the horizontals, which lies outside the arm's lattice model (radiation-pattern
+    amplitudes per component).
+  - Noise at 1e-4 makes the whitened scale enormous.
+- **D5 is not recorded as a negative.** A corrected check is proposed for review before any rerun: pairs from
+  the project's generator (`ttmt.synth`, the model class arm S was built for) with a Kf pulse, at the D-3 station
+  geometry, co-located (<= 3 km), with real 07-29 noise, as ARM-S-CAL's control 3.

@@ -1,0 +1,18 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+K2 pair sep 27.4 km dtau 0.50: gain -77749978988.9 split False
+K2 single sep 27.4 km dtau 0.50: gain -80461388924.4 split False
+K2 pair sep 21.9 km dtau 0.25: gain -86974275060.2 split False
+K2 single sep 21.9 km dtau 0.25: gain -78875597462.7 split False
+K2 pair sep 19.0 km dtau 0.50: gain -80301302800.7 split False
+K2 single sep 19.0 km dtau 0.50: gain -86713191606.3 split False
+K2 pair sep 40.2 km dtau 0.50: gain -79485833587.8 split False
+K2 single sep 40.2 km dtau 0.50: gain -81872857639.7 split False
+Kf pair sep 27.4 km dtau 0.50: gain -34163809135.1 split False
+Kf single sep 27.4 km dtau 0.50: gain -33680002990.0 split False
+Kf pair sep 21.9 km dtau 0.25: gain -33795560985.8 split False
+Kf single sep 21.9 km dtau 0.25: gain -32151671318.9 split False
+Kf pair sep 19.0 km dtau 0.50: gain -34563032721.1 split False
+Kf single sep 19.0 km dtau 0.50: gain -34841302385.7 split False
+Kf pair sep 40.2 km dtau 0.50: gain -33048902184.3 split False
+Kf single sep 40.2 km dtau 0.50: gain -33376950731.6 split False
