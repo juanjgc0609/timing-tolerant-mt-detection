@@ -94,3 +94,15 @@ de V4 (tasa por franja sin reponderar, tolerancias 0.10, [0.5, 2] y 0.10):
 - **Adenda de la revisión de d73d301.** Si Bst falla con el criterio original y pasa con el corregido, el informe da
   la mezcla de subfranjas de cada brazo en las celdas afectadas. La diferencia puede deberse a la composición y no a
   la fidelidad.
+
+## Variante nueva tras O-desc (declarada el 2026-12-26 ~19:20 UTC, después de ver O-desc y antes de medirla)
+O-desc mostró que, con el mismo SNR_med de red, el donante escalado reparte la SNR entre estaciones de forma más
+dispersa que el objetivo. Por la regla 44, se añade una variante que ataca esa causa sin bajar la vara:
+- **Mprof:** entre los donantes elegibles de D+ (radio 3 km, mismas reglas de SNR y usos), se elige el que minimiza
+  la distancia entre perfiles de SNR por estación, no el más cercano. Distancia = mediana de |log10(SNR_d·c) −
+  log10(SNR_e)| en las estaciones comunes. Se juzga con el criterio corregido **y** con el original; el objetivo es
+  que también pase el original.
+- **Control (regla 40):** si el donante elegido es el propio evento, con c = 1, la distancia vale 0. Se comprueba con
+  una prueba unitaria.
+- Con ella son 11 variantes. Como la añadí después de ver O-desc, si gana su confirmación con datos nuevos es la única
+  prueba que cuenta.
