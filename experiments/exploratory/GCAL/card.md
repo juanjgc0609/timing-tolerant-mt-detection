@@ -436,3 +436,10 @@ aproximación normal sobre el log-cociente por evento.
 - Ni la base ni la muestra cambian aquí: dependen de la decisión del dueño (tarjeta del 2026-12-26). Si aprueba el
   rayo con su mejor filtro, la propuesta es subir n a 550 (≈ potencia 0.80 con sd 0.49 en cociente de medianas),
   con la misma regla de sorteo y semilla. Sería un cambio declarado antes de leer.
+
+Potencia para un +8 % con muestras mayores (misma aproximación; "medianas" aplica el factor ×1.31 de la sección 12):
+
+| n | sd 0.49, media log | sd 0.49, medianas | sd 0.62, media log | sd 0.62, medianas | quedan sin gastar en la mitad gcal |
+|---|---|---|---|---|---|
+| 550 | 0.96 | 0.80 | 0.83 | 0.60 | 709 |
+| 1259 (todos los elegibles) | 1.00 | 0.99 | 0.99 | 0.92 | 0 |
