@@ -4,7 +4,8 @@ import sys, types, json, numpy as np, warnings; warnings.filterwarnings("ignore"
 sys.argv=["x"]; sys.path.insert(0,".")
 import run as G
 from ttmt import datasets as DS
-fc_c, fc_r = float(sys.argv_c) if False else 4.5, 4.0
+import os
+fc_c, fc_r = (float(x) for x in os.environ.get("SMOKE_FC", "4.5,4.0").split(","))
 rd=__import__("ttmt.synth.sets",fromlist=["x"]).SetReader(G.RC_SET,"tune",verify="fingerprint")
 lab=rd.labels[0]; sig,nz=rd.arrays(lab); sig=sig+nz; tr=rd.truth(lab)
 centre=DS.RIDGECREST.frame(); lat0,lon0=centre
@@ -24,7 +25,7 @@ class RI:
     def day_key(d,s,ch): return f"x/{s}{ch}{d.date()}"
     @staticmethod
     def load_station(work,d,s,a,b):
-        i=RI.STATIONS.index(s); ia=int(round((a-t0e-0)*100)) - int(round((off-0)*100)) if False else int(round((a-t0e)*100))
+        i=RI.STATIONS.index(s); ia=int(round((a-t0e)*100))
         n=int(round((b-a)*100)); x=sig[i,:,ia:ia+n]
         return None if x.shape[-1]<n else x*1.0
 import importlib.util; G.n1(); G.ray1d()
@@ -46,5 +47,5 @@ G._tsv=lambda p: []
 sens_orig=DS.RIDGECREST.stations
 DS.RIDGECREST.stations=lambda n,c: (sens_orig(n,c)[0], np.ones((len(n),3)))
 json.dump({"rows":[]},open("/tmp/c.json","w")); json.dump({"frozen":"C4t"},open("/tmp/s2.json","w"))
-a=types.SimpleNamespace(select2="/tmp/s2.json",confirm="/tmp/c.json",work=str(td),out="/tmp/ce.json",n=10,cand_fc=4.5,ray_fc=4.0)
+a=types.SimpleNamespace(select2="/tmp/s2.json",confirm="/tmp/c.json",work=str(td),out=os.environ.get("SMOKE_OUT","/tmp/ce.json"),n=10,cand_fc=fc_c,ray_fc=fc_r)
 G.confirm_ext_stage(a)

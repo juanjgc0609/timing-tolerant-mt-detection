@@ -541,3 +541,7 @@ método. Comprobación del código, sin ninguna medida: `diag/smoke_confirm_ext_
 objetivos tune de Ridgecrest, haciéndolos pasar por eventos de la lista. Salida en `diag/smoke_confirm_ext_tune_out.txt`
 (6 usables; controles + y − pasan). Esa prueba encontró un fallo, ya corregido: `bases` no estaba definida
 cuando no había eventos usables.
+Equivalencia con 2/2 (revisión 6512543448, A): la misma prueba de humo con `SMOKE_FC=2.0,2.0` sobre 9949c8e (código
+revisado de la sección 15) y sobre esta rama da diferencia 0 en las 6 filas (cand↔C4t, ray, ray_d y las columnas @2),
+en los 12 controles, en la ganancia, en el IC y en los controles +/−. Salida en `diag/smoke_2_2_equivalence.json`.
+Solo objetivos tune.
