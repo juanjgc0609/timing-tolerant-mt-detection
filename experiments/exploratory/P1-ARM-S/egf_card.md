@@ -89,3 +89,14 @@ Start P1 with arm D only and close arm S afterwards (arm S then enters as a P1 a
 Chose "Recalibrar con EGF reales y ADR-0015": approves this card in place of stages B and C of `cal_card.md`, the
 injection generator at SNR > 5 despite the V-3 Falla (deficit declared by stratum), and the shape null of ADR-0015
 (all four arms eligible). Nothing is read before PR #94 is merged (rule 21).
+
+## Smoke test (declared 26 December 2026 before its run; descriptive, chooses nothing; `egf_smoke.py`)
+`cal` sources of one day only (2019-07-28, the day with most of the 20 lowest-u `cal` sources): the 20 lowest-u
+sources of that day as targets, the next ones as seconds, isolated sources and pair partners. K = 8 stations (the
+first 8 of the 11, in their fixed order, with complete data for the sources used), as P1's k = 8 records. Quiet
+150 s noise windows of the same day (no D-3 origin within 60 s), drawn with seed 20261230, never reused. Injection
+as V-3's inj arm (EGF [t - 5, t + 35] tapered, scale 1, sub-sample shift); target origin at 60 s, C3 second at
+60 s + U[0.1, 1] s, isolated at 75 s; 8 pairs (2 per dtau). Comparator seeds = the true sources (pairs: one seed at
+the first member). PhaseNet original (sha 184dd85b...) on each injected record. Arms K2-null and K2-A2, both with
+the A6p solver. Reports: splits and gain quantiles per class, pair splits, seconds per test. Kf and the search
+check are not in the smoke test. Its figures are not used for any threshold.
