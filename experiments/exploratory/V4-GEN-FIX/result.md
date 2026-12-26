@@ -111,13 +111,30 @@ Intentos hasta ahora con este criterio: 3 corridas (V-3 el 25-12, la repetición
 **Datos nuevos:** Ridgecrest del 2019-08-22 al 09-05 (14 días que nada ha leído). Se amplía una sola vez, hasta el
 09-19, si con los recuentos (antes de PhaseNet) alguna celda ≤ 5 queda por debajo de 150.
 
-**Tamaño y potencia, con la cobertura real** (`plan_confirm.py`, que usa la misma función `choose_donor` que la
-corrida, sobre la ventana de V4):
+**Tamaño y potencia, con la cobertura real** (`plan_confirm.py`, salida `out/plan_confirm.txt`; usa la misma función
+`choose_donor` que la corrida, sobre la ventana de V4). El efecto de diseño ya no se supone en ×1.2: se midió en V4
+como la desviación bootstrap (por grupos de donante) de la brecha reponderada en bloques comunes dividida por la
+fórmula del plan. Sale 0.91 en P y 1.08 en S.
 
 | Límite de usos | Eventos con donante | Bloques comunes ≤ 5 (P / S) | Potencia conjunta de las dos celdas ≤ 5 con brecha −0.05 |
 |:--|:--|:--|:--|
-| 3 | 32 % | 148 / 159 | 0.61 |
-| 10 | 63 % | 256 / 347 | 0.76 |
+| 3 | 32 % | 148 / 159 | 0.70 |
+| 10 | 63 % | 256 / 347 | 0.84 |
 
-Supuestos: error típico × 1.2 por la repoderación y los grupos de donante. Una ventana nueva con una tasa de eventos
-parecida daría cifras parecidas. Coste: unas 2 h en la nube, sin el portátil.
+Una ventana nueva con una tasa de eventos parecida daría cifras parecidas. Coste: unas 2 h en la nube, sin el
+portátil.
+
+**Alcance del criterio corregido (revisión de b05f2d2).** Solo valida la forma de onda inyectada a igual SNR de
+bloque y en las estaciones que el analista picó, tanto en el evento como en su donante. P1 también inyecta en
+estaciones débiles, sin pick de analista. Allí, aunque el criterio corregido pase, el realismo queda sin validar y
+esas estaciones se etiquetarían así en P1.
+
+**Procedencia de los datos de planificación.** `plan_confirm.py` lee ficheros de trabajo de la nube, que no están en
+el repositorio:
+- `/home/user/v4work/isolated.json`, sha256 feb09fb4f0da95f91abc2fb574d169e003230d7e92c41e5184ee522a51ef30ce. Su lista de eventos está en
+  `data/manifests/d3_ridgecrest_2019_ext/isolated_events.tsv`.
+- `/home/user/v3work/isolated.json`, sha256 1d6549857e98cbf792fd25048134a5a4939737334b21f4e32abda9f4c9bdab6a. Su lista está en
+  `data/manifests/d3_ridgecrest_2019/isolated_events.tsv`.
+
+Los dos se reconstruyen con `tools/data/ridgecrest_isolated.py` (etapas catalogue, select, fetch y snr). La ventana
+08-22 a 09-05 queda apartada en el libro de uso y nada la ha leído.
