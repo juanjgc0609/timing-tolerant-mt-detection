@@ -228,3 +228,13 @@ minimal design above, synthetic control first, rule fixed before any run.
   declared confirmation on new `cal` days (power on sources written before it), never a P1 claim by itself.
 - Variants: one (rule 28); any later variant is declared before its run.
 Script `diag/egf_d2.py`; outputs `diag/egf_d2_out.txt`.
+
+### D2 changes after review addendum 6 (declared before any run)
+- A: the C1 null's second source uses the template of the target's SECOND nearest neighbour (within 3 km, not the
+  first neighbour, not the target, not in the scene), 0.375 s later; never a copy of the same template. Same in the
+  synthetic control (C1 signal = first neighbour's template only). C1 targets without two neighbours are left out.
+- B: P and S aligned separately: each template is cut at 0.3 s before its predicted S into a P part and an S part;
+  each part is placed at the source's own predicted P or S time (+- 2 samples, searched separately) with its own
+  per-component amplitudes.
+- C: with 20 nulls and 8 pairs, the result holds only for these scenes; power and sample size go in the declared
+  confirmation, written before it.
