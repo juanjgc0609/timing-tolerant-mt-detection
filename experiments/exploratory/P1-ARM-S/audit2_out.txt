@@ -1,0 +1,5 @@
+P1-ARM-S-AUDIT step 2; seed 20261207, clean C3 (matched, SNR 1e4), 40 scenes
+as run  : split scenes 11/40; largest gain per scene median -544959.0, max 58809808.2; scenes split: [0, 1, 4, 7, 15, 17, 19, 20, 28, 31, 39]
+conv    : split scenes 9/40; largest gain per scene median -753294.6, max 58516365.5; scenes split: [0, 1, 7, 15, 17, 19, 20, 28, 31]
+snapped : split scenes 35/40; largest gain per scene median 10929.0, max 81885329.2; scenes split: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+531 s
