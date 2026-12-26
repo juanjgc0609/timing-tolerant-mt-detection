@@ -1,0 +1,38 @@
+# GCAL → P1: calibration file, lag at 4.5 Hz and 4.5 Hz positive control (declared 2026-12-26, before any run)
+
+Status: preparation only. Nothing is adopted; the operator stays OFF in arm D until the owner decides after Hi-net
+(ADR-0014 draft). P1 is not run and the P1 tuning partition is not read by anything below.
+
+## 1. Calibration file (Ridgecrest now; Hi-net when its data exist)
+
+- **Events:** the 550 GCAL confirmation events of the D-3 gcal half (card §18, `confirm_ext.json`, the same list,
+  seed and day files, sha256-checked). They are not P1 targets: P1 targets are reinjections of the tune EGF sources,
+  and §15 already stopped on any tune source inside the sample; the builder stops again if one appears. This is a
+  new use of spent measurement events (calibration for another test), written in `docs/DATA_USE_LEDGER.md`.
+- **Weights:** no tune noise is read. Per event, the station sd comes from its own pre-origin window [t−30, t−1] s
+  (as §18.1), through the 4.5 Hz front end; v and G are weighted by 1/sd as in GCAL.
+- **Fit:** exactly `Cal.fit` of GCAL C4t (ray with free surface, gains with ridge 0.1, attenuation grid `ATT_GRID`)
+  and `Cal.terms` for the delays (median of analyst pick − predicted arrival). The read and the picks: 4.5 Hz matched
+  filter, analyst picks of `isolated_picks.tsv` (≥ 6 per event, as §15).
+- **Output:** `experiments/exploratory/GCAL/p1_calibration_ridgecrest.json` (c4, p3, delays, matched_fc 4.5,
+  stations, list of scsn_id, `not_p1_targets: true`) and its sha256 in this card.
+- **What counts as pass** (written before running): (a) split-half check: the events are split by
+  sha256(f"{scsn_id}|p1cal-v1") (first 8 bytes LE / 2^64 < 0.5). Fit on half A, apply to half B, and vice versa.
+  On each half, C4t with the other half's fit beats the 1-D ray at 4 Hz (same events) with the 95 % bootstrap lower
+  bound > 0. (b) Sanity: every gain in [0.2, 5], every |delay| < 1.0 s, fit converged. A fail stops the file (no
+  adoption candidate); the result is reported either way.
+
+## 2. lag_s at 4.5 Hz
+
+- On the same events: for each station and phase with an analyst pick, the onset-to-peak lag = time of the maximum of
+  the 3-component norm of the matched-filter output in [pick − 0.5, pick + 1.0] s, minus the pick; lag_s = median over
+  P and S picks with norm peak ≥ 3 sd of the pre-origin noise.
+- **Positive control (known value):** the same measure with the 2 Hz LEGACY filter must give 0.21-0.30 s (R1's
+  registered 0.24-0.27 s ± 0.03). If not, the measure is wrong and nothing is reported for 4.5 Hz.
+- Reported: lag_s(4.5 Hz) with its IQR and n.
+
+## 3. 4.5 Hz positive control of arm D
+
+- As test 5 of `tests/test_p1_arm_d_gcal.py`, with `matched_fc=4.5`, `lag_s` = the value of §2, Ricker pulses of
+  4.5 Hz centred at onset + lag_s, known C4t file (gains, law, delays). Pass: ≥ 0.9 of the 3 sources hit, and the
+  noise-only record (picker silent) scores below the lowest true hit. Added as a test once §2 gives lag_s.
