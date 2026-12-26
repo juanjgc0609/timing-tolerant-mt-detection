@@ -3,6 +3,13 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-25
+
+- M6-SPLIT-EST3 declared (`experiments/exploratory/M6-SPLIT-EST3/`): known-truth audit of the 17/100 remainder of
+  M6-SPLIT-EST2 step 1 on its spent seeds (convergence / splitting / nuisance readings). Controls run: negative
+  passes; positive fails as written (tmax 37.2 against a mark of 38 that ignored the truth-start bound), so part 1
+  is descriptive only. EST2 step 1 stays failed; no criterion changed.
+
 ## 2026-12-06
 
 - M6-SPLIT-EST (exploratory, simulation): the splitting estimator had a search defect; the joint search of

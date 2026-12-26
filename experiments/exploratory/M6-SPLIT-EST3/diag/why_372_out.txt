@@ -1,0 +1,4 @@
+has cands False bound 2.0
+truth-start T minus true T (moved block): -0.772
+final T - (truth-start T + 40): -2.0  final T - true T: 37.229 anchor moved: 0.0
+tmax 37.22883247172405

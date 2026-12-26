@@ -46,3 +46,16 @@ Each once.
 
 Rules: 14 (no criterion changed), 16 (spent seeds descriptive; new seeds for anything confirmatory), 21, 28 (attempt
 in the ledger), 36, 39, 40, 43.
+
+## Result of the controls (`PART=ctrl`, run once, 25 December 2026; `ctrl_out.txt` unchanged)
+- Negative: "not worse" in 5 of 5: **passes**.
+- Positive: class C in 5 of 5, but tmax 37.2 < 38 in repetition 4: **FAILS as written** (the rule needs both).
+- **By this card ("part 1 counts only if both pass"), part 1 is recorded but read as DESCRIPTIVE only.** Making it
+  count would need a corrected positive control, declared with its reason and approved by the owner, run before
+  part 1 (review of f9f5ffe).
+- Why 37.2 (`diag/why_372.py`, `_out.txt`): the bound is fixed. The anchor stays at truth-start T + 40 across
+  rounds ("anchor moved: 0.0"), and the block ends at the bound edge, -2.0 samples. The truth-start T of that block
+  was itself -0.77 from the true time, and tmax is measured against the TRUE time: 40 - 0.77 - 2.0 = 37.23. The mark
+  should have been 36 (40 minus the two 2-sample bounds); the error is in the mark (learning register), not in the
+  bound. Reading C ("beyond 24 = outside the re-acquisition range") is unaffected: the bound does not drift.
+- The first `PART=diag` run (started 25 December) was cut with no output; it is repeated unchanged.
