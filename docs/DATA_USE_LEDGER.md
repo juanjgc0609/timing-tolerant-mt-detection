@@ -19,6 +19,7 @@ are not repeated here; none has happened.
 | Hi-net 2012 swarm, development | R1 development; R1 post hoc timing; M1A-ONSET step 1 | development | development data | data card |
 | Alto Tiberina 2010, day 100723 and the 2M days | C16, Task 2M, G-M5a (ACAP, both 2M seeds) | noise for injection; ACAP choices | used for M5 choices (not for S_mix) | `M5-EVALUE/card.md` (lines 68-69) |
 | Alto Tiberina 2010, M5 confirmation day (gate G-M5c-2) | nobody | held-out day for G-M5c | **unused** (M5 closed before it) | `M5-EVALUE/card.md` |
+| Alto Tiberina 2010, 2M days 101231, 100210, 100211 (development) | M7-TIMESLIDE (26 Dec 2026) | timing read (B = 5, network 2800, 101231; output deleted, not analysed), then the time-slide null test of the card and its addendum 1 | development data (exploratory); the M5 confirmation day stays unused | `M7-TIMESLIDE/card.md` |
 | SCSN analyst picks of the Ridgecrest 2019 sequence (card: 2019-07-09 to 07-15; it calls them "days 190-203", to be reconciled by the M2 owner) | M2-GP | G-M2 (fails) | spent for M2 choices | `M2-GP/card.md` |
 | Ridgecrest 2019, 19:00-20:00 as truth | R0 | — | spent as truth (CR-23): may serve as noise, not as truth for a gate | `ATLAS-0/card.md` |
 | M6-CAL set A (seed 20261115) | M6-CAL step 4 | calibration of route A | used for calibration | `M6-CAL/card.md` |
@@ -51,3 +52,4 @@ Counts as the cards state them. "Not stated" means the card does not give a coun
 | FE-FIX | step 1, step 2, step 3 (bands: not stated here, see `fe-fix/card.md`) | weights fix only; band unchanged | PR #68 |
 | V3-GEN-REALISM | 1 run (arms real, inj, pos, neg; interface fixed in the card before data, 2 declared card changes before any waveform); 1,752 events run, 739 without a free noise window | positive control fails (pick quantisation, audit); pick rate out; timing and f_an_w in; owner decides (`V3-GEN-REALISM/result.md`) | `V3-GEN-REALISM/card.md` |
 | WHITEN-REVIEW | 1 (2 arms x 2 statistics, declared) | uncapped: defect does not explain the R0 failure (+0.011); registered capped: explains part (+0.079, to about chance); neither separates after the fix | this PR |
+| M7-TIMESLIDE | 1 declared configuration (independent per-station slides, B = 199) + controls C1-C3 and diagnostic D1 (addendum 1); M5 CR-33 control of PR #49 declared, never run | pending | `M7-TIMESLIDE/card.md` |

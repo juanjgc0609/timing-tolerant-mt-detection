@@ -57,3 +57,46 @@ B = 99, about 5 min on the laptop. Full run on 2718: 72 parts x 56 windows x 200
   (about 1 h on 8 processes).
 
 **Day 101231 and quiet contrast:** pending (laptop).
+
+## Addendum 1 (26 December 2026, written before any analysed read of real noise)
+
+Why: on 26 December 2026 the owner asked to run this test on real noise before deciding on PR #49 ("córrela ... y si
+no, pues ahí sí lo cierras"). The code was moved onto current `main` (branch `m7-timeslide-real`); nothing above
+changes. What is added or fixed now, before the real run:
+
+- **Decision rule: unchanged** (section above). It is applied to the full seed-2718 run (day 101231, 24 networks x 3
+  cells, B = 199). `analyze` prints the verdict by that rule. The small runs of the Commands section are not
+  repeated: the cost of the full run is known (below).
+- **Detector: unchanged.** ADR-0012 (weighted operator) does not apply: Task 2M divides each window by one sd for all
+  stations (`ADR-0012-weighted-operator.md`, consequences), and so does this script. The registered MT@S0 reading
+  stays, as written.
+- **Data.** The noise of 101231, 100210 and 100211 was rebuilt in the cloud from `avuan/PyMPA37` at 4a14b13 with the
+  commands of `code/t2m_prep.sh` (input checksums of `data/checksums/` pass). The three `noise.npy` match
+  `results/task2M/noise_arrays.sha256` bit for bit (Python 3.11.18, NumPy 1.26.4, SciPy 1.17.1, ObsPy 1.5.1). IV is
+  a development network (`data/reserved/reservation.json`, line 7); no sealed sequence is in Alto Tiberina. The M5
+  confirmation day stays unused.
+- **Timing read (already done, not analysed).** B = 5, network 2800, three cells of 101231 (57 noise + 20 catalogue
+  windows each), only to time the detector: 0.028 s per call. Its output was deleted without running `analyze`.
+  Logged in `docs/DATA_USE_LEDGER.md`.
+- **Controls with known truth (rules 39-40).** The real verdict counts only if C1 and C2 come out as stated.
+  - C1, negative: fake i.i.d. t4 day (`fake OUT 10 20.3 1`), networks 2800-2803, 3 cells, B = 99. The rule must
+    say NULL HOLDS (repeat of the 9 November smoke on the current code).
+  - C2, positive for the verdict "broken": the same day plus one common zero-moveout burst (2 Hz Ricker, peak
+    3 x 0.14, same sample and sign on all stations and channels) in 20 % of the slots (`fake OUT 10 20.3 1 0.2 3.0`;
+    fraction and amplitude fixed here, not tuned). The rule must say NULL BROKEN. If it says HOLDS, the test cannot
+    see a coherent transient of that size, and a HOLDS on real noise is reported as not informative.
+  - C3, power: catalogue windows of the real run (synthetic events in real noise): P(p <= 0.05) >= 0.80. If it
+    fails, the verdict is still reported, marked as low power.
+- **Diagnostic D1 (not a gate).** Station-decoupled real noise (`run ... --decouple`): each station's segment is read
+  at an independent random noise slot of the same block (seed tag 7703), B = 99, all 24 networks of 2718. It breaks
+  the coherence between stations and keeps each station's real marginal. Main BROKEN and D1 HOLDS: the excess comes
+  from cross-station dependence. D1 also BROKEN: the within-window marginal already breaks D.3.
+- **Contrast.** Seed 3141 (100210 + 100211), 17 networks x 3 cells, B = 199: reported, not part of the rule.
+- **Not included.** The CR-16 teleseism flag (`ttmt.qc.teleseism_windows`) needs ComCat, which the cloud cannot
+  reach, and the 2M windows were built without it. A teleseism is a true coherent source (type (i) above); the
+  coherence diagnostic separates it from a zero-moveout transient.
+- **Cost and place.** Cloud, 4 processes: 2718 about 72 x 77 x 200 x 0.028 s = 8.6 CPU-h (about 2.2 h); D1 about
+  1 h; 3141 about 1.6 h. The laptop is not needed.
+- **Consequence (owner, 26 December 2026).** NULL BROKEN with C1 and C2 as stated: PR #49 is closed, its branch kept
+  as the record. NULL HOLDS: M7.1 on independent slides is viable on this day; the owner decides whether false-alarm
+  control comes back.

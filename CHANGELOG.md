@@ -5,6 +5,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
+  `tests/test_m7.py`; card addendum 1 before any analysed read of real noise: decision rule unchanged, detector
+  unchanged (ADR-0012 does not apply to 2M), noise rebuilt in the cloud bit-identical to the 2M freeze, controls C1
+  (i.i.d. fake day, must hold), C2 (fake day with a common burst, must break), C3 (catalogue windows, power) and
+  diagnostic D1 (station-decoupled real noise); `run_ts.py --decouple`, coherent `fake`, printed verdict. Two rows in
+  `docs/DATA_USE_LEDGER.md`.
 - P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
   owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
   Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4

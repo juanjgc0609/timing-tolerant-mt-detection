@@ -42,6 +42,8 @@ from ttmt.v2.m7 import slide_stats  # noqa: E402
 
 T2M = os.path.join(ROOT, "results", "task2M")
 TAG_SLIDE = 7701
+TAG_DECOUPLE = 7703                                        # addendum 1: station-decoupled diagnostic (D1)
+TAG_COH = 7704                                             # addendum 1: coherent-burst fake day (control C2)
 ALPHAS = (0.01, 0.05, 0.1, 0.2)
 TAILS = (1e-2, 1e-3)
 
@@ -79,7 +81,7 @@ def window_test(stat, MFn, B, rng):
 
 
 def run_part(args):
-    seed, ndirs, cell, j, B, odir = args
+    seed, ndirs, cell, j, B, odir, decouple = args
     configure(seed, ndirs)
     fn = os.path.join(odir, f"{cell}_{j}.npz")
     if os.path.exists(fn):
@@ -92,7 +94,13 @@ def run_part(args):
     slots = [int(s) for s in blk if int(s) not in used]
     T, TB, X, KT, KE = [], [], [], [], []
     for s in slots:
-        MF, sd = matched(L2.real_segment(net.di, net.sub, s))
+        if decouple:                                       # D1: station i read at an independent random noise slot
+            rd = np.random.default_rng([int(L2.CFG["seed"]), TAG_DECOUPLE, net.ci, j, s])
+            pick = rd.choice(slots, size=len(net.sub), replace=False)
+            seg = np.stack([L2.real_segment(net.di, net.sub, int(q))[i] for i, q in enumerate(pick)])
+        else:
+            seg = L2.real_segment(net.di, net.sub, s)
+        MF, sd = matched(seg)
         rng = np.random.default_rng([int(L2.CFG["seed"]), TAG_SLIDE, net.ci, j, s])
         t, tb = window_test(stat, MF / sd, B, rng)
         T.append(t)
@@ -102,7 +110,7 @@ def run_part(args):
         KT.append(kt)
         KE.append(ke)
     PT, PTB = [], []                                       # positive control: catalogue windows (events in noise)
-    for k, (D, _src, _tau) in enumerate(net.cat):
+    for k, (D, _src, _tau) in enumerate([] if decouple else net.cat):
         MF, sd = matched(D)
         rng = np.random.default_rng([int(L2.CFG["seed"]), TAG_SLIDE + 1, net.ci, j, k])
         t, tb = window_test(stat, MF / sd, B, rng)
@@ -115,14 +123,15 @@ def run_part(args):
     return fn
 
 
-def run(seed, ndirs, odir, B, nets, cells, procs):
+def run(seed, ndirs, odir, B, nets, cells, procs, decouple=False):
     c = configure(seed, ndirs)
     os.makedirs(odir, exist_ok=True)
     nets = L2.CFG["nets"] if nets in (None, "all") else [int(x) for x in nets.split(",")]
     cells = list(L2.CELLS) if not cells else cells.split(",")
-    jobs = [(seed, ndirs, cell, j, B, odir) for j in nets for cell in cells]
+    jobs = [(seed, ndirs, cell, j, B, odir, decouple) for j in nets for cell in cells]
     with open(os.path.join(odir, "config.json"), "w") as fh:
-        json.dump({"cfg": c, "noise_dirs": ndirs, "B": B, "nets": nets, "cells": cells}, fh, indent=1)
+        json.dump({"cfg": c, "noise_dirs": ndirs, "B": B, "nets": nets, "cells": cells, "decouple": decouple},
+                  fh, indent=1)
     if procs > 1:
         from multiprocessing import Pool
         with Pool(procs) as pool:
@@ -181,6 +190,11 @@ def analyze(odirs, nboot=500):
         if not sel:
             continue
         est, n, lo, hi = summary(sel, nboot, rng)
+        if name == "ALL":                                  # the card's decision rule, fixed 9 Nov 2026
+            holds = hi[1] <= 1.5 * 0.05 and hi[2] <= 1.5 * 0.1 and est[0] <= 0.02
+            print(f"VERDICT (card rule: upper95 P(p<=.05) <= .075 and P(p<=.1) <= .15, P(p<=.01) <= .02): "
+                  f"{'NULL HOLDS' if holds else 'NULL BROKEN'} (upper95 {hi[1]:.4f}, {hi[2]:.4f}; "
+                  f"point .01 {est[0]:.4f})")
         print(f"{name:16s} n={n:6d} " + "  ".join(f"{e:.4f} [{a:.4f},{b:.4f}]" for e, a, b in zip(est, lo, hi)))
     coherence(parts)
     PT = np.concatenate([p["PT"] for p in parts])
@@ -188,7 +202,8 @@ def analyze(odirs, nboot=500):
     if len(PT):
         pv = pvals(PT, PTB)
         print(f"positive control (catalogue windows) n={len(PT)}: P(p<=0.01)={np.mean(pv <= 0.01):.3f}, "
-              f"median p={np.median(pv):.4f}")
+              f"P(p<=0.05)={np.mean(pv <= 0.05):.3f}, median p={np.median(pv):.4f} "
+              f"[C3 rule, addendum 1: P(p<=0.05) >= 0.80 -> {'PASS' if np.mean(pv <= 0.05) >= 0.80 else 'FAIL'}]")
     secs = sum(float(p["secs"]) for p in parts)
     print(f"parts {len(parts)}, CPU time {secs / 60:.1f} min")
 
@@ -215,8 +230,11 @@ def coherence(parts, a=0.01, tol_s=1.0, k=3.0):
                   f">=2 loud {r[sel, 2].mean():.3f}, simultaneous (+-{tol_s:g} s) {r[sel, 3].mean():.3f}")
 
 
-def fake(odir, nsta=10, hours=4.0, seed=1):
-    """an i.i.d. Student t4 noise day in the t2m_data.py format (container smoke; a null with no coherence)."""
+def fake(odir, nsta=10, hours=4.0, seed=1, coh_frac=0.0, coh_amp=0.0):
+    """an i.i.d. Student t4 noise day in the t2m_data.py format (container smoke; a null with no coherence).
+    Addendum 1, control C2: with coh_frac > 0, a fraction coh_frac of the slots gets one common zero-moveout burst
+    (a 2 Hz Ricker of peak coh_amp x 0.14, same sample and same sign on every station and channel, at a uniform time
+    10-30 s into the slot): a coherent transient the stations share, where the time-slide null is known to fail."""
     os.makedirs(odir, exist_ok=True)
     rng = np.random.default_rng(seed)
     NT = L2.NT
@@ -225,7 +243,15 @@ def fake(odir, nsta=10, hours=4.0, seed=1):
     y = rng.uniform(-20, 20, nsta)
     out = rng.standard_t(4, size=(nsta, 3, nsl * NT))
     _MF, lev = matched(out[:, :, :50 * NT])                  # robust MF level -> 0.14, as t2m_data.py (sd_gen)
-    out = (out * (0.14 / lev)).astype(np.float32)
+    out = out * (0.14 / lev)
+    if coh_frac > 0:
+        rc = np.random.default_rng([seed, TAG_COH])
+        tt = np.arange(-int(1.0 / L2.DT), int(1.0 / L2.DT) + 1) * L2.DT
+        ric = (1 - 2 * (np.pi * 2.0 * tt) ** 2) * np.exp(-(np.pi * 2.0 * tt) ** 2)
+        for sl in np.flatnonzero(rc.uniform(size=nsl) < coh_frac):
+            k0 = sl * NT + int(rc.uniform(10, 30) / L2.DT)
+            out[:, :, k0 - len(tt) // 2:k0 + len(tt) // 2 + 1] += coh_amp * 0.14 * ric
+    out = out.astype(np.float32)
     np.save(os.path.join(odir, "noise.npy"), out)
     meta = {"stations": [f"F{i:02d}" for i in range(nsta)], "x_km": x.tolist(), "y_km": y.tolist(),
             "n_slots": nsl, "eligible": list(range(nsl)), "day": "fake", "slot_s": NT * L2.DT}
@@ -241,10 +267,15 @@ if __name__ == "__main__":
         i = a.index("--procs")
         procs = int(a[i + 1])
         del a[i:i + 2]
+    decouple = "--decouple" in a
+    if decouple:
+        a.remove("--decouple")
     if a[0] == "fake":
-        fake(a[1], *(int(a[2]),) if len(a) > 2 else (), *(float(a[3]),) if len(a) > 3 else ())
+        fake(a[1], *(int(a[2]),) if len(a) > 2 else (), *(float(a[3]),) if len(a) > 3 else (),
+             *(int(a[4]),) if len(a) > 4 else (), *(float(a[5]),) if len(a) > 5 else (),
+             *(float(a[6]),) if len(a) > 6 else ())
     elif a[0] == "run":
         run(a[1], a[2].split(","), a[3], int(a[4]), a[5] if len(a) > 5 else None, a[6] if len(a) > 6 else None,
-            procs)
+            procs, decouple)
     elif a[0] == "analyze":
         analyze(a[1].split(","), int(a[2]) if len(a) > 2 else 500)
