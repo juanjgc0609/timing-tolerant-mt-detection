@@ -33,8 +33,8 @@ Pick, PhaseNet, medida 2 y medida 3: idénticos a "V-3: detalles de interfaz". P
 **Lo único que cambia frente a V-3, declarado (regla 14).** En V-3 el brazo inyectado re-inyectaba el mismo evento a
 escala 1. Aquí eso es imposible: el arreglo exige bajar la escala de una EGF fuerte, y un evento débil no tiene su
 versión fuerte. Por eso el brazo inyectado es lo que el generador fabricará de verdad:
-- Para cada evento real e de la ventana nueva se elige como fuente un evento donante d del conjunto D-3 ya leído
-  (07-25 a 08-08). El donante debe cumplir tres condiciones:
+- Para cada evento real e de la ventana nueva se elige como fuente un evento donante d de la mitad v3 del conjunto D-3
+  (07-25 a 08-08), ya leída por V-3. La mitad gcal queda para la confirmación de GCAL. Hay 428 donantes posibles. El donante debe cumplir tres condiciones:
   - SNR_med propia ≥ 32.
   - Estar en el mismo grupo de estaciones leídas que e.
   - Ser el más cercano a e en hipocentro, con ≤ 3 km en horizontal y ≤ 3 km en profundidad.
