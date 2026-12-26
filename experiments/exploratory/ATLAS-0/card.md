@@ -842,8 +842,11 @@ December, reopens the option of the card of 26 December not taken ("Intento 4 qu
   goal lowered the yardstick after the context control was seen). The output also gives, per set, (i) the original
   rule of a9be0a2 (pass if median d >= 0.10 and bootstrap bound > 0, else fail) for the main statistic and both
   controls, with the median and interval; (ii) a relative measure with the same demand: r_e = d_e / (0.96 - ref_e)
-  over targets with headroom > 0.01, pass if median r >= 0.20 and bound > 1e-4. 0.20 is the original demand restated:
-  0.10 was a fifth of a gap of about 0.5 (item 3), so r asks for a fifth of the headroom each target actually has;
+  over targets with headroom >= 0.10, pass if median r >= 0.20 and bound > 1e-4, labelled "relative measure, not
+  equivalent to 0.10": it is laxer where the headroom is small and stricter where it is large, and 0.20 restates the
+  original demand on the mean gap (0.10 was a fifth of a gap of about 0.5, item 3) after the ceiling was seen (rule
+  14); next to it, the ratio of sums sum(d) / sum(0.96 - ref) and the median absolute d of the targets that pass r,
+  so the owner sees whether passing r is a real effect or saturation (review of efab7a3);
   (iii) the number of targets whose headroom 0.96 - ref_e is below 0.10, where the absolute 0.10 cannot be reached
   by construction. If (i) fails while (ii) passes and (iii) is large, the ceiling is shown by the run itself rather
   than assumed; if (ii) fails too, the demand is not met and the report says so. The positive control must pass (ii)

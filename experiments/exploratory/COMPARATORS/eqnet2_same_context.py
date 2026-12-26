@@ -223,14 +223,20 @@ def main(argv=None):
         for k, (n_, r_) in {"main": ("near", "ref"), "positive": ("pos_near", "pos_ref"),
                             "negative": ("neg_near", "neg_ref")}.items():
             ref_k = np.array([r[r_] for r in use])
+            dk = np.array([r[n_] - r[r_] for r in use])
             hk = SMAX - ref_k
-            mk = hk > 0.01
-            rel = np.array([r[n_] - r[r_] for r in use])[mk] / hk[mk]
+            mk = hk >= GOAL                     # only targets where the absolute 0.10 is reachable (review of efab7a3)
+            rel = dk[mk] / hk[mk]
             gk = [l for l, z in zip(g, mk) if z]
             med, lo, hi = boot(rel, gk, rng2) if rel.size else (float("nan"),) * 3
-            out.setdefault("relative", {})[k] = dict(median=med, lo95=lo, hi95=hi, n=int(mk.sum()),
-                                                     n_headroom_below_goal=int((hk < GOAL).sum()),
-                                                     outcome="pass" if med >= REL_GOAL and lo > EPS else "fail")
+            pos = hk > 0
+            out.setdefault("relative", {})[k] = dict(
+                label="relative measure, not equivalent to 0.10", median=med, lo95=lo, hi95=hi, n=int(mk.sum()),
+                n_headroom_below_goal=int((hk < GOAL).sum()),
+                ratio_of_sums=float(dk[pos].sum() / hk[pos].sum()) if pos.any() else float("nan"),
+                median_abs_d_of_targets_passing_r=float(np.median(dk[mk][rel >= REL_GOAL])) if (rel >= REL_GOAL).any()
+                else float("nan"),
+                outcome="pass" if med >= REL_GOAL and lo > EPS else "fail")
         out["rows"] = rows
         res.append(out)
         print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))

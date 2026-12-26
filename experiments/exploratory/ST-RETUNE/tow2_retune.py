@@ -60,6 +60,9 @@ def cmd_check(a):
 def cmd_run(a):
     tune_cli, L, PL, SP, TU = _mods()
     m = a.method
+    led = pathlib.Path(a.ledger).resolve()
+    if led in {pathlib.Path(x).resolve() for x in (L.LEDGER, L.LEDGER_A3, L.LEDGER_A4, L.LEDGER_A5, L.LEDGER_A6)}:
+        raise SystemExit(f"{led}: a registered ledger; this exploratory retune writes only to its own file")
     recs = []
     for s in SETS:
         path = str(pathlib.Path(a.tune) / s / "tune_phasenet.json")

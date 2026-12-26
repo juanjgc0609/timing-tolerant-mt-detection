@@ -11,7 +11,8 @@ nothing registered is changed and no ATLAS-0 rule reads these rows.
 - Same budget and search as amendment 6: the 60 trials of `space.trials(method, 60)` per method (the seeds and
   parameters of `tuning_ledger_a6.csv`; `check` confirms all 120 match, `tow2_retune_check_out.txt`), same tuning
   partition (b60d99b3d0bbbbfa), same objective, Hi-net without terms; only TOW2 S changes
-  (`terms_ridgecrest_2019_tow2fix.json`, sha 4f5d9b2a...). Rows go to `results/tow2_retune/ledger_tow2fix.csv`.
+  (`terms_ridgecrest_2019_tow2fix.json`, sha 4f5d9b2a...). Rows go to `results/tow2_retune/ledger_tow2fix.csv`;
+  the script refuses any registered ledger as `--ledger`.
 - Positive control (rule 40), before any trial: the frozen a6 trial of the method with the registered file must
   reproduce its objective within 1e-6, else nothing runs. Negative control: `check` refuses if any trial differs from
   the a6 list (pairing lost).
@@ -22,6 +23,8 @@ Per method, gain = best objective of the 60 corrected trials minus the registere
 - gain >= +0.01: a stronger rival exists with the corrected term. Proposal to the owner: an amendment so that P1
   compares against that configuration (rule 26: the best reasonable rival), and HARPA retuned with the corrected
   file after its a6 run (about 25 h of laptop GPU).
+  Symmetry (rule 26): arm D of P1 takes the comparators' terms (`ttmt.p1.arm_d`), so under that amendment arm D
+  also receives the corrected file; the model and every comparator use the same terms.
 - -0.01 < gain < +0.01: not stronger; the registered file stays, no HARPA retune.
 - gain <= -0.01: weaker with the corrected term; the registered file stays.
 Descriptive: trial-by-trial paired difference with the a6 row (median, mean, counts up / down / equal).
