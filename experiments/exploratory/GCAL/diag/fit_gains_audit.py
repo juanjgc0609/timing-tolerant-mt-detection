@@ -78,6 +78,18 @@ res["4_polarity_flip_S_of_" + names[0]] = {"gain_flipped_row": float(cf[flip_row
 # real data: per-row sign agreement of the per-event fit with the fitted law (fraction of events with <v,u> > 0)
 p_real = GC.fit_attenuation(Gs, vreal, D, T)
 A = [GC.attenuation_rows(d, t, p_real)[:, None] * G for G, d, t in zip(Gs, D, T)]
+def agreement(vlist, Alist):
+    pos = np.zeros(2 * ns); cnt = np.zeros(2 * ns)
+    for G, v in zip(Alist, vlist):
+        m = np.linalg.lstsq(G, v, rcond=None)[0]; u = G @ m
+        num = (v * u).reshape(2 * ns, 3).sum(1); den = (u * u).reshape(2 * ns, 3).sum(1)
+        ok = den > 1e-12
+        pos += (num > 0) & ok; cnt += ok
+    return pos / np.maximum(cnt, 1)
+As = [GC.attenuation_rows(d, t, p3)[:, None] * G for G, d, t in zip(Gs, D, T)]
+ag_syn = agreement(vs, As)
+res["4_synthetic_sign_agreement_baseline"] = {f"{ph}_{s_}": round(float(ag_syn[b * ns + i]), 3)
+                                              for b, ph in enumerate("PS") for i, s_ in enumerate(names)}
 pos = np.zeros(2 * ns); cnt = np.zeros(2 * ns)
 for G, v in zip(A, vreal):
     m = np.linalg.lstsq(G, v, rcond=None)[0]; u = G @ m

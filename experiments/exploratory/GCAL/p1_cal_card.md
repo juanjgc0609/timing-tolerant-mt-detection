@@ -637,3 +637,26 @@ set so the mean captured fraction matches the real one. Checks:
    to ≈ 0, a sign inconsistency between data and model explains muted rows. The real rows are then tested for it by
    the sign of their per-event least-squares fit.
 A defect found here (non-convergence, a missing normalisation) is fixed as a bug, not as a rule change.
+
+### 17.1 Result of §17 (`diag/fit_gains_audit.json`, `_out.txt`)
+
+- **The fit code is right on known truth.**
+  - With p3 known, the gains are recovered with a median relative error of 11 % (max 44 %), no gain below 0.62,
+    and the same values after 200 and 2000 iterations (difference 2e-8). The synthetic noise gives a captured
+    fraction of 0.41, against 0.46 in the real data.
+  - With the law fitted on the grid: p3 (1.5, 0.0, 0.1, 2.0), against the true (1.0, 0.2, 0.2, 2.0). The r value is
+    right, the gains are recovered as well, and nothing collapses.
+  - A sign flip on one S row in half of the events does not drive its gain to 0 (1.31, true 1.19).
+  So the collapse and the non-convergence on real data come from the data, not from the code.
+- **New clue (hypothesis): polarity.** Take the fraction of events whose read agrees in sign with the per-event fit,
+  per row. With synthetic data it is 0.55-0.97 for every row. In the real data it is lower everywhere, and below
+  0.5 at several rows: SLA P 0.15 and S 0.13, SRT S 0.21, WBM S 0.21, LRL S 0.22, CCC S 0.29, WCS2 P 0.31. Values
+  well below 0.5 mean systematic anti-agreement, which a polarity or orientation mismatch between data and model
+  would produce. The muted gains (SRT, SLA) are among these rows.
+
+### 17.2 Polarity probe (declared before running; exploratory): `diag/polarity_probe.py`
+
+For each station, the data sign is flipped, one option at a time: all components, Z, horizontals, E, N. Agreement
+and the mean captured fraction are recomputed. If a flip lifts a station from < 0.5 to the synthetic baseline, and
+raises the fraction, it points to a polarity or orientation error at that station. It is then checked against the
+StationXML (rule 35) before anything changes.
