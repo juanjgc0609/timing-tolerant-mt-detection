@@ -540,3 +540,20 @@ Same 1-D model (Hadley-Kanamori, `pred_model`) and the same 550 events, at TOW2:
   horizontals would close it.
 - **For P1** this difference does not decide anything, because arm D reads from the picker's onset. The delay that
   counts there is the picker-referenced one.
+
+### 13.7 Simplest exit, checked at 2 Hz (descriptive; `diag/confirm_ext_drop_ts.py` with CAND_FC=2.0, `diag/confirm_ext_drop_ts_fc2*`)
+
+Removing the S rows of TOW2 and SRT from both methods, with C4t at 2 Hz (the owner's filter) against the best 1-D
+ray at 4 Hz, gives **+78.4 % [+61.1, +98.4]**, improved in 72 % (n 550). Both controls pass. The 2 Hz row with all
+rows is +68.3 % [+57.4, +90.7]. So leaving TOW2 S and SRT S out loses no margin at 2 Hz.
+
+### 14.1 Options for the owner's card on the calibration file (after Hi-net; the §14 draft is replaced)
+
+1. **Leave TOW2 S and SRT S out of the calibration and of arm D's operator (recommended, simplest).** The remaining
+   rows are fit as registered. This needs a re-run of the builder at 2 Hz with r = 1 or as registered, and the
+   delay bound then only has to cover the other stations (§13.5: all ≤ 0.92 s). Rule change: two station-phases
+   are excluded by name, for measured reasons (§9, §13.6).
+2. **The r = 1 form at 2 Hz with all rows** (§13.5). It needs the delay bound raised to 1.5 s and the a edge
+   accepted or the grid extended.
+3. **Keep the registered rule.** No calibration file is possible, so C4t does not enter P1 and P1 runs with the
+   registered operator.
