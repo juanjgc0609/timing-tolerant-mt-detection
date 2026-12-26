@@ -1,6 +1,7 @@
 """EQNet2 signal check in the same context (ATLAS-0 card, proposal after amendment 7; draft, needs the owner's approval).
 
-Per injected target e of the tune records: near_e = largest EQNet2 score within +-3 s of its origin on the record;
+Per injected target e of the tune records: near_e = largest EQNet2 score whose origin estimate (peak time - tt, EQNet2's frame) is within
++-3 s of its origin on the record;
 ref_e = the same on the counterfactual record without e's own injected signal (record - s_e). s_e is rebuilt by
 re-running the set's injection (`tools/build_semisynth.py` inputs, anchored seed of the realisation) and capturing
 each event's scaled waveform; the rebuild must reproduce the stored signal (wiring control).
@@ -84,11 +85,11 @@ def rebuild(set_id, ds, rd, lab):
 rebuild.cache = {}
 
 
-def near_max(score, dt, t0, t):
-    s = np.asarray(score, float).max(axis=0)
-    tt = t0 + dt * np.arange(s.size)
-    m = np.abs(tt - t) <= NEAR_S
-    return float(s[m].max()) if m.any() else float("nan")
+def near_max(sc, t):
+    """largest score whose origin estimate (sample time - tt) is within +-NEAR_S of t: EQNet2's own frame (the
+    station-time reading of attempts 1-2 missed every station whose peak comes > 3 s after the origin; frame check)."""
+    from ttmt.associate.eqnet2_assoc import near_origin_max
+    return near_origin_max(sc, t, NEAR_S)
 
 
 def boot(d, groups, rng):
@@ -161,7 +162,6 @@ def main(argv=None):
             sd = 1.4826 * np.median(np.abs(noise - np.median(noise, -1, keepdims=True)), -1, keepdims=True)
             gauss = rng_g.standard_normal(noise.shape) * sd
             pos_sc = score(sig + gauss)
-            dt = float(rec_sc["dt"])
             for e in range(len(evs)):
                 if not tr.target[e]:
                     continue
@@ -171,11 +171,11 @@ def main(argv=None):
                 posref = score(sig - evs[e] + gauss)
                 ts = t0 + ((te - t0 + SHIFT_S) % dur)
                 rows.append(dict(label=lab, event=e, t=te, near_catalogue=near_cat,
-                                 near=near_max(rec_sc["score"], dt, t0, te), ref=near_max(ref_sc["score"], dt, t0, te),
-                                 pos_near=near_max(pos_sc["score"], dt, t0, te),
-                                 pos_ref=near_max(posref["score"], dt, t0, te),
-                                 neg_near=near_max(rec_sc["score"], dt, t0, ts),
-                                 neg_ref=near_max(ref_sc["score"], dt, t0, ts)))
+                                 near=near_max(rec_sc, te), ref=near_max(ref_sc, te),
+                                 pos_near=near_max(pos_sc, te),
+                                 pos_ref=near_max(posref, te),
+                                 neg_near=near_max(rec_sc, ts),
+                                 neg_ref=near_max(ref_sc, ts)))
         if a.only_wiring:
             continue
         rng = np.random.default_rng(SEED)

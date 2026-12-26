@@ -731,3 +731,31 @@ supported, 7, 7b and the first signal check share an implementation error (wrong
 recorded as such, and the fix is to read the score in EQNet2's origin frame; the rule of 7b is not changed.
 Process error: the statistic was written without checking how EQNet2 places its score in time, although the
 adapter's docstring says it.
+
+Result of the frame check (26 December 2026, laptop, run at adaed33; `COMPARATORS/eqnet2_frame_check_out.txt`):
+**VERDICT H supported**. Each target alone on Gaussian noise, medians, Ridgecrest / Hi-net: station-time reading
+(7b) 0.053 / 0.542; origin-frame reading 0.948 / 0.737; peak lag after the origin +7.73 / +6.01 s; origin error of
+EQNet2's tt 0.10 / 1.24 s; shifted negative control 0.072 / 0.060 (passes). Self-test passes. Implementation slip of
+the check, declared: the manifests list each record more than once, so each of the 30 targets per set was scored 3
+times (Ridgecrest) or 2 times (Hi-net) on independent noise draws; n 90 / 60 are draws, the distinct targets are 30 per
+set, above the minimum of 20, and every median clears its threshold by a wide margin, so the verdict stands.
+Scope of the error (rule 19). Affected, all reading EQNet2's score at the origin in station time: (1) the first signal
+check (`eqnet2_signal_check.py`, 6 December): Hi-net "passes" and Ridgecrest "near 0.940" rest on the wrong frame; in
+records this dense the +-3 s station-time window mostly catches the arrivals of earlier neighbours, so the pass is
+withdrawn as evidence (it is not shown false either); its noise windows (> 30 s from every origin) are not affected,
+since peaks come at most about 15 s after an origin. (2) Amendment 7: the near statistic is the same; its failure
+stays recorded, now with two causes (catalogued events in the block, wrong frame). (3) Amendment 7b attempts 1 and
+2: recorded as stopped and not read. (4) The context control's event-window figures (0.955 / 0.932) used 10 s
+windows in station time, wide enough to hold the peak; they stand, but the "near" proxy of +0.031 / -0.048 quoted in
+item 3 is a station-time figure and is not evidence on the origin-frame d. Not affected: EQNet2 as a comparator.
+Stage 2 (`eqnet2_assoc.candidates`) places each candidate at peak time - tt, the origin frame; no EQNet2 tuning
+trial has been run (no EQNet2 row in any ATLAS-0 ledger), so no ledger or comparator figure carries the error.
+Fix (implementation; the rule, goal and controls of 7b are unchanged): `eqnet2_assoc.near_origin_max` (one source,
+the frame of stage 2) and `eqnet2_same_context.near_max` reads through it; test
+`tests/test_associate.py::test_eqnet2_signal_reads_score_in_origin_frame` passes with the fix and fails with the
+code of attempt 2.
+Attempt 3 of 7b, declared before it is run (rule 14). Two attempts were seen: attempt 1 stopped before any statistic,
+attempt 2 printed the main statistic in station time (Ridgecrest -0.040, Hi-net -0.012, descriptive, not read
+because a control failed). Attempt 3 measures a different quantity (origin frame) with the same rule, goal, controls,
+seeds and targets; the figures of attempt 2 do not inform it and no criterion moves. It runs only with the owner's
+go-ahead.

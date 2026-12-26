@@ -871,3 +871,24 @@ def test_eqnet2_signal_check_positive_and_negative_controls(tmp_path):
     with pytest.raises(SystemExit):
         C.check_manifest(tmp_path / "tune_eqnet2.json",
                          reader_of=lambda sid: SimpleNamespace(partition="eval", truth=reader.truth))
+
+
+def test_eqnet2_signal_reads_score_in_origin_frame():
+    """the 7b statistic reads EQNet2's event-centre score at origin = peak - tt, not at the origin in station time
+    (frame check 2026-12-26): a peak 5 s after the origin with tt = 5 s is found; the station-time reading misses it."""
+    import importlib.util
+    from pathlib import Path
+    from ttmt.associate import eqnet2_assoc as EQ
+    dt, t0, te = 0.16, 100.0, 150.0
+    ts = t0 + dt * np.arange(1000)
+    score = np.zeros((2, 1000)); score[1, np.argmin(np.abs(ts - (te + 5.0)))] = 0.9
+    sc = {"score": score, "tt": np.full((2, 1000), 5.0), "dt": dt, "t0": t0}
+    assert EQ.near_origin_max(sc, te) == 0.9
+    assert score[:, np.abs(ts - te) <= 3.0].max() == 0.0          # the old station-time reading
+    assert EQ.near_origin_max(sc, te + 80.0) == 0.0                # negative: no event there
+    assert np.isnan(EQ.near_origin_max(sc, t0 - 50.0))             # no sample maps there
+    p = Path(__file__).resolve().parents[1] / "experiments/exploratory/COMPARATORS/eqnet2_same_context.py"
+    spec = importlib.util.spec_from_file_location("eqnet2_same_context", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.near_max(sc, te) == 0.9

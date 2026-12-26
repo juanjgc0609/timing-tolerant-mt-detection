@@ -29,6 +29,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   (Ridgecrest -0.0012, Hi-net +0.078), so nothing is read and stage 2 does not start. Rule-39 audit: the checks read
   EQNet2's station-time score at the origin instead of at origin + travel time (hypothesis, supported by the stored
   rows); `eqnet2_frame_check.py` (reading fixed before the run) measures it.
+- EQNet2 frame check (laptop, adaed33): H supported. Station-time reading 0.053 / 0.542, origin-frame reading 0.948 /
+  0.737 (Ridgecrest / Hi-net, single targets on Gaussian noise), peak lag +7.7 / +6.0 s, tt origin error 0.10 / 1.24 s.
+  The first signal check and amendment 7 read the wrong frame too (Hi-net pass withdrawn as evidence); stage 2 and
+  tuning are not affected (no EQNet2 trial run). Fix: `eqnet2_assoc.near_origin_max`, used by
+  `eqnet2_same_context.py`; new test fails with the old reading. Attempt 3 of 7b declared, awaiting the owner.
 
 ## 2026-12-06
 
