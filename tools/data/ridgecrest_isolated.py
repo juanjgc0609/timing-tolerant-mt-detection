@@ -239,6 +239,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["catalogue", "select", "fetch", "snr"])
     ap.add_argument("--work", default="/home/user/v3work")
+    ap.add_argument("--day0", default="2019-07-25", help="first UTC day (V4-GEN-FIX: 2019-08-08)")
+    ap.add_argument("--ndays", type=int, default=14)
     a = ap.parse_args()
+    DAY0 = datetime.strptime(a.day0, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    NDAYS = a.ndays
     w = Path(a.work); w.mkdir(parents=True, exist_ok=True)
     {"catalogue": stage_catalogue, "select": stage_select, "fetch": stage_fetch, "snr": stage_snr}[a.stage](w)

@@ -1,0 +1,7 @@
+isolated 1811; without donor 1231 (0.680); real blocks with donor by cell:
+  P 5-15: 832
+  P  <=5: 178
+  P  >15: 2890
+  S 5-15: 465
+  S  <=5: 227
+  S  >15: 1745

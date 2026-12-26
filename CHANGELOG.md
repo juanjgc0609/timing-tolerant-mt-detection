@@ -5,6 +5,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- V4-GEN-FIX run on new Ridgecrest data (2019-08-08..08-22, 1,811 isolated, card `data/cards/ridgecrest_2019_isolated_d3_ext.md`):
+  controls pass; zone Falla con cobertura parcial (580 events with donor; P <= 5 -0.337, S <= 5 -0.309); reweighted
+  to the real fine-bin mix the <= 5 gap is -0.001 (P) / -0.000 (S): the band composition (per-station SNR spread of
+  donors) drives the failure. `experiments/exploratory/V4-GEN-FIX/result.md`.
 - V4-GEN-FIX (owner's choice of 26 December, "Arreglar y validar con datos nuevos"): card written before any new data;
   `ttmt.synth.inject` options `egf_own_ratio` (source chosen per target, own SNR >= 4 x target) and `egf_min_own_snr`,
   off by default (frozen sets unchanged); known-truth tests `tests/test_v4_gen_fix.py`; planning numbers
