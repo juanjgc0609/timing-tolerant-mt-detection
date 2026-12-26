@@ -182,3 +182,15 @@ development: D0, D1 (one Ricker family), plus the C1 null; S as control (rule 28
   component amplitudes), H1 = the single EGF with free shift. Reading written now: the gain / energy must be within
   +-0.001 of 0 in all 8 (H1 is exact), so D0's positive gains (0.002-0.282) come from the second event; if any null
   exceeds the smallest pair gain (0.002), D0 does not separate either.
+
+### Result of the addendum (run once; `diag/egf_sameclass_addendum_out.txt`)
+- A: D1 pair gains as energy fractions 0.008-0.156 (median 0.041; 8 pairs); C1 null fractions from
+  `egf_sameclass_c1_out.txt` 0.015-0.366 (median 0.035; 8 scenes). The two ranges overlap almost entirely: the
+  same-class Ricker test does not separate pairs from single events on these scenes (development, n 8 + 8).
+- B: D0 null gain / energy 0.00000 in all 8 (reading as declared: within +-0.001), against 0.002-0.282 for the
+  pairs: with the event's own waveform as the pulse, the comparison separates (development; D0 uses the true
+  waveforms, which real data do not give).
+What a usable test would need (hypothesis, to be tested): templates taken from other catalogued events near each
+source (the empirical Green's functions of neighbours, not the event itself), used as the pulse in both
+hypotheses. The next development step would be D2: D0 with each source's EGF replaced by the EGF of its nearest
+other `cal` event, with noise, against the same null.
