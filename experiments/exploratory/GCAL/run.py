@@ -675,11 +675,18 @@ def confirm_ext_stage(a):
     days = {datetime.fromtimestamp(float(e["origin_utc_epoch"]), timezone.utc).replace(
         hour=0, minute=0, second=0, microsecond=0) for e in sample}
     need = {Path(RI.day_key(d, s, ch)).name for d in days for s in names for ch in ("HHE", "HHN", "HHZ")}
-    listed = dict(reversed(ln.split("  ", 1)) for ln in (Path(a.work) / "fetched.sha256").read_text().split("\n") if ln)
-    for f in sorted(need & set(listed)):                  # day files written by `ridgecrest_isolated.py fetch`
-        if hashlib.sha256((Path(a.work) / "raw" / f).read_bytes()).hexdigest() != listed[f]:
-            raise SystemExit(f"{f}: sha256 differs from fetched.sha256: stop")
-    print(f"day files: {len(need & set(listed))} of {len(need)} needed are listed and verified")
+    # only the day files of the sample (rule 10), fetched when absent, each checked against the repository manifest
+    listed = dict(reversed(ln.split("  ", 1)) for ln in (D3 / "fetched.sha256").read_text().split("\n") if ln)
+    raw = Path(a.work) / "raw"; raw.mkdir(parents=True, exist_ok=True)
+    byname = {Path(RI.day_key(d, s, ch)).name: RI.day_key(d, s, ch)
+              for d in days for s in names for ch in ("HHE", "HHN", "HHZ")}
+    for f in sorted(need & set(listed)):
+        if not (raw / f).exists():
+            (raw / f).write_bytes(RI._get(f"{RI.BUCKET}/{byname[f]}"))
+        if hashlib.sha256((raw / f).read_bytes()).hexdigest() != listed[f]:
+            raise SystemExit(f"{f}: sha256 differs from data/manifests/d3_ridgecrest_2019/fetched.sha256: stop")
+    print(f"day files: {len(need & set(listed))} of {len(need)} needed exist in the manifest, all verified "
+          "(the rest were absent at SCEDC for that day)")
     crng = np.random.default_rng(SEED_CTRL)
     rows, ctrl, dropped = [], [], []
     for e in sample:

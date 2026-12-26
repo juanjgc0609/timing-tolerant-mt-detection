@@ -307,5 +307,7 @@ variante; después se fija la muestra ampliada en una ficha anexa, y solo entonc
   evento muestreado fuera de la mitad GCAL; una fuente EGF tune dentro de la muestra; `select2` sin variante
   congelada; estaciones o coordenadas distintas del conjunto. Prueba con casos positivo y negativo:
   `tests/test_gcal.py::test_widened_sample_split_and_exclusions`.
+- Formas de onda: solo los archivos diarios de los días y estaciones de la muestra. Si faltan, se bajan de scedc-pds
+  y cada uno se comprueba contra `data/manifests/d3_ridgecrest_2019/fetched.sha256`; si no coincide, se para.
 - Comprobación en la nube: solo las pruebas unitarias. La nube no tiene el registro de Ridgecrest ni las formas de
   onda de la muestra.
