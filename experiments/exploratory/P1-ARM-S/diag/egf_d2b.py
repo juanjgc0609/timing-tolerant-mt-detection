@@ -94,9 +94,12 @@ def main():
     En = {e["scsn_id"]: sig_energy(e) for e in src}
     # pairs by energy-ratio stratum
     pairs, use, dt_i, zero = {s: [] for s in STRATA}, {}, 0, 0
-    for _ in range(20000):
+    near = "near" in sys.argv                  # co-located redo (review addendum 19): <= 3 km, then <= 5 km
+    for it in range(40000 if near else 20000):
         a, b = rng.choice(len(src), 2, replace=False)
         e1, e2 = src[a], src[b]
+        if near and float(np.linalg.norm(D.xyz(e1) - D.xyz(e2))) > (3.0 if it < 20000 else 5.0):
+            continue
         if En[e1["scsn_id"]] < En[e2["scsn_id"]]:
             e1, e2 = e2, e1
         if use.get(e1["scsn_id"], 0) >= 2 or use.get(e2["scsn_id"], 0) >= 2:

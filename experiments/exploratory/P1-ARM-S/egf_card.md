@@ -326,8 +326,12 @@ stratum; pairs 8 / 8 / 7 / 6).
   signal energy is detectable on these scenes (minimum detectable ratio: the lowest stratum).
 - Real scenes (neighbour templates): null thresholds 15,641 (low SNR) and 13,546,704 (high SNR), i.e. 28 to
   27,600 times the synthetic ones: the residual of an imperfect neighbour template grows with the event's energy,
-  as review note 3 warned. Detected 2/8 in [0.3, 1], 0/8, 1/7, 0/6. **Rule: 0.25 in [0.3, 1] -> fails.**
-Reading (development, n 32 + 36): the one-against-two idea works when the pulse is the event's own waveform, but a
+  as review note 3 warned. Detected 2/8 in [0.3, 1], 0/8, 1/7, 0/6. **Rule: 0.25 in [0.3, 1] -> fails on these scenes.**
+**Correction (26 December 2026, review addendum 19):** only 3 of these 32 pairs lie within 3 km (median
+separation 6 to 23 km per stratum; `diag/egf_pair_separation_out.txt`). The scenes did not represent co-located
+overlapping events, so D2b's result is descriptive only and NOT a firm negative. The same applies to D2 and D3. A
+redo on co-located pairs is declared below ("Redo with co-located pairs").
+Reading (development, n 32 + 36; superseded by the correction above): the one-against-two idea works when the pulse is the event's own waveform, but a
 neighbour's waveform within 3 km is not close enough: its misfit is as large as a second event. This was the
 last attempt declared for this line; it goes back to the owner. Attempts on real waveforms, all recorded (rule 28):
 arm S K2-null and K2-A2 (smoke), oracle audit, D1 (same-class Ricker), D2 (control failed), D2b (fails).
@@ -335,7 +339,7 @@ arm S K2-null and K2-A2 (smoke), oracle audit, D1 (same-class Ricker), D2 (contr
 ## Owner decision (26 December 2026, 12:02 UTC, card "¿Qué hago con el brazo S tras fallar también con plantillas de vecinos?")
 Chose "Registrar el límite y pausar": the limit is recorded as above (own-waveform pulses separate down to < 3 %
 energy ratio on 32 pairs; neighbour templates within 3 km do not, 2/8 in the [0.3, 1] stratum); arm S is paused
-until P1's result. Not closed as negative; nothing more runs now.
+until P1's result. Not closed as negative; nothing more runs now. (Correction of 26 December, review addendum 19: "neighbour templates within 3 km" means templates from neighbours of each source; the pairs themselves were mostly 6-40 km apart, so this limit is descriptive until the co-located redo.)
 
 ## D3, neighbour subspace (declared 26 December 2026 before any run; owner rule 44: try every reasonable path at the same bar; arm S stays paused for P1, which runs with arm D only and does not wait for this)
 Hypothesis: one neighbour's waveform is too far from the event's own (D2b), but the span of several neighbours'
@@ -415,7 +419,9 @@ All three are development only, on data already spent, with D2b's bar unchanged 
   and 1.0 s, and all of those pairs are detected.
 - The misses are the 0.1 s and 0.25 s pairs, where the echo sits inside the prewhitened wavelet (16 Hz sampling,
   AR(4) prewhitening). That is a resolution limit of the method, not a code defect.
-- Recorded as a negative for D4 as declared (rule 15).
+- It fails as declared (rule 15). It is not a firm negative, because its pairs were the far-apart D2b pairs
+  (correction below); the redo on co-located pairs runs its control again, and real scenes are read only if a
+  variant passes.
 
 ### D5 first run (development, 26 December 2026; `diag/egf_d5_out.txt`, audit `diag/egf_d5_audit_out.txt`)
 - Kf = 3.25 Hz, the median over 20 `cal` sources from other days (per-source medians 2.75 to 3.75 Hz;
@@ -444,7 +450,9 @@ this redo.
   number per stratum and the maximum separation are printed. Candidate pairs within 3 km (before the two-use cap):
   14, 8, 7 and 7 per stratum; within 5 km: 38, 16, 21 and 13. Fewer than 8 in a stratum lowers its power, and that
   is reported.
-- **D2b redone as D3's V0 (K 1, r 1).** One neighbour template, with free per-component coefficients for P and S
+- **D2b redone twice:** with its own script (`egf_d2b.py W near`, review addendum 19, to tell whether a change
+  comes from the pairs or from the windows) and as D3's V0 (K 1, r 1).
+- **D3's V0 (K 1, r 1).** One neighbour template, with free per-component coefficients for P and S
   and shifts of +-2. The difference from D2b's own script: D3's fixed windows (P -0.5 to +3 s, S -0.5 to +6 s)
   instead of D2b's split 0.3 s before S.
 - **D3 (V0-V5) and D4 (D4, D4w)** use `egf_d3.py W dev near` and `egf_d4.py W near` (the flag only changes the
@@ -454,5 +462,8 @@ this redo.
     set to its real EGF's whitened energy, on the near pairs, in real 07-29 noise.
   - K2 runs first as the reference: if it fails, the check does not work and Kf is not judged.
   - Then Kf-null and Kf-A2; the gate is 8/8 split in [0.3, 1].
+  - Negative control (review addendum 19), with the limit written before the run: the first member of every
+    near pair alone, in the same noise window, must split in at most 3 of up to 32 scenes (about 10 %). It
+    applies to K2 too.
   - The real development scenes (`egf_d5.py`) are read only for arms that pass, on the near pairs, with
     per-stratum thresholds.

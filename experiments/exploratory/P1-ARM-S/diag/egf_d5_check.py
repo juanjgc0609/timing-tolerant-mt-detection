@@ -36,6 +36,8 @@ def run(kname, fc, cfgs, scenes):
     rng = np.random.default_rng(20270104)
     out = {c: [] for c in cfgs}
     for kind, info, parts, q0 in scenes:
+        if kind == "single":
+            parts = parts[:1]
         noise = np.array([ES.RI.load_station(W, ES.DAY, s, q0, q0 + ES.LEN) for s in D.CODES])
         noise -= noise.mean(-1, keepdims=True)
         MF = front_end(noise)
@@ -61,14 +63,22 @@ def run(kname, fc, cfgs, scenes):
         qs = np.zeros((len(D.CODES), 2, d.nt))
         for c, cfg in cfgs.items():
             r = AS.split_one(E, Y, qs, d.lag, [seed], 0, cfg)
-            out[c].append((info, r["gain"], r["split"]))
-            print(f"{kname} {c} ratio {info[1]:.3f} (model energies {ens[0]:.3g}, {ens[-1]:.3g}): gain {r['gain']}, "
+            out[c].append(("single" if kind == "single" else info, r["gain"], r["split"]))
+            print(f"{kname} {c} {kind} ratio {info[1]:.3f} (model energies {ens[0]:.3g}, {ens[-1]:.3g}): gain {r['gain']}, "
                   f"split {r['split']}", flush=True)
     res = {}
-    for c, v in out.items():
+    for c, v in list(out.items()):
+        sg = [s for i, g, s in v if i == "single"]
+        v = [x for x in v if x[0] != "single"]
+        if sg:
+            neg = sum(sg) <= 3
+            print(f"{kname} {c}: negative control (single events) split {sum(sg)}/{len(sg)} (limit 3) -> "
+                  f"{'PASS' if neg else 'FAIL'}", flush=True)
+        else:
+            neg = True
         top = [s for i, g, s in v if i[0] == T3.STRATA[0]]
-        res[c] = len(top) > 0 and all(top)
-        print(f"{kname} {c}: [0.3, 1] split {sum(top)}/{len(top)} -> {'PASS' if res[c] else 'FAIL'}; other strata "
+        res[c] = len(top) > 0 and all(top) and neg
+        print(f"{kname} {c}: positive [0.3, 1] split {sum(top)}/{len(top)} -> {'PASS' if res[c] else 'FAIL'}; other strata "
               + ", ".join(f"{sum(s for i, g, s in v if i[0] == st)}/{sum(i[0] == st for i, g, s in v)}"
                           for st in T3.STRATA[1:]), flush=True)
     return res
@@ -78,6 +88,9 @@ def main():
     from ttmt.p1.arm_s import ArmSConfig
     kf = float(sys.argv[3])
     pairs = [x for x in T3.scenes_for_day(B.SEED) if x[0] == "pair"]
+    # negative control (review addendum 19): the first member of every near pair alone, same noise window; the
+    # limit, written before the run: at most 3 split of up to 32 (about 10 %)
+    pairs = pairs + [("single",) + tuple(x[1:]) for x in pairs]
     base = {"null": ArmSConfig(varpro=True, reacquire=6, polish=3),
             "A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True)}
     ref = run("K2", 2.0, {"null": base["null"]}, pairs)
