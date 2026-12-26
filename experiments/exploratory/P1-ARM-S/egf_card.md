@@ -35,12 +35,15 @@ then owner approval (rule 14: replaces a declared plan after seeing data).
 ## Scenes (same builder as P1: `ttmt.synth.inject.realise` on real waveforms)
 - C1: one real source, real noise. C3: target + a second real source overlapping in time (dtau 0.1-1 s) at another
   position + an isolated source. Pairs (recall): two distinct sources, dtau 0.10 / 0.25 / 0.50 / 1.00 s.
+- Neighbours, overlapping seconds and pair partners come from the same half as the target (`cal` or `conf`).
 - Source counts (review item 2): a C1 scene uses 1 source, a C3 scene 3 (target, overlapping second, isolated), a
   pair 2. Within a class, each source is the target of at most one scene; in C3 every source appears at most twice
   over all roles (400 x 3 = 1,200 <= 2 x 633 in `conf`; in `cal` C3 has 390 scenes, 1,170 <= 2 x 592); pairs use
   320 distinct sources. Classes are separate tests and may reuse sources across classes (stated).
 - Because C3 sources repeat, C3 scenes are not fully independent: the pass rule uses the CP bound on scenes, and a
-  bootstrap clustered by source (all sources of a scene, 2000 draws, seed 20261228) is reported beside it. If the
+  bootstrap clustered by source is reported beside it: 2000 draws (seed 20261228), each draw resamples the class's
+  distinct sources with replacement and keeps every scene once per drawn copy of each of its sources (a scene
+  with 3 sources enters once per copy of each), and the 97.5 % percentile of the false-split rate is the bound. If the
   clustered 97.5 % bound is above 0.10 while CP passes, the outcome is "near" and goes to the owner.
 - Arm S as in `ttmt.p1.arm_s` with the A6p solver (variable projection + reacquire + polish). Search truth = the
   analyst picks shifted to the injection times.
