@@ -365,3 +365,13 @@ The onset-shift control passes by construction, because it moves the read window
   0.85). So the S figure of 0.88 is optimistic, and a realistic value is about 0.8. The waveform control shifts by
   0.05 s while the estimator reads on a 0.0625 s grid: if that control fails, the quantisation is diagnosed before the
   result is read.
+
+### 12.5 Result of the lag confirmation (run once, at 16fa84b + this note; `lag_confirm.json`, `lag_confirm_out.txt`)
+
+Sample: 150 of the 709 unused eligible gcal-half events, seed 20261230.
+- **Controls pass.** Wiring: P +0.049, S +0.046. Waveform shift: P +0.056, S +0.040, all within 0.05 ± 0.02. The
+  quantisation caveat did not bite. Negative: 0.25 s fails for P, as it should.
+- **P: 0.119 s [0.115, 0.140]** against the fixed 0.125 → passes.
+- **S: 0.211 s [0.168, 0.233]** against the fixed 0.19 → passes (|Δ| 0.021 ≤ 0.03; CI inside [0.14, 0.24]).
+- **Verdict: passes (rule §12.2).** Ridgecrest lags P 0.125 s and S 0.19 s are confirmed for the P1 amendment.
+  Reading at these lags vs 0.25 s keeps 81 % of the energy on this sample (proxy).
