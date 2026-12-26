@@ -17,6 +17,9 @@ Dated record of changes to the project's process, code and documents. Results ar
 - GCAL laptop run (commit 9059cda, outputs 4f8bee9): `select` chose C4 (Hi-net +70.6 % [+9.5, +175.2], Ridgecrest
   +28.1 % [+2.2, +47.8] over the 1-D ray, tune). Confirmation on new catalogued events: Hi-net n = 1 (below n 15, not
   read); Ridgecrest n = 15, C4 +34.4 % [-7.6, +91.5], controls pass. Zone "near" (card §6): the owner decides.
+- GCAL widened confirmation (owner, 2026-12-25): card §13 C4 variants chosen on tune only (`select2`), judged
+  against the best 1-D ray reading; card §15 declares, before reading, 150 events of the gcal half of the D-3 isolated
+  Ridgecrest list (seed 20261229, detectable +12 % log mean); new stage `confirm_ext` with stops and +/- controls.
 
 ## 2026-12-06
 
