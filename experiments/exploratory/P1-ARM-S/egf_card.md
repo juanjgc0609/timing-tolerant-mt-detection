@@ -100,3 +100,20 @@ as V-3's inj arm (EGF [t - 5, t + 35] tapered, scale 1, sub-sample shift); targe
 the first member). PhaseNet original (sha 184dd85b...) on each injected record. Arms K2-null and K2-A2, both with
 the A6p solver. Reports: splits and gain quantiles per class, pair splits, seconds per test. Kf and the search
 check are not in the smoke test. Its figures are not used for any threshold.
+
+### Smoke test result (run once; `egf_smoke_out.txt` unchanged; descriptive)
+Plumbing works end to end (D-3 day files, quiet noise, injection, PhaseNet, arm S with A6p): 7-23 s per test.
+Stations CCC, CLC, JRC2, LRL, MPM, SLA, SRT, TOW2; 233 quiet complete noise windows that day.
+| arm | C1 splits | C1 gain median / 95th pct | C3 splits | C3 gain median / 95th pct | pair splits |
+|:--|:--|:--|:--|:--|:--|
+| K2-null | 3/20 | -7,352 / +46,183 | 0/20 | -72,913 / -1,685 | 0/8 |
+| K2-A2 | 0/20 | -76,363 / -5,701 | 0/20 | -158,272 / -7,017 | 0/8 |
+Reading (descriptive, 20 targets, 8 pairs): on real waveforms the gain is dominated by the gap in flexibility
+between the one-event alternative (free pulse per station) and the two-event lattice fit with the kernel: gains
+run from -10^4 to -3 x 10^8 and scale with the signal energy, and no pair at any dtau has a positive gain in either
+arm (0/8). A threshold that controls false splits (C1 95th percentile +46,183 for K2-null) would leave pair recall
+near 0. As declared, stage 1 would calibrate a threshold that cannot separate pairs. **Stage 1 is not run**; the
+result goes back to the owner (stop rule, in spirit: the smoke test shows the declared calibration cannot work).
+Hypothesis for the cause (to test with known truth, rule 39): the two hypotheses are not in the same model class
+on real waveforms; a same-class comparison (one free pulse against two free pulses per station, with the times
+tied across stations by the lattice) would remove the kernel misfit from the gain.
