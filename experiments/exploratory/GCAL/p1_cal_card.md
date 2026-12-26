@@ -896,4 +896,6 @@ docs/DATA_USE_LEDGER.md.
     three. That V4x is weaker than the others is a hypothesis, not a measured fact.
 - **What these figures are.** A ratio of margins on Ridgecrest only, not a detection gain. The file is used only if
   the owner adopts the operator after Hi-net.
+- The "verdict needs both sets" line printed by the stage belongs to the operator test (§6 of the GCAL card), not
+  to this Ridgecrest calibration file, whose rule (§17.6-17.8) is Ridgecrest only.
 - Events spent: logged in docs/DATA_USE_LEDGER.md. 409 eligible gcal-half events remain unread.
