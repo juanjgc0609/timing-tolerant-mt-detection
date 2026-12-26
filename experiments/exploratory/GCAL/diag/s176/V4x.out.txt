@@ -9,4 +9,4 @@ split fitB_evalA: C4t vs best 1-D ray +111.4% [95 % +83.1%, +141.4%] n 279
 largest |delay|: CCC S
 gains [0.90, 1.07], |delay| max 1.03 s, converged True, p3 (1.0, 1.6, 0.4, 16.0)
 calibration file: PASSES (split True, sanity True, lag control True)
-wrote diag/s176/V4x.cal.json sha256 213b03c0be9217aa6af0e995dbd751a7369d38b74eaab604d2547e19799d5228
+wrote diag/s176/V4x.cal.json sha256 13c4394902da25ec84afdcac19b4e04b048027916779e1ddc8d3a9a0aae0181c

@@ -23,6 +23,7 @@ LAG_CTRL = (0.21, 0.30)
 GAIN_BOUNDS, DELAY_MAX = (0.2, 5.0), 1.0
 NAMES = []
 MASK = [False]                # p1_cal_card §17.3; False = registered behaviour
+EXEMPT_CAP = 1.5              # p1_cal_card §17.8: an exempt delay must still be below this (s)
 EXEMPT = []                   # p1_cal_card §17.7: (station, phase) whose delay is not bounded (owner-approved change)
 ITERS = [200]                 # p1_cal_card §17.5; 200 = registered
 RIDGE = [None]                # p1_cal_card §17.4; None = registered run.RIDGE
@@ -94,7 +95,9 @@ def _bounded(dl):
     """delays checked against DELAY_MAX: every row except the §17.7 exemptions (default none)."""
     dl = np.array(dl, float)
     for st, ph in EXEMPT:
-        dl[NAMES.index(st), "PS".index(ph)] = 0.0
+        k = (NAMES.index(st), "PS".index(ph))
+        if abs(dl[k]) < EXEMPT_CAP:                   # within the cap: not bounded by DELAY_MAX; above it: fails
+            dl[k] = 0.0
     return dl
 
 
