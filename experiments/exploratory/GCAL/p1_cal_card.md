@@ -397,3 +397,16 @@ Exploratory test of the fix (no file written; one attempt; counted here):
   holds.
 - Any change to the registered rule (lag control per network, delay bound, edge criterion) goes to the owner on a
   card (rule 14).
+
+### 13.1 Result of §13 (`diag/p1_cal_picker.json`, `_out.txt`; one exploratory attempt)
+
+- Picker picks: 9214, against 6709 analyst picks. Lag from the picker: 0.148 s at 2 Hz and 0.172 s at 4.5 Hz
+  (pooled median; §11's per-station estimator gives P 0.125 s and S 0.19 s at 2 Hz).
+- Split-half still passes: +118 % [+82, +155] (n 271) and +112 % [+85, +142] (n 279).
+- **The analyst-pick hypothesis is refuted for the gain.** TOW2 S gain stays at 0.010 and SRT S at 0.38. The law
+  is still at the edges (3.0, 0.4, 0.0, 16.0); gains span [0.01, 1.43]; the maximum delay is 0.99 s. Sanity under the
+  registered rule still fails, on the gain alone.
+- The delays change, as expected. TOW2 S is now +0.99 s, because the picker finds the true, late S that the analyst
+  pick missed. SRT S is +0.99 s.
+- Reading: the fit gives TOW2 S almost no weight whatever the time reference. The cause is in the amplitudes
+  (site, or a 1-D model that is wrong for that path), not in the picks.
