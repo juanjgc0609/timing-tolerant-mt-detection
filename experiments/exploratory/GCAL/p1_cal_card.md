@@ -844,3 +844,6 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
   - **fails**: neither;
   - **invalid**: a control fails or n < N_MIN.
   The stage prints and stores the zone. A file in "near" goes to the owner and is not used in P1 without his word.
+- **V4x built** (`--exempt-delay SRT:S`, `diag/s176/V4x.*`): it passes with the SRT S delay (1.03 s) exempt. The
+  largest bounded delay is CCC S. Its numbers are those of V4 above. The file records `delay_exempt`, which was added
+  by hand to this first file because the field was coded right after the run; the code now writes it.
