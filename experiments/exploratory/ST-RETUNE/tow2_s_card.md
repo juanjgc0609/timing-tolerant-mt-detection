@@ -61,14 +61,18 @@ Both frozen numbers reproduce (registered file). Corrected minus registered, 95 
 | GaMMA | -0.0079 [-0.0245, +0.0142] | -0.0224 [-0.0412, -0.0045] | +0.0066 [-0.0229, +0.0430] | 0 / 5 | 9 / 7 | 117 / 111 |
 
 Objectives, registered / corrected: GaMMA 0.2838 / 0.2759, PyOcto 0.2814 / 0.2681; the order (GaMMA first) holds.
-**Reading by the rule above: not resolved at this sample size.** Neither method is negligible (both objective
-intervals reach beyond +-0.01) and neither is material (both include zero); precedence does not apply. Descriptive:
+**Reading by the rule above, which is read on the objective: not resolved at this sample size.** Neither method is negligible (both objective
+intervals reach beyond +-0.01) and neither is material (both include zero); precedence does not apply. Outside the rule, GaMMA's recall T alone excludes zero (-0.0224 [-0.0412,
+-0.0045]: 5 T targets lost, none gained). Descriptive:
 both point estimates are negative, so with the registered term the comparators score at least as well as with the
 correction; the registered file does not favour our model (rule 26 concern not supported).
 Why a physically better term does not help (rule 18):
-- Measured fact: in the tuning partition the injected sources carry an S arrival at TOW2 for fewer than 3 sources
-  (in-sample injected TOW2 S term = 0, missing, as at CCC and SRT; `results/st_retune/check_ridgecrest_days190_196.json`).
-  So the TOW2 S term acts mainly on S picks that do not match an injected S arrival, not on a calibrated phase.
+- Measured fact: the in-sample injected S term of TOW2 is 0 in `results/st_retune/check_ridgecrest_days190_196.json`
+  (`in_sample_injected_P_S_s`, as at CCC and SRT). `station_terms.terms` returns 0 when fewer than 3 sources
+  (`min_sources=3`) have a finite residual for that station and phase, so fewer than 3 injected sources of the tuning
+  partition carry an S arrival at TOW2.
+- Hypothesis (not tested): the TOW2 S term then acts mainly on PhaseNet S picks that do not match an injected S
+  arrival, not on a calibrated phase.
 - Hypothesis (not tested): the frozen configurations are the best of 60 trials chosen with the registered term, so any
   change to the input is expected to lower their score (selection on the tuning data). A test would retune with the
   corrected file (60 trials per method), which this card does not ask for.
