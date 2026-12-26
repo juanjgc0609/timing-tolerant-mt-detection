@@ -5,6 +5,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Thesis §10: the sentence "almost every commit of the repository is co-authored by it" is replaced by the measured
+  counts, keeping the statement on the use of AI tools. Before 8 November 2026, 00:00 UTC, 127 of the 129 non-merge
+  commits of `main` name Claude as author or co-author (89 as author); every commit from then on names only the owner.
+  Reproduce with `git log --no-merges --until='2026-11-08T00:00:00Z' --format='%x02%an%n%B' main` (full history, not a
+  shallow clone), counting entries whose author is "Claude" or whose message has a Co-Authored-By, Claude-Session or
+  "Generated with" line. The cut-off carries its time zone: without a time, `--until` uses the current time of day.
 - P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
   owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
   Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
