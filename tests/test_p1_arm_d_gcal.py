@@ -113,7 +113,9 @@ def test_kernel_2hz_is_legacy():
     assert np.array_equal(front_end(raw), front_end(raw, kernel_for(2.0)))
 
 
-def _record(rng, STA, model, sources, cal, lags=(LAG, LAG)):
+def _record(rng, STA, model, sources, cal, lags=(LAG, LAG), drop=None):
+    """drop (station index, phase index): that arrival is left out of the data after the scaling, which is the same
+    as with it (for the excluded-row test)."""
     ns, n = len(STA), int(DUR * FS)
     t = np.arange(n) / FS
     noise = rng.normal(size=(ns, 3, n))
@@ -129,6 +131,11 @@ def _record(rng, STA, model, sources, cal, lags=(LAG, LAG)):
                 w[i] += g[b, i][:, None] * ricker(t - on[b, i] - lags[b], 2.0)[None]
         w[:, 2] *= -1.0
         pk = np.linalg.norm(front_end(w), axis=1).max(-1)
+        if drop is not None:
+            i, b = drop
+            dw = g[b, i][:, None] * ricker(t - on[b, i] - lags[b], 2.0)[None]
+            dw[2] *= -1.0
+            w = w.copy(); w[i] -= dw
         raw += w * SNR * zsd / np.median(np.sort(pk)[-max(3, ns // 2):])
         e = on + rng.normal(0, 0.02, on.shape)
         for b in range(2):
@@ -217,3 +224,36 @@ def test_excluded_rows_in_the_file(net, tmp_path):
     with pytest.raises(ValueError):                                   # unknown station
         load_gcal(_file(tmp_path, ns, c4=c4, excluded=[["ZZ", "S"]], name="bad2.json"), ns)
     assert load_gcal(_file(tmp_path, ns, name="plain.json"), ns)["excluded"] == []
+
+
+def test_excluded_row_counts_as_absent_without_penalty(net, tmp_path):
+    """p1_cal_card §17.6 (review 12-26): with S1 S excluded (gain 0), a real S arrival at S1 in the data does not
+    lower the scores: the same sources score at least as well as on the record without that arrival (same noise and
+    draws), i.e. the excluded row is not read as a misfit. Control: with the full file the same arrival is modelled
+    and the scores change accordingly."""
+    STA, model = net
+    ns = len(STA)
+    rng0 = np.random.default_rng([SEED, 8])
+    c4 = np.repeat(rng0.uniform(0.7, 1.4, 2 * ns), 3)
+    c4 /= np.sqrt(np.mean(c4 ** 2))
+    c4x = c4.copy(); c4x[3 * ns + 3: 3 * ns + 6] = 0.0                  # S1, phase S
+    p3 = (1.0, 0.1, 0.2, 2.0)
+    f_ex = _file(tmp_path, ns, c4=c4x, p3=p3, excluded=[["S1", "S"]], name="ex.json")
+    f_full = _file(tmp_path, ns, c4=c4, p3=p3, name="full.json")
+    src = [(np.array([rng0.uniform(-8, 8), rng0.uniform(-8, 8), rng0.uniform(4, 12)]), tau) for tau in ORIGINS]
+    rec_with = _record(np.random.default_rng([SEED, 9]), STA, model, src, load_gcal(f_full, ns))
+    rec_without = _record(np.random.default_rng([SEED, 9]), STA, model, src, load_gcal(f_full, ns), drop=(1, 1))
+    arm = ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=f_ex))
+    b_with = _best(arm.run(rec_with[0], 0.0, rec_with[1], 1.0 / FS, 0.0), src)
+    b_without = _best(arm.run(rec_without[0], 0.0, rec_without[1], 1.0 / FS, 0.0), src)
+    print("excluded row: with S1 S arrival", b_with, "without", b_without)
+    assert np.isfinite(b_with).all() and np.isfinite(b_without).all(), (b_with, b_without)
+    # no penalty: the unmodelled arrival never lowers a score (it can raise one: its energy is still in the data and
+    # other rows can read it, measured +9 % to +93 % here; p1_cal_card §17.6)
+    assert np.all(b_with >= 0.95 * b_without), (b_with, b_without)
+    # control: with the full file (S1 S read), the same arrival changes the scores
+    arm_f = ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=f_full))
+    f_with = _best(arm_f.run(rec_with[0], 0.0, rec_with[1], 1.0 / FS, 0.0), src)
+    f_without = _best(arm_f.run(rec_without[0], 0.0, rec_without[1], 1.0 / FS, 0.0), src)
+    print("full file: with", f_with, "without", f_without)
+    assert np.all(f_with > f_without), (f_with, f_without)

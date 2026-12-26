@@ -749,3 +749,63 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
   variant. The registered rule does not check this, but it is an open quality point.
 - **Third pass (declared now): the same 7 variants at `--fc 2.0`**, with nothing else changed (`diag/s176/`). The
   selection and the confirmation follow §17.4 on these 2 Hz results.
+
+### 17.6 Third pass at 2 Hz: the only one that counts (`diag/s176/`), the choice, and the confirmation
+
+- **The owner's decision of 12-26** on the calibration file was a card tap on the option "Quitar solo la S de TOW2"
+  (13:17 Bogotá); a later tap chose "Validar con eventos nuevos" (13:42 Bogotá). The words quoted in §17.4 are his
+  written message of 13:44 Bogotá.
+- **Results at 2 Hz** (original rule, unchanged; lag control per network):
+
+  | Variant | Split-half A→B / B→A (CI lower) | Gains | max \|delay\| (row) | Conv. | Rule |
+  |:--|:--|:--|:--|:--|:--|
+  | V0 all rows | +96 % (+67) / +115 % (+83) | [0.02, 1.14] | 1.03 (SRT S) | yes | fails |
+  | V1 −TOW2 S | +103 % (+68) / +110 % (+84) | [0.04, 1.13] | 1.03 (SRT S) | yes | fails |
+  | V2 −TOW2 S −SRT S | +104 % (+66) / +114 % (+85) | [0.67, 1.32] | 0.92 (CCC S) | no | fails |
+  | V3 ridge 1 | +94 % (+65) / +107 % (+77) | [0.85, 1.07] | 1.03 (SRT S) | yes | fails |
+  | V4 −TOW2 S, ridge 1 | +95 % (+64) / +111 % (+83) | [0.90, 1.07] | 1.03 (SRT S) | yes | fails |
+  | **V5** −TOW2 S −SRT S, ridge 1 | +104 % (+66) / +112 % (+84) | [0.95, 1.06] | 0.92 (CCC S) | yes | **passes** |
+  | **V2i** V2, 5000 iterations | +104 % (+66) / +114 % (+85) | [0.67, 1.32] | 0.92 (CCC S) | yes | **passes** |
+
+  Read plainly:
+  - V0, V1, V3 and V4 fail only because the SRT S delay is 1.03 s, against the registered < 1.0 s. SRT's slow S is
+    real (§13.6), and the bound is not loosened.
+  - V0 and V1 also have a gain ~0. V2 fails only on convergence. 5000 iterations reach it with the same gains as at
+    200, to 2 decimals.
+- **Caveats (quality, not part of the rule):**
+  - The law sits at grid edges in every variant: bP = 1.6 and r = 16 are both maxima of ATT_GRID (bS = 0.4 is
+    interior; a = 0.5-1.5 moves).
+  - S/P r = 16 is the largest the grid allows. The wide grid (§13.2) moved the fit to its new edges too. So the law
+    is an empirical fit, not a physical estimate (ADR-0014 draft says so).
+  - Removing SRT S drops a real arrival from the operator (§13.6). Like any excluded row, its energy stays in the data.
+- **Excluded rows in arm D** (`test_excluded_row_counts_as_absent_without_penalty`, known truth, 3 sources):
+  - With S1 S excluded, adding the real S1 S arrival to the data never lowers a score. Measured: +9 %, +93 %, +69 %
+    over the record without it, with the same noise and scaling. So the excluded row is not read as a misfit.
+  - It is not exactly "absent", though: the arrival's energy can still be read by other rows. Control: with the full
+    file (S1 S modelled) the same arrival raises the scores by +19 %, +111 %, +144 %.
+- **Attempts (rule 28)** on the 550 already-used events:
+  - attempts 1-5: §6-§16;
+  - 6: the §17 audit;
+  - 7: the polarity probe;
+  - 8-12: first pass;
+  - 13-19: second pass (4.5 Hz by mistake);
+  - 20-26: this pass. Only these last seven count for the choice.
+- **Choice by the §17.4 rule:** both V5 and V2i pass with the same 2 rows left out. The smaller ridge goes first,
+  so V2i (ridge 0.1 as registered) wins. But V2i needs the declared iteration change, and V5 the declared ridge
+  change. Each is a change after seeing data (rule 14), and it is the owner's to approve. Following rule 44 (try
+  every viable path), the proposal is to **take both to the 150 new events**:
+  - Holm step-down, one-sided α 0.025, as the coordinator allowed.
+  - Declared order if both pass: V2i goes to P1 (registered ridge), V5 is reported.
+  - If only one passes, that one goes to P1.
+- **Confirmation (declared now, before any new event is read):** `python run.py confirm_calfile --work <work> --files
+  diag/s176/V2i.cal.json diag/s176/V5.cal.json` (2 Hz candidate, 4 Hz ray, n 150, seed 20261232).
+  - The sample excludes the confirm.json origins, the 550 and the 150 of §12.5.
+  - Statistic, usability rule and +/- controls are those of confirm_ext. The candidate operator comes from the
+    file: gains, law and delays.
+  - The rival is the best of the 1-D ray read at predicted times and read with delays. Its delays are the analyst
+    pick minus predicted, median over the same 550 calibration events, every row (TOW2 S and SRT S included).
+  - A file passes if its Holm step rejects (p_one_sided ≤ 0.0125 for the smaller p, then ≤ 0.025), both controls
+    pass and n ≥ N_MIN.
+  - Power: the split-half lower bounds are ≥ +64 %. The detectable effect at n 150 with sd 0.49 is about +18 % at
+    α 0.0125. Power for the expected ~+100 % is ≈ 1.
+  - It runs once, after review and the owner's OK.
