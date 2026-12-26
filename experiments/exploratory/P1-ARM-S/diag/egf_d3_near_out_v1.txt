@@ -1,0 +1,12 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+near pairs [0.3, 1]: n 8, separation max 2.5 km, > 3 km 0
+near pairs [0.1, 0.3]: n 7, separation max 3.6 km, > 3 km 2
+near pairs [0.03, 0.1]: n 8, separation max 4.3 km, > 3 km 3
+near pairs [0.0, 0.03]: n 3, separation max 3.0 km, > 3 km 0
+V0 (K 1, r 1, R 3.0 km): scenes left out 6; held-out signals missing 2
+V0 plus template energy outside the basis: median 0.000, below 1 % 86/86
+V0 held template energy outside the basis: median 0.899, below 1 % 0/84
+V0 control (+): thresholds 1096.7 / 747191.5; [0.3, 1]: 3/8, [0.1, 0.3]: 7/7, [0.03, 0.1]: 3/6, [0.0, 0.03]: 3/3
+V0 control: FAIL
+V0 held-out neighbour (reported, not a gate): thresholds 37830.0 / 16001805.2; [0.3, 1]: 0/8, [0.1, 0.3]: 0/7, [0.03, 0.1]: 2/6, [0.0, 0.03]: 2/3

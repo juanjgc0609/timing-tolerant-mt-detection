@@ -55,3 +55,7 @@ K2 null single ratio 0.097 (model energies 1.46e+06, 1.46e+06): gain -315.181543
 K2 null single ratio 0.097 (model energies 1.12e+06, 1.12e+06): gain -2.5687546904955525, split False
 K2 null single ratio 0.002 (model energies 7.54e+08, 7.54e+08): gain -16.446195871896634, split False
 K2 null single ratio 0.000 (model energies 1.24e+09, 1.24e+09): gain -341.16525199740863, split False
+K2 null single ratio 0.000 (model energies 1.43e+09, 1.43e+09): gain -5.879170963376964, split False
+K2 null: negative control (single events) split 0/26 (limit 3) -> PASS
+K2 null: positive [0.3, 1] split 0/8 -> FAIL; other strata 0/7, 4/8, 2/3
+reference K2 fails the check: the check does not work, Kf not judged

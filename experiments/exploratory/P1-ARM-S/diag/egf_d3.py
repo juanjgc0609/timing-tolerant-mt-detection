@@ -166,21 +166,28 @@ def prepare(scenes, pool, K, r, R):
 
 
 def synth_signal(N16, parts, sigs):
-    """templates placed at the scene's sources (whole template aligned on predicted P), scaled per station to the
+    """templates placed at the scene's sources PART BY PART (the P and S windows of the template, each at the
+    source's own predicted phase time, as D2b's placed1 does; placing the whole template on P mis-times S when
+    template and source differ in S-P: defect of the first version, audit 26 Dec), scaled per station to the
     whole-window energy of the real EGF they stand for (as D2b)."""
     sig = np.zeros_like(N16)
     n16 = N16.shape[-1]
     for (f, T, e, t) in sigs:
         real = D.front(ES.egf(W, e, D.CODES))
         er = np.sum(real ** 2, axis=(1, 2))
-        tp_src, tp_tpl = t + D.tp(D.xyz(e), "P"), ES.PRE + D.tp(D.xyz(f), "P")
+        xs = np.zeros_like(N16)
+        for ph in ("P", "S"):
+            a = WIN[ph][0]
+            w = cut(T, ES.PRE + D.tp(D.xyz(f), ph), ph)
+            tph = t + D.tp(D.xyz(e), ph)
+            m = w.shape[-1]
+            for i in range(N16.shape[0]):
+                k0 = int(round((tph[i] + a) / DT))
+                lo, hi = max(k0, 0), min(k0 + m, n16)
+                if hi > lo:
+                    xs[i, :, lo:hi] += w[i, :, lo - k0:hi - k0]
         for i in range(N16.shape[0]):
-            k0 = int(round((tp_src[i] - tp_tpl[i]) / DT))
-            lo, hi = max(k0, 0), min(k0 + T.shape[-1], n16)
-            x = np.zeros((3, n16))
-            if hi > lo:
-                x[:, lo:hi] = T[i, :, lo - k0:hi - k0]
-            sig[i] += x * np.sqrt(er[i] / max(float(np.sum(T[i] ** 2)), 1e-30))
+            sig[i] += xs[i] * np.sqrt(er[i] / max(float(np.sum(xs[i] ** 2)), 1e-30))
     return sig
 
 

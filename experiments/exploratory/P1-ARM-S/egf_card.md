@@ -477,3 +477,20 @@ this redo.
     cause: the imperfect-template residual still grows with the event's energy.
 - **D4** (`diag/egf_d4_near_out.txt`): the control fails again, 5/8 in [0.3, 1] for both windows, so the real
   scenes were not read.
+- **D5 corrected check** (`diag/egf_d5_check_out.txt`): the K2 reference passes the negative control (0/26
+  single events split) but fails the positive one: 0/8 in [0.3, 1] (0/7, 4/8 and 2/3 in the other strata). So the
+  check does not work, and Kf is not judged.
+  - The gains are large and negative (-4e3 to -2e7). The one-event fit with free per-station pulses beats the
+    two-atom lattice fit, even when the truth comes from the lattice model itself.
+  - The scene energies are realistic (1e6 to 1e9 in whitened units, against SNR 12 in M6-CAL), and at that level
+    any time misfit of the arm's search dominates.
+  - Hypothesis (the clean-control failures of ARM-S-CAL point the same way): arm S's search does not reach the
+    two-event optimum at real EGF SNRs. Test that would close it: the same scenes started at the true atoms
+    (oracle start), where the gain must be >= 0.
+- **D3, first near run stopped (defect found, rule 39)** (`diag/egf_d3_near_out_v1.txt`): V0's synthetic control
+  gave 3/8 in [0.3, 1], while D2b's own script, with the same single template, gives 8/8.
+  - Cause: D3's `synth_signal` placed the whole template on the source's predicted P, which mis-times S when
+    template and source differ in S-P. D2b places P and S separately.
+  - Fixed: the P and S windows are now placed separately at the source's own phase times, and scaled to the real
+    EGF's whole-window energy.
+  - D3 reruns from the start after review.
