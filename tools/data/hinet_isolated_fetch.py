@@ -9,8 +9,7 @@ On Windows, HinetPy 0.13.0 reopens a NamedTemporaryFile while it is open, which 
 Stages:
   arrivals  JMA arrival-time files for the window (HinetPy get_arrivaltime, span <= 7 days) + MANIFEST.tsv
   parse     JMA hypocentre + phase records -> events.json; stops after printing the first records unless --confirmed
-            (the record layout below follows the JMA format description and MUST be checked by eye on the real file
-            first: this has not been verified)
+            (layout checked on the first records of measure_20120903_7.txt; tests/test_hinet_win32.py)
   select    region (30 km of the centroid of the 7 stations) + isolation (+-30 s) -> candidates.json; quiet 150 s
             noise windows (no origin within 60 s), a seeded pool per day
   verify    one test minute (2012-09-02 03:47 JST) converted here against the reference SAC of that minute (nm/s,
@@ -60,7 +59,22 @@ def client():
         except TypeError:
             ntf = functools.partial(tempfile.NamedTemporaryFile, delete=False)                        # older: left in TEMP
         HC.tempfile = types.SimpleNamespace(NamedTemporaryFile=ntf, **{k: getattr(tempfile, k) for k in ("gettempdir",)})
+    HC.merge = _merge_win32  # HinetPy 0.13.0 calls catwin32 (win32tools), absent on the laptop
     return Client(u, p)
+
+
+def _merge_win32(data, total_data, force_sort=False):
+    """catwin32 without -s in Python: the first file whole, then every next file without its 4-byte file header.
+    HinetPy passes the files sorted by name (= start time)."""
+    data = list(data)
+    if force_sort:
+        raise ValueError("force_sort needs catwin32 -s")
+    if os.path.dirname(total_data):
+        os.makedirs(os.path.dirname(total_data), exist_ok=True)
+    with open(total_data, "wb") as out:
+        for k, f in enumerate(data):
+            b = Path(f).read_bytes()
+            out.write(b if k == 0 else b[4:])
 
 
 def days(n=NDAYS):
@@ -110,25 +124,37 @@ def parse_hypo(ln):
 
 
 def parse_phase(ln, t_origin):
-    """JMA phase record: cols 1-6 station code, 16-17 day, 18-21 phase name 1, 22-23 hour, 24-25 minute,
-    26-29 second (x0.01) of phase 1, 30-33 phase name 2, 34-37 second (x0.01) of phase 2 in the same minute.
-    Returns (code, {'P': travel time, 'S': travel time}). [to check on the real file]"""
-    code = ln[0:6].strip()
+    """JMA phase record (checked on measure_20120903_7.txt, 2026-12-26), 0-based slices: [0] '_', [1:7] station code
+    (e.g. 'N.ATKH'), [7:11] station number, [13:15] day, [15:19] phase 1 name, [19:21] hour, [21:23] minute,
+    [23:27] second x 0.01 of phase 1, [27:31] phase 2 name, [31:33] minute, [33:37] second x 0.01 of phase 2
+    (same day and hour as phase 1; the hour rolls over when its minute is smaller). Times JST.
+    Returns (code, {'P': travel time, 'S': travel time})."""
+    code = ln[1:7].strip()
     out = {}
     try:
-        day, hh, mm = int(ln[15:17]), int(ln[21:23]), int(ln[23:25])
+        day, hh = int(ln[13:15]), int(ln[19:21])
     except ValueError:
         return code, out
     o = datetime.fromtimestamp(t_origin, JST)
-    base = datetime(o.year, o.month, day, hh, mm, tzinfo=JST).timestamp()
-    for name, sec in ((ln[17:21], ln[25:29]), (ln[29:33], ln[33:37])):
+    d0 = datetime(o.year, o.month, 1, tzinfo=JST)
+    if day < o.day - 15:                                   # pick in the next month
+        d0 = (d0 + timedelta(days=32)).replace(day=1)
+    elif day > o.day + 15:                                 # pick dated in the previous month (origin just after)
+        d0 = (d0 - timedelta(days=1)).replace(day=1)
+    base = (d0 + timedelta(days=day - 1, hours=hh)).timestamp()
+    m1 = None
+    for name, mm, sec in ((ln[15:19], ln[21:23], ln[23:27]), (ln[27:31], ln[31:33], ln[33:37])):
         ph = name.strip().upper()
         s = _f(sec, 0.01)
-        if s is None or not ph:
+        if s is None or not ph or not mm.strip().isdigit():
             continue
+        m = int(mm)
+        if m1 is None:
+            m1 = m
+        t = base + 60 * m + s + (3600 if m < m1 else 0)
         k = "P" if ph.startswith(("P", "EP", "IP")) else ("S" if ph.startswith(("S", "ES", "IS")) else None)
         if k and k not in out:
-            out[k] = base + s - t_origin
+            out[k] = t - t_origin
     return code, out
 
 
@@ -190,7 +216,8 @@ def _download(c, W, st, span):
     kept under work/ctable by its sha256 (traceability of the conversion)."""
     tmp = W / "tmp" / f"{int(st.timestamp())}"
     tmp.mkdir(parents=True, exist_ok=True)
-    data, ctable = c.get_continuous_waveform("0101", st, span, outdir=str(tmp))
+    st_naive = st.astimezone(JST).replace(tzinfo=None)    # HinetPy 0.13.0 compares with naive datetimes (JST)
+    data, ctable = c.get_continuous_waveform("0101", st_naive, span, outdir=str(tmp))
     files = [data] if isinstance(data, (str, Path)) else list(data)
     keep = W / "ctable"; keep.mkdir(exist_ok=True)
     cpath = Path(ctable) if Path(ctable).is_absolute() else tmp / Path(ctable).name
@@ -290,7 +317,8 @@ def stage_verify(W, a):
     lines, ok_all, n_ok = [], True, 0
     for i, s in enumerate(STATIONS):
         for j, comp in enumerate(("E", "N", "U")):
-            f = sorted(Path(a.ref).glob(f"*{s}*{comp}*SAC")) + sorted(Path(a.ref).glob(f"*{s}*{comp}*sac"))
+            f = (sorted(Path(a.ref).glob(f"*{s}*{comp}*SAC")) + sorted(Path(a.ref).glob(f"*{s}*{comp}*sac"))
+                 + sorted(Path(a.ref).glob(f"*.{s}.{comp}")))       # Match&Locate2 names: N.ATKH.E (no extension)
             if not f or not np.isfinite(ours[i, j]).all():
                 lines.append(f"{s}.{comp}: missing ({'ref' if not f else 'ours'})")
                 continue

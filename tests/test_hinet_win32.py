@@ -111,3 +111,46 @@ def test_unit_gain_detects_a_wrong_factor_and_a_shift():
     assert abs(F.unit_gain(1.1 * ours, ref)[1] - 1.1) < 0.006         # negative control: 10 % factor error seen
     lag, g, _ = F.unit_gain(ours, np.roll(ref, 3))
     assert lag == 3 and abs(g - 1) < 0.01                              # a 3-sample offset is reported, not absorbed
+
+
+# JMA arrival-time records: the first lines of measure_20120903_7.txt (downloaded 2026-12-26 on the laptop)
+J1 = "J2012090300022240 017 235775 053 1225503 081 136840613V   511   7290NEAR ISHIGAKIJIMA ISLAND  8K"
+PH1 = "_YONAGK5793 N 3EP  00023200S   023853  891 01  8  572 05  7  448 02  8J                12 9QQ  1"
+PH2 = "_N.IGKF4251 w 3P   00024476ES  030139                                                  12 9NN  1"
+PH3 = "_HATERS 697 N 3EP  00023777                                                            12 9N   1"
+
+
+def test_jma_hypo_and_phase_layout():
+    from hinet_isolated_fetch import parse_hypo, parse_phase
+    h = parse_hypo(J1)
+    assert abs(h["lat"] - (23 + 57.75 / 60)) < 1e-9 and abs(h["lon"] - (122 + 55.03 / 60)) < 1e-9
+    assert abs(h["dep"] - 13.68) < 1e-9 and abs(h["mag"] - 1.3) < 1e-9
+    code, ph = parse_phase(PH1, h["t"])
+    assert code == "YONAGK"
+    assert abs(ph["P"] - (32.00 - 22.40)) < 1e-6 and abs(ph["S"] - (38.53 - 22.40)) < 1e-6
+    code, ph = parse_phase(PH2, h["t"])                       # Hi-net style code; S in the next minute
+    assert code == "N.IGKF" and code.endswith("IGKF")
+    assert abs(ph["P"] - (44.76 - 22.40)) < 1e-6 and abs(ph["S"] - (60 + 1.39 - 22.40)) < 1e-6
+    code, ph = parse_phase(PH3, h["t"])                       # P only
+    assert set(ph) == {"P"}
+
+
+def test_jma_phase_hour_and_month_rollover():
+    from datetime import datetime
+    from hinet_isolated_fetch import JST, parse_phase
+    t0 = datetime(2012, 9, 30, 23, 59, 50, tzinfo=JST).timestamp()
+    ln = "_N.ATKH1234 h 1EP  00000100ES  000500"                # day 1 of October, 00:00:01 and 00:00:05
+    code, ph = parse_phase(ln, t0)
+    assert abs(ph["P"] - 11.0) < 1e-6 and abs(ph["S"] - 15.0) < 1e-6
+    ln = "_N.ATKH1234 h30EP  23595000ES  000300"                # S minute 00 < 59: next hour (negative control of a wrap)
+    code, ph = parse_phase(ln, datetime(2012, 9, 30, 23, 59, 40, tzinfo=JST).timestamp())
+    assert abs(ph["P"] - 10.0) < 1e-6 and abs(ph["S"] - 23.0) < 1e-6
+
+
+def test_merge_win32_drops_later_headers(tmp_path):
+    from hinet_isolated_fetch import _merge_win32
+    a, b = tmp_path / "a.cnt", tmp_path / "b.cnt"
+    a.write_bytes(b"HDR1" + b"block-a"); b.write_bytes(b"HDR2" + b"block-b")
+    out = tmp_path / "o" / "all.cnt"
+    _merge_win32([a, b], str(out))
+    assert out.read_bytes() == b"HDR1block-ablock-b"

@@ -5,6 +5,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Hi-net fetch fixes from the first laptop run (verify PASS 21/21, gain 1.0000, lag 0): JMA phase-record layout corrected on the real file (code [1:7], day [13:15], own minute of phase 2, hour/month rollover), catwin32 replaced by a Python merge, naive JST start time for HinetPy 0.13.0, reference SAC names without extension; tests added.
 - V4-GEN-FIX confirmation harness (`experiments/exploratory/V4-GEN-FIX/confirm.py`) and card section for the corrected criterion chosen by the owner (11:18 UTC); harness check on already-read V4 picks reproduces the common-block figures; new window Ridgecrest 2019-08-22..09-05 not read yet.
 - Hi-net D-3 fetch for the laptop without win32tools: pure-Python win32 reader and channel-table conversion to nm/s
   (`tools/data/hinet_win32.py`, factor LSB / (S 10^(G/20)) 1e9), channel tables kept by sha256, npz carry unit="nm/s",
