@@ -270,6 +270,10 @@ confirmación ampliada (secciones 15 y 16).
   selección. La confirmación con eventos nuevos es la prueba que la cierra.
 - Los retardos solos no ayudan al rayo: ray_t frente al rayo simple da +6.8 % en Hi-net y −11.1 % en Ridgecrest, con
   intervalos que cruzan 0. La ganancia de C4t viene de combinar el operador calibrado con la lectura con retardos.
+- **Reproducción nube–portátil (regla 29):** `select2 --sets ss_ridgecrest_2019_egf_v1` en la nube (datos R0
+  verificados con `data/checksums/ridgecrest_2019_R0.sha256`) reproduce los 61 márgenes por objetivo de las 8 columnas
+  con una diferencia máxima de 8.4e-10. Salida: `select2_cloud_ridgecrest_repro.json`. La parte Ridgecrest de
+  `confirm_ext` puede correr en la nube; Hi-net necesita el portátil.
 - C4e y C5, calibradas con la biblioteca EGF (12 filas en Ridgecrest), quedan por debajo. Con tan pocas filas la
   calibración no rinde.
 
