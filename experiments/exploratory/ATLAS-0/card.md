@@ -759,3 +759,5 @@ attempt 2 printed the main statistic in station time (Ridgecrest -0.040, Hi-net 
 because a control failed). Attempt 3 measures a different quantity (origin frame) with the same rule, goal, controls,
 seeds and targets; the figures of attempt 2 do not inform it and no criterion moves. It runs only with the owner's
 go-ahead.
+Go-ahead: given by the owner on 26 December 2026, 05:36 UTC, on a decision card ("¿Corremos el intento 3 de la
+enmienda 7b de EQNet2?"), option "Sí, entre dos ensayos de HARPA": run between two HARPA trials, never during one.
