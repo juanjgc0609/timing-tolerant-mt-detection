@@ -1,0 +1,59 @@
+# Output of: python experiments/exploratory/GCAL/run.py select2 --out experiments/exploratory/GCAL/select2.json
+# commit 06b967b, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T04:15:47Z. Run once.
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+ss_hinet_2012_egf_v1: 49 tune targets; tune calibration 14 rows, EGF-library calibration 8 rows; delays (all rows, EGF) P [-0.24, -0.15, -0.23, -0.18, 0.03, 0.2, 0.13] S [-0.45, -0.52, -0.64, -0.35, -0.12, 0.32, 0.41]
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:379: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+ss_ridgecrest_2019_egf_v1: 61 tune targets; tune calibration 22 rows, EGF-library calibration 12 rows; delays (all rows, EGF) P [0.41, -0.01, 0.12, -0.06, -0.11, 0.01, 0.31, 0.38, 0.38, 0.09, 0.05] S [0.0, 0.11, 0.26, -0.08, 0.12, 0.29, 0.7, 0.0, 0.54, 0.11, 0.21]
+  ss_hinet_2012_egf_v1 C4     m median 0.505; vs best 1-D ray reading ['ray'] +70.6% [95 % +9.5%, +175.2%], improved in 73%; vs ray read the same way +70.6% (descriptive)
+  ss_hinet_2012_egf_v1 C4g    m median 0.458; vs best 1-D ray reading ['ray'] +54.7% [95 % +1.6%, +160.7%], improved in 59%; vs ray read the same way +54.7% (descriptive)
+  ss_hinet_2012_egf_v1 C4e    m median 0.342; vs best 1-D ray reading ['ray'] +15.6% [95 % -26.8%, +117.0%], improved in 57%; vs ray read the same way +15.6% (descriptive)
+  ss_hinet_2012_egf_v1 C4t    m median 0.455; vs best 1-D ray reading ['ray', 'ray_t'] +44.0% [95 % +4.2%, +82.9%], improved in 82%; vs ray read the same way +44.0% (descriptive)
+  ss_hinet_2012_egf_v1 C5     m median 0.444; vs best 1-D ray reading ['ray', 'ray_te'] +50.1% [95 % +10.7%, +117.6%], improved in 73%; vs ray read the same way +59.7% (descriptive)
+  ss_hinet_2012_egf_v1 ray_t  m median 0.316; vs plain ray +6.8% [95 % -31.5%, +73.3%] (descriptive)
+  ss_hinet_2012_egf_v1 ray_te m median 0.278; vs plain ray -6.0% [95 % -40.2%, +51.6%] (descriptive)
+  ss_ridgecrest_2019_egf_v1 C4     m median 0.781; vs best 1-D ray reading ['ray'] +28.1% [95 % +2.2%, +47.8%], improved in 57%; vs ray read the same way +28.1% (descriptive)
+  ss_ridgecrest_2019_egf_v1 C4g    m median 0.778; vs best 1-D ray reading ['ray'] +27.5% [95 % +2.1%, +46.3%], improved in 57%; vs ray read the same way +27.5% (descriptive)
+  ss_ridgecrest_2019_egf_v1 C4e    m median 0.729; vs best 1-D ray reading ['ray'] +19.5% [95 % -2.7%, +43.9%], improved in 54%; vs ray read the same way +19.5% (descriptive)
+  ss_ridgecrest_2019_egf_v1 C4t    m median 0.849; vs best 1-D ray reading ['ray', 'ray_t'] +39.2% [95 % +9.4%, +60.6%], improved in 64%; vs ray read the same way +56.6% (descriptive)
+  ss_ridgecrest_2019_egf_v1 C5     m median 0.776; vs best 1-D ray reading ['ray', 'ray_te'] +27.3% [95 % +0.7%, +45.9%], improved in 59%; vs ray read the same way +49.8% (descriptive)
+  ss_ridgecrest_2019_egf_v1 ray_t  m median 0.542; vs plain ray -11.1% [95 % -36.3%, +18.7%] (descriptive)
+  ss_ridgecrest_2019_egf_v1 ray_te m median 0.518; vs plain ray -15.0% [95 % -36.0%, +8.8%] (descriptive)
+section 13 score (smaller of the two sets' gains vs the best 1-D ray reading): {'C4': 0.2806, 'C4g': 0.2747, 'C4e': 0.1559, 'C4t': 0.3917, 'C5': 0.2726}
+frozen for the next confirmation: C4t
+# exit 0, ended 2026-12-26T04:19:46Z
