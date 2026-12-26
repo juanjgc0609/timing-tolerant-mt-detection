@@ -15,6 +15,7 @@
    the frozen 0.25 s on at least 2 of 3 (positive).
 """
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -257,3 +258,28 @@ def test_excluded_row_counts_as_absent_without_penalty(net, tmp_path):
     f_without = _best(arm_f.run(rec_without[0], 0.0, rec_without[1], 1.0 / FS, 0.0), src)
     print("full file: with", f_with, "without", f_without)
     assert np.all(f_with > f_without), (f_with, f_without)
+
+
+V4X = Path(__file__).resolve().parents[1] / "experiments/exploratory/GCAL/diag/s176/V4x.cal.json"
+
+
+def test_known_truth_with_the_confirmed_v4x_file():
+    """p1_cal_card 17.10: the confirmed P1 calibration file V4x (11 stations, TOW2 S excluded, SRT S delay exempt).
+    Positive: records made with V4x and read with V4x hit >= 90 % of the sources. Negative: noise only, picker
+    silent, scores below the lowest true hit. Lag per network and phase as approved (P 0.125 s, S 0.19 s)."""
+    d = json.loads(V4X.read_text())
+    ns = len(d["stations"])
+    rng = np.random.default_rng([SEED, 17])
+    STA = np.c_[rng.uniform(-15, 15, (ns, 2)), np.zeros(ns)]
+    model = pred_model("ridgecrest_2019")
+    cal = load_gcal(str(V4X), ns)
+    assert cal["excluded"] == [("TOW2", "S")] or cal["excluded"] == [["TOW2", "S"]]
+    cfg = ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=str(V4X), lag_ps=(0.125, 0.19))
+    src = [(np.array([rng.uniform(-8, 8), rng.uniform(-8, 8), rng.uniform(4, 12)]), tau) for tau in ORIGINS]
+    raw, prob = _record(rng, STA, model, src, cal, lags=(0.125, 0.19))
+    best = _best(ArmD(STA, model, cfg=cfg).run(raw, 0.0, prob, 1.0 / FS, 0.0), src)
+    assert np.isfinite(best).sum() >= 0.9 * len(src), best
+    noise = np.random.default_rng([SEED, 18]).normal(size=raw.shape)
+    det0 = ArmD(STA, model, cfg=cfg).run(noise, 0.0, np.zeros_like(prob), 1.0 / FS, 0.0)
+    top0 = float(np.max(det0.s)) if len(det0) else -np.inf
+    assert top0 < np.min(best), (top0, best)
