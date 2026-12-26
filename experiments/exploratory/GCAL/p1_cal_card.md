@@ -123,3 +123,35 @@ off the peak even with the registered operator. Nothing in the frozen configurat
 - Cost of reading with 0.25 s instead (proxy, labelled as such): per event, the matched-output energy summed over the
   picked station-phases at pick + 0.25 s divided by that at pick + the Ridgecrest lag of its phase; median ratio with
   a 95 % bootstrap interval. It is not an arm-D margin; the arm-D number needs a P1-style run, which is not done here.
+
+### 7.1 Results of §7 (`diag/p1_cal_explore_out.txt`, `.json`)
+
+- **H2 — the estimator is right; the control range was wrong for this data.** On synthetic arrivals it returns 0.246 s
+  (pulse at onset + 0.25, 2 Hz) and 0.004 s (pulse at the onset), and 0.253 / 0.005 s at 4.5 Hz. So the 0.135 s on
+  Ridgecrest is a real property of these records with this measure, not an estimator fault.
+- **H1 — not supported by the wide grid.** With `ATT_GRID_WIDE` the law moves to another edge (a 3.0, bP 0, bS 0,
+  r 64), and the TOW2 S gain stays 0.006 (SRT S 0.63). The split-half reading barely moves (+131 % and +127 %). As the
+  review noted, the S/P ratio r and the S gains are confounded; a test with r fixed to 1 (or alternating) is next.
+- **TOW2 and SRT, event by event.** Both have opposite S timing errors: TOW2's analyst S is 0.51 s earlier than
+  predicted (S−P 0.97 s shorter), and SRT's is 1.03 s later (S−P 0.80 s longer). Both are about 18-24 km away, and
+  the other stations are at +0.3 s. TOW2 is also the only station whose S window has H/Z below 1 (0.91, against
+  1.3-1.9 elsewhere). Hypothesis (not tested): TOW2's S picks or horizontals are not what the model assumes. A
+  waveform-and-metadata check of TOW2 would close it. `stations.csv` has no orientation, so orientation is not checked.
+- **The frozen fit behind the +73 % also sits at edges** (tune calibration at 4.5 Hz): law (a 1.0, bP 1.6, bS 0,
+  r 0.25), with bP at the upper and r at the lower edge of `ATT_GRID`. Gains range from −0.05 to 2.33, and TOW2 S is
+  0.07 and SRT S 0.018. So the registered C4t also nearly mutes S at TOW2 and SRT. What it implies: the +73 % is a
+  measured out-of-sample ratio and stands as registered. But part of its gain may come from down-weighting
+  station-phases that the 1-D ray reads badly. That fits the larger top-station share (0.45 against 0.28, §18).
+  "Better physics" is not claimed from it.
+
+## 8.1 Result of §8 (`diag/lag_r1_ridgecrest_out.txt`, `.json`)
+
+- **Ridgecrest lag, R1 estimator, 2 Hz:** P **0.127 s [0.122, 0.151]**, S **0.139 s [0.103, 0.172]** (n 550 events).
+  Arm D's frozen `lag_s` is 0.25 s, from Hi-net (0.272 / 0.244). The difference is about 0.11-0.12 s, outside the
+  intervals.
+- **Cost proxy:** reading at pick + 0.25 s keeps a median of **62 % [55, 69]** of the matched-output energy read at
+  pick + the Ridgecrest lag. This is not an arm-D margin.
+- What it means for P1 (hypothesis, rule 18): arm D on Ridgecrest would read about 0.12 s after the energy peak, even
+  with the registered operator. The picks here are analyst picks; arm D's onset evidence comes from the picker, whose
+  bias against analyst picks was not measured. The frozen configuration is not changed. A per-dataset lag (Hi-net
+  0.25, Ridgecrest ~0.13) is a declared change that the owner decides.
