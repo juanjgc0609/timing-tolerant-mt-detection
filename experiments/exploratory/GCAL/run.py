@@ -905,7 +905,9 @@ def loud_keep(x16, keep, floor, win=32):
     r = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1)).max(1)      # (ns, k)
     loud = r > LOUD_X * floor
     for _ in range(LOUD_PAD):
-        loud = loud | np.roll(loud, 1, -1) | np.roll(loud, -1, -1)
+        nb = np.zeros_like(loud)
+        nb[:, 1:] |= loud[:, :-1]; nb[:, :-1] |= loud[:, 1:]          # neighbours, no wrap-around
+        loud = loud | nb
     m = np.repeat(loud, win, -1)
     m = np.concatenate([m, np.repeat(loud[:, -1:], x.shape[-1] - m.shape[-1], -1)], -1)
     return keep * (~m)[:, None, : keep.shape[-1]]
