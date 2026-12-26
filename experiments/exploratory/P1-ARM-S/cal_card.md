@@ -257,3 +257,26 @@ generator: centre frequency x U[0.7, 1.4], phase U[-45, 45] deg; rms of ln k 0.2
   for real data and the level must be raised before B and C. Caveat: real pulses are not Ricker pulses; the
   correlation cut and the kept fraction are reported, and a low kept fraction limits the reading.
 Script `cal_realmismatch.py`; output `cal_realmismatch_out.txt`.
+
+### Controls of the first statistic (run once; `cal_realmismatch_out.txt` of 566d0c3, kept as `cal_realmismatch_out_v1.txt`)
+Both controls FAIL: (+) s = 1 gave s_k 1.018 but s_phi 1.283; (-) s = 0 gave s_k 0.178 and s_phi 0.735. No real
+figure was read (the script stops before loading the record). Diagnosis: with the arrival time free, a phase
+rotation of a narrow-band pulse is almost a time shift, so phi and tau trade off and phi is not identifiable at
+SNR 10. Recorded as a failed attempt (rules 15, 28).
+
+### Second statistic (declared 26 December 2026 after the control failure above, before any waveform is read)
+What drives false splits is the energy that the kernel pulse cannot explain when its time is free, which is also
+what the M6 fit sees. So the statistic is that misfit, read on the generator's own scale:
+- m(x) = 1 - max over tau in +-0.25 s (step 1/64 s) and sign of corr^2(x, Ricker(2 Hz)(t - tau)), on the same
+  arrivals, window and front end as above, but only arrivals with pick SNR >= 8 (no correlation cut).
+- Noise correction: with sigma^2 the per-sample variance of the same trace in the 2 s before the window,
+  m_c = (|x|^2 m - N sigma^2) / (|x|^2 - N sigma^2), clipped to [0, 1]; arrivals with |x|^2 < 2 N sigma^2 dropped.
+- Scale: the generator's curve M(s) = median of m over 4000 noise-free draws at each s in 0, 0.1, ..., 3 (same
+  draw as `cal_robust.py`); s_eff = M^-1(median m_c of the real arrivals), for P, S and all, with a 95 % bootstrap
+  interval over events (2000 draws, seed 20261226). If the real median is above M(3), s_eff is reported as > 3.
+- Controls (run first, same code): (+) 200 generator arrivals at s = 1 with unit white noise at peak SNR 10, noise
+  measured in a 2 s pre-window: s_eff in [0.8, 1.2]; (-) 200 at s = 0: s_eff <= 0.25. If either fails, the real
+  figures are not read.
+- Reading as declared above (s <= 1 / 1-1.5 / > 1.5). Caveat added: white noise in the controls; real noise is
+  coloured, and the correction is only as good as the pre-window estimate.
+Script `cal_realmismatch2.py`; output `cal_realmismatch2_out.txt`.
