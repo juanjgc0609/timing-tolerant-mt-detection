@@ -16,6 +16,7 @@ def _margins(ops, *a, **k):
     o = {key: np.where(np.isin(np.arange(g.shape[0]), rows)[:, None], 0.0, g) for key, g in ops.items()}
     return _m(o, *a, **k)
 G._margins = _margins
-a = types.SimpleNamespace(select2="select2.json", confirm="confirm.json", work=work, out=out, n=550, cand_fc=4.5,
+import os
+a = types.SimpleNamespace(select2="select2.json", confirm="confirm.json", work=work, out=out, n=550, cand_fc=float(os.environ.get("CAND_FC", "4.5")),
                           ray_fc=4.0)
 G.confirm_ext_stage(a)

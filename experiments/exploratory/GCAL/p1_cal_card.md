@@ -521,3 +521,22 @@ and sanity outputs. Reading:
   and the lag control, plus either an a grid extended beyond 4 or the edge reported rather than a stop. That is a
   rule change after seeing data, so it goes to the owner on a card once Hi-net is measured (rule 14). No file is
   written.
+
+### 13.6 TOW2 S delay: +1.29 s here, +0.66 to +0.80 s in PR #98 (review request; `diag/tow2_s_delay_compare.py`, `.json`, `_out.txt`)
+
+Same 1-D model (Hadley-Kanamori, `pred_model`) and the same 550 events, at TOW2:
+- **Picker, ±2 s search:** median +1.29 s on 535 of 550 events. It is tightly clustered: 417 of 535 fall in
+  [+1.0, +1.5) s, and there is no second mode. So it is not a cycle skip.
+- **Analyst S, all:** −0.51 s (n 161). **Analyst S that is plausible** by #98's rule (S−P within [0.8, 1.6] ×
+  predicted): +0.56 s (n 35).
+- **Picker − analyst on those same 35 plausible events: +0.36 s.** At the other stations the picker is 0.06 s
+  earlier than the analyst for S (§11.1).
+- So the half second splits into two parts (measured):
+  - about +0.36 s because PhaseNet's S maximum at TOW2 comes later than the analyst's plausible S;
+  - about +0.2 s between #98's figure, which is its median over all catalogue events at the catalogue's location and
+    depth (n 202), and the 0.56 s on our 35 events.
+- **Hypothesis (rule 18), not tested:** TOW2 sits next to the fault zone. The analyst marks the first (fast) S and
+  PhaseNet the stronger later energy, from S splitting or a converted phase. A polarisation analysis of the TOW2
+  horizontals would close it.
+- **For P1** this difference does not decide anything, because arm D reads from the picker's onset. The delay that
+  counts there is the picker-referenced one.
