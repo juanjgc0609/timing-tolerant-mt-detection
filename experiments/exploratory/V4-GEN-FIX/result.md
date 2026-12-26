@@ -180,10 +180,13 @@ Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". L
 criterio original de V4 sin reponderar, sobre los mismos 10 775 bloques comunes, la confirmación da **Falla** en las
 celdas ≤ 5: P −0.177 [−0.254, −0.097] y S −0.202 [−0.280, −0.122] (`../V5-COVERAGE/out/odesc.txt`, rama
 claude/v5-coverage).
-- Causa medida: con el mismo SNR_med de red, el generador reparte la SNR entre estaciones de forma más dispersa que
-  los datos reales. Dentro de ≤ 5 hay 325 bloques inyectados en 0-2 en P, frente a 5 reales.
-- El "Pasa con cobertura parcial" vale solo para la forma de onda a igual SNR por bloque. **No** vale para la
-  distribución de SNR por estación de un evento inyectado.
+- Dentro de ≤ 5 hay 325 bloques inyectados en 0-2 en P, frente a 5 reales (hecho medido). La primera explicación,
+  "el generador reparte la SNR de forma más dispersa", queda retirada: la dispersión entre estaciones es la misma.
+- **Hipótesis en prueba** (`../V5-COVERAGE/record_snr.py`): las dos SNR tienen definiciones distintas (regla 27). La
+  real tiene en el numerador señal más ruido, con un suelo de unos 3 en una estación con solo ruido. La etiqueta tiene
+  solo la señal y puede bajar casi a 0.
+- El "Pasa con cobertura parcial" vale solo para la forma de onda a igual SNR por bloque. Su lectura con el criterio
+  original queda pendiente de esa prueba.
 
 **Lo que no prueba y lo que queda cerca del límite (regla 15):**
 - El alcance es el declarado: forma de onda a igual SNR, en las estaciones que el analista picó en el evento y en el
