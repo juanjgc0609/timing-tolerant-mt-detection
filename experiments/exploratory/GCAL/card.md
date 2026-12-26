@@ -573,3 +573,13 @@ guardó; no llegó a calcular ningún margen.
     entre sí que las reinyecciones de 12 fuentes, y el rayo sin calibrar pierde más con ellos.
   - Las medianas de m están por debajo de 1 para los dos métodos, con eventos de M ~1.2 contra el ruido de referencia
     del 4 de julio. El cociente es comparable; los valores absolutos no son tasas de detección.
+
+### 18.1 Ruido de referencia de la misma fecha (revisión 6513010316, A; descriptivo, declarado antes de correr)
+
+Se repite el cociente principal cambiando solo el ruido de referencia del q0.999. En vez de la masa de ruido tune
+del 4 de julio, se usan los tramos previos al origen de los mismos 550 eventos, [t − 30 s, t − 1 s], que no tienen
+ningún evento catalogado a ±30 s (regla de aislamiento de D-3). Cada tramo pasa por el front end de su filtro; se
+recortan 2 s en cada borde y se concatenan. El q0.999 de cada operador sale de 10 000 orígenes sorteados en ese ruido
+con semilla 20261230. Operadores, pesos (sd del 4 de julio) y S_mt de los eventos no cambian. No se lee ningún dato
+nuevo: son los mismos archivos diarios ya verificados. Es una lectura descriptiva de comparación justa (regla 26), no
+cambia la zona y no sustituye la prueba principal. Guion: `diag/d11_noise_same_date.py`.
