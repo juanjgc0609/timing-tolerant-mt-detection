@@ -526,3 +526,9 @@ Ridgecrest:
 - Hi-net: su muestra nueva está declarada en la sección 16, pero su n se conoce solo tras el catálogo y su filtro se
   elige en el portátil. Sin un Hi-net válido (n ≥ 15) no hay "pasa"; lo máximo es "cerca".
 No se relaja nada. Si el dueño quisiera una regla solo para Ridgecrest, sería otro cambio declarado con su aprobación.
+
+**Hi-net (sección 16), con el mismo criterio.** Su muestra sigue la sección 16: n conocido solo tras el catálogo,
+filtro de cada método elegido en su tune en el portátil y descarga sujeta al permiso del dueño. Allí ya están las
+potencias de "ventaja demostrada" en función de n y el efecto necesario para que el punto quede ≥ +20 % con
+probabilidad 0.80. Hasta que Hi-net esté medido con n ≥ 15, Ridgecrest solo puede llevar a "cerca". La meta de +20 %
+se mantiene (regla 36).
