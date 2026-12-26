@@ -809,3 +809,38 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
   - Power: the split-half lower bounds are ≥ +64 %. The detectable effect at n 150 with sd 0.49 is about +18 % at
     α 0.0125. Power for the expected ~+100 % is ≈ 1.
   - It runs once, after review and the owner's OK.
+
+### 17.7 Review of 821dc5b (A, B, C): declared before any new event is read
+
+- **A. Leaving SRT S out is a change of criterion (rule 14), declared here.**
+  - §16 registered only the TOW2 S exclusion, which the owner chose by card tap.
+  - V5 and V2i pass only because SRT S is also out. Its delay of 1.03 s fails the registered bound of 1.0 s, and the
+    slow S at SRT is real (§13.6).
+  - **Alternative that keeps SRT S: V4** (−TOW2 S, ridge 1, all other rows), with SRT S given its own delay term
+    exempt from the 1.0 s bound. Its 2 Hz result on the 550 events is already in hand: split-half +95 % / +111 %
+    (CI lower +64 % / +83 %), gains [0.90, 1.07], converged. The exemption is the only thing it fails.
+  - That exemption is also a change of criterion. It removes less data than V5 (one bound relaxed for one row,
+    instead of one real arrival dropped). By rule 44 it is offered to the owner first among the changes.
+  - V1 (registered ridge, SRT kept) still fails on a gain of 0.04, so no version that keeps SRT S passes at the
+    registered ridge.
+  - So the three viable paths all need one owner-approved change each:
+    - V4 + SRT exemption (keeps SRT S; ridge 1);
+    - V5 (drops SRT S; ridge 1);
+    - V2i (drops SRT S; registered ridge with 5000 iterations).
+- **B. Fair rival (rule 26).**
+  - In the split-half check of `p1_cal.py`, the rival already gets the same picks and exclusions as the candidate.
+    `rows_for` applies EXCL (and the §17.3 mask) to every call, including the 4 Hz ray rows `rr`, so `q["w"]` is 0 on
+    the same rows. The rival's delays come from `fit(rr)`, i.e. the same analyst picks with the same rows out.
+  - So the split-half advantages of §17.6 are already against a rival with the same exclusions. Re-running them
+    "with the same exclusions" changes nothing (0 %).
+  - The +73 % confirmation (`confirm_ext`): both candidate and rival used the same delay terms (tune
+    `pick_event`, `terms_t`), with no row excluded on either side, so it was fair as run.
+  - For `confirm_calfile` the rival is now the best of three readings: `ray` (predicted times); `ray_d` (analyst
+    delays on the 550, every row); and `ray_dx`, new: the file's own delays and exclusions given to the rival. The
+    controls use the same three. The dry run (`diag/confirm_calfile_dryrun_out.txt`) runs end to end.
+- **C. The +20 % goal applies (section 6, rule 36).** Each file gets one of four zones:
+  - **passes**: Holm rejects, the estimate is ≥ +20 %, both controls pass and n ≥ N_MIN;
+  - **near**: Holm rejects but the estimate is < +20 %, or the estimate is ≥ +20 % but Holm does not reject;
+  - **fails**: neither;
+  - **invalid**: a control fails or n < N_MIN.
+  The stage prints and stores the zone. A file in "near" goes to the owner and is not used in P1 without his word.

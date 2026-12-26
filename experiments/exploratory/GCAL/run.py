@@ -774,6 +774,9 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
         r["ray"] = _margins({"k": Gr}, V[a.ray_fc], o_t, tt, Sr["Vn"], Sr["o_n"])["k"]
         r["ray_d"] = (_margins({"k": Gr}, V[a.ray_fc], o_t, ttr_r, Sr["Vn"], Sr["o_n"])["k"] if ttr_r is not None
                       else r["ray"])
+        if var == "FILE":                             # p1_cal_card §17.7: the rival with the candidate's exclusions
+            Grx, ttx = _rival_x(Sc, Gr, x, tt)        # and delays (rule 26)
+            r["ray_dx"] = _margins({"k": Grx}, V[a.ray_fc], o_t, ttx, Sr["Vn"], Sr["o_n"])["k"]
         r[var + "@2"] = _margins({"k": Gv2}, V[2.0], o_t, ttv2, S2["Vn"], S2["o_n"])["k"]
         r["ray@2"] = _margins({"k": Gr2}, V[2.0], o_t, tt, S2["Vn"], S2["o_n"])["k"]
         r["ray_d@2"] = (_margins({"k": Gr2}, V[2.0], o_t, ttr2, S2["Vn"], S2["o_n"])["k"] if ttr2 is not None
@@ -797,7 +800,12 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
                 v0 = N.read_at_best(R0, t_c + ttm.T, 0.0).reshape(-1)
                 k = np.sqrt(max(float(v @ v), 1e-300) / max(float(v0 @ v0), 1e-300))
                 m[fc] = N.peak_vectors(k * R0 + s2["mfn"] * s2["keep"] / s2["sd"][:, None, None])
-            ctrl.append({ukey: uid, "made": made,                   # same base as the statistic
+            if var == "FILE":
+                Grx, ttx = _rival_x(Sc, Gr, x, tt)
+                xr = {"ray_dx": _margins({"k": Grx}, m[a.ray_fc], oc, ttx, Sr["Vn"], Sr["o_n"])["k"]}
+            else:
+                xr = {}
+            ctrl.append({**xr, ukey: uid, "made": made,              # same base as the statistic
                          "ray": _margins({"k": Gr}, m[a.ray_fc], oc, tt, Sr["Vn"], Sr["o_n"])["k"],
                          "ray_d": (_margins({"k": Gr}, m[a.ray_fc], oc, ttr_r, Sr["Vn"], Sr["o_n"])["k"]
                                    if ttr_r is not None else None),
@@ -805,7 +813,8 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
     print(f"usable {len(rows)}; dropped by the section 12 usability rule {len(dropped)} (not replaced)")
     summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "frozen": var, "cand_fc": a.cand_fc,
             "ray_fc": a.ray_fc}
-    bases = ("ray", "ray_d") if var in ("C4t", "C5", "FILE") else ("ray",)        # variants read with delays (_variant)
+    bases = (("ray", "ray_d", "ray_dx") if var == "FILE" else ("ray", "ray_d") if var in ("C4t", "C5")
+             else ("ray",))        # variants read with delays (_variant)
     if len(rows) >= 2:
         summ["primary"] = _boot(rows, ("cand",), ukey, SEED_BOOT, base={"cand": bases})["cand"]
         summ["descriptive"] = {
@@ -836,6 +845,17 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
     summ["valid_n"] = len(rows) >= N_MIN
     print(f"{label} reading only; the pass / near / fail verdict needs both sets (section 6)")
     json.dump({"rows": rows, "controls": ctrl, "summary": summ}, open(a.out, "w"), indent=1, default=float)
+
+def _rival_x(Sc, Gr, x, tt):
+    """p1_cal_card §17.7: the 1-D ray with the calibration file's excluded rows set to 0 and read at the file's
+    delays (the candidate's own picks and exclusions given to the rival as well)."""
+    cf = Sc["F"]["file"]
+    names = list(cf["stations"])
+    Grx = Gr.copy()
+    if cf.get("excluded"):
+        Grx[GC.excluded_rows(names, [tuple(e) for e in cf["excluded"]])] = 0.0
+    return Grx, tt + np.asarray(cf["delays"]).T
+
 
 def confirm_calfile_stage(a):
     """p1_cal_card §17.6: the frozen P1 calibration file(s) (C4t at --cand-fc, its own gains, law and delays) against
@@ -943,9 +963,12 @@ def confirm_calfile_stage(a):
         alive = rej
         q = out[fn]
         q["holm_rejects"] = bool(rej)
-        q["passes"] = bool(rej and q["controls"]["positive_passes"] and q["controls"]["negative_passes"]
-                           and q["valid_n"])
-        print(f"{fn}: p {pv:.4f}, Holm threshold {0.025 / (m - j):.4f}, rejects {rej}; PASSES {q['passes']}")
+        ok = bool(q["controls"]["positive_passes"] and q["controls"]["negative_passes"] and q["valid_n"])
+        g = q["primary"]["gain"]                      # §17.7: goal +20 % (section 6 zones, rule 36)
+        q["zone"] = ("invalid (controls or n)" if not ok else "passes" if rej and g >= 0.20 else
+                     "near" if rej or g >= 0.20 else "fails")
+        q["passes"] = q["zone"] == "passes"
+        print(f"{fn}: p {pv:.4f}, Holm threshold {0.025 / (m - j):.4f}, rejects {rej}, gain {g:+.1%}; zone {q['zone']}")
     json.dump({"files": a.files, "seed": a.seed, "n_eligible": n_elig, "ids": ids,
                "delays_all": delays_all.tolist(), "summaries": out}, open(base, "w"), indent=1, default=float)
 
