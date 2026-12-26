@@ -1,0 +1,5 @@
+V4 window: 1811 isolated events; donor pool 1225 (v3 half)
+cap    3: events with donor 580 (0.32); common real blocks <= 5: P 148 S 159; power per <= 5 cell at gap -0.05: P 0.76 S 0.81; joint (two cells) 0.61
+cap    6: events with donor 909 (0.50); common real blocks <= 5: P 204 S 261; power per <= 5 cell at gap -0.05: P 0.81 S 0.87; joint (two cells) 0.70
+cap   10: events with donor 1134 (0.63); common real blocks <= 5: P 256 S 347; power per <= 5 cell at gap -0.05: P 0.84 S 0.90; joint (two cells) 0.76
+cap 1000: events with donor 1404 (0.78); common real blocks <= 5: P 323 S 473; power per <= 5 cell at gap -0.05: P 0.87 S 0.94; joint (two cells) 0.81

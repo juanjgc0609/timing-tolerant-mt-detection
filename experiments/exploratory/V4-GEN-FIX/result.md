@@ -7,7 +7,9 @@ Salidas en `out/`: `report_ridgecrest.txt` (se reproduce byte a byte), `picks_ri
 
 ## Lectura según la ficha
 
-**Zona: Falla con cobertura parcial** (solo Ridgecrest).
+**Zona: Falla con cobertura parcial** (solo Ridgecrest). **Registro (revisión de b63bb71): Falla del criterio
+registrado; causa medida: diseño de la comparación; fidelidad del generador sin decidir.** El resto de −0.05 en los
+bloques comunes reponderados es un hallazgo a posteriori.
 
 - **Controles: pasan los dos.**
   - Positivo (identidad): |Δ tasa| ≤ 0.009, cociente de 0.94 a 1.02 y Δf −0.002.
@@ -77,8 +79,10 @@ los bloques "solo inyectados". Con los bloques comunes, el resto a igual SNR es 
   - P: |d| de 0.033 en ≤ 5, 0.004 en 5-15 y 0.003 en > 15.
   - S: |d| de 0.042 en ≤ 5, 0.011 en 5-15 y 0.004 en > 15.
   - Todo dentro de 0.05: **pasa**.
-- **Hallazgo menor:** la etiqueta llegó a separarse hasta un 50 % del objetivo en algún evento. La mediana del informe
-  principal es 1.0000, y la causa está sin investigar [pendiente].
+- **Hallazgo menor, explicado:** la etiqueta se separó del objetivo en 1 de 300 casos (−50 %; evento 38956320). Allí la
+  escala tocó el tope de 1.0 de la auditoría, porque el tramo de ruido nuevo era mucho más fuerte, y el objetivo no
+  era alcanzable. En los 299 restantes, la separación es ≤ 0.2 %. Es el mismo mecanismo que los 109 eventos topados
+  de la corrida principal, donde el tope es 0.25.
 - **Conclusión:** el arnés no fabrica una brecha cuando no la hay. La Falla no se explica por un error de
   implementación, sino por la comparación: bloques distintos y composición de SNR.
 
@@ -89,3 +93,31 @@ los bloques "solo inyectados". Con los bloques comunes, el resto a igual SNR es 
   de 0.10.
 - Cambiarlo es un cambio de criterio posterior a los datos (regla 14): lo decide el dueño y debe confirmarse con datos
   nuevos.
+
+## Propuesta para el dueño: criterio corregido y confirmación (no corrida; requiere su decisión, regla 14)
+
+Intentos hasta ahora con este criterio: 3 corridas (V-3 el 25-12, la repetición de V-3 y V4), las tres en Falla.
+
+**Criterio corregido (escrito antes de cualquier dato nuevo):**
+1. **Mismos bloques en los dos brazos:** solo cuentan las estaciones y fases con pick de analista tanto en el evento
+   real como en su donante.
+2. **A igual SNR de bloque:** en cada celda (fase × franja ≤ 5, 5-15, > 15), la tasa inyectada se repondera con la
+   mezcla real de subfranjas: 0-2, 2-3, 3-4 y 4-5 en ≤ 5; 5-7, 7-10 y 10-15 en 5-15; una sola en > 15.
+3. **Lo demás, sin cambio:** tolerancias (0.10, [0.5, 2] y 0.10), zonas, controles, bootstrap por grupos de donante
+   y reglas de donante (≥ max(32, 4 × objetivo), ≤ 3 km, tope 0.25). El límite de usos sube de 3 a 10 para tener
+   potencia.
+4. Si alguna celda judgeable tiene menos de 150 bloques comunes reales, se informa su potencia.
+
+**Datos nuevos:** Ridgecrest del 2019-08-22 al 09-05 (14 días que nada ha leído). Se amplía una sola vez, hasta el
+09-19, si con los recuentos (antes de PhaseNet) alguna celda ≤ 5 queda por debajo de 150.
+
+**Tamaño y potencia, con la cobertura real** (`plan_confirm.py`, que usa la misma función `choose_donor` que la
+corrida, sobre la ventana de V4):
+
+| Límite de usos | Eventos con donante | Bloques comunes ≤ 5 (P / S) | Potencia conjunta de las dos celdas ≤ 5 con brecha −0.05 |
+|:--|:--|:--|:--|
+| 3 | 32 % | 148 / 159 | 0.61 |
+| 10 | 63 % | 256 / 347 | 0.76 |
+
+Supuestos: error típico × 1.2 por la repoderación y los grupos de donante. Una ventana nueva con una tasa de eventos
+parecida daría cifras parecidas. Coste: unas 2 h en la nube, sin el portátil.
