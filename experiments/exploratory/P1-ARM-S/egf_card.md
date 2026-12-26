@@ -7,14 +7,14 @@ Ricker generator therefore do not transfer to P1, whose targets are reinjected r
 then owner approval (rule 14: replaces a declared plan after seeing data).
 
 ## Data (rules 16, 35)
-- Sources: the D-3 Ridgecrest isolated events (PR #94, `isolated_events.tsv`, 2,491 events, analyst picks, days
-  206-219, no overlap with R0, the reserved windows, M2-GP or the EQNet2 test window). Excluded: the 150 events of
-  GCAL `confirm_ext` (seed 20261229) and any event GCAL declares later; the R0 EGF sources (P1 reinjects them).
-  V-3 read both halves for the generator only and chose nothing for arm S, so the events are development data
-  for this purpose. **To agree with the GCAL and V-3 threads before any read:** that arm S may use the events
-  outside GCAL's sample, under a third salt.
+- Sources: the **v3 half** of the D-3 Ridgecrest isolated events (PR #94, `isolated_events.tsv`, column split = v3,
+  1,225 events, analyst picks, days 206-219; no overlap with R0, the reserved windows, M2-GP or the EQNet2 test
+  window). The gcal half stays whole for GCAL. The v3 half has served its use (the V-3 repeat may not be run
+  again) and was read only for the generator check, never for any arm-S choice; so it is development data for
+  arm S. The R0 EGF sources that P1 reinjects are not used. Allocation written in `docs/DATA_USE_LEDGER.md` before
+  any read, and the GCAL and realism threads told.
 - Split by source event, fixed now: u = first 8 bytes LE of sha256(f"{scsn_id}|arm-s-v1") / 2^64; u < 0.5 ->
-  `cal`, else `conf`. Every scene of a source stays on its side; no source appears on both.
+  `cal`, else `conf` (592 and 633 events; all have snr_med > 5). Every scene of a source stays on its side.
 - Noise: noise-role blocks of the same day files, at least 60 s from any catalogued origin; noise blocks are also
   split by the same salt on their start time, so cal and conf share no noise sample.
 - SNR: injections only at card SNR > 5, because the injected-SNR generator still fails V-3 at SNR <= 5 (realism
@@ -23,7 +23,9 @@ then owner approval (rule 14: replaces a declared plan after seeing data).
 ## Scenes (same builder as P1: `ttmt.synth.inject.realise` on real waveforms)
 - C1: one real source, real noise. C3: target + a second real source overlapping in time (dtau 0.1-1 s) at another
   position + an isolated source. Pairs (recall): two distinct sources, dtau 0.10 / 0.25 / 0.50 / 1.00 s.
-- One scene per source per class, so the unit of analysis is the source event and scenes are independent.
+- Within a class each source is the target of at most one scene, so the unit is the source event and the scenes of
+  a class are independent. A source may be the target in C1 and in C3 and serve as neighbour or pair partner
+  (the classes are separate tests; this dependence across classes is accepted and stated).
 - Arm S as in `ttmt.p1.arm_s` with the A6p solver (variable projection + reacquire + polish). Search truth = the
   analyst picks shifted to the injection times.
 
@@ -46,7 +48,7 @@ then owner approval (rule 14: replaces a declared plan after seeing data).
   acceptable loss against arm S without the move step: reported, owner decides (it has no earlier reference on
   real waveforms).
 - Three outcomes (rule 36): pass; near (bound in (0.10, 0.13]) with effect on recall -> owner; clear fail.
-- Needs 400 + 400 + 320 = 1,120 `conf` sources (about 1,170 available); `cal` likewise.
+- Needs 400 distinct `conf` targets per class (633 available); `cal` likewise (592).
 
 ## Cost (rule 10)
 Waveforms: only the events' 150 s windows, cut from the scedc-pds day files day by day and the day files deleted
