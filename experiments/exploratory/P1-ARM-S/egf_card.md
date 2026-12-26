@@ -208,3 +208,23 @@ where pairs must beat every single.
 Chose "P1 solo con el brazo D y probar D2": P1 is amended to run without arm S (the claim of separating pairs
 hidden in a comparator detection is dropped from P1); D2 (neighbour templates) is explored in parallel, with the
 minimal design above, synthetic control first, rule fixed before any run.
+
+## D2, declared design (26 December 2026, after the owner's decision, before any run; development, `cal` only)
+- Templates: for a source e, its template is the recorded window [t - 5, t + 35] s of the nearest other `cal`
+  D-3 event (epicentre and depth distance) within 3 km, never e itself nor any source of the same scene;
+  sources without such a neighbour are reported and left out. Domain as D1 (16 Hz front end before the matched
+  filter, per-station noise sd from the first 50 s).
+- Model per station: each source contributes its template shifted so that the template's predicted P time (its
+  own location) falls on the source's predicted P time, +- 2 samples, with one free amplitude per component.
+  H1: the scene's first source; H2: all sources of the hypothesis (pairs: both members; C1 null: the target and
+  a second copy of its own template 0.375 s later, the D1 null rule). Gain fraction = (RSS1 - RSS2) / energy.
+- Scenes: the smoke test's 20 C1 targets and 8 pairs (same noise windows and injections; seen before only by
+  arm S, never by D2); day 2019-07-28.
+- Synthetic known-truth control, first: the same scenes rebuilt with each source's signal replaced by its own
+  template (so the model is exact) plus the same real noise. Pass: every pair fraction above the largest C1
+  fraction. If it fails, the real scenes are not read.
+- Rule, fixed now: D2 separates on these scenes if every pair fraction exceeds the 95th percentile of the 20 C1
+  fractions; separation in at least 6 of 8 pairs is "near" (owner decides); fewer is a fail. A pass only earns a
+  declared confirmation on new `cal` days (power on sources written before it), never a P1 claim by itself.
+- Variants: one (rule 28); any later variant is declared before its run.
+Script `diag/egf_d2.py`; outputs `diag/egf_d2_out.txt`.
