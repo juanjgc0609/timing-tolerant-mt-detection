@@ -51,6 +51,13 @@ def days(n=NDAYS):
     return [DAY0 + timedelta(days=i) for i in range(n)]
 
 
+def split(event_id):
+    """the D-3 split declared on 26 December 2026 (tools/data/d3_split.py), on the JMA event id: first 8 bytes of
+    sha256(f"{id}|d3-split-v1"), little-endian, / 2^64 < 0.5 -> 'gcal' (GCAL measures there only), else 'v3'."""
+    u = int.from_bytes(hashlib.sha256(f"{event_id}|d3-split-v1".encode()).digest()[:8], "little") / 2 ** 64
+    return "gcal" if u < 0.5 else "v3"
+
+
 def stage_arrivals(W, a):
     c = client()
     raw = W / "jma"; raw.mkdir(parents=True, exist_ok=True)
@@ -233,10 +240,12 @@ def stage_snr(W, a):
         med = float(network_snr(snr[None])[0]) if nav else float("nan")
         rows.append(dict(id=e["id"], n_sta=nav, snr_med=med))
         if nav >= MIN_STA and med >= SNR_MIN:
-            keep.append(dict(e, snr=snr.tolist(), snr_med=med))
-    json.dump(dict(rule=dict(C["rule"], min_sta=MIN_STA, snr_min=SNR_MIN), centre=C["centre"], stations=C["stations"],
+            keep.append(dict(e, snr=snr.tolist(), snr_med=med, split=split(e["id"])))
+    json.dump(dict(rule=dict(C["rule"], min_sta=MIN_STA, snr_min=SNR_MIN, split="d3-split-v1"), centre=C["centre"],
+                   stations=C["stations"],
                    noise_pool=C["noise_pool"], all=rows, isolated=keep), open(W / "isolated.json", "w"))
-    print(f"candidates {len(rows)}; isolated with SNR_med >= {SNR_MIN} on >= {MIN_STA} stations: {len(keep)}")
+    print(f"candidates {len(rows)}; isolated with SNR_med >= {SNR_MIN} on >= {MIN_STA} stations: {len(keep)} "
+          f"(gcal {sum(e['split'] == 'gcal' for e in keep)}, v3 {sum(e['split'] == 'v3' for e in keep)})")
 
 
 if __name__ == "__main__":
