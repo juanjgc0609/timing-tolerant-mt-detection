@@ -187,3 +187,9 @@ of seed 999 (`diag/dev_seed999_clean_c3*`); split scenes of 8, against 7 for A0:
   test's own false split on a clean scene with ordinary noise (the "clean" scenes have unit noise; only the signal
   is scaled). Hypothesis, to be measured: the oracle's own clean-C3 rate is small but not 0 (0/40 on control 3's
   seed, 1/8 here).
+
+## Oracle rate on clean scenes (declared 26 December 2026, before its run; exploration seeds 970-979; descriptive)
+Question: is "no split in any clean scene" reachable at all? The test's own false-split rate with the seeds at the
+true block times is measured on 200 clean C1 and 200 clean-snapped C3 scenes (`cal_oracle_rate.py`, A0
+configuration, thr 23.8). No criterion is changed by this run; any change to the clean check goes to the owner
+(rule 14).
