@@ -19,3 +19,5 @@ import TTMT.GaussStein
 import TTMT.GaussSharp
 import TTMT.GaussMaxSharp
 import TTMT.Controls5
+import TTMT.GaussSecondMoment
+import TTMT.Controls6

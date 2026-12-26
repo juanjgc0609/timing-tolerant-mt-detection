@@ -3,8 +3,35 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-25
+
+- P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
+  7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
+  (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound
+  <= 0.10). Arm S does not enter P1 at thr 23.8 as it stands.
+- P1-ARM-S-AUDIT (rule 39), steps 1-3, each declared before its run, on control 3's spent seed (descriptive):
+  C1 false splits need the mismatched pulse and the move step (matched pulses 0/200; without moves 5/200 but pair
+  recall about 0); the noise-free C3 control splits 11/40; seeds started at their true block times remove every
+  clean false split (35 to 0 of 40 with sources on nodes) but at SNR 12 take C3 only from 27 to 18 of 200 and C1
+  not at all. The declared reading of step 3 is not met; the seed block-time defect explains 9 of 27 realistic C3
+  false splits and the rest is still under diagnosis. `ArmSConfig.reacquire` / `reacquire_seeds` added as a draft,
+  default off, not adopted (a wide search moves weak P blocks onto other events' arrivals).
+- ARM-S-CAL card drafted (`P1-ARM-S/cal_card.md`), not approved, nothing run.
+
+## 2026-12-07
+
+- P1 arm S runner (pre-P1 checklist B3), `ttmt.p1.arm_s`: the comparator's detections plus the M6 "one against
+  two" test on each (seeds at the detections, second atom near the tested one, ADCG move step, thr 23.8 of M6-CAL
+  step 3, continuous relocation of split atoms). Known-truth tests (merged pairs split, isolated not split, test off
+  = comparator bit for bit); control 3 of the P1 card declared in `experiments/exploratory/P1-ARM-S/card.md`.
+
 ## 2026-12-06
 
+- Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
+  `E f_s ≤ √6` of Propositions AB.C.1 and AA.9.5 (`GaussSecondMoment.lean`). The transformed components are
+  uncorrelated by a sign-flip symmetry of the white noise, each has second moment `≤ 1`, so `E f_s² ≤ dim F` and
+  `E f_s ≤ √(dim F)`. The AB.C.1 tail now needs no mean hypothesis (`abc1_tail_six`, `dim F ≤ 6`). Controls in
+  `formal/TTMT/Controls6.lean`, including tightness of the second-moment bound.
 - P1 arm D runner (pre-P1 checklist B2), `ttmt.p1.arm_d`: raw waveforms and picker probabilities of one record to
   `Detections`. Registered front end and matched filter, M0 whitening of data and operators with the same matrices
   (ADR-0012 in general form), onset engine on the record's 1-D model, M1 prior reader, M6 joint refit and test
@@ -154,6 +181,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-17
 
+- `FE-FIX` (owner's choice of 17 November "Arreglar antes del piloto"): card and script. Step 1 (geometry only): no
+  block with S-P < 0.75 s, P/S overlap is not the cause of the chain loss. Step 2 declared (chain element by element;
+  supervisor's check of Q from diag(1/sd) G); cloud part: real geometry and model with sd = 1 give 0.999 / 0.998.
+  Step 2 on the laptop (24b2e4a): only the per-station sd normalisation with an unweighted Q lowers f (0.705 / 0.771);
+  with Q of diag(1/sd) G, f is 0.999 in both sets.
+  Step 3 on the laptop (7f1cc44): band chosen by detection margin, 0.5-6 Hz at 100 Hz without Ricker; against the
+  weighted R1 reference, Hi-net +112 % [-9 %, +261 %] (passes by the rule), Ridgecrest -17 % [-48 %, +9 %] (no gain;
+  reading check 0.18 < 0.4, flagged). gdiagw (N-1 with weights): f_emp 0.078 / 0.060.
+  Merged as a record (owner, 6 December): its conclusion entered the model through ADR-0012 (PR #73); the band is
+  unchanged and nothing else runs in FE-FIX.
 - EQNet2 stage 1 on the tuning partition: `experiments/exploratory/COMPARATORS/eqnet2_stage1.py scores` writes the
   network scores of every tuning record and `tune_eqnet2.json` with the inputs of EQNet2's published continuous run
   (E, N, Z at 100 Hz; amplitude in um/s through a required per-dataset `--scale`; station longitude and latitude by
