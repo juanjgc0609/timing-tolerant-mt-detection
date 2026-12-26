@@ -577,8 +577,9 @@ guardó; no llegó a calcular ningún margen.
 ### 18.1 Ruido de referencia de la misma fecha (revisión 6513010316, A; descriptivo, declarado antes de correr)
 
 Se repite el cociente principal cambiando solo el ruido de referencia del q0.999. En vez de la masa de ruido tune
-del 4 de julio, se usan los tramos previos al origen de los mismos 550 eventos, [t − 30 s, t − 1 s], que no tienen
-ningún evento catalogado a ±30 s (regla de aislamiento de D-3). Cada tramo pasa por el front end de su filtro; se
+del 4 de julio, se usan los tramos previos al origen de los mismos 550 eventos, [t − 30 s, t − 1 s], sin evento
+catalogado a ±30 s y 30 km (regla de aislamiento de D-3); no se filtró el resto del catálogo, así que puede
+haber eventos más lejanos o la coda de uno anterior, igual para los dos métodos. Cada tramo pasa por el front end de su filtro; se
 recortan 2 s en cada borde y se concatenan. El q0.999 de cada operador sale de 10 000 orígenes sorteados en ese ruido
 con semilla 20261230. Operadores, pesos (sd del 4 de julio) y S_mt de los eventos no cambian. No se lee ningún dato
 nuevo: son los mismos archivos diarios ya verificados. Es una lectura descriptiva de comparación justa (regla 26), no
@@ -598,3 +599,7 @@ eventos. La registrada es +73.3 % [+56.1, +91.1]. La cota inferior sigue > 0 y e
 escrito, **el resultado es robusto a la fecha del ruido**. Los márgenes absolutos suben (medianas: candidata 0.799,
 rayo 0.399), porque el ruido de finales de julio es más tranquilo que el del 4 de julio. La cifra que cuenta sigue
 siendo la registrada.
+Los tramos se concatenan, así que un origen cerca del final de un tramo lee algunas estaciones del tramo siguiente
+(otro evento y otra hora). Sigue siendo ruido y vale como referencia. La magnitud depende de la referencia de ruido
+(+73 % y +99 %), pero el signo y la zona no. Ante el dueño se dan las dos cifras, y la que cuenta es la registrada
+(revisión 6513040660, a y b).
