@@ -731,3 +731,21 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
   - The script now prints which row has the largest |delay|.
   - Changing the iteration count after seeing data is declared here (rule 14). The owner's OK is asked if V2i is
     the one chosen.
+- **Second-pass results, and an error of mine (rule 22).** The §17.4 / §17.5 runs omitted `--fc 2.0`, so they ran
+  at the registered default of 4.5 Hz, not at the owner's 2 Hz. They are kept as a record at 4.5 Hz
+  (`diag/s175/`):
+
+  | Variant (4.5 Hz) | Split-half A→B / B→A | Gains | max \|delay\| (row) | Conv. | Rule |
+  |:--|:--|:--|:--|:--|:--|
+  | V0 all rows | +128 % / +127 % | [0.02, 1.33] | 1.03 (SRT S) | yes | fails |
+  | V1 −TOW2 S | +130 % / +124 % | [0.25, 1.71] | 1.03 (SRT S) | no | fails |
+  | V2 −TOW2 S −SRT S | +131 % / +131 % | [0.40, 1.61] | 0.92 (CCC S) | no | fails |
+  | V3 ridge 1 | +117 % / +119 % | [0.85, 1.22] | 1.03 (SRT S) | yes | fails |
+  | V4 −TOW2 S, ridge 1 | +125 % / +120 % | [0.89, 1.18] | 1.03 (SRT S) | yes | fails |
+  | V5 −TOW2 S −SRT S, ridge 1 | +130 % / +126 % | [0.90, 1.13] | 0.92 (CCC S) | yes | **passes** |
+  | V2i V2 with 5000 iterations | +131 % / +131 % | [0.40, 1.61] | 0.92 (CCC S) | yes | **passes** |
+
+  All split-half CIs have a lower bound ≥ +86 %. The law p3 = (0.0, 1.6, 0.4, 16.0) sits at grid edges in every
+  variant. The registered rule does not check this, but it is an open quality point.
+- **Third pass (declared now): the same 7 variants at `--fc 2.0`**, with nothing else changed (`diag/s176/`). The
+  selection and the confirmation follow §17.4 on these 2 Hz results.
