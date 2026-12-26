@@ -61,6 +61,14 @@ def run(kname, fc, cfgs, scenes):
                 seed = (np.asarray(E.XN[gi], float), float(E.taus[tj]))
         Y = sl + model(atoms, E.G, sl.shape, resp)
         qs = np.zeros((len(D.CODES), 2, d.nt))
+        if ORACLE:                     # audit (rule 39): fits started at the true atoms, gain >= 0 expected
+            from ttmt.v2.m6 import joint_refit, free_one_event_joint
+            tr = [dict(a, T=a["T"].copy(), anchor=a["T"].copy(), bound=np.full(a["T"].shape, 2.0)) for a in atoms]
+            _a, _R, rss2 = joint_refit(Y, tr, E.G, resp)
+            rss1 = free_one_event_joint(Y, [], dict(atoms[0], T=atoms[0]["T"].copy()), E.G, resp)
+            print(f"{kname} oracle {kind} ratio {info[1]:.3f}: rss one-event free {rss1:.4g}, rss true-start "
+                  f"{'two' if len(atoms) > 1 else 'one'}-atom {rss2:.4g}, gain {rss1 - rss2:.4g}", flush=True)
+            continue
         for c, cfg in cfgs.items():
             r = AS.split_one(E, Y, qs, d.lag, [seed], 0, cfg)
             out[c].append(("single" if kind == "single" else info, r["gain"], r["split"]))
@@ -84,6 +92,9 @@ def run(kname, fc, cfgs, scenes):
     return res
 
 
+ORACLE = "oracle" in sys.argv
+
+
 def main():
     from ttmt.p1.arm_s import ArmSConfig
     kf = float(sys.argv[3])
@@ -93,6 +104,9 @@ def main():
     pairs = pairs + [("single",) + tuple(x[1:]) for x in pairs]
     base = {"null": ArmSConfig(varpro=True, reacquire=6, polish=3),
             "A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True)}
+    if ORACLE:
+        run("K2", 2.0, {}, pairs)
+        return
     ref = run("K2", 2.0, {"null": base["null"]}, pairs)
     if not ref["null"]:
         print("reference K2 fails the check: the check does not work, Kf not judged")
