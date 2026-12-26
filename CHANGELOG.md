@@ -5,6 +5,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- V4-GEN-FIX confirmation harness (`experiments/exploratory/V4-GEN-FIX/confirm.py`) and card section for the corrected criterion chosen by the owner (11:18 UTC); harness check on already-read V4 picks reproduces the common-block figures; new window Ridgecrest 2019-08-22..09-05 not read yet.
 - Hi-net D-3 fetch for the laptop without win32tools: pure-Python win32 reader and channel-table conversion to nm/s
   (`tools/data/hinet_win32.py`, factor LSB / (S 10^(G/20)) 1e9), channel tables kept by sha256, npz carry unit="nm/s",
   a `verify` stage on the test minute 2012-09-02 03:47 JST against the reference SAC gates `waves`; HinetPy 0.13.0

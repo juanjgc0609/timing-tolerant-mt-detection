@@ -1,0 +1,15 @@
+V4 confirmation (corrected criterion), ridgecrest: 580 events with donor, 1231 left out
+positive control: PASSES; negative control: PASSES
+common blocks 5486; donor groups 212
+
+[inj vs real, common blocks; measure 1 reweighted to the real sub-band mix]
+phase band   n_real rate_real rate_inj_rw  gap [95% CI]           sd ratio [95% CI]
+P     <=5      148  0.649     0.601       -0.047 [-0.147, +0.052]   1.22 [0.84, 1.94]  (below 150: power reported)
+P     5-15     759  0.976     0.950       -0.026 [-0.043, -0.011]   1.07 [0.88, 1.24]
+P     >15     2687  0.995     0.994       -0.001 [-0.006, +0.004]   1.38 [1.25, 1.54]
+S     <=5      159  0.774     0.726       -0.048 [-0.147, +0.050]   0.91 [0.62, 1.67]
+S     5-15     332  0.979     0.921       -0.058 [-0.097, -0.021]   0.96 [0.78, 1.27]
+S     >15     1401  0.946     0.942       -0.004 [-0.021, +0.010]   0.98 [0.79, 1.20]
+f_an_w median: real 0.409, inj 0.389, diff -0.021 [-0.072, +0.030]
+measure 1 worst 0.58 x tol at ('S', '5-15'); measure 2 worst 0.69 x tol at ('P', '>15'); measure 3 0.21 x tol
+zone (Ridgecrest only, corrected criterion): Pasa

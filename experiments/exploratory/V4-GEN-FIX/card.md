@@ -138,3 +138,25 @@ Si un control falla, el informe sella las medidas reales y no se lee nada más.
 - Salidas en `out/`: informe, picks comprimidos y manifiesto de eventos con donante, escala y tramo de ruido. Las
   formas de onda crudas no van al repositorio.
 - Una sola corrida. Si falla, no hay repetición sin una decisión nueva del dueño.
+
+## Confirmación con el criterio corregido (decisión del dueño, 2026-12-26 11:18 UTC: "Criterio corregido y confirmar")
+
+Escrita antes de leer ningún dato de la ventana nueva. El criterio es el de `result.md`, sección "Propuesta para el
+dueño", sin cambios:
+
+- **Guion:** `confirm.py`, con las etapas `count`, `picks` y `report`. Reutiliza `run.py` (donante, escalado,
+  PhaseNet, pick y controles). Solo cambian tres cosas: el límite de usos (10), la semilla de inyección (20261231) y
+  la lectura de las medidas 1 y 2 en bloques comunes. La medida 1 se repondera a la mezcla real de subfranjas.
+- **Bootstrap:** el de siempre (10 000 réplicas, semilla 20261128, por grupos de donante).
+- **Datos:** Ridgecrest del 2019-08-22 al 09-05, construidos con `tools/data/ridgecrest_isolated.py --day0 2019-08-22
+  --ndays 14` en un directorio de trabajo nuevo.
+- **Recuento previo:** `count` cuenta los bloques comunes reales por celda sin PhaseNet. Si alguna celda ≤ 5 queda por
+  debajo de 150, se amplía una sola vez, hasta el 09-19, antes de `picks`.
+- **Una sola corrida.** El resultado se informa tal como salga, con las zonas de siempre (Pasa / Cerca / Falla).
+- **Comprobación del arnés** (control con respuesta conocida, regla 40): `report` sobre los picks de V4 ya leídos
+  reproduce las cifras de `diag.py` en bloques comunes. Salen P ≤ 5 con n 148 y brecha −0.047, y S ≤ 5 con n 159 y
+  brecha −0.048. La salida está en `out/confirm_harness_check_v4data.txt`.
+- **Esa misma salida no cuenta como evidencia.** Sobre los datos de V4 el criterio corregido da "Pasa", pero ese
+  dato ya se había visto al escribir el criterio. Por eso la prueba es la ventana nueva.
+- **Alcance:** solo valida la forma de onda a igual SNR en las estaciones que el analista picó, en el evento y en el
+  donante. P1 también inyecta en estaciones débiles sin pick, y esas siguen sin validar.
