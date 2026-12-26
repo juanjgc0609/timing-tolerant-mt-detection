@@ -3,6 +3,23 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-25
+
+- D-3 and V-3 (rules 24, 35): isolated real events of Ridgecrest 2019 (07-25 to 08-08, CI, the 11 stations of the
+  semi-synthetic set, analyst picks of SCEDC) with SNR_med >= 8: 2,491 (card `data/cards/ridgecrest_2019_isolated_d3.md`,
+  checksums in `data/manifests/d3_ridgecrest_2019/`, script `tools/data/ridgecrest_isolated.py`). V-3 runner with
+  positive and negative controls (`experiments/exploratory/V3-GEN-REALISM/`), criterion copied from the supervision
+  note of 20 November without change. Hi-net script for the laptop (`tools/data/hinet_isolated_fetch.py`; the JMA
+  record layout must be checked by eye on the real file before use).
+- V-3 Ridgecrest result (`experiments/exploratory/V3-GEN-REALISM/result.md`): 1,752 events; the positive control
+  fails on the P residual spread (pick read on the 0.01 s grid; with a sub-sample peak it passes, post hoc), so the run
+  has no valid verdict as registered. Injected pick rate is lower in the low SNR bands (P <= 5: -0.27); the injected
+  record's own SNR is 0.69 of the real one (the EGF keeps its own noise under the new noise). Injected timing and
+  f_an_w agree. Owner decides on the declared sub-sample change and the generator fix.
+- D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
+  2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
+  `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
+
 ## 2026-12-06
 
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
