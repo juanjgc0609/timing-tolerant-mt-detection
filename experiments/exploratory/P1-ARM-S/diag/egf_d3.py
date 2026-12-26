@@ -38,22 +38,43 @@ def neighbours(e, pool, exclude, n, R):
     return out
 
 
-def cut(T16, t_phase, ph):
-    """(ns, 3, m) window of a front-end template around its phase time (per station)."""
+def cut(T16, x, ph, t_rel=None):
+    """(ns, 3, m) window of a front-end template of a source at x around its predicted phase time (per station).
+    The P window ends 0.3 s before the predicted S, as D2b's template16 (review addendum 21: with S - P < 3.5 s the
+    fixed P window held the S wave). t_rel: time of the template's origin in the record (default ES.PRE)."""
+    t0 = ES.PRE if t_rel is None else t_rel
     a, b = WIN[ph]
     m = int(round((b - a) / DT))
+    tph, tS = t0 + D.tp(x, ph), t0 + D.tp(x, "S")
     out = np.zeros((T16.shape[0], 3, m))
     for i in range(T16.shape[0]):
-        k0 = int(round((t_phase[i] + a) / DT))
-        lo, hi = max(k0, 0), min(k0 + m, T16.shape[-1])
+        k0 = int(round((tph[i] + a) / DT))
+        end = k0 + m if ph == "S" else min(k0 + m, int(round((tS[i] - 0.3) / DT)))
+        lo, hi = max(k0, 0), min(end, T16.shape[-1])
         if hi > lo:
             out[i, :, lo - k0:hi - k0] = T16[i, :, lo:hi]
     return out
 
 
+def check_cut():
+    """the window test (review addendum 21): energy only at and after S - 0.3 s gives an empty P window, and a pulse
+    0.1 s after P is inside it; printed at the start of every run."""
+    x = np.array([0.0, 0.0, 8.0])
+    tP, tS = ES.PRE + D.tp(x, "P"), ES.PRE + D.tp(x, "S")
+    n = int(round((ES.PRE + 40) / DT))
+    late, early = np.zeros((len(D.CODES), 3, n)), np.zeros((len(D.CODES), 3, n))
+    for i in range(len(D.CODES)):
+        late[i, :, int(round((tS[i] - 0.3) / DT)):] = 1.0
+        early[i, 2, int(round((tP[i] + 0.1) / DT))] = 1.0
+    ok = not cut(late, x, "P").any() and cut(early, x, "P").sum() == len(D.CODES) and cut(late, x, "S").any()
+    print(f"window check (P ends at S - 0.3 s): {'PASS' if ok else 'FAIL'}", flush=True)
+    if not ok:
+        raise SystemExit("window check failed")
+
+
 def basis(temps, ph, r):
     """temps [(f, T16)] -> per station a (r, 3, m) basis of the aligned, normalised phase windows."""
-    W_ = [cut(T, ES.PRE + D.tp(D.xyz(f), ph), ph) for f, T in temps]
+    W_ = [cut(T, D.xyz(f), ph) for f, T in temps]
     ns, _, m = W_[0].shape
     out = []
     for i in range(ns):
@@ -78,7 +99,7 @@ def outside_fraction(tf, Bp, Bs):
     f, T = tf
     num = den = 0.0
     for ph, Bl in (("P", Bp), ("S", Bs)):
-        w = cut(T, ES.PRE + D.tp(D.xyz(f), ph), ph)
+        w = cut(T, D.xyz(f), ph)
         for i in range(w.shape[0]):
             v = w[i].ravel()
             Q = Bl[i].reshape(Bl[i].shape[0], -1)
@@ -178,7 +199,7 @@ def synth_signal(N16, parts, sigs):
         xs = np.zeros_like(N16)
         for ph in ("P", "S"):
             a = WIN[ph][0]
-            w = cut(T, ES.PRE + D.tp(D.xyz(f), ph), ph)
+            w = cut(T, D.xyz(f), ph)
             tph = t + D.tp(D.xyz(e), ph)
             m = w.shape[-1]
             for i in range(N16.shape[0]):
@@ -286,6 +307,7 @@ def scenes_for_day(seed):
 
 
 def main():
+    check_cut()
     stage = sys.argv[2]
     pool = D.cal_all()
     if stage == "dev":

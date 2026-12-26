@@ -1,0 +1,58 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+near pairs [0.3, 1]: n 8, separation max 2.5 km, > 3 km 0
+near pairs [0.1, 0.3]: n 7, separation max 3.6 km, > 3 km 2
+near pairs [0.03, 0.1]: n 8, separation max 4.3 km, > 3 km 3
+near pairs [0.0, 0.03]: n 3, separation max 3.0 km, > 3 km 0
+K2 oracle pair ratio 0.557: rss one-event free 3.784e+07, rss true-start two-atom 3.78e+07, gain 4.252e+04
+K2 oracle pair ratio 0.821: rss one-event free 5.909e+05, rss true-start two-atom 2.906e+04, gain 5.618e+05
+K2 oracle pair ratio 0.499: rss one-event free 4.022e+05, rss true-start two-atom 5.446e+04, gain 3.478e+05
+K2 oracle pair ratio 0.417: rss one-event free 2.532e+06, rss true-start two-atom 1.886e+05, gain 2.343e+06
+K2 oracle pair ratio 0.413: rss one-event free 2.934e+06, rss true-start two-atom 4.369e+04, gain 2.891e+06
+K2 oracle pair ratio 0.371: rss one-event free 3.594e+07, rss true-start two-atom 3.345e+04, gain 3.59e+07
+K2 oracle pair ratio 0.684: rss one-event free 2.432e+05, rss true-start two-atom 1.107e+05, gain 1.325e+05
+K2 oracle pair ratio 0.430: rss one-event free 3.214e+06, rss true-start two-atom 2.408e+04, gain 3.19e+06
+K2 oracle pair ratio 0.128: rss one-event free 3.1e+06, rss true-start two-atom 1.761e+04, gain 3.082e+06
+K2 oracle pair ratio 0.250: rss one-event free 2.379e+06, rss true-start two-atom 2.167e+04, gain 2.357e+06
+K2 oracle pair ratio 0.235: rss one-event free 3.904e+05, rss true-start two-atom 1.477e+04, gain 3.756e+05
+K2 oracle pair ratio 0.140: rss one-event free 1.157e+08, rss true-start two-atom 6.769e+04, gain 1.156e+08
+K2 oracle pair ratio 0.174: rss one-event free 6.438e+06, rss true-start two-atom 2.601e+04, gain 6.412e+06
+K2 oracle pair ratio 0.199: rss one-event free 1.751e+05, rss true-start two-atom 2.794e+04, gain 1.472e+05
+K2 oracle pair ratio 0.273: rss one-event free 3.215e+05, rss true-start two-atom 2.293e+04, gain 2.985e+05
+K2 oracle pair ratio 0.077: rss one-event free 1.155e+05, rss true-start two-atom 2.125e+04, gain 9.429e+04
+K2 oracle pair ratio 0.075: rss one-event free 5.562e+07, rss true-start two-atom 1.471e+04, gain 5.56e+07
+K2 oracle pair ratio 0.077: rss one-event free 1.663e+05, rss true-start two-atom 1.295e+04, gain 1.533e+05
+K2 oracle pair ratio 0.068: rss one-event free 1.944e+05, rss true-start two-atom 2.305e+04, gain 1.714e+05
+K2 oracle pair ratio 0.068: rss one-event free 5.132e+05, rss true-start two-atom 1.93e+04, gain 4.939e+05
+K2 oracle pair ratio 0.057: rss one-event free 2.669e+05, rss true-start two-atom 1.797e+05, gain 8.712e+04
+K2 oracle pair ratio 0.097: rss one-event free 3.852e+05, rss true-start two-atom 3.468e+04, gain 3.505e+05
+K2 oracle pair ratio 0.097: rss one-event free 3.152e+05, rss true-start two-atom 2.1e+04, gain 2.942e+05
+K2 oracle pair ratio 0.002: rss one-event free 3.145e+05, rss true-start two-atom 1.638e+04, gain 2.981e+05
+K2 oracle pair ratio 0.000: rss one-event free 8.035e+05, rss true-start two-atom 1.935e+04, gain 7.841e+05
+K2 oracle pair ratio 0.000: rss one-event free 8.692e+05, rss true-start two-atom 1.577e+04, gain 8.535e+05
+K2 oracle single ratio 0.557: rss one-event free 3.78e+07, rss true-start one-atom 3.78e+07, gain -9.476
+K2 oracle single ratio 0.821: rss one-event free 2.903e+04, rss true-start one-atom 2.915e+04, gain -118.5
+K2 oracle single ratio 0.499: rss one-event free 5.433e+04, rss true-start one-atom 5.455e+04, gain -218.5
+K2 oracle single ratio 0.417: rss one-event free 1.885e+05, rss true-start one-atom 1.889e+05, gain -458.2
+K2 oracle single ratio 0.413: rss one-event free 4.345e+04, rss true-start one-atom 4.396e+04, gain -505.1
+K2 oracle single ratio 0.371: rss one-event free 3.34e+04, rss true-start one-atom 3.349e+04, gain -85.96
+K2 oracle single ratio 0.684: rss one-event free 1.106e+05, rss true-start one-atom 1.107e+05, gain -89.98
+K2 oracle single ratio 0.430: rss one-event free 2.397e+04, rss true-start one-atom 2.414e+04, gain -166
+K2 oracle single ratio 0.128: rss one-event free 1.754e+04, rss true-start one-atom 1.763e+04, gain -91.05
+K2 oracle single ratio 0.250: rss one-event free 2.147e+04, rss true-start one-atom 2.184e+04, gain -368.2
+K2 oracle single ratio 0.235: rss one-event free 1.47e+04, rss true-start one-atom 1.481e+04, gain -114.6
+K2 oracle single ratio 0.140: rss one-event free 6.747e+04, rss true-start one-atom 6.811e+04, gain -633.6
+K2 oracle single ratio 0.174: rss one-event free 2.602e+04, rss true-start one-atom 2.618e+04, gain -167.8
+K2 oracle single ratio 0.199: rss one-event free 2.784e+04, rss true-start one-atom 2.798e+04, gain -141.6
+K2 oracle single ratio 0.273: rss one-event free 2.285e+04, rss true-start one-atom 2.297e+04, gain -126.2
+K2 oracle single ratio 0.077: rss one-event free 2.12e+04, rss true-start one-atom 2.128e+04, gain -73.49
+K2 oracle single ratio 0.075: rss one-event free 1.466e+04, rss true-start one-atom 1.475e+04, gain -87.66
+K2 oracle single ratio 0.077: rss one-event free 1.29e+04, rss true-start one-atom 1.297e+04, gain -70.06
+K2 oracle single ratio 0.068: rss one-event free 2.279e+04, rss true-start one-atom 2.321e+04, gain -419.2
+K2 oracle single ratio 0.068: rss one-event free 1.921e+04, rss true-start one-atom 1.936e+04, gain -144.4
+K2 oracle single ratio 0.057: rss one-event free 1.788e+05, rss true-start one-atom 1.805e+05, gain -1704
+K2 oracle single ratio 0.097: rss one-event free 3.436e+04, rss true-start one-atom 3.474e+04, gain -381.7
+K2 oracle single ratio 0.097: rss one-event free 2.101e+04, rss true-start one-atom 2.111e+04, gain -99.69
+K2 oracle single ratio 0.002: rss one-event free 1.634e+04, rss true-start one-atom 1.641e+04, gain -69.82
+K2 oracle single ratio 0.000: rss one-event free 1.904e+04, rss true-start one-atom 1.941e+04, gain -370.5
+K2 oracle single ratio 0.000: rss one-event free 1.575e+04, rss true-start one-atom 1.582e+04, gain -67.61

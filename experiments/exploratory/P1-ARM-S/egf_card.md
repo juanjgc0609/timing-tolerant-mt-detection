@@ -494,3 +494,15 @@ this redo.
   - Fixed: the P and S windows are now placed separately at the source's own phase times, and scaled to the real
     EGF's whole-window energy.
   - D3 reruns from the start after review.
+- **Review addendum 21.** D2b and D4 are registered as negatives on co-located pairs: D2b for the real neighbour
+  template, D4 for its control.
+  - D3 fix: the P window now ends 0.3 s before the predicted S, as D2b's `template16`; with S - P < 3.5 s the
+    fixed window used to hold the S wave.
+  - Test: `check_cut()` runs at the start of every D3 run and stops it if it fails.
+  - D3 is repeated from the start on the near pairs (`diag/egf_d3_near_out.txt`).
+  - D5: the oracle start is the rule-39 audit (`diag/egf_d5_oracle_out.txt`). If its gain is >= 0, the arm's
+    search is fixed with a unit test and the check rerun.
+  - The gain carries no penalty: gain = RSS(one event, free per-station P and S pulses) - RSS(two lattice atoms),
+    split if gain > thr = 23.8 (`arm_s.split_one`), so the threshold is in absolute whitened units. At scene
+    energies of 1e6-1e9 that threshold is tiny, and any misfit of the two-atom search shows as a huge negative
+    gain.
