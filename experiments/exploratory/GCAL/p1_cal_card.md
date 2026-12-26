@@ -585,3 +585,16 @@ Declared before running, as the owner's card set it:
   - Power: the detectable effect at n 150 is about +16 % (§15 table, sd 0.49), against the +75 % expected (§13.8).
   - It runs once, after the file passes and the code is reviewed.
 - If the builder fails the registered sanity check, it is reported as it stands and goes to the owner (rule 14).
+
+### 16.1 Result of the §16 builder (`p1_cal_s16_out.txt`, `p1_cal_s16.json`; no file written)
+
+**The file fails the registered sanity check.** The split-half check passes: +116 % [+80, +148] (n 271) and +107 %
+[+80, +135] (n 279). But the gains span [0.03, 1.34] against the bound [0.2, 5], the maximum |delay| is 1.03 s
+(SRT S, analyst reference), and the gain fit did not converge. The law is (2.0, 1.6, 0.4, 16), with r again at the
+top of the grid. Excluding TOW2 S alone does not fix the r / S-gain trade-off (§13.3): the low gain moves to
+another row.
+
+### 16.2 Exploratory check (declared before running; fourth attempt, counted): `diag/p1_cal_s16_explore.py`
+
+The same 2 Hz, TOW2-S-out builder in two forms, the registered grid and r = 1: per-row gains, S delays,
+convergence and split. This is to show the owner exactly which bound fails in each form. No file is written.
