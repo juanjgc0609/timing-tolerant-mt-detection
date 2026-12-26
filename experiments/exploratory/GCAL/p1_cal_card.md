@@ -702,3 +702,32 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
   (rule 28). Also descriptive, with nothing new read: the frozen C4t fit with the same fix on the 550 confirmation
   events, to see whether the registered +73 % / +68 % was held back by the defect. The registered figures stay as
   they are.
+
+### 17.5 First pass of §17.4 and what follows (results reported as they came out; additions declared here before running)
+
+- **Known-truth check of the defect** (`fit_gains_audit.json`, part 5). With zeros on the real unpicked pattern and
+  the weights kept, the gains of the often-unpicked rows (42 rows, > 40 % unpicked) are biased low: median
+  ratio to the truth 0.84. Masked, the ratio is 1.00. The bias is real, but in synthetic data it does **not**
+  produce a collapse to ~0. So, as declared in §17.3, it is not shown to be the sole cause. On the real data the fix
+  does matter: the minimum gain goes from ~0.03 (attempts 1-5) to 0.25-0.89.
+- **First pass, all FAIL.** Run without `--lag-by-network` by my mistake, so the lag control in this pass is the
+  pre-owner LAG_CTRL, which fails by design (§16). Results:
+
+  | Variant | Split-half (both CI > 0) | Gains | max \|delay\| | Converged |
+  |:--|:--|:--|:--|:--|
+  | V1 | +130 % / +124 % | [0.25, 1.71] | 1.03 s | no |
+  | V2 | +131 % / +131 % | [0.40, 1.61] | 0.92 s | no |
+  | V3 | +117 % / +119 % | [0.85, 1.22] | 1.03 s | yes |
+  | V4 | +125 % / +120 % | [0.89, 1.18] | 1.03 s | yes |
+
+  V0 was killed for lack of memory. Law p3 = (0.0, 1.6, 0.4, 16.0) in all of them, at the grid edges.
+- **Second pass (declared now):**
+  - V0-V4 again, with `--lag-by-network` (the registered lag control after the owner's decision).
+  - Two additions, counted as attempts 11-12:
+    - V2i: V2 with up to 5000 ALS iterations. The convergence criterion is unchanged (change < 1e-8 between n and
+      n + 1); only more iterations are allowed to reach it.
+    - V5: without TOW2 S and SRT S, with ridge λ = 1.0. This combines the two changes that each fixed one failure.
+  - Selection as in §17.4, with the original rule unchanged.
+  - The script now prints which row has the largest |delay|.
+  - Changing the iteration count after seeing data is declared here (rule 14). The owner's OK is asked if V2i is
+    the one chosen.

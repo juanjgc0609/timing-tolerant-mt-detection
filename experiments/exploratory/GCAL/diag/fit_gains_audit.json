@@ -87,5 +87,20 @@
   "S_WBM": 0.208,
   "S_WCS2": 0.402,
   "S_WRC2": 0.702
+ },
+ "5_unpicked_zeros": {
+  "rows_unpicked_over_40pct": 42,
+  "defect_zeros_weighted": {
+   "median_rel_err": 0.22208340234953913,
+   "max_rel_err": 0.528364634872603,
+   "min_gain": 0.3709555975588962,
+   "median_gain_ratio_often": 0.8433784018028899
+  },
+  "fix_masked": {
+   "median_rel_err": 0.11982049832371988,
+   "max_rel_err": 0.5378223225560294,
+   "min_gain": 0.33389483148449084,
+   "median_gain_ratio_often": 0.9999033999962688
+  }
  }
 }

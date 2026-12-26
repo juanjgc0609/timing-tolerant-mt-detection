@@ -23,6 +23,7 @@ LAG_CTRL = (0.21, 0.30)
 GAIN_BOUNDS, DELAY_MAX = (0.2, 5.0), 1.0
 NAMES = []
 MASK = [False]                # p1_cal_card §17.3; False = registered behaviour
+ITERS = [200]                 # p1_cal_card §17.5; 200 = registered
 RIDGE = [None]                # p1_cal_card §17.4; None = registered run.RIDGE
 EXCL = []                     # (station, phase) left out (p1_cal_card §16, owner 2026-12-26: TOW2 S); [] = registered
 
@@ -122,8 +123,9 @@ def fit(rows, ns, STA, model):
     p3 = GC.fit_attenuation(Gs, vs, D, T)
     A = [GC.attenuation_rows(d, t, p3)[:, None] * g for g, d, t in zip(Gs, D, T)]
     lam = RIDGE[0] if RIDGE[0] is not None else G.RIDGE
-    c4 = GC.fit_gains(A, vs, ns, ridge=lam)
-    c4b = GC.fit_gains(A, vs, ns, ridge=lam, iters=201)
+    it = ITERS[0]
+    c4 = GC.fit_gains(A, vs, ns, ridge=lam, iters=it)
+    c4b = GC.fit_gains(A, vs, ns, ridge=lam, iters=it + 1)
     if EXCL:
         c4, c4b = c4.copy(), c4b.copy()
         c4[GC.excluded_rows(NAMES, EXCL)] = 0.0; c4b[GC.excluded_rows(NAMES, EXCL)] = 0.0
@@ -185,6 +187,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="p1_calibration_ridgecrest.json"); ap.add_argument("--report", default="p1_cal.json")
     ap.add_argument("--fc", type=float, default=FC, help="candidate matched filter (owner 2026-12-26: 2.0)")
     ap.add_argument("--mask-unpicked", action="store_true", help="§17.3: unpicked station/phase out of the fit")
+    ap.add_argument("--iters", type=int, default=200, help="§17.5: ALS iterations (registered 200)")
     ap.add_argument("--ridge", type=float, default=None, help="§17.4: gain ridge towards 1 (default registered 0.1)")
     ap.add_argument("--exclude", action="append", default=[], help="STATION:PHASE left out (§16), repeatable")
     ap.add_argument("--lag-by-network", action="store_true",
@@ -192,7 +195,7 @@ if __name__ == "__main__":
     a = ap.parse_args(_args)
     FC = a.fc
     EXCL[:] = [tuple(x.split(":")) for x in a.exclude]
-    MASK[0] = a.mask_unpicked; RIDGE[0] = a.ridge
+    MASK[0] = a.mask_unpicked; RIDGE[0] = a.ridge; ITERS[0] = a.iters
     E, names, STA, model = load(a.work)
     NAMES[:] = names
     if EXCL:
@@ -222,6 +225,8 @@ if __name__ == "__main__":
     split_ok = all(v["ci95"][0] > 0 for v in sc.values())
     for k, v in sc.items():
         print(f"split {k}: C4t vs best 1-D ray {v['gain']:+.1%} [95 % {v['ci95'][0]:+.1%}, {v['ci95'][1]:+.1%}] n {v['n']}")
+    k = int(np.argmax(np.abs(np.nan_to_num(F["delays"]))))
+    print(f"largest |delay|: {NAMES[k // 2] if NAMES else k // 2} {'PS'[k % 2]}")
     print(f"gains [{g.min():.2f}, {g.max():.2f}], |delay| max {np.abs(F['delays']).max():.2f} s, converged "
           f"{F['converged']}, p3 {F['p3']}")
     ok = sane and split_ok and ctrl_ok
