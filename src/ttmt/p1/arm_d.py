@@ -66,6 +66,7 @@ class ArmDConfig:
     lag_s: float = 0.25                   # onset-to-peak lag of the filtered arrivals (R1: 0.24-0.27 s)
     lag_ps: tuple = ()                    # (P, S) lag in s; () = lag_s for both (registered). Per network and phase
                                           # only if a P1 amendment adopts it (draft, GCAL p1_cal_card §12)
+    lag_fc: float = 2.0                   # matched-filter Ricker (Hz) at which lag_ps was measured; must equal matched_fc
     m0: bool = True
     operator: str = "straight"            # "straight" (registered) or "ray" (RAY1D, only if the card adopts it);
                                           # "gcal_c4t" only if ADR-0014 is adopted (draft, off)
@@ -216,6 +217,8 @@ class ArmD:
         self.kernel = kernel_for(self.cfg.matched_fc)
         if self.cfg.lag_ps and (len(self.cfg.lag_ps) != 2 or not all(0.0 <= float(x) < 2.0 for x in self.cfg.lag_ps)):
             raise ValueError(f"lag_ps {self.cfg.lag_ps}: two lags (P, S) in [0, 2) s")
+        if self.cfg.lag_ps and float(self.cfg.lag_fc) != float(self.cfg.matched_fc):
+            raise ValueError(f"lag_ps measured at {self.cfg.lag_fc} Hz used with a {self.cfg.matched_fc} Hz filter")
         lag_pair = tuple(float(x) for x in self.cfg.lag_ps) if self.cfg.lag_ps else (float(self.cfg.lag_s),) * 2
         if float(self.cfg.matched_fc) != 2.0 and not self.cfg.lag_ps and float(self.cfg.lag_s) == ArmDConfig.lag_s:
             raise ValueError("matched_fc other than 2 Hz with the 2 Hz onset-to-peak lag: set the lag measured for it")

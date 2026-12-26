@@ -10,7 +10,7 @@
    station delays) at 3 isolated sources. Arm D with the true file hits >= 0.9 of them; with the delays of the file
    set to zero, the best hit score drops on at least 2 of the 3 sources (the delays matter).
 6. Lag per phase (draft, GCAL p1_cal_card §12): lag_ps=(0.25, 0.25) gives the same detections as the default
-   (negative/equivalence); malformed lag_ps and lag_ps beside a file lag_s are refused; on records generated with
+   (negative/equivalence); malformed lag_ps, lag_ps beside a file lag_s, and lag_ps measured at another filter frequency are refused; on records generated with
    the measured Ridgecrest lags (P 0.125 s, S 0.19 s), reading with those lags hits >= 0.9 of the sources and beats
    the frozen 0.25 s on at least 2 of 3 (positive).
 """
@@ -184,6 +184,8 @@ def test_lag_per_phase(net, tmp_path):
     f_lag = _file(tmp_path, ns, lag=0.25, name="lag.json")
     with pytest.raises(ValueError):
         ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=f_lag, lag_ps=(0.125, 0.19)))
+    with pytest.raises(ValueError):                                   # 2 Hz lags with a 4.5 Hz filter
+        ArmD(STA, model, cfg=ArmDConfig(**CFG, lag_ps=(0.125, 0.19), matched_fc=4.5))
     a2 = ArmD(STA, model, cfg=ArmDConfig(**base, lag_ps=(0.125, 0.19)))
     assert np.allclose(a2.lag[:, 0] * 0.0625, 0.125) and np.allclose(a2.lag[:, 1] * 0.0625, 0.19)
     rng = np.random.default_rng([SEED, 8])
