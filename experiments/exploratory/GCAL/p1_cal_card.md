@@ -868,3 +868,9 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
 - **Note (review of 8535e75):** in V2i and V5 the largest bounded delay is CCC S at 0.918 s, close to the 1.0 s
   bound. A small shift in the calibration events could make it fail, and that shift would not be a reason to move
   the bound.
+
+### 17.9 Owner decision (2026-12-26 18:02 Bogotá, card tap): "Las tres, con corrección Holm"
+
+V4x, V2i and V5 are confirmed once on the 150 new events (§17.6-17.8). The order if more than one passes is V4x,
+then V2i, then V5. The run is the §17.8 command at this commit, in the cloud. The events read are logged in
+docs/DATA_USE_LEDGER.md.
