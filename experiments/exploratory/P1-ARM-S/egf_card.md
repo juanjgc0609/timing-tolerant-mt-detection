@@ -384,12 +384,19 @@ All three are development only, on data already spent, with D2b's bar unchanged 
   same real EGF twice at the scene's delay and energy ratio (must give 8/8 in [0.3, 1] and >= 75 % in [0.1, 0.3));
   (-) the C1 null itself. Limitation written now: pairs from sources a few km apart change tau across stations by
   up to the difference in travel time (~0.1-0.3 s at 3 km), so the +-2-sample window may be too narrow; one
-  declared variant D4w uses +-0.25 s. Script `diag/egf_d4.py`.
+  declared variant D4w uses +-0.25 s. Detections are also reported per delay tau (the four DTAUS), since short
+  lags overlap the prewhitened wavelet. Discarded, with reason (review addendum 17 a): a template stacked from the
+  other stations of the same event, because waveforms differ between stations by path and site (that is why
+  arm S fits per-station amplitudes), so a cross-station stack is not the event's waveform at the held-out station
+  and only the common delay tau transfers across stations. Script `diag/egf_d4.py`.
 - **D5, Kf with the ADR-0015 null on D1's scenes** (row 4b). ARM-S-EGF's smoke ran only K2 (K2-null, K2-A2:
-  `egf_smoke_out.txt`, pairs 0/8 in both); Kf was never run. Kf = Ricker at the median best-fit frequency of the
-  sources in D1's scenes, rounded to 0.25 Hz (measured on those sources only), with `ArmSConfig(varpro=True,
-  reacquire=6, polish=3, shape_null=True)` and without shape_null. Same scenes as D1 (8 pairs, 8 C1 nulls, plus the
-  smoke's 20 C1 and 20 C3), thresholds = per-class p95 of the nulls. Known-truth check first: the same pairs
+  `egf_smoke_out.txt`, pairs 0/8 in both); Kf was never run. Kf = Ricker at the median best-fit frequency measured on
+  `cal` sources that are NOT in D1's scenes nor D2b's 07-29 scenes (other days of the `cal` list, up to 20 sources;
+  no leakage, review addendum 17 b), rounded to 0.25 Hz, with `ArmSConfig(varpro=True,
+  reacquire=6, polish=3, shape_null=True)` and without shape_null. Scenes: D2b's 07-29 scenes (pairs by energy-ratio
+  stratum, C1 nulls), so that the thresholds are per SNR stratum with >= 15 nulls each, exactly as D2b (review
+  addendum 17 c: a global threshold is not the same bar); D1's 8 pairs and the smoke's C1/C3 are also reported,
+  descriptive. Known-truth check first: the same pairs
   noise-free with the Kf Ricker as the true pulse must split 8/8. Reading: below 6/8 pairs at the null threshold
   closes this path with numbers. Script: `egf_smoke.py --kf`.
 - **D6, per-station pre-calibrated S splitting against the joint constraint (EST2)** (row 5; M6-SPLIT line,
