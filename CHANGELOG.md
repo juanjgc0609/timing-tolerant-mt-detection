@@ -10,7 +10,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
   and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
   longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
-  the M6-CAL card. Owner's approval of the texts pending.
+  the M6-CAL card. Approved by the owner on 26 December 2026, 11:25 UTC (decision card, "Aprobar las dos").
 
 ## 2026-12-25
 

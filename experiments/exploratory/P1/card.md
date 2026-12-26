@@ -184,4 +184,5 @@ separate operator amendment (ADR-0014), which is not decided.
 
 Rules: 14, 15, 19, 20, 26, 28, 36, 40, 43.
 
-Owner's approval of this text: pending (decision card of 26 December 2026 in the project thread).
+Owner's approval of this text: 26 December 2026, 11:25 UTC, decision card in the project thread "¿Apruebas las dos
+enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (this amendment and ADR-0011 amendment 1).

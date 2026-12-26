@@ -114,4 +114,5 @@ Unchanged: the threshold (point estimate Δ_T ≥ 0.05), the three zones of item
 (a) and (b) (block M and one picker fine-tune before the stop-rule reading), items 5 to 7. The change can only lower
 Δ_T against the two-arm text; nothing is relaxed.
 
-Owner's approval of this text: pending (same card as P1 card amendment 1).
+Owner's approval of this text: 26 December 2026, 11:25 UTC, decision card in the project thread "¿Apruebas las dos
+enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (with P1 card amendment 1).
