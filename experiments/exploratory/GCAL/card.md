@@ -471,9 +471,9 @@ Mediana de m en la rejilla completa (C4t / rayo / rayo con retardos):
   - Con el mismo filtro, 4 Hz: **+15.5 %**.
   - Cada uno con su mejor filtro (C4t con 4.5 Hz frente al rayo con 4 Hz): **+21.4 %**. La sd del log-cociente es
     0.62.
-  Las dos fc se eligieron en la misma muestra que se lee, y eso favorece por igual a los dos métodos.
+  Las dos fc se eligieron en la misma muestra que se lee, y eso favorece a ambos métodos. No tiene por qué ser por igual (regla 18): C4t salió de 8 operadores × 8 filtros y el rayo de 8 filtros. La medida la da la confirmación.
 - **Intentos (regla 28):** en tune se probaron 8 operadores (secciones 5 y 13) y C4t con 8 filtros. El rayo se midió
-  con 8 filtros. Hi-net tune sin medir con otros filtros, porque sus ondas están solo en el portátil.
+  con 8 filtros. La fila de 2 Hz de d10b repite la de d10 (diferencia 0): es una repetición, no otro intento. Hi-net tune sin medir con otros filtros, porque sus ondas están solo en el portátil.
 
 #### 17.4 Propuesta para el dueño (cambio declarado; no se aplica sin su visto bueno)
 
@@ -498,3 +498,16 @@ Comparación más justa (regla 26): cada método con su mejor filtro, elegido en
   falta, porque no se ha leído ningún evento de la muestra. Cubre C4t-k con potencia ≥ 0.98
   y C4t con 2 Hz con ≥ 0.60. Quedan 709 elegibles sin gastar. Para cubrir también C4t con 2 Hz con potencia ~0.92 en
   el peor caso, harían falta los 1259, sin dejar reserva.
+
+**Corrección por Holm (revisión 6512508921, A).** Con dos comparaciones, la primera de Holm se prueba con α 0.025
+bilateral, y la regla "pasa" usa el IC ajustado: IC de 97.5 % para la comparación con el p menor e IC de 95 % para la
+otra si la primera rechaza. Potencia con α 0.025, en el orden sd 0.49 media log / sd 0.49 medianas / sd 0.62 media
+log / sd 0.62 medianas:
+
+| efecto real | n 150 | n 300 | n 550 | n 1259 |
+|---|---|---|---|---|
+| +15 % (C4t-k) | 0.89 / 0.66 / 0.70 / 0.45 | 1.00 / 0.94 / 0.95 / 0.77 | 1.00 / 1.00 / 1.00 / 0.96 | 1.00 en todas |
+| +8 % (C4t con 2 Hz) | 0.38 / 0.22 / 0.24 / 0.14 | 0.68 / 0.43 / 0.46 / 0.27 | 0.93 / 0.72 / 0.75 / 0.49 | 1.00 / 0.98 / 0.98 / 0.87 |
+
+Con n 550, C4t-k queda cubierta (≥ 0.96) y C4t con 2 Hz entre 0.49 y 0.93. La propuesta sigue siendo n 550, y el dueño
+decide si prefiere los 1259 para cubrir también C4t con 2 Hz.
