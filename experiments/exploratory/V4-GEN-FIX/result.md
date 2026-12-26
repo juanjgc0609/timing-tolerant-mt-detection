@@ -140,7 +140,7 @@ el repositorio:
 Los dos se reconstruyen con `tools/data/ridgecrest_isolated.py` (etapas catalogue, select, fetch y snr). La ventana
 08-22 a 09-05 queda apartada en el libro de uso y nada la ha leído.
 
-## Confirmación con el criterio corregido: **Pasa** (Ridgecrest 2019-08-22..09-04, corrida única, 2026-12-26)
+## Confirmación con el criterio corregido: **Pasa con cobertura parcial** (Ridgecrest 2019-08-22..09-04, corrida única, 2026-12-26)
 
 Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". Lectura con la regla registrada en
 `card.md` ("Confirmación"), sin cambios después de ver el dato. Salida: `out/confirm_report_ridgecrest.txt`. Picks:
@@ -163,7 +163,17 @@ Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". L
 - **Medida 2 (razón de desviaciones de los residuos; tolerancia [0.5, 2]):** la peor es P ≤ 5 con 1.85 [1.30, 2.41],
   que queda en 0.92 × la tolerancia. P > 15 da 1.37 [1.22, 1.58]. Las demás celdas están entre 0.93 y 1.11.
 - **Medida 3 (f_an_w):** −0.023 [−0.076, +0.025], 0.23 × la tolerancia.
-- **Zona: Pasa**, solo para Ridgecrest y solo con el criterio corregido.
+- **Zona: Pasa con cobertura parcial**, solo para Ridgecrest y solo con el criterio corregido. **Corrección a la
+  vista (revisión de 5ed3500):** la primera versión de este informe decía "Pasa" a secas. La regla de la ficha
+  ("Etiqueta cobertura parcial") estaba registrada, pero faltaba en `confirm.py`. Se añadió después de la corrida y se
+  regeneró el informe con los mismos picks: solo cambian las tres últimas líneas.
+  - El 40.4 % de los eventos (754 de 1868) queda sin donante, por encima del 25 %.
+  - En las celdas ≤ 5 se pierde el 38.3 % de los bloques reales en P (194 perdidos, 313 conservados) y el 40.3 % en
+    S (300 perdidos, 444 conservados), por encima del 15 %.
+  - Pérdidas en el resto de celdas: P 5-15 829/1535, P > 15 5009/5316, S 5-15 583/858, S > 15 3251/3409.
+  - La pérdida no se concentra en una franja de SNR. Afecta a los eventos sin un donante fuerte a ≤ 3 km, sobre todo
+    los que caen lejos de los grupos de eventos grandes de la mitad v3. **El "Pasa" vale para los eventos con donante,
+    no para toda la ventana.**
 
 **Lo que no prueba y lo que queda cerca del límite (regla 15):**
 - El alcance es el declarado: forma de onda a igual SNR, en las estaciones que el analista picó en el evento y en el

@@ -22,4 +22,6 @@ S     >15     1401  0.946     0.942       -0.004 [-0.021, +0.010]   0.98 [0.79, 
   S >15   n  1310  gap -0.006 [-0.019, +0.005]  sd ratio 0.94 [0.78, 1.17]; TOW2 blocks removed: real 91, injected 69
 f_an_w median: real 0.409, inj 0.389, diff -0.021 [-0.072, +0.030]
 measure 1 worst 0.58 x tol at ('S', '5-15'); measure 2 worst 0.69 x tol at ('P', '>15'); measure 3 0.21 x tol
-zone (Ridgecrest only, corrected criterion): Pasa
+real blocks lost (events without donor) / kept, by cell: P <=5 268/178; P 5-15 1453/832; P >15 7916/2456; S <=5 517/227; S 5-15 976/465; S >15 4977/1690
+events without donor 0.680; <=5 real blocks lost P 0.601 S 0.695 -> COBERTURA PARCIAL
+zone (Ridgecrest only, corrected criterion): Pasa con cobertura parcial

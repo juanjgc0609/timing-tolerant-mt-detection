@@ -5,7 +5,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
-- V4-GEN-FIX confirmation (Ridgecrest 2019-08-22..09-04, single run): **Pasa** with the corrected criterion; controls pass; worst measure 2 at P <=5 (sd ratio 1.85, 0.92 x tol). Scope: analyst-picked stations, Ridgecrest only.
+- V4-GEN-FIX confirmation (Ridgecrest 2019-08-22..09-04, single run): **Pasa con cobertura parcial** with the corrected criterion (40 % of events without donor; corrected in view after review, the label line was missing from confirm.py); controls pass; worst measure 2 at P <=5 (sd ratio 1.85, 0.92 x tol). Scope: analyst-picked stations, Ridgecrest only.
 - Hi-net fetch: NIED cuts 4-min whole-network requests; optional `--select7` (account 0101 selection set to the 7 stations and restored afterwards, needs the owner's approval), `--max-span`, retries, clear error when HinetPy returns None.
 - V4-GEN-FIX confirm: TOW2 blocks removed per cell and arm printed in the descriptive S lines.
 - V4-GEN-FIX confirm: descriptive S cells without TOW2 (early analyst S picks found by the signal-model thread), declared before the report; registered rule unchanged.

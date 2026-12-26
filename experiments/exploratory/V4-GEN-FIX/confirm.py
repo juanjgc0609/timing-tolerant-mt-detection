@@ -210,7 +210,25 @@ def stage_report(a):
     zone = "Pasa" if not over else ("Cerca" if len(over) == 1 and over[0] < 1.5 else "Falla")
     body.append(f"measure 1 worst {worst[0]:.2f} x tol at {max(m1, key=m1.get)}; measure 2 worst {worst[1]:.2f} x tol "
                 f"at {max(m2, key=m2.get)}; measure 3 {m3:.2f} x tol")
-    body.append(f"zone (Ridgecrest only, corrected criterion): {zone}")
+    # partial coverage (card, "Etiqueta cobertura parcial"; added after the run, review of 5ed3500: the rule was
+    # registered but this line was missing from the report): > 25 % of events without donor, or > 15 % of the real
+    # blocks of a <= 5 cell lost (same computation as run.py)
+    n_all = len(events) + len(d["skipped"])
+    f_ev = sum(s_["reason"] == "no donor" for s_ in d["skipped"]) / n_all
+    f_cell, lost_kept = {}, {}
+    for ph in "PS":
+        for band in ("<=5", "5-15", ">15"):
+            lost = d["blocks_without_donor"].get(f"{ph} {band} no donor", 0)
+            kept = st_inj[(ph, band)]["n"]
+            lost_kept[(ph, band)] = (lost, kept)
+            if band == "<=5":
+                f_cell[ph] = lost / (lost + kept) if lost + kept else 0.0
+    partial = f_ev > 0.25 or any(v > 0.15 for v in f_cell.values())
+    body.append("real blocks lost (events without donor) / kept, by cell: "
+                + "; ".join(f"{k[0]} {k[1]} {v[0]}/{v[1]}" for k, v in lost_kept.items()))
+    body.append(f"events without donor {f_ev:.3f}; <=5 real blocks lost P {f_cell['P']:.3f} S {f_cell['S']:.3f}"
+                f" -> {'COBERTURA PARCIAL' if partial else 'coverage full'}")
+    body.append(f"zone (Ridgecrest only, corrected criterion): {zone}{' con cobertura parcial' if partial else ''}")
     if pos_ok and neg_ok:
         lines += body
     else:
