@@ -81,3 +81,6 @@ disjoint seeds), 21, 28, 30, 36, 39, 40, 43.
   would need a check on real waveforms before it is claimed.
 - Next: stage B (new calibration seed) and stage C (fresh seed, 400 per block) for A0, after the independent review
   of this card.
+- Seeds for stages B and C, declared now (26 December 2026, before any run of either): calibration 20261226
+  (C1 key 7, C3 key 8, 400 scenes each), confirmation 20261227 (C1, C3, C1s keys 7, 8, 9, 400 each; pairs 40 per
+  dtau). Both new, disjoint from 20261110 (M6-CAL), 20261207 (control 3) and 990-999 (stage A).
