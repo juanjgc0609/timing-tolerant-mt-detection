@@ -467,3 +467,13 @@ this redo.
     applies to K2 too.
   - The real development scenes (`egf_d5.py`) are read only for arms that pass, on the near pairs, with
     per-stratum thresholds.
+
+### Co-located redo, first results (26 December 2026, development; pairs <= 3 km, else <= 5 km)
+- **D2b, own script** (`diag/egf_d2b_near_out.txt`): pairs 8, 7, 8 and 3 per stratum, 4 scenes left out, 36
+  nulls.
+  - Synthetic control: PASS, 8/8, 7/7, 8/8 and 3/3, with thresholds 567 and 476.
+  - Real neighbour templates: 2/8, 1/7, 0/8 and 0/3, with thresholds 15,833 and 22,529,569. **Rule: 0.25 in
+    [0.3, 1] -> fails.** It is the same result as with the far pairs (2/8). Pair distance was therefore not the
+    cause: the imperfect-template residual still grows with the event's energy.
+- **D4** (`diag/egf_d4_near_out.txt`): the control fails again, 5/8 in [0.3, 1] for both windows, so the real
+  scenes were not read.

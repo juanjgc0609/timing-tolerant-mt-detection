@@ -1,0 +1,57 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+near pairs [0.3, 1]: n 8, separation max 2.5 km, > 3 km 0
+near pairs [0.1, 0.3]: n 7, separation max 3.6 km, > 3 km 2
+near pairs [0.03, 0.1]: n 8, separation max 4.3 km, > 3 km 3
+near pairs [0.0, 0.03]: n 3, separation max 3.0 km, > 3 km 0
+K2 null pair ratio 0.557 (model energies 1.52e+07, 1.91e+05): gain -3807.0774072930217, split False
+K2 null pair ratio 0.821 (model energies 4.99e+06, 1.92e+06): gain -388213.51446536405, split False
+K2 null pair ratio 0.499 (model energies 1.64e+06, 1.11e+06): gain -215298.96759920148, split False
+K2 null pair ratio 0.417 (model energies 1.33e+07, 3.47e+06): gain -64690.46415412938, split False
+K2 null pair ratio 0.413 (model energies 6.94e+06, 4.42e+06): gain -299999.2784125833, split False
+K2 null pair ratio 0.371 (model energies 2e+08, 3.7e+07): gain -1051325.5904993936, split False
+K2 null pair ratio 0.684 (model energies 1.04e+06, 7.65e+05): gain -128843.68248180088, split False
+K2 null pair ratio 0.430 (model energies 7.43e+06, 6.72e+06): gain -1241608.0378414295, split False
+K2 null pair ratio 0.128 (model energies 2.92e+07, 1.17e+07): gain -4799170.306211198, split False
+K2 null pair ratio 0.250 (model energies 1.26e+07, 2.63e+06): gain -109172.73941268446, split False
+K2 null pair ratio 0.235 (model energies 1.29e+07, 5.86e+05): gain -23500.715055952198, split False
+K2 null pair ratio 0.140 (model energies 1.29e+09, 1.49e+08): gain -23957061.54049152, split False
+K2 null pair ratio 0.174 (model energies 3.21e+07, 8.23e+06): gain -533158.4400297469, split False
+K2 null pair ratio 0.199 (model energies 8.42e+05, 3.37e+05): gain -42904.48641449527, split False
+K2 null pair ratio 0.273 (model energies 1.75e+06, 5.99e+05): gain -57871.886614437506, split False
+K2 null pair ratio 0.077 (model energies 3.22e+06, 2.21e+05): gain 49798.38580869022, split True
+K2 null pair ratio 0.075 (model energies 3.42e+07, 7.3e+07): gain -14446572.373951346, split False
+K2 null pair ratio 0.077 (model energies 5.99e+06, 3.75e+05): gain 53614.2910443069, split True
+K2 null pair ratio 0.068 (model energies 3.27e+06, 2.47e+05): gain -52795.09818350899, split False
+K2 null pair ratio 0.068 (model energies 1.26e+07, 1.13e+06): gain -16895.89119046589, split False
+K2 null pair ratio 0.057 (model energies 5.31e+06, 1.97e+05): gain 29314.76227807143, split True
+K2 null pair ratio 0.097 (model energies 1.46e+06, 4.08e+05): gain 38880.10265625513, split True
+K2 null pair ratio 0.097 (model energies 1.12e+06, 2.98e+05): gain -877.467659240705, split False
+K2 null pair ratio 0.002 (model energies 7.54e+08, 3.04e+05): gain -4350.730830051529, split False
+K2 null pair ratio 0.000 (model energies 1.24e+09, 1.36e+06): gain 113265.99978800351, split True
+K2 null pair ratio 0.000 (model energies 1.43e+09, 1.13e+06): gain 10901.857070587808, split True
+K2 null single ratio 0.557 (model energies 1.52e+07, 1.52e+07): gain -1.9033074602484703, split False
+K2 null single ratio 0.821 (model energies 4.99e+06, 4.99e+06): gain -46.69000263876296, split False
+K2 null single ratio 0.499 (model energies 1.64e+06, 1.64e+06): gain -127.86309987146524, split False
+K2 null single ratio 0.417 (model energies 1.33e+07, 1.33e+07): gain -143.70056081213988, split False
+K2 null single ratio 0.413 (model energies 6.94e+06, 6.94e+06): gain -331.96321913469, split False
+K2 null single ratio 0.371 (model energies 2e+08, 2e+08): gain -43.60253008509608, split False
+K2 null single ratio 0.684 (model energies 1.04e+06, 1.04e+06): gain -51.66350613068789, split False
+K2 null single ratio 0.430 (model energies 7.43e+06, 7.43e+06): gain -31.983338669972, split False
+K2 null single ratio 0.128 (model energies 2.92e+07, 2.92e+07): gain -51.19461308284008, split False
+K2 null single ratio 0.250 (model energies 1.26e+07, 1.26e+07): gain -269.83596983080497, split False
+K2 null single ratio 0.235 (model energies 1.29e+07, 1.29e+07): gain -71.30847854820058, split False
+K2 null single ratio 0.140 (model energies 1.29e+09, 1.29e+09): gain -285.0348488354648, split False
+K2 null single ratio 0.174 (model energies 3.21e+07, 3.21e+07): gain -94.95822231277634, split False
+K2 null single ratio 0.199 (model energies 8.42e+05, 8.42e+05): gain -62.852849730646994, split False
+K2 null single ratio 0.273 (model energies 1.75e+06, 1.75e+06): gain -33.31393018268136, split False
+K2 null single ratio 0.077 (model energies 3.22e+06, 3.22e+06): gain -40.643479649254004, split False
+K2 null single ratio 0.075 (model energies 3.42e+07, 3.42e+07): gain -21.45126182779859, split False
+K2 null single ratio 0.077 (model energies 5.99e+06, 5.99e+06): gain -39.150985376370954, split False
+K2 null single ratio 0.068 (model energies 3.27e+06, 3.27e+06): gain -292.18500776371366, split False
+K2 null single ratio 0.068 (model energies 1.26e+07, 1.26e+07): gain -99.4567728355687, split False
+K2 null single ratio 0.057 (model energies 5.31e+06, 5.31e+06): gain -1287.0017263185, split False
+K2 null single ratio 0.097 (model energies 1.46e+06, 1.46e+06): gain -315.1815432218864, split False
+K2 null single ratio 0.097 (model energies 1.12e+06, 1.12e+06): gain -2.5687546904955525, split False
+K2 null single ratio 0.002 (model energies 7.54e+08, 7.54e+08): gain -16.446195871896634, split False
+K2 null single ratio 0.000 (model energies 1.24e+09, 1.24e+09): gain -341.16525199740863, split False

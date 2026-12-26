@@ -1,0 +1,12 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+near pairs [0.3, 1]: n 8, separation max 2.5 km, > 3 km 0
+near pairs [0.1, 0.3]: n 7, separation max 3.6 km, > 3 km 2
+near pairs [0.03, 0.1]: n 8, separation max 4.3 km, > 3 km 3
+near pairs [0.0, 0.03]: n 3, separation max 3.0 km, > 3 km 0
+scenes 66 (nulls 40)
+D4 control (+): thresholds 0.2 / 0.1; [0.3, 1]: 5/8, [0.1, 0.3]: 1/7, [0.03, 0.1]: 4/8, [0.0, 0.03]: 0/3
+D4 control: FAIL
+D4w control (+): thresholds 0.2 / 0.1; [0.3, 1]: 5/8, [0.1, 0.3]: 1/7, [0.03, 0.1]: 4/8, [0.0, 0.03]: 0/3
+D4w control: FAIL
+no variant passed its control: real scenes not read

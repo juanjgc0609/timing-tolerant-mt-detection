@@ -75,7 +75,7 @@ def run(kname, fc, cfgs, scenes):
             print(f"{kname} {c}: negative control (single events) split {sum(sg)}/{len(sg)} (limit 3) -> "
                   f"{'PASS' if neg else 'FAIL'}", flush=True)
         else:
-            neg = True
+            neg = False                # no single-event scenes: the negative control cannot pass (review addendum 20)
         top = [s for i, g, s in v if i[0] == T3.STRATA[0]]
         res[c] = len(top) > 0 and all(top) and neg
         print(f"{kname} {c}: positive [0.3, 1] split {sum(top)}/{len(top)} -> {'PASS' if res[c] else 'FAIL'}; other strata "
