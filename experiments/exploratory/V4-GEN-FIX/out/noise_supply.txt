@@ -1,0 +1,3 @@
+Noise supply count before any waveform (catalogue only, quiet_windows of V-3 run.py, 150 s grid, QUIET margin):
+3232 quiet windows over 2019-08-08..08-21 (186-261 per day) vs 2345 region+isolation candidates (upper bound on demand).
+File completeness not yet applied.

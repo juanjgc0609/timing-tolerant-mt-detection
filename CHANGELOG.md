@@ -3,6 +3,39 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-26
+
+- V4-GEN-FIX confirmation (Ridgecrest 2019-08-22..09-04, single run): **Pasa con cobertura parcial** with the corrected criterion (40 % of events without donor; corrected in view after review, the label line was missing from confirm.py); controls pass; worst measure 2 at P <=5 (sd ratio 1.85, 0.92 x tol). Scope: analyst-picked stations, Ridgecrest only.
+- Hi-net fetch: NIED cuts 4-min whole-network requests; optional `--select7` (account 0101 selection set to the 7 stations and restored afterwards, needs the owner's approval), `--max-span`, retries, clear error when HinetPy returns None.
+- V4-GEN-FIX confirm: TOW2 blocks removed per cell and arm printed in the descriptive S lines.
+- V4-GEN-FIX confirm: descriptive S cells without TOW2 (early analyst S picks found by the signal-model thread), declared before the report; registered rule unchanged.
+- D-3 Hi-net: JMA FAR FIELD records (no hypocentre) skipped with their phases; candidate count recorded before any waveform (data/manifests/d3_hinet_2012/count.txt: 7374 events, 221 candidates).
+- Hi-net fetch fixes from the first laptop run (verify PASS 21/21, gain 1.0000, lag 0): JMA phase-record layout corrected on the real file (code [1:7], day [13:15], own minute of phase 2, hour/month rollover), catwin32 replaced by a Python merge, naive JST start time for HinetPy 0.13.0, reference SAC names without extension; tests added.
+- V4-GEN-FIX confirmation harness (`experiments/exploratory/V4-GEN-FIX/confirm.py`) and card section for the corrected criterion chosen by the owner (11:18 UTC); harness check on already-read V4 picks reproduces the common-block figures; new window Ridgecrest 2019-08-22..09-05 not read yet.
+- Hi-net D-3 fetch for the laptop without win32tools: pure-Python win32 reader and channel-table conversion to nm/s
+  (`tools/data/hinet_win32.py`, factor LSB / (S 10^(G/20)) 1e9), channel tables kept by sha256, npz carry unit="nm/s",
+  a `verify` stage on the test minute 2012-09-02 03:47 JST against the reference SAC gates `waves`; HinetPy 0.13.0
+  NamedTemporaryFile patched on Windows; tests `tests/test_hinet_win32.py`; V-3/V4/win32 tests added to CI.
+- V4-GEN-FIX run on new Ridgecrest data (2019-08-08..08-22, 1,811 isolated, card `data/cards/ridgecrest_2019_isolated_d3_ext.md`):
+  controls pass; zone Falla con cobertura parcial (580 events with donor; P <= 5 -0.337, S <= 5 -0.309); reweighted
+  to the real fine-bin mix the <= 5 gap is -0.001 (P) / -0.000 (S): the band composition (per-station SNR spread of
+  donors) drives the failure. `experiments/exploratory/V4-GEN-FIX/result.md`. Corrected after review: the arms hold
+  different blocks (donor's picked stations); on common blocks the reweighted gap is -0.048; known-truth audit of the
+  donor path (`audit_donor.py`) passes, so the Falla is not an implementation error.
+- V4-GEN-FIX (owner's choice of 26 December, "Arreglar y validar con datos nuevos"): card written before any new data;
+  `ttmt.synth.inject` options `egf_own_ratio` (source chosen per target, own SNR >= 4 x target) and `egf_min_own_snr`,
+  off by default (frozen sets unchanged); known-truth tests `tests/test_v4_gen_fix.py`; planning numbers
+  `experiments/exploratory/V4-GEN-FIX/coverage_power.py` (coverage 81 %, joint power 0.79 / 0.92).
+- V-3 repeat diagnosis (descriptive, `experiments/exploratory/V3-GEN-REALISM/diag_repeat.py`, seed 20261227): 71 % of
+  the P <= 5 pick-rate gap is the SNR mix inside the band (double noise puts injected cases lower; reweighted gap
+  -0.053 [-0.100, -0.004]); a small residual deficit remains at equal label up to SNR 15. Zone stays Falla.
+- Generator fix (V-3, owner's choice of 25 December): option `egf_noise_in_snr` of `ttmt.synth.inject` (`label_snr`,
+  `solve_scale`) counts the noise an EGF carries under its own event in the card SNR; frozen sets unchanged (option off
+  by default); known-truth tests `tests/test_v3_gen_fix.py`. V-3 repeat on Ridgecrest (seed 20261226, sub-sample
+  pick, neighbour-day noise): controls pass; pick rate out only in P <= 5 (-0.183, 1.83 x tolerance), timing and
+  f_an_w in; zone Falla by the card (no further repeat). 737 events again without a free noise window (deviation 2).
+  Hi-net script: the declared gcal/v3 split on the JMA id.
+
 ## 2026-12-25
 
 - HARPA wrapper (`ttmt.associate.harpa_assoc`): a merged catalog with no event is now "no detections" instead of an

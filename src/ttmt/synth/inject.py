@@ -122,6 +122,67 @@ def max_cc(wave, atoms, fs, band=(2.0, 20.0)):
     return best, arg
 
 
+def label_snr(unit, noise, fs, tP, sc, t0=0.0, egf_noise=False):
+    """per-station card SNR of a source injected at scale sc. egf_noise=False (frozen sets): noise = the new noise
+    only. egf_noise=True (V-3 fix, 26 Dec 2026): noise = the composite record before P, new noise + sc * unit, so the
+    recorded noise an EGF carries under its own event is counted (V3-GEN-REALISM/result.md)."""
+    return card_snr(sc * unit, noise + sc * unit if egf_noise else noise, fs, tP, t0)
+
+
+def egf_own_snr(s):
+    """network median card SNR of an EGF source in its own recorded window (untapered; P at pre + arr[:, 0]).
+    Used by the option ``egf_min_own_snr`` (V4-GEN-FIX, 26 Dec 2026); nan for fk sources."""
+    if s.kind != "egf":
+        return np.nan
+    v = card_snr(s.wave, s.wave, s.fs, s.pre + s.arr[:, 0], 0.0)
+    return float(np.nanmedian(v)) if np.isfinite(v).any() else np.nan
+
+
+def eligible_sources(sources, c):
+    """sources the generator may draw. Option ``egf_min_own_snr`` (off by default, frozen sets unchanged): EGF
+    sources whose own network SNR is below it are dropped, so that scaled down (``max_egf_scale``) their recorded
+    noise is negligible next to the new noise (V4-GEN-FIX card)."""
+    thr = c.get("egf_min_own_snr")
+    if not thr:
+        return list(sources)
+    return [s for s in sources if s.kind != "egf" or egf_own_snr(s) >= thr]
+
+
+def pick_source(sources, own, k, need, exclude=None):
+    """index of source k if it is an fk source or an EGF with own SNR >= need, else of the nearest (hypocentre) EGF
+    that has it, never ``exclude`` (the other member of a pair); None when no EGF has it (option ``egf_own_ratio``,
+    V4-GEN-FIX)."""
+    if k != exclude and (sources[k].kind != "egf" or own[k] >= need):
+        return k
+    ok = [j for j in own if j != exclude and sources[j].kind == "egf" and own[j] >= need]
+    if not ok:
+        return None
+    return min(ok, key=lambda j: float(np.linalg.norm(sources[j].xyz - sources[k].xyz)))
+
+
+def solve_scale(unit, noise, fs, tP, target, cap, t0=0.0, egf_noise=False, tol=1e-4):
+    """scale sc in (0, cap] whose network median label SNR is the target (cap when the target is out of reach).
+    egf_noise=False: the closed form target / median(SNR at unit scale), as the frozen generator; True: bisection
+    (the median label SNR grows monotonically with sc when the noise counts sc * unit)."""
+    if not egf_noise:
+        med = float(np.nanmedian(card_snr(unit, noise, fs, tP, t0)))
+        return min(target / med, cap) if np.isfinite(med) and med > 0 else np.nan
+
+    def med(sc):
+        v = label_snr(unit, noise, fs, tP, sc, t0, True)
+        return float(np.nanmedian(v)) if np.isfinite(v).any() else np.nan
+    m_cap = med(cap)
+    if not np.isfinite(m_cap):
+        return np.nan
+    if m_cap <= target:
+        return cap
+    lo, hi = 0.0, cap
+    while hi - lo > tol * cap:
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if med(mid) < target else (lo, mid)
+    return 0.5 * (lo + hi)
+
+
 # ------------------------------------------------------------------------------------------------ sources
 class Source:
     """uniform view of an injectable event: wave (ns, 3, n) at fs with the origin at sample pre * fs; arr (ns, 2)
@@ -209,6 +270,7 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
     deflation library for CR-06."""
     c = config(c)
     rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
+    sources = eligible_sources(sources, c)
     fs = rec.fs
     a, b = block
     noise = rec.cut(a, b).copy()
@@ -219,9 +281,41 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
         e["t"] += a                                     # block-relative -> record time
     st_static = rng.normal(0.0, c["timing_static_sd"], ns) if c["timing_static_sd"] > 0 else np.zeros(ns)
     rows, tmeta = [], []
+    ratio = c.get("egf_own_ratio")
+    own = {k: egf_own_snr(x) for k, x in enumerate(sources)} if ratio else {}
+    dropped_pairs, n_dropped = set(), 0
     for e in ev:
-        s = sources[e["src"]]
         snr_t = float(np.exp(rng.uniform(*np.log(c["snr_range"]))))
+        if ratio:
+            # V4-GEN-FIX: an EGF must be at least `ratio` times cleaner than its target, so the source is chosen per
+            # target (the nearest one that is, by hypocentre); a target no EGF can reach is dropped
+            # a pair stays a pair: if one member has no source the whole pair is dropped, and the second member never
+            # takes the first one's source unless the plan made it a self pair (p_self)
+            if e["pair"] in dropped_pairs:
+                n_dropped += 1
+                continue
+            first = next((r for r in rows if r[0]["pair"] == e["pair"]), None) if e["pair"] >= 0 else None
+            tgt = first[4] * e["rel"] if first is not None else snr_t
+            excl = None
+            if first is not None and first[0]["src0"] != e["src"]:
+                excl = first[0]["src"]
+            e["src0"] = e["src"]
+            if first is not None and excl is None:           # planned self pair: the same (possibly substituted) EGF
+                k1 = first[0]["src"]
+                ok1 = sources[k1].kind != "egf" or own[k1] >= ratio * tgt
+                src = k1 if ok1 else None
+            else:
+                src = pick_source(sources, own, e["src"], ratio * tgt, excl)
+            if src is None:
+                n_dropped += 1
+                if e["pair"] >= 0:
+                    dropped_pairs.add(e["pair"])
+                    if first is not None:                  # its first member is already in rows: take it out
+                        rows = [r for r in rows if r[0]["pair"] != e["pair"]]
+                        n_dropped += 1
+                continue
+            e["src"] = src
+        s = sources[e["src"]]
         # scale for the target network SNR at unit scale, measured against this block's noise
         w = s.wave * _taper(s.wave.shape[-1], fs, c["taper_s"])
         arr_rel = s.arr
@@ -251,9 +345,12 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
             target = rows[j][4] * e["rel"]
         else:
             target = snr_t
-        sc = target / med
-        if s.kind == "egf":
-            sc = min(sc, c["max_egf_scale"])
+        if c.get("egf_noise_in_snr", False) and s.kind == "egf":
+            sc = solve_scale(unit, noise, fs, tP + tim + st_static, target, c["max_egf_scale"], a, True)
+        else:
+            sc = target / med
+            if s.kind == "egf":
+                sc = min(sc, c["max_egf_scale"])
         scale[k] = sc
     ids, ts, xyz, mag, arr, arr_obs, snr, pair, gvec = [], [], [], [], [], [], [], [], []
     for k, (e, s, unit, med, snr_t, tP, tim) in enumerate(rows):
@@ -267,7 +364,7 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
         arr.append(at)
         obs = at + (tim + st_static)[:, None]
         arr_obs.append(obs)
-        snr.append(card_snr(sc * unit, noise, fs, obs[:, 0], a))
+        snr.append(label_snr(unit, noise, fs, obs[:, 0], sc, a, c.get("egf_noise_in_snr", False) and s.kind == "egf"))
         pair.append(e["pair"])
         gvec.append(radiated_vectors(sc * unit, fs, obs, a))
         keep = [j for j in range(len(atoms or [])) if not atom_ids or atom_ids[j] != s.id]
@@ -312,6 +409,7 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
                   meta={"seed": None if isinstance(seed, np.random.Generator) else int(seed), "config_hash": config_hash(c), "config": c, "dataset": rec.dataset,
                         "block": [a, b], "targets": tmeta, "kmec_empirical": kmec_emp.tolist(),
                         "max_cc": [x["max_cc"] for x in tmeta] + [float("nan")] * nn,
+                        "dropped_targets": n_dropped if c.get("egf_own_ratio") else None,
                         "stations": rec.codes, "xyz": rec.xyz.tolist(), "fs": fs,
                         "components": "E, N, Z up", "label": label})
     return sig, noise, truth

@@ -28,6 +28,8 @@ sys.path.insert(0, str(ROOT / "tools" / "data"))
 
 FS = 100.0
 SEED_INJ, SEED_BOOT, NBOOT = 20261225, 20261128, 10000
+SEED_REPEAT = 20261226                                  # repeat after the generator fix (card, "Repetición")
+NEIGHBOUR = (0, -1, 1, -2, 2, -3, 3)                    # repeat: own day, then the nearest days, previous first
 PRE, POST, TAPER = 5.0, 35.0, 0.5                     # generator: EGF cut and taper
 WIN0 = -60.0                                           # arrays start at origin - 60 s, length 150 s
 LEN = 150.0
@@ -159,8 +161,10 @@ class Ridgecrest:
     def load(self, s, t0, t1):
         return self.RI.load_station(self.W, _utc_day(t0 + 61.0), s, t0, t1)
 
-    def noise_candidates(self, t):
-        day = _utc_day(t)
+    def noise_candidates(self, t, off=0):
+        day = _utc_day(t + off * 86400.0)
+        if day.timestamp() not in self.by_day:
+            return []
         return quiet_windows(self.by_day[day.timestamp()], day, int(86400 // LEN))
 
 
@@ -179,8 +183,8 @@ class Hinet:
         n = int(round((t1 - t0) * FS))
         return x[:, :n] if np.isfinite(x[:, :n]).all() and x.shape[-1] >= n else None
 
-    def noise_candidates(self, t):
-        d = datetime.fromtimestamp(t, self.HF.JST).replace(hour=0, minute=0, second=0, microsecond=0)
+    def noise_candidates(self, t, off=0):
+        d = datetime.fromtimestamp(t + off * 86400.0, self.HF.JST).replace(hour=0, minute=0, second=0, microsecond=0)
         return list(self.pool.get(str(int(d.timestamp())), []))
 
 
@@ -197,7 +201,7 @@ def stage_picks(a):
     model = sbm.PhaseNet.from_pretrained("original", version_str="2")
     model.eval()
     n1 = _n1()
-    rng = np.random.default_rng(SEED_INJ)
+    rng = np.random.default_rng(SEED_REPEAT if a.repeat else SEED_INJ)
     from ttmt.synth.inject import _taper
     n = int(LEN * FS)
     used_noise = set()
@@ -217,14 +221,18 @@ def stage_picks(a):
             skipped.append(dict(id=e["id"], reason="real window incomplete"))
             continue
         real = np.array(real)
-        # quiet noise window of the same day with all these stations complete (seeded draw, no reuse)
-        cand = [q for q in L.noise_candidates(e["t"]) if q not in used_noise]
-        rng.shuffle(cand)
-        noise, qa = None, None
-        for q in cand:
-            arrs = [L.load(s, q, q + LEN) for s in codes]
-            if all(x is not None for x in arrs):
-                noise, qa = np.array(arrs), q
+        # quiet noise window with all these stations complete (seeded draw, no reuse); run 1: same day only;
+        # repeat: the same day, then the nearest days, previous first (card, deviation 1)
+        noise, qa, off_used = None, None, None
+        for off in (NEIGHBOUR if a.repeat else (0,)):
+            cand = [q for q in L.noise_candidates(e["t"], off) if q not in used_noise]
+            rng.shuffle(cand)
+            for q in cand:
+                arrs = [L.load(s, q, q + LEN) for s in codes]
+                if all(x is not None for x in arrs):
+                    noise, qa, off_used = np.array(arrs), q, off
+                    break
+            if noise is not None:
                 break
         if noise is None:
             skipped.append(dict(id=e["id"], reason="no complete quiet noise window left that day"))
@@ -261,7 +269,17 @@ def stage_picks(a):
                 v = e["picks"].get(s, {}).get(ph)
                 if v is not None:
                     arr_rel[i, j] = v
-        ev = dict(id=e["id"], t=e["t"], mag=e["mag"], snr_med=e["snr_med"], n_sta=len(codes), noise_start=qa, u=u)
+        ev = dict(id=e["id"], t=e["t"], mag=e["mag"], snr_med=e["snr_med"], n_sta=len(codes), noise_start=qa, u=u,
+                  noise_day_offset=off_used)
+        if a.repeat:
+            from ttmt.synth.inject import label_snr
+            from ttmt.synth.realdata import bandpass
+            tPn = t_new + arr_rel[:, 0]
+            lab = label_snr(place(egf, n, FS, (t_new - PRE) - qa), noise, FS, tPn, 1.0, qa, egf_noise=True)
+            # diagnostic (review of 0af4856): noise level of the injected window against the event's own pre-event noise
+            sd_n = np.std(bandpass(noise[:, 2], FS)[:, :int(50 * FS)], axis=-1)
+            sd_r = np.std(bandpass(real[:, 2], FS)[:, :int(50 * FS)], axis=-1)
+            ev["noise_sd_ratio"] = float(np.median(sd_n / sd_r))
         for k, arm in enumerate(ARMS):
             x, ta, to = arms[arm]
             ev[f"fan_{arm}"] = fan_w(n1, x, ta, to + arr_rel, xyz, STA)
@@ -271,16 +289,19 @@ def stage_picks(a):
                     if not np.isfinite(arr_rel[i, j]):
                         continue
                     pr = P[(f"{s[:4]}{k}", ph)]
-                    ok, r = pick(pr, to + arr_rel[i, j], ph)
+                    ok, r = pick(pr, to + arr_rel[i, j], ph, sub=a.repeat)
                     _ok, rs = pick(pr, to + arr_rel[i, j], ph, sub=True)
-                    rows.append(dict(id=e["id"], sta=s, ph=ph, arm=arm, snr=float(e["snr"][idx[i]]), picked=bool(ok),
+                    snr_b = float(e["snr"][idx[i]])
+                    if a.repeat and arm in ("inj", "neg"):
+                        snr_b = float(lab[i]) if np.isfinite(lab[i]) else np.nan    # the fixed generator label
+                    rows.append(dict(id=e["id"], sta=s, ph=ph, arm=arm, snr=snr_b, picked=bool(ok),
                                      res=None if not ok else float(r), res_sub=None if not ok else float(rs),
                                      own_snr=float(osnr[i]) if np.isfinite(osnr[i]) else None))
         ev_rows.append(ev)
         print(f"{ie + 1}/{len(events)} {e['id']} M{e['mag']} ns {len(codes)} fan real {ev['fan_real']:.3f} "
               f"inj {ev['fan_inj']:.3f} pos {ev['fan_pos']:.3f}", flush=True)
-    json.dump(dict(net=a.net, seed_inj=SEED_INJ, thr=THR, half=HALF, rows=rows, events=ev_rows, skipped=skipped),
-              open(W / f"v3_picks_{a.net}.json", "w"))
+    json.dump(dict(net=a.net, repeat=bool(a.repeat), seed_inj=SEED_REPEAT if a.repeat else SEED_INJ, thr=THR, half=HALF, rows=rows, events=ev_rows, skipped=skipped),
+              open(W / f"v3_picks_{a.net}{'_repeat' if a.repeat else ''}.json", "w"))
 
 
 # ------------------------------------------------------------------------------------------------ report
@@ -291,7 +312,7 @@ def table(rows, events):
     arm = np.array([ARMS.index(r["arm"]) for r in rows])
     ph = np.array([0 if r["ph"] == "P" else 1 for r in rows])
     snr = np.array([r["snr"] for r in rows])
-    band = np.digitize(snr, [5.0, 15.0], right=True)          # (<=5], (5, 15], >15
+    band = np.where(np.isfinite(snr), np.digitize(snr, [5.0, 15.0], right=True), -1)   # (<=5], (5, 15], >15
     pk = np.array([r["picked"] for r in rows], bool)
     res = np.array([np.nan if r["res"] is None else r["res"] for r in rows])
     fan = np.array([[e[f"fan_{a_}"] for a_ in ARMS] for e in events])
@@ -320,7 +341,7 @@ def stats(T, A, sel=None):
             rate_a = T["pk"][ra].mean() if len(ra) else np.nan
             rate_b = T["pk"][rb].mean() if len(rb) else np.nan
             sa = _rsd(T["res"][ra][T["pk"][ra]]); sb = _rsd(T["res"][rb][T["pk"][rb]])
-            out[("PS"[p], BAND_NAMES[b])] = dict(n=len(rb), rate_a=rate_a, rate_b=rate_b, d_rate=rate_a - rate_b,
+            out[("PS"[p], BAND_NAMES[b])] = dict(n=min(len(rb), len(ra)), rate_a=rate_a, rate_b=rate_b, d_rate=rate_a - rate_b,
                                                  sd_a=sa, sd_b=sb, ratio=sa / sb if sb > 0 else np.nan)
     fa = float(np.nanmedian(T["fan"][evs, a_])); fb = float(np.nanmedian(T["fan"][evs, 0]))
     return out, dict(med_a=fa, med_b=fb, d=fa - fb)
@@ -334,12 +355,16 @@ def boot(T, A):
 
 def stage_report(a):
     W = Path(a.work)
-    d = json.load(open(W / f"v3_picks_{a.net}.json"))
+    tag = "_repeat" if a.repeat else ""
+    d = json.load(open(W / f"v3_picks_{a.net}{tag}.json"))
     rows, events = d["rows"], d["events"]
     lines = [f"V-3 {a.net}: {len(events)} isolated events, {len(rows) // len(ARMS)} (event, station, phase) blocks"]
     verdict = {}
     T = table(rows, events)
+    inj_start = None
     for A in ("pos", "neg", "inj"):
+        if A == "inj":
+            inj_start = len(lines)
         st, fa = stats(T, A)
         bs = boot(T, A) if A == "inj" or a.boot_controls else None
         lines.append(f"\n[{A} vs real]")
@@ -369,8 +394,9 @@ def stage_report(a):
     neg_st, _ = verdict["neg"]
     negP = [v for k, v in neg_st.items() if k[0] == "P" and v["n"] >= MIN_CELL]
     neg_ok = bool(negP) and all(not (0.5 <= v["ratio"] <= 2.0) for v in negP)
-    lines.append(f"\npositive control: {'PASSES' if pos_ok else 'FAILS'}; negative control (P out of [0.5, 2] in every "
-                 f"judged band): {'PASSES' if neg_ok else 'FAILS'}")
+    ctl_line = (f"\npositive control: {'PASSES' if pos_ok else 'FAILS'}; negative control (P out of [0.5, 2] in every "
+                f"judged band): {'PASSES' if neg_ok else 'FAILS'}")
+    lines.append(ctl_line)
     st, fa = verdict["inj"]
     jud = {k: v for k, v in st.items() if v["n"] >= MIN_CELL}
     m1 = [abs(v["d_rate"]) / 0.10 for v in jud.values()]
@@ -386,9 +412,20 @@ def stage_report(a):
     lines.append(f"measure 2 (sd ratio):  {'in' if all(z == 'in' for z in z2) else 'OUT'} (worst {max(m2):.2f} x tol)")
     lines.append(f"measure 3 (f_an_w):    {z3} ({m3:.2f} x tol)")
     lines.append("(network-level zone needs both networks; see card)")
+    if a.repeat:
+        offs = [e.get("noise_day_offset") for e in events]
+        rat = np.array([e.get("noise_sd_ratio", np.nan) for e in events], float)
+        own = np.array([o == 0 for o in offs])
+        lines.append(f"noise: own day {own.sum()}, neighbour day {(~own).sum()}; injected-window / own pre-event noise sd, "
+                     f"median: own day {np.nanmedian(rat[own]) if own.any() else float('nan'):.3f}, neighbour "
+                     f"{np.nanmedian(rat[~own]) if (~own).any() else float('nan'):.3f} (diagnostic)")
+        if not (pos_ok and neg_ok):          # learning log 25 Dec: the real measure is shown only after the controls pass
+            ctl = lines[:inj_start] + [ctl_line]
+            (W / f"v3_report_{a.net}{tag}_sealed.txt").write_text("\n".join(lines) + "\n")
+            lines = ctl + ["controls fail: the injected-vs-real measures are sealed in the _sealed file until the owner decides"]
     txt = "\n".join(lines)
     print(txt)
-    (W / f"v3_report_{a.net}.txt").write_text(txt + "\n")
+    (W / f"v3_report_{a.net}{tag}.txt").write_text(txt + "\n")
 
 
 if __name__ == "__main__":
@@ -398,5 +435,6 @@ if __name__ == "__main__":
     ap.add_argument("--net", default="ridgecrest")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--boot-controls", action="store_true")
+    ap.add_argument("--repeat", action="store_true", help="repeat after the generator fix (card, Repetición)")
     a = ap.parse_args()
     {"picks": stage_picks, "report": stage_report}[a.stage](a)

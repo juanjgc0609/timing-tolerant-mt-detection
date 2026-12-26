@@ -1,0 +1,12 @@
+D-3 Hi-net, window 2012-09-03..09-16 JST (14 days), laptop C:/Users/juanj/ttmt/v3_hinet, recorded before any waveform
+download (waves not run). Code: f4ddfd6 + FAR FIELD skip (this commit).
+verify (2012-09-02 03:47 JST test minute vs Match&Locate2 SAC): PASS, 21/21 channels, gain 1.0000, lag 0, ctable 0a43c9321d927718.ch
+JMA arrival files (MANIFEST.tsv):
+  measure_20120903_7.txt  6989654 bytes  6d1a3cd5f43c4113a89723ffccd6e7e74f1f2eaf20fdd71f1a71212ada7835f6
+  measure_20120910_7.txt  7580202 bytes  cee5c255880178111f4cd58b81a798533a90628534f2bad821c094a652914d51
+parse: 7405 J records, 31 without hypocentre (all FAR FIELD) skipped; 7374 events; with a pick at one of the 7 stations: 652
+  P/S checked by hand against the raw lines for 3 events with picks at the 7 stations (J2012090300402283,
+  J2012090300483378, J2012090301023871): all match.
+select: catalogue 7374; candidates 221; noise windows 454
+sha256 events.json      56830281373a2efd5e3ecc455614b46ca9d792053549d5b44e4f8aee1275cf49
+sha256 candidates.json  fc49f972a6c6d8620d16519dd9955fb178732a716620e8addbd7eec9c456d7c9
