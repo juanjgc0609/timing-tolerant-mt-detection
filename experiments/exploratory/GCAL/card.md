@@ -550,3 +550,26 @@ Solo objetivos tune.
 Corrida de Ridgecrest: `confirm_ext --n 550 --cand-fc 4.5 --ray-fc 4.0`. Prueba principal: C4t con 4.5 Hz frente al mejor
 rayo 1-D con 4 Hz, α 0.05. C4t con 2 Hz es descriptiva. La regla "pasa" de la sección 6 no cambia: sin Hi-net válido,
 lo máximo es "cerca". Hi-net elige sus dos filtros en su tune, en el portátil, antes de leer nada nuevo.
+
+## 18. Lectura de la confirmación ampliada de Ridgecrest (nube, 2026-12-26; rama en 43237db + d7a9076)
+
+Orden: `confirm_ext --n 550 --cand-fc 4.5 --ray-fc 4.0`. Salidas en `confirm_ext.json` y `confirm_ext_out.txt`. Un
+primer intento se cortó durante la descarga por un reinicio de conexión con scedc-pds (`URLError 104`). La segunda
+corrida reanudó con los archivos ya bajados, verificados uno a uno por sha256. Esa consola se sobrescribió y no se
+guardó; no llegó a calcular ningún margen.
+
+- Muestra: 550 de 1259 elegibles; 550 usables (0 descartados). Archivos diarios: 444 de 462 verificados; los 18
+  restantes faltan en SCEDC según `missing_day_files.txt`. Mediana de 11 estaciones, snr_med 22.4, M 1.18.
+- **Prueba principal: C4t con 4.5 Hz frente al mejor rayo 1-D con 4 Hz: +73.3 % [IC 95 % +56.1, +91.1]**, con
+  mejora en el 76 % de los eventos. La cota inferior es > 0 y el punto ≥ +20 %. Medianas de m: 0.369 frente a 0.202
+  (rayo) y 0.213 (rayo con retardos).
+- Descriptivas: C4t con 2 Hz frente a la misma base, +68.3 % [+57.4, +90.7]; C4t con 2 Hz frente al rayo con 2 Hz,
+  +98.9 % [+82.5, +127.5]; candidata frente al rayo leído igual, +73.3 %.
+- Controles: + +93.9 % (pasa) y − −49.1 % (pasa). Cuota de la estación principal: rayo 0.28, candidata 0.45.
+- **Zona:** Ridgecrest cumple por su lado (punto ≥ +20 % y cota inferior > 0, n ≥ 15). La sección 6 exige los dos
+  conjuntos, así que el veredicto queda **"cerca" hasta que Hi-net esté medido** (sección 16). No es "pasa".
+- Observaciones, no conclusiones:
+  - La ganancia es mucho mayor que en tune (+21 %). Hipótesis (regla 18): los eventos reales aislados se parecen menos
+    entre sí que las reinyecciones de 12 fuentes, y el rayo sin calibrar pierde más con ellos.
+  - Las medianas de m están por debajo de 1 para los dos métodos, con eventos de M ~1.2 contra el ruido de referencia
+    del 4 de julio. El cociente es comparable; los valores absolutos no son tasas de detección.
