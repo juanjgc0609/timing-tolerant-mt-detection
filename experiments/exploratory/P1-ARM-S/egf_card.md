@@ -125,3 +125,27 @@ member (plain and A2). Reported per pair: total energy, rss of the oracle two-ev
 alternatives, and the oracle gains. Reading: if the oracle gains are also negative and of the same size, the cause
 is the model class (the lattice-kernel two-event fit explains real waveforms worse than one free pulse per station
 even at the truth), not the search; if they are positive, the search or the seeding is at fault.
+
+### Result of the known-truth audit (run once; `egf_audit_out.txt` unchanged)
+With both members seeded at the truth, the oracle two-event fit still explains only 9-41 % of the window energy,
+and the oracle gain is negative in 5 of 8 pairs with the plain null (-12,523 to -58,136,097) and in 7 of 8 with
+A2. The search is not the cause: the lattice-kernel two-event model fits real waveforms worse than one free pulse
+per station even at the truth. Reading as declared: model class.
+
+### Development on the same 8 pairs and 8 C1 scenes (declared 26 December 2026 before its run; rule 28; no
+performance figure, nothing chosen for the cards)
+Domain: the 16 Hz front end before the matched filter (`cal_realmismatch.prep`), each station scaled by the noise
+sd of the first 50 s of the record; window from 1 s before the earliest predicted P to 3 s after the latest
+predicted S of the sources in the hypothesis. Times tied to the lattice: per source, station and phase, the
+predicted arrival (`pred_model`, true origin and location) +- 2 samples.
+- D0, noise-free control (implementation check): the same scenes without added noise; pulse = the true EGF
+  waveforms themselves (per component free amplitude). H2 = both EGFs at their true times, H1 = one of the two EGFs
+  (the better) with free time +- 1 s per station. Reading: gain > 0 in all 8 pairs -> the comparison code is
+  right and the kernel is the problem; gain <= 0 in any pair -> implementation error, stop.
+- D1, same-class Ricker family: per source, station and phase, a pulse Ricker(2 k Hz) rotated by phi with a free
+  3-vector amplitude; k in 9 values on [0.6, 2.6] (log), phi in 7 values on [-90, 90) deg, time on the tied
+  +- 2 samples. H1: one source (the first member); H2: both sources (true positions and origins); coordinate
+  descent over the pulses (3 sweeps). Gain = RSS(H1) - RSS(H2), with the noisy scenes. Reported per scene; C1
+  scenes have H2's second source at the C1 target's position shifted by the median pair dtau (0.375 s), as a
+  same-class null.
+Variants tried are all listed in the output (rule 28). Script `diag/egf_sameclass.py`.

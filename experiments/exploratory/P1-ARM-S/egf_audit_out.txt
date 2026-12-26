@@ -1,0 +1,10 @@
+day 2019-07-28; cal sources that day 71; stations ['CCC', 'CLC', 'JRC2', 'LRL', 'MPM', 'SLA', 'SRT', 'TOW2']
+quiet complete noise windows: 233
+{"kind": "pair0.10", "total": 392153477.4, "rss_two_oracle": 348680068.8, "rss_one": 300960346.0, "rss_one_A2": 237765872.1, "gain_null": -47719722.8, "gain_A2": -110914196.7}
+{"kind": "pair0.25", "total": 451285.1, "rss_two_oracle": 326846.7, "rss_one": 314323.9, "rss_one_A2": 227666.4, "gain_null": -12522.8, "gain_A2": -99180.3}
+{"kind": "pair0.50", "total": 1327927686.4, "rss_two_oracle": 1074939167.6, "rss_one": 1016803070.8, "rss_one_A2": 792630244.5, "gain_null": -58136096.8, "gain_A2": -282308923.1}
+{"kind": "pair1.00", "total": 18302816.8, "rss_two_oracle": 13242037.0, "rss_one": 9387806.1, "rss_one_A2": 7116481.7, "gain_null": -3854230.9, "gain_A2": -6125555.3}
+{"kind": "pair0.10", "total": 312596.9, "rss_two_oracle": 288199.5, "rss_one": 295485.1, "rss_one_A2": 284406.6, "gain_null": 7285.6, "gain_A2": -3792.9}
+{"kind": "pair0.25", "total": 56627002.7, "rss_two_oracle": 51147201.2, "rss_one": 46987062.6, "rss_one_A2": 42286395.7, "gain_null": -4160138.6, "gain_A2": -8860805.4}
+{"kind": "pair0.50", "total": 5080884.9, "rss_two_oracle": 3007300.1, "rss_one": 4388072.7, "rss_one_A2": 3723118.9, "gain_null": 1380772.6, "gain_A2": 715818.8}
+{"kind": "pair1.00", "total": 595233.1, "rss_two_oracle": 502636.2, "rss_one": 505060.0, "rss_one_A2": 448886.6, "gain_null": 2423.8, "gain_A2": -53749.6}
