@@ -130,14 +130,34 @@ def main():
     from ttmt.p1.arm_d import travel_times  # every true event (sd DT), replacing PhaseNet on the same real scenes
     STA_xyz = np.asarray(STA, float)
 
+    PH = Path(sys.argv[1]) / "phases"
+    n_kind = {"analyst": 0, "model": 0}
+
+    def analyst_tt(e):
+        """addendum 26: SCSN analyst travel times (s after origin) per (station, phase) from the event's phase file."""
+        out = {}
+        f = PH / f"{e['scsn_id']}.phase"
+        if f.exists():
+            for ln in f.read_text().splitlines()[1:]:
+                w = ln.split()
+                if len(w) >= 10 and w[5] in "PS":
+                    out.setdefault((w[1], w[5]), float(w[-1]))
+        return out
+
     def true_q(pr, dtp, t0p, parts):
+        """picks at each true event's onsets: analyst pick + injection shift (the EGF origin is placed at t), the
+        1-D model arrival only where the analyst has no pick; the fraction of each kind is counted."""
         q = np.zeros_like(pr)
         kk = t0p + dtp * np.arange(pr.shape[1])
         for e, t in parts:
             tt = travel_times(np.asarray(D.xyz(e), float)[None], STA_xyz, pred_model("ridgecrest_2019"))[0]
-            for b in range(2):
-                for i in range(K):
-                    q[i, :, b] = np.maximum(q[i, :, b], np.exp(-0.5 * ((kk - (t + tt[b, i])) / DT) ** 2))
+            an = analyst_tt(e)
+            for b, ph in enumerate("PS"):
+                for i, c in enumerate(D.CODES):
+                    a = an.get((c, ph))
+                    n_kind["analyst" if a is not None else "model"] += 1
+                    on = t + (a if a is not None else tt[b, i])
+                    q[i, :, b] = np.maximum(q[i, :, b], np.exp(-0.5 * ((kk - on) / DT) ** 2))
         return q
 
     def test(raw, parts, cfg):
@@ -179,6 +199,10 @@ def main():
         d = T3.read(rows[a], f"{a} real development")
         if d is not None:
             print(f"{a}: detected fraction in [0.3, 1] {B.frac(d.get(T3.STRATA[0], [])):.2f}", flush=True)
+    if TP:
+        tot = max(sum(n_kind.values()), 1)
+        print(f"truepicks onsets: analyst {n_kind['analyst']} ({n_kind['analyst'] / tot:.1%}), 1-D model "
+              f"{n_kind['model']} ({n_kind['model'] / tot:.1%})", flush=True)
 
 
 if __name__ == "__main__":

@@ -623,3 +623,9 @@ this redo.
   scenes at the same false-alarm bar. It is not declared now: D7's gain over the base arm exists only when the
   picker misses the second event, and the truepicks reading above says first whether that is the binding limit.
   If it is, D7 with its own threshold is declared next, calibrated on 07-28 development scenes.
+
+- **Addendum 26 (23:14 UTC), applied before running truepicks.** Each true onset is the SCSN analyst pick of the
+  injected source (its phase file: travel time after origin) plus the injection shift (the EGF origin is placed at
+  the scene time t). The 1-D model arrival is used only where the analyst has no pick at that station and phase.
+  The fraction of each kind is printed. With the 1-D model alone, its S error (0.41 s) would not let the picker be
+  told apart from the arm.
