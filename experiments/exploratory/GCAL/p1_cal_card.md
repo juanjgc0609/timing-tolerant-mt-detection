@@ -440,3 +440,31 @@ Same method as §11-12.5, with the matched filter at 4.5 Hz (C4t's filter):
   550 and §12.5's 150. The rule (§12.2), the controls (§12.4) and the 0.03 s / ± 0.05 s tolerances are unchanged.
 - **Hi-net.** The same two steps, prepared for the laptop when the Hi-net isolated windows exist. They are fixed on
   the tune-free gcal half, never on P1 targets.
+
+### 15.1 Result of the 4.5 Hz fix and the power check (`diag/lag_picker_ridgecrest_fc4.5*`, `diag/lag_power_fc4.5*`, `diag/lag_s_45_shape*`)
+
+- **Fix (550 events, 4.5 Hz):** P 0.125 s [0.113, 0.131]; S 0.2075 s [0.183, 0.273]. Rounded fixed values: P 0.125,
+  S 0.21.
+- **Power of the §12.2 rule at 4.5 Hz** (rule 30, before any new event): P 0.98-1.00; **S 0.01-0.015 at n 150, 300
+  and 450**. The confirmation is **not run**: it cannot pass.
+- **Why the S interval does not shrink with n (measured).** The estimator is the median over the 11 stations of
+  per-station medians, so its spread comes from stations, not events.
+  - S station medians at 4.5 Hz: 0.07, 0.11, 0.16, 0.17, 0.18, **0.21**, 0.27, 0.35, 0.37, 0.59, 1.26 s.
+  - At 2 Hz they are tighter around the middle (0.15, 0.19, 0.20, 0.23).
+  - The S lag really differs by station (site and path; SLA ~1.3 s), so one network-wide S lag is a poor model at
+    4.5 Hz. Neither the rule nor the subsampling is the cause.
+  - 27 % of individual S readings fall more than 0.5 s from the pick (23 % at 2 Hz). That points to late S energy
+    or coda, not to cycle skipping at 0.22 s.
+
+### 15.2 Options for the owner (with the operator decision, after Hi-net)
+
+1. **C4t at 2 Hz with the confirmed lags (recommended).**
+   - Hi-net 0.25 s (R1). Ridgecrest P 0.125 s and S 0.19 s (§12.5). Kernel LEGACY, as registered.
+   - Cost in margin, from confirm_ext's descriptive row on the same 550 events: C4t at 2 Hz vs the best 1-D ray at
+     4 Hz is +68.3 % [+57.4, +90.7], against +73.3 % for C4t at 4.5 Hz.
+   - Nothing more to confirm for Ridgecrest. Hi-net still needs its own C4t check at 2 Hz.
+2. **C4t at 4.5 Hz with per-station S lags.** A table per station and phase, fixed on the 550 and confirmed per
+   station on new events. That adds 11 parameters and needs its own rule, declared before running.
+3. **C4t at 4.5 Hz with a rule on energy.** Accept the network S lag 0.21 s if, on new events, reading at it keeps
+   ≥ 90 % of the energy that each station's own median lag would keep. This is a different criterion (rule 14),
+   declared before running.
