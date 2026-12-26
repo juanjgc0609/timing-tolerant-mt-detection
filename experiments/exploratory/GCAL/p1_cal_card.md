@@ -430,3 +430,13 @@ split-half check, which is the validity check, passes with both time references 
   the Hi-net half of the file.
 These are rule changes after seeing data (rule 14). They go to the owner on one card once Hi-net is measured, with
 the validity check unchanged.
+
+## 15. Lag at 4.5 Hz for C4t, Ridgecrest (declared before running; coordinator request 2026-12-26; enmienda 2 guard)
+
+Same method as §11-12.5, with the matched filter at 4.5 Hz (C4t's filter):
+- **Fix.** `LAG_FC=4.5 python diag/lag_picker_ridgecrest.py <work>` on the 550 confirm_ext events (not P1 targets).
+  The fixed values are the P and S medians, rounded to 0.005 s, written here before the confirmation.
+- **Confirm.** `lag_confirm.py` at 4.5 Hz, once, on 150 other unused gcal-half events: seed 20261231, excluding the
+  550 and §12.5's 150. The rule (§12.2), the controls (§12.4) and the 0.03 s / ± 0.05 s tolerances are unchanged.
+- **Hi-net.** The same two steps, prepared for the laptop when the Hi-net isolated windows exist. They are fixed on
+  the tune-free gcal half, never on P1 targets.

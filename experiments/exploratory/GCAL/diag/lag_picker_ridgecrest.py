@@ -4,6 +4,7 @@ run on each station's 90 s window (E, N, Z at 100 Hz). Picker onset = time of th
 ±0.5 s of the analyst pick, kept when >= 0.3. Also: median picker - analyst offset per phase with 95 % bootstrap CI.
 Run from experiments/exploratory/GCAL with SEISBENCH_CACHE_ROOT holding the weights:
     python diag/lag_picker_ridgecrest.py <work dir> [STATION ...]
+LAG_FC=<Hz> (default 2.0) sets the matched filter of the estimator (output name gets "_fc<Hz>" when not 2).
 Stations named after the work dir are left out (review of 316da57: S lag without TOW2); the output name gets
 "_without_<stations>"."""
 import json, sys, warnings
@@ -17,7 +18,9 @@ import p1_cal as P
 torch.set_num_threads(4)
 pn = sbm.PhaseNet.from_pretrained("original", version_str="2", update=False)
 E, names, STA, model = P.load(a[0])
-DROP = set(a[1:]); TAG = "" if not DROP else "_without_" + "_".join(sorted(DROP))
+import os
+FC = float(os.environ.get("LAG_FC", "2.0"))
+DROP = set(a[1:]); TAG = ("" if not DROP else "_without_" + "_".join(sorted(DROP))) + ("" if FC == 2.0 else f"_fc{FC:g}")
 off = [[], []]
 for e in E:
     pick = np.full_like(e["arr"], np.nan)
@@ -48,8 +51,9 @@ offs = {ph: {"median_s": float(np.median(off[b])), "n": len(off[b]),
              "ci95": np.quantile([np.median(rng.choice(off[b], len(off[b]))) for _ in range(2000)], [0.025, 0.975]).tolist()}
         for b, ph in enumerate("PS")}
 src = open("diag/lag_r1_ridgecrest.py").read()
-body = src[src.index("rows = []"):src.index("print(json.dumps(res")]
+body = src[src.index("rows = []"):src.index("print(json.dumps(res")].replace('P.front(e["seg"], 2.0, e["have"])', 'P.front(e["seg"], FC, e["have"])')
+assert FC == 2.0 or "P.front(e[\"seg\"], FC" in body
 ns = dict(globals()); exec(body, ns)
-res = ns["res"]; res["picker_minus_analyst"] = offs; res["reference"] = "PhaseNet original v2 onset"; res["left_out"] = sorted(DROP)
+res = ns["res"]; res["picker_minus_analyst"] = offs; res["reference"] = "PhaseNet original v2 onset"; res["left_out"] = sorted(DROP); res["fc"] = FC
 print(json.dumps(res, indent=1))
 json.dump(res, open(f"diag/lag_picker_ridgecrest{TAG}.json", "w"), indent=1)
