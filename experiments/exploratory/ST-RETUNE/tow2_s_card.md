@@ -52,3 +52,31 @@ Script `tow2_s_term.py` (its docstring is part of this card).
 - P1: arm D gets the same terms, so the correction, if adopted, applies to the model and to the comparators at once.
 - Not covered here (reviewer's list): `Cal.terms` of the +73 % fit, and the V4 common blocks of #95; owned by their
   threads.
+
+## Result (26 December 2026; `tow2_s_rescore_out.txt`, `.json`, laptop CPU at f606ec9)
+Both frozen numbers reproduce (registered file). Corrected minus registered, 95 % paired block bootstrap:
+| | objective | recall T (n 223) | recall C (n 305) | T gained/lost | C gained/lost | false detections |
+|---|---|---|---|---|---|---|
+| PyOcto | -0.0133 [-0.0340, +0.0056] | -0.0135 [-0.0340, 0.0] | -0.0131 [-0.0410, +0.0190] | 3 / 6 | 3 / 7 | 108 / 108 |
+| GaMMA | -0.0079 [-0.0245, +0.0142] | -0.0224 [-0.0412, -0.0045] | +0.0066 [-0.0229, +0.0430] | 0 / 5 | 9 / 7 | 117 / 111 |
+
+Objectives, registered / corrected: GaMMA 0.2838 / 0.2759, PyOcto 0.2814 / 0.2681; the order (GaMMA first) holds.
+**Reading by the rule above: not resolved at this sample size.** Neither method is negligible (both objective
+intervals reach beyond +-0.01) and neither is material (both include zero); precedence does not apply. Descriptive:
+both point estimates are negative, so with the registered term the comparators score at least as well as with the
+correction; the registered file does not favour our model (rule 26 concern not supported).
+Why a physically better term does not help (rule 18):
+- Measured fact: in the tuning partition the injected sources carry an S arrival at TOW2 for fewer than 3 sources
+  (in-sample injected TOW2 S term = 0, missing, as at CCC and SRT; `results/st_retune/check_ridgecrest_days190_196.json`).
+  So the TOW2 S term acts mainly on S picks that do not match an injected S arrival, not on a calibrated phase.
+- Hypothesis (not tested): the frozen configurations are the best of 60 trials chosen with the registered term, so any
+  change to the input is expected to lower their score (selection on the tuning data). A test would retune with the
+  corrected file (60 trials per method), which this card does not ask for.
+- Not measured: whether PhaseNet picks TOW2 S early on these records (needs the stored PhaseNet picks on the laptop).
+
+## Recommendation (for the owner)
+Keep the amendment-6 file as registered, with a note on the ATLAS-0 card: TOW2 S rests on analyst picks that are
+mostly not S (measured), the plausible-S value is +0.66 to +0.80 s, and re-scoring the frozen comparators with it
+gives -0.013 / -0.008 in the objective, not resolved, never in their favour. HARPA a6 and P1 go on with the
+registered file, which the model also uses, so the comparison stays symmetric. Changing it would need retuning (an
+amendment) and is not supported by these figures.
