@@ -95,3 +95,17 @@ Diagnosis (hypotheses, not tested yet; rule 18):
 
 Any change of rule (grid, bounds, lag control) after this result is a declared change that needs the owner's
 approval (rule 14). Nothing is adopted; arm D keeps the operator off.
+
+## 7. Exploratory diagnosis (declared 2026-12-26 before running; no file written; `diag/p1_cal_explore.py`)
+
+Attempts on this file so far (rule 28): 1 registered run (§6) and 1 diagnostic re-fit (`diag/p1_cal_diag.py`, same
+code). This step adds 1 exploratory fit (wide grid) and its split-half reading. Nothing here changes the §1 rule.
+- H2: the lag estimator on synthetic arrivals (60 events × 3 stations × P and S, Ricker of the filter's frequency,
+  noise 0.05). Positive: pulse centred at onset + 0.25 s must give 0.25 ± 0.02. Negative: centred at the onset must
+  give |lag| ≤ 0.02. Both at 2 and at 4.5 Hz.
+- H1: the same fit with `ATT_GRID_WIDE` (variant C4g's grid): the law, the TOW2 and SRT S gains, the gain range, and
+  the split-half reading. H1 is supported if the law leaves the edges and the TOW2 S gain moves back toward 1.
+- Data checks for TOW2 and SRT against the other stations: median distance, P and S delays (median, IQR), observed
+  minus predicted S−P, horizontal/vertical RMS in the 2 s after S, peak velocity. Metadata in `stations.csv` have no
+  orientation, so orientation is not checked here.
+- The frozen tune fit behind the +73 % (C4t at 4.5 Hz, `_kstate`): its law, its gain range and its TOW2/SRT S gains.
