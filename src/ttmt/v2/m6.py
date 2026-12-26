@@ -185,7 +185,7 @@ def _resp_full(t, nt, resp):
 def _free_station(Ri, tP, tS, resp, half, return_times=False):
     """best joint fit of ONE P and ONE S pulse with free times and free 3-vectors to Ri (3, NT) (Theorem A.3(a): the two
     pulses solved together with their 2 x 2 Gram, not one after the other). Grid of whole samples within +-half of
-    (tP, tS), then a local search. Returns (residual (3, NT), rss)."""
+    (tP, tS), then a local search. Returns (residual (3, NT), rss), and the two times if return_times."""
     nt = Ri.shape[-1]
     off = np.arange(-half, half + 1)
     RP = np.array([_resp_full(tP + o, nt, resp) for o in off])
@@ -212,7 +212,7 @@ def _free_station(Ri, tP, tS, resp, half, return_times=False):
     res = minimize(lambda th: fit(th)[1], th0, method="Nelder-Mead",
                    options={"xatol": 1e-3, "fatol": 1e-9, "initial_simplex": th0 + np.array([[0, 0], [0.5, 0], [0, 0.5]])})
     th = res.x if res.fun <= fit(th0)[1] else th0
-    return (*fit(th), th) if return_times else fit(th)
+    return (*fit(th), float(th[0]), float(th[1])) if return_times else fit(th)
 
 
 def _free_station_shape(Ri, tP, tS, resp, half, h=0.5):
@@ -222,7 +222,8 @@ def _free_station_shape(Ri, tP, tS, resp, half, h=0.5):
     alternative contains what two close pulses on one source can do to second order. Times start from ``_free_station``'s optimum, then a local
     search. Returns (residual (3, NT), rss)."""
     nt = Ri.shape[-1]
-    _d, _r, th0 = _free_station(Ri, tP, tS, resp, half, return_times=True)
+    _d, _r, t0P, t0S = _free_station(Ri, tP, tS, resp, half, return_times=True)
+    th0 = np.array([t0P, t0S])
 
     def cols(t):
         rm, r0, rp = _resp_full(t - h, nt, resp), _resp_full(t, nt, resp), _resp_full(t + h, nt, resp)

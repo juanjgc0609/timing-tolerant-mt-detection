@@ -266,7 +266,7 @@ def free_time_start(Y, atoms, G, resp, half=8, sweeps=2):
             others = [b for j, b in enumerate(out) if j != k]
             R = Y - (model(others, G, Y.shape, resp) if others else 0.0)
             for i in range(Y.shape[0]):
-                _d, _r, th = _free_station(R[i], a["T"][0, i], a["T"][1, i], resp, half, return_times=True)
+                _d, _r, *th = _free_station(R[i], a["T"][0, i], a["T"][1, i], resp, half, return_times=True)
                 a["T"][:, i] = th
             a["anchor"] = a["T"].copy()
             fit_tensors(Y, out, G, resp)

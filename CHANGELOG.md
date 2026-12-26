@@ -3,8 +3,97 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-26
+
+- Thesis §10: the sentence "almost every commit of the repository is co-authored by it" is replaced by the measured
+  counts, keeping the statement on the use of AI tools. Before 8 November 2026, 00:00 UTC, 127 of the 129 non-merge
+  commits of `main` name Claude as author or co-author (89 as author); every commit from then on names only the owner.
+  Reproduce with `git log --no-merges --until='2026-11-08T00:00:00Z' --format='%x02%an%n%B' main` (full history, not a
+  shallow clone), counting entries whose author is "Claude" or whose message has a Co-Authored-By, Claude-Session or
+  "Generated with" line. The cut-off carries its time zone: without a time, `--until` uses the current time of day.
+- P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
+  owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
+  Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
+  and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
+  longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
+  the M6-CAL card. Approved by the owner on 26 December 2026, 11:25 UTC (decision card, "Aprobar las dos").
+- ATLAS-0 amendment 7 (approved by the owner 7 December 2026, 01:37 UTC): EQNet2 signal check with the largest score
+  of the tune noise block as the noise reference; script `COMPARATORS/eqnet2_signal_noiseblock.py`. Run: **fails in
+  both sets** (Ridgecrest near 0.940 against block maximum 0.957, Hi-net 0.904 against 0.938, 30 windows each).
+  Rule-39 audit: the noise blocks hold catalogued events (8 and 14) and EQNet2 scores depend on context
+  (`eqnet2_noiseblock_audit.py`, `eqnet2_context_control.py`, outputs committed); "scoring is consistent" withdrawn.
+- ATLAS-0 amendment 7b (approved by the owner 25 December 2026, 21:55 UTC, his words in the card; near -> EQNet2
+  read as fed correctly with the goal reported as not met; nothing run yet but the wiring check of the rebuild):
+  counterfactual same-context reference per target (`COMPARATORS/eqnet2_same_context.py`). After the review of
+  33a4bcc: three outcomes of rule 36 (validity = bootstrap bound > 1e-4, goal = median d >= 0.10, near -> owner);
+  0.10 moved from pass rule to goal because the context control, already seen, gives d about +0.031 / -0.048 with a
+  score ceiling near 0.96 (declared under rule 14); per-record target counts printed by `--only-wiring`, run on the
+  laptop at 3a46f3a (`eqnet2_same_context_counts_out.txt`: 5/118 and 56/111, every record contributes); known-truth check of the rule code (`eqnet2_same_context_rule_check.py`, 5 of 5 as expected).
+- Amendment 7b run at f46d9d0 (laptop): stopped by wiring control (ii), max |diff| 1.15e-4 > 1e-4, not repeated.
+  Implementation fix: `eqnet2_same_context.py` scores with the stage-1 cast order (float32, then scale); diagnostic
+  `eqnet2_score_repro.py` (input rounding against GPU non-determinism, reading fixed before the run) decides whether
+  the run may go on.
+- Amendment 7b attempt 2 at 116e414 (laptop): diagnostic R-a, wiring (ii) 0 on 20 records; positive control fails
+  (Ridgecrest -0.0012, Hi-net +0.078), so nothing is read and stage 2 does not start. Rule-39 audit: the checks read
+  EQNet2's station-time score at the origin instead of at origin + travel time (hypothesis, supported by the stored
+  rows); `eqnet2_frame_check.py` (reading fixed before the run) measures it.
+- EQNet2 frame check (laptop, adaed33): H supported. Station-time reading 0.053 / 0.542, origin-frame reading 0.948 /
+  0.737 (Ridgecrest / Hi-net, single targets on Gaussian noise), peak lag +7.7 / +6.0 s, tt origin error 0.10 / 1.24 s.
+  The first signal check and amendment 7 read the wrong frame too (Hi-net pass withdrawn as evidence); stage 2 and
+  tuning are not affected (no EQNet2 trial run). Fix: `eqnet2_assoc.near_origin_max`, used by
+  `eqnet2_same_context.py`; new test fails with the old reading. Attempt 3 of 7b declared, awaiting the owner.
+- Amendment 7b attempt 3 (laptop, 0a45b12; owner's go-ahead 26 December): positive control fails (Ridgecrest +0.0024,
+  Hi-net -0.0016), nothing read. Probable cause, a hypothesis (descriptive, `eqnet2_attempt3_strata.py`): most targets have a partner within
+  3 s, which the single-event counterfactual leaves in place; with no other target within 6 s the positive control gives
+  +0.858 / +0.557. Design defect of the statistic, not a negative about EQNet2.
+- Owner's decision (26 December 2026): the EQNet2 signal check is closed without a pass (declared change of a
+  registered prerequisite, rule 14); the frame check stands for input validity; stage 2 (60 trials) runs when HARPA
+  frees the laptop; risk recorded: weak response on Hi-net real noise (hypothesis).
+- Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
+  merged into its base branch `claude/p1-arm-d-1796589551` (09dfc5b) instead of main; this change carries that
+  content to main unchanged, with main brought in (CHANGELOG conflict resolved keeping both entries).
+- TOW2 S station term (exploratory, `experiments/exploratory/ST-RETUNE/tow2_s_card.md`, card written before any run):
+  the registered amendment-6 file rebuilds from the SCSN picks of days 190-196 (22 terms within 6e-4 s, the E65
+  travel-time change; same pick counts). TOW2 S from plausible S picks only (S - P within 0.8-1.6 of the model's):
+  -0.3289 -> +0.7585 s (202 of 677 picks kept); other stations move <= 0.055 s (controls pass). Corrected file
+  `terms_ridgecrest_2019_tow2fix.json` (not registered). Re-scoring of the frozen a6 PyOcto and GaMMA (laptop, both
+  frozen numbers reproduced): objective change PyOcto -0.0133 [-0.0340, +0.0056], GaMMA -0.0079 [-0.0245, +0.0142];
+  not resolved by the card's rule, never in the comparators' favour. Recommendation: keep the registered file with a
+  note.
+
 ## 2026-12-25
 
+- HARPA wrapper (`ttmt.associate.harpa_assoc`): a merged catalog with no event is now "no detections" instead of an
+  error. HARPA 0.1.0 (7adf666) `utils.reindex_picks_and_events` fails in that case (`min()` of no event index, or
+  indexing a `None` catalog when no slice was associated); the wrapper already meant an empty catalog to give an empty
+  result. Only that failure, read from the failing frame's own catalog, is mapped; any other error is raised. It cost
+  trial 2 of the a5 ledger and of the a6 smoke (same configuration, `as_min_picks` 7, `pk_threshold` 0.27). Tests:
+  random picks with no event behind them give no detection and, without the mapping, reproduce the library error
+  (positive control); errors elsewhere, other types or a non-empty catalog are still raised (negative control). The
+  path taken when HARPA returns events is unchanged. HARPA a6 trials 3-59 run at 0d49579, declared in the ATLAS-0 card; trial 2 stays an error in the ledger, and its configuration rerun under the fix into a separate check ledger (ATLAS-0/harpa_a6_trial2_check.csv) gives objective 0.0098, below the best of a5 (0.188), so the defect changed no choice.
+- Cohesion audit (rule 5) of the thesis, README, executive summary and OSF draft against `main`; no result, threshold or
+  criterion changes. Thesis: error count E1 to E66 (E65, E66 described in Section 9); draft note dated with the state of
+  the whitening defect (E66, ADR-0012, PR #68 merged as a record, R1 not re-run, so the marks stay); Section 4 cites the
+  Lean check of Proposition AB.C.1 (sharp constant and `E f_s ≤ √6`, formal bound 14.59) with the director's review
+  pending (rule 31); Section 8 adds the amendment-6 comparators (PyOcto 0.2814, GaMMA 0.2838, optimistic best of 60),
+  HARPA a5 and the declared, not run, pilot P1. README: register E1-E66 and the R0/R1 whitening-review note. Executive
+  summary: the register now reaches E66 (its breakdown still covers E1 to E62). OSF draft: SAP v0.3 items approved by
+  the owner on 21 November (ADR-0013 zones descriptive, 2-hour blocks rule, 37-hour condition), ATLAS-0 amendments 5
+  and 6 with the a5 and a6 ledger hashes, ADR-0013 attached; the commit of the optional registration is a gap again.
+- D-3 and V-3 (rules 24, 35): isolated real events of Ridgecrest 2019 (07-25 to 08-08, CI, the 11 stations of the
+  semi-synthetic set, analyst picks of SCEDC) with SNR_med >= 8: 2,491 (card `data/cards/ridgecrest_2019_isolated_d3.md`,
+  checksums in `data/manifests/d3_ridgecrest_2019/`, script `tools/data/ridgecrest_isolated.py`). V-3 runner with
+  positive and negative controls (`experiments/exploratory/V3-GEN-REALISM/`), criterion copied from the supervision
+  note of 20 November without change. Hi-net script for the laptop (`tools/data/hinet_isolated_fetch.py`; the JMA
+  record layout must be checked by eye on the real file before use).
+- V-3 Ridgecrest result (`experiments/exploratory/V3-GEN-REALISM/result.md`): 1,752 events; the positive control
+  fails on the P residual spread (pick read on the 0.01 s grid; with a sub-sample peak it passes, post hoc), so the run
+  has no valid verdict as registered. Injected pick rate is lower in the low SNR bands (P <= 5: -0.27); the injected
+  record's own SNR is 0.69 of the real one (the EGF keeps its own noise under the new noise). Injected timing and
+  f_an_w agree. Owner decides on the declared sub-sample change and the generator fix.
+- D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
+  2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
+  `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
 - P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
   7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
   (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound
@@ -20,13 +109,31 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-07
 
+- RAY1D side by side (`experiments/exploratory/RAY1D/side_by_side.py`, `_out.txt`; descriptive, from the recorded
+  `measure.json`, bootstrap by realisation, seed 20261207): median m (CAP6) straight / G_ray, Hi-net 0.260 [0.126,
+  0.365] / 0.296 [0.146, 0.517], share of targets with G_ray > straight 0.898 [0.840, 0.959] (n 49); Ridgecrest
+  0.524 [0.469, 0.645] / 0.610 [0.525, 0.756], share 0.639 [0.529, 0.746] (n 61).
 - P1 arm S runner (pre-P1 checklist B3), `ttmt.p1.arm_s`: the comparator's detections plus the M6 "one against
   two" test on each (seeds at the detections, second atom near the tested one, ADCG move step, thr 23.8 of M6-CAL
   step 3, continuous relocation of split atoms). Known-truth tests (merged pairs split, isolated not split, test off
   = comparator bit for bit); control 3 of the P1 card declared in `experiments/exploratory/P1-ARM-S/card.md`.
+- M6-SPLIT-EST3 declared (`experiments/exploratory/M6-SPLIT-EST3/`): known-truth audit of the 17/100 remainder of
+  M6-SPLIT-EST2 step 1 on its spent seeds (convergence / splitting / nuisance readings). Controls run: negative
+  passes; positive fails as written (tmax 37.2 against a mark of 38 that ignored the truth-start bound), so part 1
+  is descriptive only. EST2 step 1 stays failed; no criterion changed.
 
 ## 2026-12-06
 
+- M6-SPLIT-EST (exploratory, simulation): the splitting estimator had a search defect; the joint search of
+  splitting and S times (JOINT_TS) fails the three declared 1-event checks (positive 0.571, negative 0.100, recovery
+  0.323) and recovers 0.946 with 10 events. Search fix for gross onset misreads (`m6split.estimate_iso_split`,
+  `adcg_loop(joint_ts=True)`, default off) with a unit test that fails without it. M6-SPLIT-EST2 declared: step-1
+  search criterion, then recovery and both controls with 10 events on new seeds, before any arm iii run.
+- M6-SPLIT-AUDIT (exploratory, simulation; rules 39 and 40): known-truth audit of the S-splitting constraint.
+  Recovery of a known splitting fails (0.209 of stations within 0.02 s and 15 degrees, pass mark 0.80; worse with
+  10 isolated events); oracle negative control 7 of 200 (the model with the true splitting does not invent pairs);
+  oracle positive control loses 8 of 160 near pairs (0.050, fails at the edge). Reading: the remaining failures lie in
+  the estimator of the splitting; it is to be diagnosed before any negative is recorded.
 - Formal proofs in Lean 4, sixth set (`formal/`, 182 results, standard axioms only): the second-moment bound
   `E f_s ≤ √6` of Propositions AB.C.1 and AA.9.5 (`GaussSecondMoment.lean`). The transformed components are
   uncorrelated by a sign-flip symmetry of the white noise, each has second moment `≤ 1`, so `E f_s² ≤ dim F` and
@@ -79,6 +186,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-24
 
+- M6-SPLIT2c (exploratory, simulation): the S-splitting constraint after the audit of 23 November, which found that
+  `m6split.free_one_event` mis-fitted the one-event alternative under splitting (fix `atom_start`, default off,
+  test in `tests/test_m6split.py`) and a linear-interpolation delay in the split generator (exact delay in
+  `gen_fix.py`). Window-only arm: 5 of 200 control scenes split (passes), recall 123 against 145 of 160, AUC 0.870
+  (fails). Arm shared with isolated events: 16 of 200 (fails), 134 of 160, AUC 0.927. M6-SPLIT2, M6-SPLIT3 and
+  M6-SPLIT2b (21-22 November) stay recorded as run.
 - AUDIT-NEG (`experiments/exploratory/AUDIT-NEG/`): retroactive audit of the recorded negatives under rule 39, with
   known-truth positive and negative controls (9 controls, 13 criteria, all pass) and a classification table. N-1 is
   contaminated by the whitening defect of PR #68. R0, R1 and the G-M5b reading of ACAP are contaminated too, and C18a
@@ -147,6 +260,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-11-20
 
+- M6-SPLIT (exploratory, simulation; director's request of 20 November): S-wave splitting as a constraint inside
+  the M6 joint fit, per station (phi_i, delta_i <= 0.2 s, common to all atoms, in both hypotheses;
+  `src/ttmt/v2/m6split.py`). Declared before the run, run once. Validity fails: 24 of 200 single-source control
+  scenes split (limit 12); near-pair recall 0.744 against 0.894 without splitting (cost 0.150, the boundary of the
+  "useful" zone); AUC 0.885 (< 0.90). Split data without the constraint: 39 of 200, 0.613, 0.740. G-M6a does not
+  run with this model.
 - ADR-0013 (accepted by the owner on 20 November, 12:41 Bogotá): minimum acceptable gain in T of more than 2 points (Δ_T > 0.02,
   point estimate), from the thesis director as relayed by the owner on 20 November. The 5-point target of ADR-0011
   stays. The ADR-0011 zone below the target is split at 0.02, and between 0.02 and 0.05 the line continues without an
@@ -285,6 +404,24 @@ Dated record of changes to the project's process, code and documents. Results ar
   origin times per scene). Gate score of a tested atom min(s, pair gain), chosen by the owner on 15 November 2026,
   14:05 UTC (gain alone printed as secondary). Bootstrap by scene, stratified, with operating points re-chosen in
   each replicate (ADR-0008 item 5; found by the independent review of PR #58). False splits at thr 23.8 descriptive.
+
+- CR-16 flags: `ttmt.qc.teleseism_windows` (rule fixed before any flag: ComCat M >= 5.5 anywhere, iasp91 first P
+  - 30 s to distance / 2.5 km/s + 600 s; test in `tests/test_registry.py`) and `tools/data/teleseism_flags.py` for
+  the development spans used by time-slide nulls (2M noise days of Alto Tiberina, R0, R1).
+- Reservation amendment (sealed SHA-256 996f70ad... -> c0deacc5...): Antelope Valley 2021 and Bodie 2020 fail
+  criterion 4 (6 and 6 three-component stations within 50 km on the sampled day; GM.AE01-06 have no archived data)
+  and are withdrawn but kept sealed. By the replacement rule written before the search (same criteria, ComCat
+  regional catalogues 2020-2026), `conf_kilauea_2024` (HV, 36 stations) is confirmatory and `conf_magna_2020` (UU) the
+  spare. New `tools/data/criterion4_stations.py`; `scan_catalogue.py --types`.
+- CR-04 measured on Ridgecrest 2019 with the QTM catalogue (`experiments/exploratory/CR04-PREVALENCE/ridgecrest_qtm/`,
+  laptop run, pre-run decisions written first): Y = 1.50 %, 1.67 % and 1.42 % for k = 4, 6 and 8 (95 % intervals of
+  about +-0.1 points; 111,918 events, 21 days; epochs only), against a Poisson reference of 17-19 %, so the claim
+  states both values; Y is a lower bound. Fix: `traveltime.first_arrival` gave infinite times for sources at or above
+  the surface (217 QTM events), now the surface direct wave (test in `tests/test_prevalence.py`); `run.py` writes LF
+  so the recorded SHA-256 matches the file on Windows. First run kept in `run1_before_fix/`.
+- Real data: checksums of the laptop downloads (NN StationXML for the Antelope Valley and Bodie discs, ComCat
+  M >= 5.5 2010-2026, QTM Ridgecrest) in `data/manifests/laptop_meta_2026-11-15.tsv`; download scripts
+  `tools/data/laptop_fetch.py` and `tools/data/hinet_jma_fetch.py` (JMA phase readings; the NIED account is active).
 - Thesis: the [pending #45] mark and the draft note removed after PR #45 merged. The G-M5c sentence now says it
   failed on the noise of both 2M seeds (three days: 101231; 100210-11), not on one day.
 - Comparators added after registration 1 (T4.17, PR #51; no registered number changes). HARPA (Nat. Commun.
