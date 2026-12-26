@@ -46,6 +46,14 @@ Dated record of changes to the project's process, code and documents. Results ar
 - Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
   merged into its base branch `claude/p1-arm-d-1796589551` (09dfc5b) instead of main; this change carries that
   content to main unchanged, with main brought in (CHANGELOG conflict resolved keeping both entries).
+- TOW2 S station term (exploratory, `experiments/exploratory/ST-RETUNE/tow2_s_card.md`, card written before any run):
+  the registered amendment-6 file rebuilds from the SCSN picks of days 190-196 (22 terms within 6e-4 s, the E65
+  travel-time change; same pick counts). TOW2 S from plausible S picks only (S - P within 0.8-1.6 of the model's):
+  -0.3289 -> +0.7585 s (202 of 677 picks kept); other stations move <= 0.055 s (controls pass). Corrected file
+  `terms_ridgecrest_2019_tow2fix.json` (not registered). Re-scoring of the frozen a6 PyOcto and GaMMA (laptop, both
+  frozen numbers reproduced): objective change PyOcto -0.0133 [-0.0340, +0.0056], GaMMA -0.0079 [-0.0245, +0.0142];
+  not resolved by the card's rule, never in the comparators' favour. Recommendation: keep the registered file with a
+  note.
 
 ## 2026-12-25
 
