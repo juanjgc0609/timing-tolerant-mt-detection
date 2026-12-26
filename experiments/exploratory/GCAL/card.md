@@ -517,3 +517,12 @@ decide si prefiere los 1259 para cubrir también C4t con 2 Hz.
 informa como descriptiva, frente a esa base y frente al rayo con 2 Hz de la base original. Con n 550 y un +15 % real,
 la potencia va de 0.98 (sd 0.62, medianas) a 1.00. Repartir α con Holm dejaría C4t con 2 Hz entre 0.49 y 0.93 sin
 mejorar la prueba de C4t-k. Quedan 709 elegibles sin gastar. Es un cambio declarado: lo decide el dueño.
+
+**Qué salida esperar (revisión 6512513083, D; reglas 30 y 36).** Las potencias anteriores son las de "cota inferior
+> 0", no las de "pasa". "Pasa" (sección 6) exige además un punto ≥ +20 % en los dos conjuntos. Con n 550 en
+Ridgecrest:
+- Con un +15 % real, P(punto ≥ +20 %) va de 0.02 a 0.11. La salida esperada es "cerca", aunque la cota pase.
+- Con el +21.4 % de selección, esa probabilidad va de 0.63 a 0.71.
+- Hi-net: su muestra nueva está declarada en la sección 16, pero su n se conoce solo tras el catálogo y su filtro se
+  elige en el portátil. Sin un Hi-net válido (n ≥ 15) no hay "pasa"; lo máximo es "cerca".
+No se relaja nada. Si el dueño quisiera una regla solo para Ridgecrest, sería otro cambio declarado con su aprobación.
