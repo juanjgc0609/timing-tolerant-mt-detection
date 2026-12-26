@@ -544,10 +544,35 @@ this redo.
 - **Review addendum 23 (D5 check v3, approved).**
   - Readings: A (gate), with picks of both events, sd 1 sample. A2, the same with sd 2 samples. B, with picks of
     the first event only. C, a picker measure: on the real near-pair scenes, in how many station-phases PhaseNet
-    has a pick peak (prob >= 0.3) within +-0.1 s of the second event's predicted onset that is separate from the
-    first event's (script `diag/egf_d5_picker.py`).
+    has a pick peak (prob >= 0.3) within +-0.1 s of the first event's pick plus the predicted onset difference.
+    Using the relative time cancels most of the path error. Onset differences <= 0.15 s count as not separable
+    (script `diag/egf_d5_picker.py`).
   - If A passes and B fails, the main limit is that arm S needs the picker to see the second event. Then paths
     that do not depend on it are proposed (for example a second atom seeded from the residual), not a closure
     (rule 44).
   - The first D5 audit with Ricker scenes (`diag/egf_d5_audit_out.txt`) also used q = 0. Its conclusions about
     the scene construction stand, but its gains say nothing about arm S's search.
+
+### D5 check v3, first readings (26 December 2026; `diag/egf_d5_check_v3A_out.txt`, `_v3B_out.txt`, `diag/egf_d5_picker_out.txt`)
+- **A (gate; picks of both events, sd 1), K2 reference:** the negative control gives 1/26 single events split
+  (limit 3), PASS. The positive gives 8/8 in [0.3, 1] (7/7, 8/8, 3/3 in the other strata), PASS. **The check
+  works.** Kf (null and A2) is running.
+- **B (descriptive; picks of the first event only), K2:** negative 1/26; positive 4/8 in [0.3, 1] (1/7, 5/8,
+  2/3).
+- **C (PhaseNet on the real near pairs):** the second event is seen in 8 of 326 separable station-phases (2 %),
+  and 90 station-phases are not separable (onset difference <= 0.15 s).
+- **Reading: arm S's main limit is the picker.** With picks of both events it separates every pair of its model
+  class. With the real picker, the second event's onsets are almost never there.
+
+## D7, a second-atom search that does not depend on the picker (declared 26 December 2026 before any run; rule 44, review addendum 23)
+- **Change** (`ArmSConfig.unread_prior`, default False = the reviewed behaviour): in the second-atom search only,
+  a cell without onset evidence is read at its predicted onsets instead of not at all. The atoms keep their own
+  reads and bounds.
+- **Unit test** (`tests/test_p1_arm_s.py::test_unread_prior_finds_the_second_atom_without_its_picks`): a high-SNR
+  lattice pair with picks of the first event only. The second atom is found with the flag and missed without it.
+  The test passes, and it fails without the change.
+- **Gate (same bar as A):** the D5 check with picks of the first event only (`egf_d5_check.py W near 3.25 first
+  prior`), K2 first. It must give 8/8 in [0.3, 1] with the negative control at <= 3/26.
+- **If it passes:** the real development scenes with PhaseNet (`egf_d5.py`-style reading with unread_prior), with
+  per-stratum thresholds. Development only; P1 is not touched (an amendment and the owner's approval would be
+  needed).

@@ -1,0 +1,21 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+near pairs [0.3, 1]: n 8, separation max 2.5 km, > 3 km 0
+near pairs [0.1, 0.3]: n 7, separation max 3.6 km, > 3 km 2
+near pairs [0.03, 0.1]: n 8, separation max 4.3 km, > 3 km 3
+near pairs [0.0, 0.03]: n 3, separation max 3.0 km, > 3 km 0
+PhaseNet on the real near pairs: second event seen / not seen / not separable (|onset difference| <= 0.15 s), per energy-ratio stratum and delay (station-phases)
+stratum [0.0, 0.03] delay 0.25 s: seen 1, not seen 12, not separable 3; seen fraction 0.08
+stratum [0.0, 0.03] delay 1.00 s: seen 0, not seen 31, not separable 1; seen fraction 0.00
+stratum [0.03, 0.1] delay 0.10 s: seen 1, not seen 19, not separable 12; seen fraction 0.05
+stratum [0.03, 0.1] delay 0.25 s: seen 0, not seen 20, not separable 12; seen fraction 0.00
+stratum [0.03, 0.1] delay 0.50 s: seen 1, not seen 24, not separable 7; seen fraction 0.04
+stratum [0.03, 0.1] delay 1.00 s: seen 0, not seen 32, not separable 0; seen fraction 0.00
+stratum [0.1, 0.3] delay 0.10 s: seen 1, not seen 37, not separable 10; seen fraction 0.03
+stratum [0.1, 0.3] delay 0.25 s: seen 1, not seen 37, not separable 10; seen fraction 0.03
+stratum [0.1, 0.3] delay 1.00 s: seen 0, not seen 16, not separable 0; seen fraction 0.00
+stratum [0.3, 1] delay 0.10 s: seen 1, not seen 10, not separable 21; seen fraction 0.09
+stratum [0.3, 1] delay 0.25 s: seen 1, not seen 11, not separable 4; seen fraction 0.08
+stratum [0.3, 1] delay 0.50 s: seen 1, not seen 53, not separable 10; seen fraction 0.02
+stratum [0.3, 1] delay 1.00 s: seen 0, not seen 16, not separable 0; seen fraction 0.00
+all: seen 8, not seen 318, not separable 90; seen fraction 0.02

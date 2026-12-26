@@ -116,8 +116,9 @@ def main():
     # negative control (review addendum 19): the first member of every near pair alone, same noise window; the
     # limit, written before the run: at most 3 split of up to 32 (about 10 %)
     pairs = pairs + [("single",) + tuple(x[1:]) for x in pairs]
-    base = {"null": ArmSConfig(varpro=True, reacquire=6, polish=3),
-            "A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True)}
+    up = "prior" in sys.argv          # D7: unread cells read at their predicted onsets in the second-atom search
+    base = {"null": ArmSConfig(varpro=True, reacquire=6, polish=3, unread_prior=up),
+            "A2": ArmSConfig(varpro=True, reacquire=6, polish=3, shape_null=True, unread_prior=up)}
     if ORACLE:
         run("K2", 2.0, {}, pairs)
         return

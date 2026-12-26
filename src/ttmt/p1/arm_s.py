@@ -55,6 +55,8 @@ class ArmSConfig:
     free_others: bool = False             # ARM-S-CAL A5: the other seeds are free per-station pulses in BOTH hypotheses
     multistart: bool = False              # ARM-S-CAL A4: second start of the seeds from free per-station pulse times
     polish: int = 0                       # ARM-S-CAL A1p: sweeps of joint per-station time polish after reacquire
+    unread_prior: bool = False            # ARM-S-EGF D7: in the second-atom search, cells without onset evidence are
+                                          # read at their predicted onsets (picker-independent); default off
     reacquire: float = 0.0                # P1-ARM-S-AUDIT fix: seed block times searched over +- reacquire samples
                                           # after the first joint fit (0 = off, the reviewed behaviour of efaa87d)
 
@@ -412,8 +414,10 @@ def split_one(E, Y, q, lag, seeds, j, cfg=None, statistic=RANK_DEFAULT, reader=N
     if not mask.any():
         return {"split": False, "gain": None, "atoms": None}
 
+    s_sel = np.where(np.isfinite(s_on), s_on, np.asarray(E.tpred, float)) if cfg.unread_prior else s_on
+
     def best(Rw, m):
-        vf = read_vectors(Rw, s_on + lagT[None, None]).reshape(E.N, E.T, -1)
+        vf = read_vectors(Rw, s_sel + lagT[None, None]).reshape(E.N, E.T, -1)
         sc, _aux = statistic.score(vf, E.Q)
         sc = np.where(m, sc, -np.inf)
         if not np.isfinite(sc).any():
