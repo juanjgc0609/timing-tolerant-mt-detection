@@ -143,3 +143,25 @@ candidate "before it counts", and they were not run; A0 is known to fail clean C
   scenes, eligibility = no split in either block), then stage A (`VARIANTS=A1p,A3p python cal_stageA.py`) only for
   those that pass. Selection as declared above, among eligible variants (A0 is not eligible, so the recall reference
   "against A0" stays A0's stage-A number, 66/80, as a fixed reference).
+
+### Result of the A1p/A3p checks (run once; `cal_clean2_out.txt` unchanged)
+- A1p: clean C1 0/40, clean-snapped C3 **4/40: FAILS**. A3p: 0/40, **3/40: FAILS**. Still no eligible variant; A1p/A3p
+  stage A is not run (rule as declared).
+- Descriptive (exploration scenes, after the result): of A1p's 4, scene 990/5 keeps a P block 3.6 samples off where
+  three seeds' blocks interlock (seeds-only RSS 1.5e8, more sweeps do not help); 993/1 and 990/3 are at most 0.6
+  samples off (RSS 1.7e5 and 7.5e4; 990/3 reaches noise level with three outer sweeps, 993/1 does not).
+
+### Result of the mismatch-robustness check (run once; `cal_robust_out.txt` unchanged; exploration seeds 980-989)
+| s | A0 C1 | A0 C3 | A0 pairs | A2 C1 | A2 C3 | A2 pairs |
+|:--|--:|--:|--:|--:|--:|--:|
+| 0.5 | 0/200 | 4/200 | 71/80 | 65/200 | 143/200 | 71/80 |
+| 1.0 | 2/200 | 5/200 | 64/80 | 7/200 | 9/200 | 63/80 |
+| 1.5 | 20/200 | 29/200 | 69/80 | 1/200 | 1/200 | 51/80 |
+| 2.0 | 47/200 | 41/200 | 60/80 | 0/200 | 1/200 | 24/80 |
+- **Rule as declared: A2 is not preferred** (its worst max(C1, C3) is 0.715, above 0.05). A0 stays.
+- But A0 with its stage-A threshold also breaks when the mismatch grows: 0.145 at s = 1.5 and 0.235 at s = 2. A2
+  breaks the other way (false splits when the mismatch is smaller, recall when it is larger). **Both thresholds are
+  tied to the mismatch level of the simulation.** The real level is not known; only real waveforms (EGF pulses of
+  the tune partition, on the laptop) can say where s lies. Until then any calibrated thr is a guess for real data.
+- At s = 1 the stage-A thresholds hold on new exploration seeds (A0 0.010 / 0.025, A2 0.035 / 0.045): the
+  calibration itself reproduces.
