@@ -1,0 +1,95 @@
+Kf source 38646535: arrivals 6, median best fc 3.25 Hz
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+Kf source 38642255: arrivals 4, median best fc 3.75 Hz
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+Kf source 38640559: arrivals 6, median best fc 3.62 Hz
+Kf source 38675143: arrivals 5, median best fc 2.50 Hz
+Kf source 38645095: arrivals 6, median best fc 3.12 Hz
+Kf source 38650407: arrivals 7, median best fc 2.75 Hz
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+Kf source 38639991: arrivals 9, median best fc 3.25 Hz
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+Kf source 38669815: arrivals 3, median best fc 2.25 Hz
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+Kf source 38670495: arrivals 7, median best fc 3.50 Hz
+Kf source 38641887: arrivals 6, median best fc 2.75 Hz
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+Kf source 38644207: arrivals 10, median best fc 3.25 Hz
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+Kf source 38674991: arrivals 8, median best fc 3.25 Hz
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+Kf source 38654887: arrivals 10, median best fc 3.12 Hz
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+Kf source 38940520: arrivals 11, median best fc 3.25 Hz
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+Kf source 38645655: arrivals 12, median best fc 3.62 Hz
+Kf source 38669927: arrivals 6, median best fc 3.75 Hz
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+Kf source 38672527: arrivals 2, median best fc 2.75 Hz
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+Kf source 38654127: arrivals 8, median best fc 3.25 Hz
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+Kf source 38652439: arrivals 5, median best fc 3.75 Hz
+Kf source 38670271: arrivals 5, median best fc 3.75 Hz
+Kf = 3.25 Hz (median over 20 sources of other days)
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159

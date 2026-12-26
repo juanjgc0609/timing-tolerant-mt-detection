@@ -397,7 +397,7 @@ All three are development only, on data already spent, with D2b's bar unchanged 
   stratum, C1 nulls), so that the thresholds are per SNR stratum with >= 15 nulls each, exactly as D2b (review
   addendum 17 c: a global threshold is not the same bar); D1's 8 pairs and the smoke's C1/C3 are also reported,
   descriptive. Known-truth check first: the same pairs
-  noise-free with the Kf Ricker as the true pulse must split 8/8. Reading: below 6/8 pairs at the null threshold
+  noise-free (white noise at 1e-4 of the peak, because the M0 noise covariance is singular on exactly zero noise) with the Kf Ricker as the true pulse must split 8/8. Reading: below 6/8 pairs at the null threshold
   closes this path with numbers. Script: `egf_smoke.py --kf`.
 - **D6, per-station pre-calibrated S splitting against the joint constraint (EST2)** (row 5; M6-SPLIT line,
   simulation). Arm (pc): the splitting of each station is estimated once from its 10 isolated events

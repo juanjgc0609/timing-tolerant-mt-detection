@@ -87,7 +87,8 @@ def ricker_scene(parts, kf, n):
             for i in range(len(D.CODES)):
                 for c in comps:
                     raw[i, c] += ricker(tt - tph[i], kf)
-    return raw
+    # white noise at 1e-4 of the peak (peak SNR 1e4): the M0 noise covariance is singular on exactly zero noise
+    return raw + 1e-4 * np.random.default_rng(B.SEED).standard_normal(raw.shape)
 
 
 def main():
@@ -100,7 +101,7 @@ def main():
     sys.path.insert(0, str(ES.ROOT / "experiments/exploratory/V3-GEN-REALISM"))
     import run as V3
 
-    kf = kf_measure()
+    kf = float(sys.argv[2]) if len(sys.argv) > 2 else kf_measure()   # argv[2]: the value printed by a first run
     patch(kf)
     STA, _s = DS.RIDGECREST.stations(list(D.CODES), D.CENTRE)
     arm_d = ArmD(STA, pred_model("ridgecrest_2019"))
