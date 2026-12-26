@@ -33,7 +33,7 @@ STA = np.array([[*DS.HINET.to_xy(*sta_ll[s], centre), 0.0] for s in G.HN_STATION
 G._kstate = lambda fc, var, sid=None: {"rd": FakeReader(None, None), "STA": STA, "model": None,
                                         "noise": rng.normal(size=(ns, 3, 30000)) * np.sqrt(2) * np.r_[np.ones(15000), 400 * np.ones(15000)],
                                         "keep": np.ones((ns, 1, 4800)), "mfn": rng.normal(size=(ns, 3, 4800)),
-                                        "sd": np.ones(ns)}
+                                        "sd": np.ones(ns), "mf": lambda d16: d16}
 seen = {}
 def fake_measure(a, var, S, STA_, model, items, ukey, n_elig, label):
     k = 0
@@ -55,3 +55,11 @@ print("floor controls pass (unit error x1e9 kept, burst x400 ignored)")
 _k = G.loud_keep(_b, np.ones((ns, 1, 1440)), G.noise_floor(_b))
 assert _k[..., :640].mean() > 0.95 and _k[..., 740:].mean() < 0.05, (_k[..., :640].mean(), _k[..., 740:].mean())
 print("loud mask control passes (quiet kept, x400 half masked)")
+# card 19.8: per-station floor: a station 100x noisier everywhere is not masked whole
+_c = rng.normal(size=(ns, 3, 1440)); _c[0] *= 100.0
+_k2 = G.loud_keep(_c, np.ones((ns, 1, 1440)), names=list(G.HN_STATIONS))
+assert _k2[0].mean() > 0.9, _k2[0].mean()
+_S3 = G.same_date_state({2.0: {"mf": lambda d16: d16, "sd": np.ones(ns)}},
+                        [(rng.normal(size=(ns, 3, 9000)), np.ones(ns, bool)) for _ in range(3)])
+assert _S3[2.0]["Vn"].shape[0] == ns and len(_S3[2.0]["o_n"]) > 0
+print("per-station loud mask and same-date reference controls pass")

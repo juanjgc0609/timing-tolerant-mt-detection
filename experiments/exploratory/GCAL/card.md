@@ -821,3 +821,25 @@ Written before any new Hi-net event is read.
 - **New smoke order** (laptop, between HARPA trials, at this commit):
   `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`.
   The cloud dry run (two fake labels, 40 windows, sensitivity path) passes.
+
+### 19.8 Per-station loud mask and the same-date reference, both fixed before the real run (coordinator 22:57 UTC)
+
+- **Per-station floor.** `loud_keep` now uses each station's own quiet floor: the 5th percentile of its 2-s RMS,
+  median over its components. A station that is noisier everywhere is therefore not masked whole. The stage prints
+  the masked share per station.
+  - Control in the dry run: a station 100× noisier everywhere keeps > 90 % of its samples.
+- **Third reference (c), same-date noise, always read (descriptive).** `same_date_state` builds it as Ridgecrest
+  §18.1 did:
+  - the pre-origin stretch [t − 30, t − 1] s of every sampled window;
+  - each filter's front end, with the tune sd weights;
+  - 2 s trimmed at each edge, then concatenated;
+  - 10 000 origins drawn with default_rng(20261230).
+  Operators, weights, controls and the S_mt of the events do not change. Output: `<out>_samedate.json`.
+- **Reading criterion, written before any result:**
+  - The primary (a) is the registered result and gives the zone.
+  - (b) loud-masked (when > 5 %) and (c) same-date are reported beside it with their intervals.
+  - If (b) and (c) agree in zone with (a), the result is presented as robust to the noise reference.
+  - If either changes the zone, the result is presented as dependent on the reference. It goes to the owner with all
+    three figures and is not used for P1 until he decides (rules 14, 26, 36).
+- Cloud dry run: the three readings, per-station mask and same-date controls all pass. The smoke order of §19.7
+  is unchanged; at this commit the smoke also runs (c).

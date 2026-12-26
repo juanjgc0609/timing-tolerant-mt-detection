@@ -897,20 +897,45 @@ def noise_floor(x16, win=32, q=5.0):
 LOUD_SHARE, LOUD_X, LOUD_PAD = 0.05, 10.0, 1             # card 19.6: share, factor over the floor, pad (2 s windows)
 
 
-def loud_keep(x16, keep, floor, win=32):
-    """card 19.6: keep (ns, 1, n) with every 2 s window whose RMS on any component of a station exceeds LOUD_X x the
-    floor masked as well, padded by LOUD_PAD windows (2 s) on each side."""
+def loud_keep(x16, keep, floor=None, win=32, names=None):
+    """card 19.6-19.8: keep (ns, 1, n) with every 2 s window whose RMS on any component of a station exceeds LOUD_X x
+    THAT STATION's quiet floor masked as well (5th percentile of its 2 s RMS, median over its components), padded by
+    LOUD_PAD windows (2 s) on each side, without wrap-around. `floor` is ignored (kept for the call signature); the
+    masked share per station is printed when names are given."""
     x = np.asarray(x16, float)
     k = x.shape[-1] // win
-    r = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1)).max(1)      # (ns, k)
-    loud = r > LOUD_X * floor
+    rr = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1))          # (ns, 3, k)
+    fl = np.median(np.percentile(rr, 5.0, axis=-1), axis=1)                                   # (ns,)
+    loud = (rr > LOUD_X * fl[:, None, None]).any(1)                                           # (ns, k)
     for _ in range(LOUD_PAD):
         nb = np.zeros_like(loud)
         nb[:, 1:] |= loud[:, :-1]; nb[:, :-1] |= loud[:, 1:]          # neighbours, no wrap-around
         loud = loud | nb
     m = np.repeat(loud, win, -1)
     m = np.concatenate([m, np.repeat(loud[:, -1:], x.shape[-1] - m.shape[-1], -1)], -1)
-    return keep * (~m)[:, None, : keep.shape[-1]]
+    out = keep * (~m)[:, None, : keep.shape[-1]]
+    if names is not None:
+        print("card 19.8: loud mask share per station: " + ", ".join(
+            f"{s_} {float(np.mean(m[i])):.2f}" for i, s_ in enumerate(names)))
+    return out
+
+
+def same_date_state(S, segs, seed=20261230, n_orig=10000):
+    """card 19.8 (as Ridgecrest 18.1): per filter, the noise peak vectors from the pre-origin stretches [t-30, t-1] s
+    of the sampled windows themselves (front end of that filter, sd of the tune weights, 2 s trimmed at each edge,
+    concatenated), and n_orig origins drawn with default_rng(seed). Operators, weights and controls unchanged."""
+    N = n1()
+    out = {}
+    for fc, st in S.items():
+        v = []
+        for seg, have in segs:
+            p16 = N.pre16(seg[:, :, : int((WIN[0] - 1.0) * 100)])
+            v.append(N.peak_vectors(st["mf"](p16) / st["sd"][:, None, None])[:, 32:-32])
+        Vn = np.concatenate(v, axis=1)
+        rng = np.random.default_rng(seed)
+        o_n = np.sort(rng.choice(Vn.shape[1] - 240, min(n_orig, Vn.shape[1] - 240), replace=False)).astype(float)
+        out[fc] = dict(st, Vn=Vn, o_n=o_n)
+    return out
 
 
 def hinet_window(W, e, listed):
@@ -999,11 +1024,18 @@ def confirm_ext_hinet_stage(a):
 
     _ext_measure(a, var, S, STA, model, items(), "id", n_elig, "Hi-net")
     if loud_share > LOUD_SHARE or getattr(a, "force_loudmask", False):
-        S2 = {fc: dict(st, Vn=N.peak_vectors(st["mfn"] * loud_keep(N.pre16(st["noise"]), st["keep"], tune_rms)
-                                              / st["sd"][:, None, None])) for fc, st in S.items()}
+        lk = loud_keep(N.pre16(S[2.0]["noise"]), S[2.0]["keep"], names=names)     # same mask for every filter
+        S2 = {fc: dict(st, Vn=N.peak_vectors(st["mfn"] * lk / st["sd"][:, None, None])) for fc, st in S.items()}
         a2 = __import__("types").SimpleNamespace(**{**vars(a), "out": str(a.out).replace(".json", "_loudmask.json")})
         print(f"card 19.6 sensitivity (descriptive): loud stretches masked in the noise reference -> {a2.out}")
         _ext_measure(a2, var, S2, STA, model, items(), "id", n_elig, "Hi-net, loud stretches masked (descriptive)")
+    # card 19.8: third reference, always read (descriptive): same-date noise from the sampled windows themselves
+    segs = [(seg, have) for _i, _t, _m, _x, seg, have in items()]
+    if segs:
+        S3 = same_date_state(S, segs)
+        a3 = __import__("types").SimpleNamespace(**{**vars(a), "out": str(a.out).replace(".json", "_samedate.json")})
+        print(f"card 19.8 same-date noise reference (descriptive), {S3[2.0]['Vn'].shape[1]} noise samples -> {a3.out}")
+        _ext_measure(a3, var, S3, STA, model, items(), "id", n_elig, "Hi-net, same-date noise (descriptive)")
 
 
 if __name__ == "__main__":
