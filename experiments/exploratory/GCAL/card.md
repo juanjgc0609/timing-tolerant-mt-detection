@@ -230,7 +230,7 @@ con retardos (C4t, C5) se juzgan contra **el mejor de los dos rayos 1-D**: la ma
 el rayo leído con los mismos retardos (`ray_t`, `ray_te`). Esa es la comparación que decide, porque lo que importa es
 superar a la mejor alternativa. Contra el rayo leído igual se informa aparte, como descriptivo, para saber cuánto aporta
 el operador solo. Para C4, C4g y C4e no cambia nada (leen sin retardos). Este cambio solo hace más exigente la
-comparación. Necesita visto bueno del dueño.
+comparación. **Aprobado por el dueño el 2026-12-25 a las 18:33 (Bogotá), en la tarjeta: "Aprobar: contra el mejor rayo".**
 
 **Por qué los retardos bajan el rayo y suben C4 (regla 39; `diag/d9_delays.py`, Ridgecrest tune, n 61).** Medianas de
 S del objetivo y del cuantil 0.999 del ruido, con la misma lectura en los dos:
@@ -247,3 +247,11 @@ sin retardos (−11 %) y de C4 con y sin retardos (+9 %) son de ese mismo tamañ
 mueven con los mismos desplazamientos, y el oráculo de tiempos no da una ganancia sistemática. Por eso la ganancia
 propia de C4t sobre C4 es probablemente ruido de selección (hipótesis), y la regla de decidir contra el mejor rayo la
 pone a prueba.
+
+## 14. Decisión del dueño sobre la confirmación (2026-12-25, 18:32 Bogotá)
+
+En la tarjeta "¿Cómo seguimos con C4, que quedó 'cerca'?", el dueño eligió **"Ampliar la confirmación"**: cambio
+declarado (regla 14). Para Ridgecrest, 150 eventos de una mitad fija de la lista de aislados reales del hilo de realismo
+del generador (PR #94, ventana 2019-07-25 a 08-08). Para Hi-net, datos nuevos del portátil. La muestra y la potencia se
+fijan antes de medir; los 15 eventos de la sección 12 no cuentan. Orden: primero `select2` (sección 13) congela la
+variante; después se fija la muestra ampliada en una ficha anexa, y solo entonces se mide.
