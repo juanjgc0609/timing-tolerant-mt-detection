@@ -270,3 +270,23 @@ Possible D2b (proposal, NOT run; needs review): the same fit with the gain in no
 divided by the noise sd, so RSS1 - RSS2 is a chi-square-like quantity) against the C1 nulls in the same units, and
 the pairs reported by energy-ratio stratum; or pairs drawn with a controlled magnitude gap. A weak member under a
 strong one may be undetectable by any method: that is a limit to state, not a defect to tune away.
+
+## D2b, declared design (26 December 2026, before any run; post hoc change after D2's control failed; the LAST attempt of this line: if its synthetic control fails, it is recorded and goes back to the owner)
+- New scenes, never used: `cal` sources of 2019-07-26 (75 events), noise windows of that day (quiet as in the smoke
+  test, catalogue not checked; seed 20270101). Templates and fit exactly as D2 (nearest usable neighbours within
+  3 km from all `cal` events, P and S parts aligned separately, best single source in H1).
+- Statistic: G = RSS1 - RSS2 in noise units (data divided by the per-station noise sd), not divided by energy.
+- Pairs: drawn with the seed from the day's sources (strong, weak), dtau cycling 0.10/0.25/0.50/1.00 s, kept by the
+  weak/strong front-end energy ratio into four strata until 8 each: [0.3, 1], [0.1, 0.3), [0.03, 0.1), [0, 0.03);
+  each source in at most two pairs.
+- Nulls: 40 C1 scenes (targets drawn with the seed among the day's sources, each once), H2 = second-nearest
+  neighbour 0.375 s later (D2 rule). Because template residuals grow with the event's energy, nulls are split at
+  the median of their scene energy in noise units into two SNR strata (20 each, strong events included); the
+  threshold of a stratum is its null 95th percentile; a pair is read against the stratum of its own scene energy.
+- Synthetic control (run first; exact templates, real noise, real amplitudes): pass if 8/8 pairs are detected in
+  the [0.3, 1] stratum and at least 6/8 in [0.1, 0.3). The smallest ratio stratum with at least 6/8 detected is
+  reported as the minimum detectable energy ratio even with exact templates (the bound on any claim).
+- Real scenes, only if the control passes: thresholds from the real nulls; D2b separates if at least 6/8 pairs of
+  the [0.3, 1] stratum are detected, "near" at 4-5, fails below 4; other strata reported. The false-split rate is
+  5 % by construction on these nulls and is not an independent measure (it goes to a confirmation).
+Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
