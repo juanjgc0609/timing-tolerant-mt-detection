@@ -83,3 +83,8 @@ after cutting (14 days x 11 stations). Small test first: 20 `cal` sources end to
 
 ## Alternative for the owner
 Start P1 with arm D only and close arm S afterwards (arm S then enters as a P1 amendment).
+
+## Owner decision (26 December 2026, 05:36 UTC, card "¿Cómo sigo con el brazo S, ahora que el pulso real no es Ricker?")
+Chose "Recalibrar con EGF reales y ADR-0015": approves this card in place of stages B and C of `cal_card.md`, the
+injection generator at SNR > 5 despite the V-3 Falla (deficit declared by stratum), and the shape null of ADR-0015
+(all four arms eligible). Nothing is read before PR #94 is merged (rule 21).
