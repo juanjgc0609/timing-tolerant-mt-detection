@@ -1,0 +1,1 @@
+same-date noise reference (220000 noise samples, 10000 origins): C4t 4.5 Hz vs best 1-D ray 4.0 Hz +98.7% [95 % +76.0%, +114.9%], improved in 79%; medians cand 0.799, ray 0.399, ray_d 0.402 (descriptive; registered: +73.3%)

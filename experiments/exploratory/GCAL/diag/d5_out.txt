@@ -1,0 +1,4 @@
+sources with v: 12
+  straight operating-band read v (noise-free, true arrivals): median f 0.08 | LOO gains 0.31 | LOO per comp 0.37
+  ray      operating-band read v (noise-free, true arrivals): median f 0.09 | LOO gains 0.25 | LOO per comp 0.29
+  ray_fs   operating-band read v (noise-free, true arrivals): median f 0.15 | LOO gains 0.37 | LOO per comp 0.33

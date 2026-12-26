@@ -1,0 +1,10 @@
+sample: 550 of 1259 eligible gcal-half events; frozen variant C4t; matched filter candidate 4.5 Hz, 1-D ray 4.0 Hz
+day files: 444 of 462 needed verified; 18 absent at SCEDC (missing_day_files.txt)
+usable 550; dropped by the section 12 usability rule 0 (not replaced)
+  C4t (4.5 Hz) vs best 1-D ray reading (4.0 Hz) ['ray', 'ray_d']: +73.3% [95 % +56.1%, +91.1%], improved in 76% (PRIMARY, Ridgecrest only)
+  frozen@2_vs_same_base: +68.3% [95 % +57.4%, +90.7%] (descriptive)
+  frozen@2_vs_ray@2: +98.9% [95 % +82.5%, +127.5%] (descriptive)
+  cand_vs_ray_read_same_way: +73.3% [95 % +56.3%, +92.6%] (descriptive)
+  controls: + +93.9% (passes), - -49.1% (passes)
+  top-station share median: ray 0.28, candidate 0.45
+Ridgecrest reading only; the pass / near / fail verdict waits for Hi-net (section 6)

@@ -1,0 +1,7 @@
+# Output of: python experiments/exploratory/GCAL/run.py count --out experiments/exploratory/GCAL/count.json
+# commit 9059cda, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-25T22:35:10Z. Attempt 2 (attempt 1: data root not set, nothing computed).
+  hinet_2012: 8 of 8 injected sources excluded from the new events
+ss_hinet_2012_egf_v1: 9 isolated catalogued events in allowed blocks, 1 with >= 6 picks and snr_med >= 5
+  ridgecrest_2019: 12 of 12 injected sources excluded from the new events
+ss_ridgecrest_2019_egf_v1: 22 isolated catalogued events in allowed blocks, 15 with >= 6 picks and snr_med >= 5
+# exit 0, ended 2026-12-25T22:35:15Z

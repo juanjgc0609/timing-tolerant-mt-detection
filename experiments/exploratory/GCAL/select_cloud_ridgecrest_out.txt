@@ -1,0 +1,11 @@
+ss_ridgecrest_2019_egf_v1: 61 tune targets, 11 sources, 22 calibration rows
+  ss_ridgecrest_2019_egf_v1 straight m median 0.524; vs ray -14.2% [95 % -27.2%, -3.1%]; improved in 36%
+  ss_ridgecrest_2019_egf_v1 C1       m median 0.605; vs ray -0.8% [95 % -18.3%, +14.4%]; improved in 61%
+  ss_ridgecrest_2019_egf_v1 C2       m median 0.643; vs ray +5.4% [95 % -19.4%, +29.5%]; improved in 52%
+  ss_ridgecrest_2019_egf_v1 C3       m median 0.653; vs ray +7.0% [95 % -11.5%, +26.0%]; improved in 49%
+  ss_ridgecrest_2019_egf_v1 C4       m median 0.781; vs ray +28.1% [95 % +2.2%, +47.8%]; improved in 57%
+partial run (not both sets): no candidate is chosen; code check only
+
+real	0m31.708s
+user	1m12.688s
+sys	0m0.244s

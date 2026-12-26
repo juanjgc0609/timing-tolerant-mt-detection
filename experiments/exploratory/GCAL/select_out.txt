@@ -1,0 +1,39 @@
+# Output of: python experiments/exploratory/GCAL/run.py select --out experiments/exploratory/GCAL/select.json
+# commit 9059cda, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-25T22:35:15Z. Attempt 2 (attempt 1: data root not set, nothing computed).
+  station-order check: done, matches the manifest
+C:\Users\juanj\OneDrive\Escritorio\blog\timing-tolerant-mt-detection\.claude\worktrees\gcal-run\experiments\exploratory\GCAL\run.py:249: RuntimeWarning: All-NaN slice encountered
+  snr_med = np.nanmedian(truth.snr, axis=1)
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+ss_hinet_2012_egf_v1: 49 tune targets from 7 sources; calibration 14 rows from 6 sources (sources injected only in pairs give no calibration row)
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+  station-order check: done, matches the manifest
+ss_ridgecrest_2019_egf_v1: 61 tune targets from 11 sources; calibration 22 rows from 9 sources (sources injected only in pairs give no calibration row)
+  ss_hinet_2012_egf_v1 straight m median 0.260; vs ray -12.1% [95 % -36.3%, +4.5%]; improved in 10%
+  ss_hinet_2012_egf_v1 C1       m median 0.321; vs ray +8.4% [95 % -23.4%, +49.9%]; improved in 57%
+  ss_hinet_2012_egf_v1 C2       m median 0.426; vs ray +44.0% [95 % +0.6%, +120.0%]; improved in 65%
+  ss_hinet_2012_egf_v1 C3       m median 0.389; vs ray +31.5% [95 % -5.6%, +134.6%]; improved in 61%
+  ss_hinet_2012_egf_v1 C4       m median 0.505; vs ray +70.6% [95 % +9.5%, +175.2%]; improved in 73%
+  ss_ridgecrest_2019_egf_v1 straight m median 0.524; vs ray -14.2% [95 % -27.2%, -3.1%]; improved in 36%
+  ss_ridgecrest_2019_egf_v1 C1       m median 0.605; vs ray -0.8% [95 % -18.3%, +14.4%]; improved in 61%
+  ss_ridgecrest_2019_egf_v1 C2       m median 0.643; vs ray +5.4% [95 % -19.4%, +29.5%]; improved in 52%
+  ss_ridgecrest_2019_egf_v1 C3       m median 0.653; vs ray +7.0% [95 % -11.5%, +26.0%]; improved in 49%
+  ss_ridgecrest_2019_egf_v1 C4       m median 0.781; vs ray +28.1% [95 % +2.2%, +47.8%]; improved in 57%
+selection score (smaller of the two sets' gains vs ray): {'C1': -0.0081, 'C2': 0.0539, 'C3': 0.0702, 'C4': 0.2806}
+chosen for confirmation: C4
+# exit 0, ended 2026-12-25T22:36:25Z

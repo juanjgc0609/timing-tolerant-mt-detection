@@ -1,0 +1,13 @@
+fc 2.0: ss_ridgecrest_2019_egf_v1 61 targets
+fc 2.5: ss_ridgecrest_2019_egf_v1 61 targets
+fc 3.0: ss_ridgecrest_2019_egf_v1 61 targets
+fc 3.5: ss_ridgecrest_2019_egf_v1 61 targets
+fc 4.0: ss_ridgecrest_2019_egf_v1 61 targets
+ss_ridgecrest_2019_egf_v1 fc 2.5: n 61; C4t vs C4t@2Hz -5.1% [-12.9%, +10.1%]; ray vs ray@2Hz -0.1%; C4t vs best ray same fc +11.2%; noise q999 of C4t -1.8%
+ss_ridgecrest_2019_egf_v1 fc 3.0: n 61; C4t vs C4t@2Hz -9.4% [-19.1%, +4.9%]; ray vs ray@2Hz +6.6%; C4t vs best ray same fc +13.2%; noise q999 of C4t -3.8%
+ss_ridgecrest_2019_egf_v1 fc 3.5: n 61; C4t vs C4t@2Hz -4.0% [-12.5%, +13.6%]; ray vs ray@2Hz +19.8%; C4t vs best ray same fc +11.5%; noise q999 of C4t -6.6%
+ss_ridgecrest_2019_egf_v1 fc 4.0: n 61; C4t vs C4t@2Hz +6.5% [-7.2%, +21.6%]; ray vs ray@2Hz +28.4%; C4t vs best ray same fc +15.5%; noise q999 of C4t -12.2%
+
+real	2m30.568s
+user	4m51.943s
+sys	0m0.858s

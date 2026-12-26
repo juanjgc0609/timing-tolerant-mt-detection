@@ -1,0 +1,12 @@
+ss_hinet_2012_egf_v1
+  + control: true gains, diverse MTs            f without/with learned gains: median 0.91 -> 0.99  (min 0.58 -> 0.36)
+  - control: no gains, diverse MTs              f without/with learned gains: median 1.00 -> 1.00  (min 1.00 -> 1.00)
+  risk: true gains, calibration all one MT      f without/with learned gains: median 0.99 -> 0.98  (min 0.49 -> 0.76)
+  risk: no gains, calibration all one MT        f without/with learned gains: median 1.00 -> 1.00  (min 1.00 -> 1.00)
+  true gains, diverse MTs, 30% noise            f without/with learned gains: median 0.94 -> 0.97  (min 0.68 -> 0.67)
+ss_ridgecrest_2019_egf_v1
+  + control: true gains, diverse MTs            f without/with learned gains: median 0.71 -> 1.00  (min 0.42 -> 1.00)
+  - control: no gains, diverse MTs              f without/with learned gains: median 1.00 -> 1.00  (min 1.00 -> 1.00)
+  risk: true gains, calibration all one MT      f without/with learned gains: median 0.76 -> 1.00  (min 0.53 -> 1.00)
+  risk: no gains, calibration all one MT        f without/with learned gains: median 1.00 -> 1.00  (min 1.00 -> 1.00)
+  true gains, diverse MTs, 30% noise            f without/with learned gains: median 0.72 -> 1.00  (min 0.36 -> 0.99)
