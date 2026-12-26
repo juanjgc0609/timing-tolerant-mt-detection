@@ -24,6 +24,7 @@ are not repeated here; none has happened.
 | M6-CAL set A (seed 20261115) | M6-CAL step 4 | calibration of route A | used for calibration | `M6-CAL/card.md` |
 | M6-CAL set B (seed 20261116) | M6-CAL step 5 (and a 4-scene smoke run) | one confirmation of route B: AUC 0.980 | **spent** | `M6-CAL/card.md` |
 | tune partition b60d99b3d0bbbbfa (semisynthetic EGF sets `ss_ridgecrest_2019_egf_v1`, `ss_hinet_2012_egf_v1`; 50 records, n_T 223, n_C 305) | comparator tuning (ledgers a1-a6), STAGE-LOSS, STAGE-LOSS-B1, T420-CEILING, N1-STACK, N2-REPICK, FE-FIX | tuning and diagnosis only | tuning data: any number read on it is optimistic for every method alike; never a confirmatory number | `COMPARATORS/README.md`; each card |
+| Ridgecrest 2019 hour R0, EGF-role events (`realdata.egf_library`, 12 events, 157 arrivals) | ARM-S-CAL real pulse mismatch (26 Dec 2026) | descriptive measure of pulse shape mismatch | tuning data (no read block, no reserved window) | `P1-ARM-S/cal_card.md` |
 | Reserved confirmatory windows (PR #50; Kīlauea 2024 replaces Antelope Valley and Bodie; Magna 2020 spare) | nobody | — | sealed, never read | `data/reserved/reservation.json` |
 
 Open items: (1) the pilot P1 reads the tune partition again; its card must say that P1 is a tuning-partition number.
