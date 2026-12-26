@@ -146,6 +146,11 @@ cambio; la bisección alcanza la SNR pedida (± 0.05) o se queda en el tope.
 - El informe evalúa primero los controles. Si alguno falla, las medidas reales se guardan en un fichero aparte
   (`_sealed`) sin mostrarlas, hasta que decida el dueño (registro de aprendizaje, 25 de diciembre).
 - Criterio, tolerancias y zonas: los mismos de arriba, sin cambio.
+- Alcance: la repetición valida la **etiqueta** corregida (a escala 1, la del evento grabado), no la escala que el
+  generador elegirá por bisección en los conjuntos nuevos. Que esas escalas den objetivos realistas a SNR baja queda
+  sin medir aquí [hipótesis]; lo cerraría una V-3 a escala reducida o la compuerta de dominio CR-05.
+- Comprobación hecha antes de correr: con el código de esta rama, `run.py report` sobre las filas de la corrida 1
+  vuelve a dar `out/report_ridgecrest.txt` byte a byte (cmp).
 
 **Lectura.** Si pasa, las cifras semisintéticas construidas con la corrección pueden sostener afirmaciones en
 Ridgecrest (falta Hi-net para el veredicto de red). Si vuelve a fallar, no hay más repeticiones: el generador queda
