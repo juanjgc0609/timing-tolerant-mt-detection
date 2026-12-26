@@ -781,3 +781,14 @@ What can be said: EQNet2 is fed correctly (units, channels, geometry, frame) by 
 reading window, which is
 the regime this project studies. No negative about EQNet2 is recorded. Process error: the counterfactual was designed
 without checking how many targets have a partner inside the reading window.
+
+Decision of the owner (26 December 2026, 11:18 UTC, decision card "¿Cerramos el chequeo de señal de EQNet2 o hacemos
+un intento 4?", option "Cerrar y pasar al ajuste (60)"). Declared change to a registered prerequisite (rule 14): the
+signal check before stage 2 (first check, amendment 7, amendment 7b) is closed without a pass; its purpose, that
+EQNet2 is fed correctly, is taken as shown by the frame check (known truth: each target alone on Gaussian noise read
+in EQNet2's origin frame, 0.948 / 0.737; origin error of tt 0.10 / 1.24 s; units, channels, station order and
+geometry as in stage 1). Not shown, and recorded as a risk: EQNet2's response on the real noise of the blocks (the
+7b hypothesis subset suggests it is weak in Hi-net, +0.031, n 25). Stage 2 (60 trials in `tuning_ledger_a5.csv`, as
+in the runbook) runs when HARPA frees the laptop. If EQNet2's tuned recall in Hi-net is far below the other
+comparators', its input on Hi-net is audited before that figure is used (rules 26 and 39). The cause of the 7b failure
+stays a hypothesis; no attempt 4.

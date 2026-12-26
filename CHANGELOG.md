@@ -38,6 +38,9 @@ Dated record of changes to the project's process, code and documents. Results ar
   Hi-net -0.0016), nothing read. Probable cause, a hypothesis (descriptive, `eqnet2_attempt3_strata.py`): most targets have a partner within
   3 s, which the single-event counterfactual leaves in place; with no other target within 6 s the positive control gives
   +0.858 / +0.557. Design defect of the statistic, not a negative about EQNet2.
+- Owner's decision (26 December 2026): the EQNet2 signal check is closed without a pass (declared change of a
+  registered prerequisite, rule 14); the frame check stands for input validity; stage 2 (60 trials) runs when HARPA
+  frees the laptop; risk recorded: weak response on Hi-net real noise (hypothesis).
 
 ## 2026-12-06
 
