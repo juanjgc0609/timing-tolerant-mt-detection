@@ -557,3 +557,10 @@ rows is +68.3 % [+57.4, +90.7]. So leaving TOW2 S and SRT S out loses no margin 
    accepted or the grid extended.
 3. **Keep the registered rule.** No calibration file is possible, so C4t does not enter P1 and P1 runs with the
    registered operator.
+
+### 13.8 Excluding only TOW2 S, at 2 Hz (descriptive; `DROP_S=TOW2 CAND_FC=2.0`, `diag/confirm_ext_drop_tow2_fc2*`)
+
+C4t at 2 Hz vs the best 1-D ray at 4 Hz, with TOW2 S removed from both methods: **+75.2 % [+60.8, +94.9]**, improved
+in 70 % (n 550). Both controls pass. For comparison, all rows give +68.3 % and dropping TOW2 S and SRT S gives
++78.4 %. These figures come from the same 550 events. Whichever option is chosen is confirmed on new events, with
+its rule and power written before (rule 16). The owner's card was posted 2026-12-26.

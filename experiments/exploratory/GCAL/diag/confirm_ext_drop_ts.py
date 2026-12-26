@@ -7,7 +7,8 @@ work, out = sys.argv[1], sys.argv[2]
 sys.argv = ["x"]; sys.path.insert(0, ".")
 import numpy as np
 import run as G
-DROP = ("TOW2", "SRT")
+import os
+DROP = tuple(os.environ.get("DROP_S", "TOW2,SRT").split(","))
 man = json.load(open(G.ROOT / "data/manifests/synth" / f"{G.RC_SET}.json"))
 names = list(man["stations"]); ns = len(names)
 rows = [6 * 0 + 3 * ns + 3 * names.index(s) + c for s in DROP for c in range(3)]   # S block: rows 3 ns + 3 i + c
