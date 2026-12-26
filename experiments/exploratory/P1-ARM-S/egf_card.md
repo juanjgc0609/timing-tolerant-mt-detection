@@ -407,3 +407,12 @@ All three are development only, on data already spent, with D2b's bar unchanged 
   (i), AUC. Caveat: (pc) uses the estimator whose step 1 failed in EST2 (17/100 above the truth start); the
   oracle splitting (truth) is run too, to separate estimator error from design. Script
   `experiments/exploratory/M6-SPLIT-PRECAL/run.py`, after #75 merges (it needs `reacquire_times`).
+
+### D4 result (development, 26 December 2026; `diag/egf_d4_out.txt`, by delay `diag/egf_d4_tau_out.txt`)
+**D4 fails its synthetic control, so the real scenes were not read.** With the same real EGF twice, the
+[0.3, 1] stratum gave 6/8 (D4) and 5/8 (D4w), where the rule asks 8/8; [0.1, 0.3) gave 3/8 and 3/8.
+- Known-truth audit (rule 39), descriptive: the stacked echo peak falls exactly on the true delay for tau = 0.5 s
+  and 1.0 s, and all of those pairs are detected.
+- The misses are the 0.1 s and 0.25 s pairs, where the echo sits inside the prewhitened wavelet (16 Hz sampling,
+  AR(4) prewhitening). That is a resolution limit of the method, not a code defect.
+- Recorded as a negative for D4 as declared (rule 15).
