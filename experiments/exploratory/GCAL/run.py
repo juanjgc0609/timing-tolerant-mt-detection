@@ -877,6 +877,17 @@ def hinet_sample(isolated, exclude_epochs=(), seed=SEED_EXT, n=N_EXT):
     return out, len(elig)
 
 
+def noise_floor(x16, win=32, q=5.0):
+    """card 19.6: the quiet floor of (ns, 3, n) 16 Hz data: per trace the q-th percentile of the RMS in
+    non-overlapping win-sample (2 s) windows, median over traces. Unlike the plain std it is not set by event
+    energy in the block (the Hi-net tune noise holds quiet stretches ~65 nm/s and coda ~27 um/s at ATKH), and a unit
+    error (factors 1e3-1e9) still moves it by the same factor."""
+    x = np.asarray(x16, float)
+    k = x.shape[-1] // win
+    r = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1))
+    return float(np.median(np.percentile(r, q, axis=-1)))
+
+
 def hinet_window(W, e, listed):
     """(7, 3, n) E, N, U on [t - WIN[0], t + WIN[1]) from the V-3 window file of event e, in the fetch tool's units,
     and the stations with a complete trace. The file must be listed in windows.sha256 with the same hash."""
@@ -934,7 +945,13 @@ def confirm_ext_hinet_stage(a):
                    for s in names])
     if np.max(np.hypot(*(xy - STA[:, :2]).T)) > 0.5:
         raise SystemExit("station coordinates of the NIED list differ from the set by more than 0.5 km: stop")
-    tune_rms = np.median(np.std(N.pre16(S[2.0]["noise"]), axis=-1))
+    tune_rms = noise_floor(N.pre16(S[2.0]["noise"]))       # card 19.6: quiet floor, not the std of the block
+    _x = N.pre16(S[2.0]["noise"]) * S[2.0]["keep"]          # catalogued events masked, as the noise reference
+    _k = _x.shape[-1] // 32
+    _r = np.sqrt((_x[..., : _k * 32].reshape(_x.shape[:-1] + (_k, 32)) ** 2).mean(-1))
+    _r = _r[_r > 0]                                        # windows fully masked are left out
+    print(f"tune noise floor {tune_rms:.4g}; share of unmasked 2 s windows above 10x the floor: "
+          f"{float(np.mean(_r > 10 * tune_rms)):.3f} (card 19.6, descriptive)")
     ratios = []
 
     def items():
@@ -943,8 +960,7 @@ def confirm_ext_hinet_stage(a):
             if seg is None:
                 continue
             if have.any():                                # sections 16 and 16.2: units, on every file read
-                pre = N.pre16(seg[have])[:, :, : int(25 * 16)]
-                ratio = float(np.median(np.std(pre, axis=-1)) / tune_rms)
+                ratio = float(noise_floor(N.pre16(seg[have])) / tune_rms)
                 ratios.append(ratio)
                 if not UNIT_RATIO[0] <= ratio <= UNIT_RATIO[1]:
                     raise SystemExit(f"{e['id']}: pre-origin noise RMS / tune noise RMS = {ratio:.3g}, outside "

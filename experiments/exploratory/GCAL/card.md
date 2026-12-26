@@ -761,3 +761,24 @@ Written before any new Hi-net event is read.
     raw and banded pre-origin std per station, the zero fraction, and the tune noise std on the same samples.
   - Dry run in the cloud with the fakes passes (`HN_PROBE_FAKE=1`).
   - The control (0.1 to 10) is not touched.
+
+### 19.6 Smoke unit stop: cause found and fixed (probe 2, 264aaeb)
+
+- **Cause (measured).** The tune noise block is not stationary. At ATKH, the noise on the samples of smoke window
+  3 (t 104-129 s) has std 65 nm/s; on those of window 6 (142-167 s) it has 26 862 nm/s, about 400× more, and the
+  same holds at every station. The old reference was the std of the whole 300 s block (1565 nm/s), so it was set by
+  the loud stretch. A window from the quiet stretch then gave 0.005. The units were right (probe 1). The check
+  compared a quiet window with a loud reference.
+- **Fix: `noise_floor`.** It is the quiet floor of the data: per trace, the 5th percentile of 2-s RMS, then the
+  median over traces. It is used for the tune reference and for each file, on the whole 90-s read window.
+  - The limits stay 0.1-10.
+  - A unit error still moves the floor by its full factor, so a ×1e9 error still stops the run.
+  - An energy burst does not move it: ×400 on half the data changes the floor by < 2×.
+  - These are checked in `diag/smoke_hinet_cloud_dryrun.py`. Its fake tune noise now has a ×400 half, and it passes.
+- **Effect on other readings (checked in code).** The weights (`station_sd`, median |x|) and the noise peak vectors
+  (catalogued events masked) are robust already, and both methods share them. So the filter choice (d10) and the
+  statistic are not affected by this defect.
+  - Hypothesis: an uncatalogued loud stretch would inflate the null's tail for both methods alike. The stage now
+    prints the share of unmasked 2-s windows above 10× the floor (descriptive) to measure it.
+- **New smoke order** (laptop, between HARPA trials, at this commit):
+  `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`

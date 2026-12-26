@@ -31,7 +31,8 @@ SETS.SetReader = FakeReader
 centre = (LAT0, LON0)
 STA = np.array([[*DS.HINET.to_xy(*sta_ll[s], centre), 0.0] for s in G.HN_STATIONS], float)
 G._kstate = lambda fc, var, sid=None: {"rd": FakeReader(None, None), "STA": STA, "model": None,
-                                        "noise": rng.normal(size=(ns, 3, 30000)) * np.sqrt(2)}
+                                        "noise": rng.normal(size=(ns, 3, 30000)) * np.sqrt(2) * np.r_[np.ones(15000), 400 * np.ones(15000)],
+                                        "keep": np.ones((ns, 1, 4800))}
 seen = {}
 def fake_measure(a, var, S, STA_, model, items, ukey, n_elig, label):
     k = 0
@@ -45,3 +46,8 @@ os.environ.setdefault("SMOKE_FC", "2.0,3.0")
 runpy.run_path("diag/smoke_confirm_ext_hinet_tune.py", run_name="__main__")
 assert seen.get("n", 0) >= 5, seen
 print("dry run passes")
+# card 19.6 control: a unit error still moves the floor by its factor (and so stops the run), a burst does not
+_x = rng.normal(size=(ns, 3, 1440)); _b = _x.copy(); _b[..., 700:] *= 400
+assert abs(G.noise_floor(_x * 1e9) / G.noise_floor(_x) - 1e9) < 1e-3 * 1e9
+assert 0.5 < G.noise_floor(_b) / G.noise_floor(_x) < 2.0
+print("floor controls pass (unit error x1e9 kept, burst x400 ignored)")
