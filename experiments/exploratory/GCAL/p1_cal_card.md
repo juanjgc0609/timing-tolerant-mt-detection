@@ -860,3 +860,8 @@ The owner chose on the card (13:42 Bogotá) "Validar con eventos nuevos". In his
 - **Power with three files** (Holm, smallest p at 0.025/3 = 0.0083): the detectable effect at n 150 goes from about
   +16 % (§15 method, α 0.025) to about **+19 %**. The split-half lower bounds are ≥ +64 %, so power for the expected
   ~+100 % stays ≈ 1, and the +20 % goal sits just above the detectable effect.
+- **Order if more than one file passes (declared now):** V4x first (it keeps the most data: SRT S stays), then V2i
+  (registered ridge), then V5. The first one that passes goes to P1; the others are reported.
+  - Three files: `python run.py confirm_calfile --work <work> --files diag/s176/V4x.cal.json diag/s176/V2i.cal.json
+    diag/s176/V5.cal.json --out confirm_calfile.json`
+  - Fewer files: the same command with only the files the owner keeps.
