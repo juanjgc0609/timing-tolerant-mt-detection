@@ -5,6 +5,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Hi-net fetch: NIED cuts 4-min whole-network requests; optional `--select7` (account 0101 selection set to the 7 stations and restored afterwards, needs the owner's approval), `--max-span`, retries, clear error when HinetPy returns None.
 - V4-GEN-FIX confirm: TOW2 blocks removed per cell and arm printed in the descriptive S lines.
 - V4-GEN-FIX confirm: descriptive S cells without TOW2 (early analyst S picks found by the signal-model thread), declared before the report; registered rule unchanged.
 - D-3 Hi-net: JMA FAR FIELD records (no hypocentre) skipped with their phases; candidate count recorded before any waveform (data/manifests/d3_hinet_2012/count.txt: 7374 events, 221 candidates).

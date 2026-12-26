@@ -228,9 +228,9 @@ def selection(c, on):
         yield "all"
         return
     before = list(c.get_selected_stations("0101") or [])
-    c.select_stations("0101", [f"N.{s}" for s in STATIONS])
-    got = sorted(str(x) for x in (c.get_selected_stations("0101") or []))
     try:
+        c.select_stations("0101", [f"N.{s}" for s in STATIONS])     # inside try: a half-applied change is restored
+        got = sorted(str(x) for x in (c.get_selected_stations("0101") or []))
         if len(got) != len(STATIONS):
             sys.exit(f"selection not applied as asked: {got}")
         yield "7:" + ",".join(STATIONS)
