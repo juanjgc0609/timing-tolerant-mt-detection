@@ -199,6 +199,8 @@ Evidence level and limits:
   second control set (set B is still unread and can serve for that, once).
 - An AUC is not the endpoint. Whether the ranking holds at 30 false detections per hour is measured only by the
   end-to-end pilot (arm S), on the tuning partition.
+- Status (26 December 2026): arm S was withdrawn from P1 by P1 card amendment 1 (owner, 26 December 2026); this
+  ranking has no end-to-end measurement path until arm S returns by a new amendment (D2 line).
 - Hypothesis, not tested: about 5 % of control scenes carry a spurious atom with a gain above 96 (the 14 scenes that
   survive the largest threshold), in the range of true pairs. If so, they are a model-mismatch structure (neighbour
   interference or pulse mismatch), not noise. Test that closes it: list gain, distance to the neighbour and pulse

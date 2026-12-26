@@ -3,6 +3,15 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-26
+
+- P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
+  owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
+  Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
+  and 5; the two-arm selection bias no longer applies. Zones, validity conditions, budget and power unchanged. P1 no
+  longer supports the claim that the method separates pairs hidden in a comparator detection. Status line added to
+  the M6-CAL card. Owner's approval of the texts pending.
+
 ## 2026-12-25
 
 - Cohesion audit (rule 5) of the thesis, README, executive summary and OSF draft against `main`; no result, threshold or

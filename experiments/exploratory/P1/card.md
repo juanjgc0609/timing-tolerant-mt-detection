@@ -136,3 +136,53 @@ are measured in the smoke run before the full run is launched.
 14 (criteria before data), 15 and 36 (zones; nothing relaxed), 26 (reproduce before reading), 27 (one hit rule),
 28 (ledger row), 30 (power), 39 (known-truth audit before any negative), 40 (controls above), 41 (CHANGELOG is shared),
 42 (laptop checkout), 43 (closing report names the rules).
+
+## Amendment 1: arm S withdrawn (declared 26 December 2026, before any run of any P1 arm)
+
+Owner's decision, 26 December 2026, 11:18 UTC (card "¿Cómo sigo con el brazo S, si con ondas reales no separa
+pares?"): "P1 solo con el brazo D y probar D2". Reason (development, not a P1 number; `ARM-S-EGF` card and outputs
+`/mnt/project-files/brazo-s/egf_card.md`, to be committed with the arm S record): on real-EGF scenes the M6 lattice-kernel test has a negative gain even when seeded
+at the truth (5 of 8 pairs with the plain null, 7 of 8 with the shape null), and a same-class Ricker test does not
+separate pairs from single events (pair gain fractions 0.008-0.156 against 0.015-0.366 for the C1 null; n 8 + 8).
+No P1 number exists; this amendment is made before any run of any arm (rule 14).
+
+What changes (each item replaces the text it names; everything else in this card is unchanged):
+
+1. Arms. Arm S is withdrawn from P1. P1 has one arm of ours, arm D, as declared ("Arm D (full detector)" bullet),
+   and the optional descriptive D-split arm under its unchanged condition. "Common to both" reads "Arm D".
+2. Endpoint. Δ_T = recall in T of arm D minus recall in T of the best comparator. Δ_C and the objective likewise.
+   Every "better arm" or "better of our two arms" in this card reads "arm D", and every "our arms" (Data: "read by our
+   arms for the first time"; reading table, last row, and Procedure step 4: "stage-loss table of our arms") reads
+   "arm D (and D-split, descriptive, if it runs)". The four-zone table, the validity conditions (including
+   non-inferiority in C, Δ_C ≥ −0.05 on the point estimate) and the 30 per hour budget are unchanged.
+3. Selection optimism. With one arm there is no choice of the better of two arms on the same partition; the upward
+   bias that ADR-0011 item 3 declares for that choice is absent from this pilot. Nothing is relaxed: the change can
+   only lower Δ_T relative to the two-arm reading. In the "S splitting" bullet, the sentence "D-split is descriptive
+   only: it never enters Δ_T or "the better of our two arms", so the selection optimism stays the two-arm one that
+   ADR-0011 item 3 declares." is replaced by "D-split is descriptive only: it never enters Δ_T, so P1 has no
+   selection optimism (one arm)."
+4. Controls. Controls 2 (negative, arm S) and 3 (positive, arm S, known truth) are withdrawn. Controls 1 and 4 to 7
+   are unchanged and keep their numbers; controls added by later amendments are numbered from 8. Procedure step 3,
+   "controls 1-4 must pass", is replaced by "controls 1, 4 and 5 must pass (5 by the criterion stated in it)".
+5. Power. The estimate is unchanged: it was computed for one difference (standard error near 0.037 with n_T = 223 and
+   about 30 % discordant targets, ADR-0011 item 3, ADR-0013 item 5) and never included a two-arm maximum.
+6. Procedure. Step 2 reads "Runner of arm D (pre-P1 checklist B2), with its known-truth test on generator records in
+   the cloud, reviewed and merged". The arm S runner (PR #90) is not used by P1 and stays as a record.
+7. Claims withdrawn. P1 makes no statement about arm S: not that our method separates pairs hidden in a comparator
+   detection, nor that the M6 test adds detections when applied after a frozen associator. Any later return of arm S
+   (for example after the D2 line with neighbour templates) is a new amendment, declared before its run, with its own
+   known-truth controls.
+8. Relation to ADR-0011. ADR-0011 defines P1 with two arms (Context, item 1) and declares the two-arm selection
+   bias (Decision, item 3). Its amendment 1, approved by the owner together with this one, makes it say the same as
+   this card (text in `docs/decisions/ADR-0011-line-abandonment-criterion.md`, section "Amendment 1").
+9. Status line in `experiments/exploratory/M6-CAL/card.md` (historical card, not rewritten): after the bullet "An
+   AUC is not the endpoint ... (arm S), on the tuning partition", add "Status (26 December 2026): arm S was withdrawn from P1
+   by P1 card amendment 1 (owner, 26 December 2026); this ranking has no end-to-end measurement path until arm S
+   returns by a new amendment (D2 line)."
+
+Operator: unaffected. The "Operator G" bullet and the `ArmDConfig` sentence are changed, if at all, only by the
+separate operator amendment (ADR-0014), which is not decided.
+
+Rules: 14, 15, 19, 20, 26, 28, 36, 40, 43.
+
+Owner's approval of this text: pending (decision card of 26 December 2026 in the project thread).
