@@ -316,3 +316,18 @@ Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
 check made from the phase files and day-file completeness only.
 Day choice approved (review addendum 13): the output logs usable sources and quiet windows of every day tried; if
 none of the four meets both minimums, the run stops without relaxing 72 or 40.
+
+### D2b result (run once; `diag/egf_d2b_out.txt` unchanged)
+Day chosen: 2019-07-29 (43 usable `cal` sources, 159 quiet complete windows; 418 SCSN origins excluded). 32 pairs
+drawn (8 per stratum, none skipped); 7 scenes left out for lack of neighbours (36 usable nulls, 18 per SNR
+stratum; pairs 8 / 8 / 7 / 6).
+- Synthetic control (exact templates): PASS. Thresholds 566 (low SNR) and 491 (high SNR); detected 8/8, 8/8, 7/7,
+  6/6 down to the [0, 0.03) stratum. With exact templates, even a second event with under 3 % of the first one's
+  signal energy is detectable on these scenes (minimum detectable ratio: the lowest stratum).
+- Real scenes (neighbour templates): null thresholds 15,641 (low SNR) and 13,546,704 (high SNR), i.e. 28 to
+  27,600 times the synthetic ones: the residual of an imperfect neighbour template grows with the event's energy,
+  as review note 3 warned. Detected 2/8 in [0.3, 1], 0/8, 1/7, 0/6. **Rule: 0.25 in [0.3, 1] -> fails.**
+Reading (development, n 32 + 36): the one-against-two idea works when the pulse is the event's own waveform, but a
+neighbour's waveform within 3 km is not close enough: its misfit is as large as a second event. This was the
+last attempt declared for this line; it goes back to the owner. Attempts on real waveforms, all recorded (rule 28):
+arm S K2-null and K2-A2 (smoke), oracle audit, D1 (same-class Ricker), D2 (control failed), D2b (fails).
