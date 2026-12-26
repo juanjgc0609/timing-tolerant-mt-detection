@@ -1,0 +1,189 @@
+"""p1_cal_card.md §1-§2 (declared before running): the GCAL C4t calibration file for P1's arm D, built on the 550
+GCAL confirmation events of Ridgecrest (not P1 targets), with a split-half check, and the onset-to-peak lag of the
+4.5 Hz matched filter (with the 2 Hz positive control). Reads only the day files of those events (sha256-checked
+by confirm_ext); no tune waveform, no P1 record. Run from experiments/exploratory/GCAL with both TTMT_*_ROOT:
+    python p1_cal.py --work <confirm_ext work dir> [--out p1_calibration_ridgecrest.json]"""
+import argparse, hashlib, importlib.util, json, sys, warnings
+from datetime import datetime, timezone
+from pathlib import Path
+import numpy as np
+warnings.filterwarnings("ignore")
+sys.argv, _args = sys.argv[:1], sys.argv[1:]
+sys.path.insert(0, ".")
+import run as G                                                           # noqa: E402
+from ttmt import gcal as GC                                               # noqa: E402
+from ttmt import datasets as DS                                           # noqa: E402
+from ttmt.kernel import Kernel, LEGACY                                    # noqa: E402
+from ttmt.radiation import basis                                          # noqa: E402
+
+FC, FC_RAY = 4.5, 4.0
+SPLIT = "p1cal-v1"
+LAG_WIN = (-0.5, 1.0)
+LAG_CTRL = (0.21, 0.30)
+GAIN_BOUNDS, DELAY_MAX = (0.2, 5.0), 1.0
+
+
+def half(sid):
+    u = int.from_bytes(hashlib.sha256(f"{sid}|{SPLIT}".encode()).digest()[:8], "little") / 2 ** 64
+    return "A" if u < 0.5 else "B"
+
+
+def load(work):
+    for f, h in G.D3_SHA.items():
+        if hashlib.sha256((G.D3 / f).read_bytes()).hexdigest() != h:
+            sys.exit(f"{f}: sha256 differs: stop")
+    ids = [r["scsn_id"] for r in json.load(open("confirm_ext.json"))["rows"]]
+    ev = {e["scsn_id"]: e for e in G._tsv(G.D3 / "isolated_events.tsv")}
+    pk = {}
+    for p in G._tsv(G.D3 / "isolated_picks.tsv"):
+        pk.setdefault(p["scsn_id"], {})[(p["station"], p["phase"])] = float(p["travel_time_s"])
+    man = json.load(open(G.ROOT / "data/manifests/synth" / f"{G.RC_SET}.json"))
+    names, STA = list(man["stations"]), np.asarray(man["xyz"], float)
+    from ttmt.synth import realdata as RD
+    model = RD.pred_model(man["dataset"])
+    src = set(man["source_meta"]["ids"])
+    t0e = __import__("obspy").UTCDateTime(DS.RIDGECREST.t0_utc).timestamp
+    if {G.source_key("ridgecrest_2019", float(ev[i]["origin_utc_epoch"]) - t0e) for i in ids} & src:
+        sys.exit("a tune EGF source (P1 target) among the calibration events: stop")
+    centre = DS.RIDGECREST.frame()
+    _s, sens = DS.RIDGECREST.stations(names, centre)
+    spec = importlib.util.spec_from_file_location("ri", G.ROOT / "tools/data/ridgecrest_isolated.py")
+    RI = importlib.util.module_from_spec(spec); spec.loader.exec_module(RI)
+    out = []
+    for i in ids:
+        e = ev[i]; te = float(e["origin_utc_epoch"]); a0 = te - G.WIN[0]
+        d = datetime.fromtimestamp(te, timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        seg = np.zeros((len(names), 3, int(round((G.WIN[0] + G.WIN[1]) * 100)))); have = np.zeros(len(names), bool)
+        for k, s in enumerate(names):
+            xs = RI.load_station(Path(work), d, s, a0, te + G.WIN[1])
+            if xs is not None:
+                seg[k] = xs / sens[k][:, None]; have[k] = True
+        X, Y = DS.RIDGECREST.to_xy(float(e["lat"]), float(e["lon"]), centre)
+        arr = np.full((len(names), 2), np.nan)
+        for k, s in enumerate(names):
+            for b, ph in enumerate("PS"):
+                if have[k] and (s, ph) in pk.get(i, {}):
+                    arr[k, b] = te + pk[i][(s, ph)]
+        out.append(dict(id=i, te=te, a0=a0, x=np.array([float(X), float(Y), float(e["depth_km"])]), seg=seg,
+                        have=have, arr=arr))
+    return out, names, STA, model
+
+
+def front(seg, fc):
+    N = G.n1()
+    K = LEGACY if fc == 2.0 else Kernel(fc=fc)
+    R = K.matched(N.pre16(seg))[0]
+    pre = R[:, :, 32:int(29 * 16) - 32]                                  # [t-30, t-1] s minus the filter edges
+    sd = np.maximum(N.station_sd(pre), 1e-30)
+    return R / sd[:, None, None], sd
+
+
+def rows_for(E, fc, STA, model):
+    N = G.n1(); out = []
+    for e in E:
+        R, sd = front(e["seg"], fc)
+        w = G.ray1d()._weights(sd)
+        tt = G._tt(model, e["x"], STA)
+        out.append(dict(e, R=R, w=w, tt=tt, v=N.read_at_best(R, e["arr"], e["a0"]).reshape(-1),
+                        d=e["arr"] - (e["te"] + tt.T)))
+    return out
+
+
+def fit(rows, ns, STA, model):
+    Gs = [r["w"][:, None] * GC.base("ray_fs", r["x"], STA, model) for r in rows]
+    vs = [r["v"] / max(np.linalg.norm(r["v"]), 1e-300) for r in rows]
+    D = [np.linalg.norm(STA - r["x"], axis=1) for r in rows]
+    T = [r["tt"] for r in rows]
+    p3 = GC.fit_attenuation(Gs, vs, D, T)
+    A = [GC.attenuation_rows(d, t, p3)[:, None] * g for g, d, t in zip(Gs, D, T)]
+    c4 = GC.fit_gains(A, vs, ns, ridge=G.RIDGE)
+    c4b = GC.fit_gains(A, vs, ns, ridge=G.RIDGE, iters=201)
+    with np.errstate(all="ignore"):
+        dl = np.nan_to_num(np.nanmedian(np.stack([r["d"] for r in rows]), axis=0))
+    return {"c4": c4, "p3": p3, "delays": dl, "converged": bool(np.max(np.abs(c4 - c4b)) < 1e-8)}
+
+
+def f_at(R, arr_like_t, a0, Gw):
+    N = G.n1()
+    v = N.read_at_best(R, arr_like_t, a0).reshape(-1)
+    return GC.frac(basis(Gw), v)
+
+
+def split_check(rc, rr, ns, STA, model):
+    res = {}
+    for h_fit, h_eval in (("A", "B"), ("B", "A")):
+        F = fit([r for r in rc if half(r["id"]) == h_fit], ns, STA, model)
+        Fr = fit([r for r in rr if half(r["id"]) == h_fit], ns, STA, model)       # ray's delays, 4 Hz read
+        rows = []
+        for r, q in zip(rc, rr):
+            if half(r["id"]) != h_eval:
+                continue
+            a = GC.attenuation_rows(np.linalg.norm(STA - r["x"], axis=1), r["tt"], F["p3"])
+            Gc = r["w"][:, None] * ((F["c4"] * a)[:, None] * GC.base("ray_fs", r["x"], STA, model))
+            Gr = q["w"][:, None] * GC.base("ray", q["x"], STA, model)
+            pred = r["te"] + r["tt"].T
+            rows.append({"id": r["id"], "cand": f_at(r["R"], pred + F["delays"], r["a0"], Gc),
+                         "ray": f_at(q["R"], pred, q["a0"], Gr),
+                         "ray_d": f_at(q["R"], pred + Fr["delays"], q["a0"], Gr)})
+        res[f"fit{h_fit}_eval{h_eval}"] = dict(G._boot(rows, ("cand",), "id", G.SEED_BOOT,
+                                                       base={"cand": ("ray", "ray_d")})["cand"], n=len(rows))
+    return res
+
+
+def lag(E, fc):
+    """median onset-to-peak lag (s) of the 3-component norm of the matched output, analyst picks with peak >= 3 sd."""
+    out = []
+    for e in E:
+        R, _sd = front(e["seg"], fc)
+        Eg = np.sqrt((R * R).sum(1))
+        for k in range(len(e["have"])):
+            for b in range(2):
+                t = e["arr"][k, b]
+                if not np.isfinite(t):
+                    continue
+                j0 = int(np.floor((t + LAG_WIN[0] - e["a0"]) * 16)); j1 = int(np.ceil((t + LAG_WIN[1] - e["a0"]) * 16))
+                if j0 < 0 or j1 > Eg.shape[-1]:
+                    continue
+                j = j0 + int(np.argmax(Eg[k, j0:j1]))
+                if Eg[k, j] >= 3.0:
+                    out.append(e["a0"] + j / 16.0 - t)
+    out = np.asarray(out)
+    return {"lag_s": float(np.median(out)), "iqr": np.quantile(out, [0.25, 0.75]).tolist(), "n": int(out.size)}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--work", required=True)
+    ap.add_argument("--out", default="p1_calibration_ridgecrest.json"); ap.add_argument("--report", default="p1_cal.json")
+    a = ap.parse_args(_args)
+    E, names, STA, model = load(a.work)
+    ns = len(names)
+    print(f"calibration events: {len(E)} (GCAL confirmation, Ridgecrest gcal half); halves "
+          f"A {sum(half(e['id']) == 'A' for e in E)}, B {sum(half(e['id']) == 'B' for e in E)}")
+    L2, L45 = lag(E, 2.0), lag(E, FC)
+    ctrl_ok = LAG_CTRL[0] <= L2["lag_s"] <= LAG_CTRL[1]
+    print(f"lag control 2 Hz: {L2['lag_s']:.3f} s IQR {L2['iqr']} n {L2['n']} ({'passes' if ctrl_ok else 'FAILS'})")
+    print(f"lag 4.5 Hz: {L45['lag_s']:.3f} s IQR {L45['iqr']} n {L45['n']}" + ("" if ctrl_ok else " (NOT reported: control fails)"))
+    rc, rr = rows_for(E, FC, STA, model), rows_for(E, FC_RAY, STA, model)
+    F = fit(rc, ns, STA, model)
+    sc = split_check(rc, rr, ns, STA, model)
+    g = F["c4"].reshape(-1, 3)[:, 0]
+    sane = bool(GAIN_BOUNDS[0] <= g.min() and g.max() <= GAIN_BOUNDS[1] and np.all(np.abs(F["delays"]) < DELAY_MAX)
+                and F["converged"])
+    split_ok = all(v["ci95"][0] > 0 for v in sc.values())
+    for k, v in sc.items():
+        print(f"split {k}: C4t vs best 1-D ray {v['gain']:+.1%} [95 % {v['ci95'][0]:+.1%}, {v['ci95'][1]:+.1%}] n {v['n']}")
+    print(f"gains [{g.min():.2f}, {g.max():.2f}], |delay| max {np.abs(F['delays']).max():.2f} s, converged "
+          f"{F['converged']}, p3 {F['p3']}")
+    ok = sane and split_ok and ctrl_ok
+    print(f"calibration file: {'PASSES' if ok else 'FAILS'} (split {split_ok}, sanity {sane}, lag control {ctrl_ok})")
+    rep = {"lag_2hz": L2, "lag_45hz": L45, "lag_control_passes": ctrl_ok, "split": sc, "sanity": sane,
+           "passes": ok, "n_events": len(E)}
+    if ok:
+        cal = {"c4": F["c4"].tolist(), "p3": list(F["p3"]), "delays": F["delays"].tolist(), "matched_fc": FC,
+               "lag_s": round(L45["lag_s"], 4), "stations": names, "not_p1_targets": True,
+               "calibration_events": {"source": "GCAL confirmation (card §18), D-3 gcal half", "dataset": "ridgecrest_2019",
+                                      "scsn_id": [e["id"] for e in E]}}
+        Path(a.out).write_text(json.dumps(cal, indent=1))
+        rep["file_sha256"] = hashlib.sha256(Path(a.out).read_bytes()).hexdigest()
+        print(f"wrote {a.out} sha256 {rep['file_sha256']}")
+    json.dump(rep, open(a.report, "w"), indent=1, default=float)

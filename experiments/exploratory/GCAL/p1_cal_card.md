@@ -3,7 +3,7 @@
 Status: preparation only. Nothing is adopted; the operator stays OFF in arm D until the owner decides after Hi-net
 (ADR-0014 draft). P1 is not run and the P1 tuning partition is not read by anything below.
 
-## 1. Calibration file (Ridgecrest now; Hi-net when its data exist)
+## 1. Calibration file (Ridgecrest now; Hi-net when its data exist; code: `p1_cal.py`)
 
 - **Events:** the 550 GCAL confirmation events of the D-3 gcal half (card §18, `confirm_ext.json`, the same list,
   seed and day files, sha256-checked). They are not P1 targets: P1 targets are reinjections of the tune EGF sources,
@@ -19,11 +19,15 @@ Status: preparation only. Nothing is adopted; the operator stays OFF in arm D un
 - **What counts as pass** (written before running): (a) split-half check: the events are split by
   sha256(f"{scsn_id}|p1cal-v1") (first 8 bytes LE / 2^64 < 0.5). Fit on half A, apply to half B, and vice versa.
   On each half, C4t with the other half's fit beats the 1-D ray at 4 Hz (same events) with the 95 % bootstrap lower
-  bound > 0. (b) Sanity: every gain in [0.2, 5], every |delay| < 1.0 s, fit converged (`fit_gains` with 200 and with 201 iterations differ by < 1e-8 in every gain;
+  bound > 0. Statistic (fixed with the code, before running): the subspace fraction f_g = ‖Qᵀv‖²/‖v‖² of
+  RAY1D (weighted by the event's own pre-origin sd), read like arm D reads (predicted arrival + the fit half's delays
+  for C4t at 4.5 Hz; the 1-D ray at 4 Hz read at the predicted arrival and at predicted + its own fit-half delays,
+  the larger median counts, as approved on 2026-12-25), ratio of medians with the GCAL bootstrap (`_boot`).
+  (b) Sanity: every gain in [0.2, 5], every |delay| < 1.0 s, fit converged (`fit_gains` with 200 and with 201 iterations differ by < 1e-8 in every gain;
   the attenuation fit is a grid search and always ends). A fail stops the file (no
   adoption candidate); the result is reported either way.
 
-## 2. lag_s at 4.5 Hz
+## 2. lag_s at 4.5 Hz (code: `p1_cal.py`, `lag`)
 
 - On the same events: for each station and phase with an analyst pick, the onset-to-peak lag = time of the maximum of
   the 3-component norm of the matched-filter output in [pick − 0.5, pick + 1.0] s, minus the pick; lag_s = median over
@@ -48,3 +52,8 @@ Status: preparation only. Nothing is adopted; the operator stays OFF in arm D un
 - **File checks in code:** same gain in the 3 components of each (phase, station) (C4t form); a filter other than
   2 Hz needs the lag measured for it in the file, and arm D refuses a non-2 Hz filter with the 2 Hz lag
   (tests in `tests/test_p1_arm_d_gcal.py`).
+
+Command (cloud, the confirm_ext work folder holds the verified day files):
+`cd experiments/exploratory/GCAL && python p1_cal.py --work <work> > p1_cal_out.txt` (writes `p1_cal.json`, and
+`p1_calibration_ridgecrest.json` only if §1 and the §2 control pass). The lag runs before the file and its control
+gates the file (`lag_s` goes into it).
