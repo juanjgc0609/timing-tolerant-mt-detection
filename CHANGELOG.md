@@ -5,6 +5,20 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-25
 
+- D-3 and V-3 (rules 24, 35): isolated real events of Ridgecrest 2019 (07-25 to 08-08, CI, the 11 stations of the
+  semi-synthetic set, analyst picks of SCEDC) with SNR_med >= 8: 2,491 (card `data/cards/ridgecrest_2019_isolated_d3.md`,
+  checksums in `data/manifests/d3_ridgecrest_2019/`, script `tools/data/ridgecrest_isolated.py`). V-3 runner with
+  positive and negative controls (`experiments/exploratory/V3-GEN-REALISM/`), criterion copied from the supervision
+  note of 20 November without change. Hi-net script for the laptop (`tools/data/hinet_isolated_fetch.py`; the JMA
+  record layout must be checked by eye on the real file before use).
+- V-3 Ridgecrest result (`experiments/exploratory/V3-GEN-REALISM/result.md`): 1,752 events; the positive control
+  fails on the P residual spread (pick read on the 0.01 s grid; with a sub-sample peak it passes, post hoc), so the run
+  has no valid verdict as registered. Injected pick rate is lower in the low SNR bands (P <= 5: -0.27); the injected
+  record's own SNR is 0.69 of the real one (the EGF keeps its own noise under the new noise). Injected timing and
+  f_an_w agree. Owner decides on the declared sub-sample change and the generator fix.
+- D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
+  2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
+  `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
 - M6-SPLIT-EST3 declared (`experiments/exploratory/M6-SPLIT-EST3/`): known-truth audit of the 17/100 remainder of
   M6-SPLIT-EST2 step 1 on its spent seeds (convergence / splitting / nuisance readings). Controls run: negative
   passes; positive fails as written (tmax 37.2 against a mark of 38 that ignored the truth-start bound), so part 1
@@ -292,6 +306,24 @@ Dated record of changes to the project's process, code and documents. Results ar
   origin times per scene). Gate score of a tested atom min(s, pair gain), chosen by the owner on 15 November 2026,
   14:05 UTC (gain alone printed as secondary). Bootstrap by scene, stratified, with operating points re-chosen in
   each replicate (ADR-0008 item 5; found by the independent review of PR #58). False splits at thr 23.8 descriptive.
+
+- CR-16 flags: `ttmt.qc.teleseism_windows` (rule fixed before any flag: ComCat M >= 5.5 anywhere, iasp91 first P
+  - 30 s to distance / 2.5 km/s + 600 s; test in `tests/test_registry.py`) and `tools/data/teleseism_flags.py` for
+  the development spans used by time-slide nulls (2M noise days of Alto Tiberina, R0, R1).
+- Reservation amendment (sealed SHA-256 996f70ad... -> c0deacc5...): Antelope Valley 2021 and Bodie 2020 fail
+  criterion 4 (6 and 6 three-component stations within 50 km on the sampled day; GM.AE01-06 have no archived data)
+  and are withdrawn but kept sealed. By the replacement rule written before the search (same criteria, ComCat
+  regional catalogues 2020-2026), `conf_kilauea_2024` (HV, 36 stations) is confirmatory and `conf_magna_2020` (UU) the
+  spare. New `tools/data/criterion4_stations.py`; `scan_catalogue.py --types`.
+- CR-04 measured on Ridgecrest 2019 with the QTM catalogue (`experiments/exploratory/CR04-PREVALENCE/ridgecrest_qtm/`,
+  laptop run, pre-run decisions written first): Y = 1.50 %, 1.67 % and 1.42 % for k = 4, 6 and 8 (95 % intervals of
+  about +-0.1 points; 111,918 events, 21 days; epochs only), against a Poisson reference of 17-19 %, so the claim
+  states both values; Y is a lower bound. Fix: `traveltime.first_arrival` gave infinite times for sources at or above
+  the surface (217 QTM events), now the surface direct wave (test in `tests/test_prevalence.py`); `run.py` writes LF
+  so the recorded SHA-256 matches the file on Windows. First run kept in `run1_before_fix/`.
+- Real data: checksums of the laptop downloads (NN StationXML for the Antelope Valley and Bodie discs, ComCat
+  M >= 5.5 2010-2026, QTM Ridgecrest) in `data/manifests/laptop_meta_2026-11-15.tsv`; download scripts
+  `tools/data/laptop_fetch.py` and `tools/data/hinet_jma_fetch.py` (JMA phase readings; the NIED account is active).
 - Thesis: the [pending #45] mark and the draft note removed after PR #45 merged. The G-M5c sentence now says it
   failed on the noise of both 2M seeds (three days: 101231; 100210-11), not on one day.
 - Comparators added after registration 1 (T4.17, PR #51; no registered number changes). HARPA (Nat. Commun.
