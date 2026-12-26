@@ -1,0 +1,11 @@
+window 2019-08-22..09-04 (14 UTC days), work /home/user/v5work
+sha256 isolated.json 80fc05145a03dc5c10f37fa801d0d8dd8f53b2831c78469347139550c099eb82
+sha256 fetched.sha256 74f15bf8bd3d1b53463532534ea73befbcdfaeb512c869cc10b9548e10401c4d
+isolated 1868; with donor 1114; common real blocks by cell:
+  P 5-15: 1438
+  P  <=5: 260
+  P  >15: 5436
+  S 5-15: 614
+  S  <=5: 334
+  S  >15: 2693
+extension to 2019-09-19 needed: no
