@@ -361,3 +361,7 @@ touched.
 The onset-shift control passes by construction, because it moves the read window too. It is now labelled a
 **wiring** control. The **positive** control is now a waveform shift: the waveforms are delayed by 5 samples
 (0.05 s), the picker onsets are kept, and each lag must grow by 0.05 ± 0.02 s. The negative control is unchanged.
+- Note (review of 16fa84b): subsampling 150 of the 550 without replacement underestimates the variance (factor about
+  0.85). So the S figure of 0.88 is optimistic, and a realistic value is about 0.8. The waveform control shifts by
+  0.05 s while the estimator reads on a 0.0625 s grid: if that control fails, the quantisation is diagnosed before the
+  result is read.

@@ -9,6 +9,10 @@
 5. Known truth (positive and negative): records generated with a known C4t operator (non-uniform gains, a law and
    station delays) at 3 isolated sources. Arm D with the true file hits >= 0.9 of them; with the delays of the file
    set to zero, the best hit score drops on at least 2 of the 3 sources (the delays matter).
+6. Lag per phase (draft, GCAL p1_cal_card §12): lag_ps=(0.25, 0.25) gives the same detections as the default
+   (negative/equivalence); malformed lag_ps and lag_ps beside a file lag_s are refused; on records generated with
+   the measured Ridgecrest lags (P 0.125 s, S 0.19 s), reading with those lags hits >= 0.9 of the sources and beats
+   the frozen 0.25 s on at least 2 of 3 (positive).
 """
 import json
 
@@ -107,7 +111,7 @@ def test_kernel_2hz_is_legacy():
     assert np.array_equal(front_end(raw), front_end(raw, kernel_for(2.0)))
 
 
-def _record(rng, STA, model, sources, cal):
+def _record(rng, STA, model, sources, cal, lags=(LAG, LAG)):
     ns, n = len(STA), int(DUR * FS)
     t = np.arange(n) / FS
     noise = rng.normal(size=(ns, 3, n))
@@ -120,7 +124,7 @@ def _record(rng, STA, model, sources, cal):
         w = np.zeros((ns, 3, n))
         for b in range(2):
             for i in range(ns):
-                w[i] += g[b, i][:, None] * ricker(t - on[b, i] - LAG, 2.0)[None]
+                w[i] += g[b, i][:, None] * ricker(t - on[b, i] - lags[b], 2.0)[None]
         w[:, 2] *= -1.0
         pk = np.linalg.norm(front_end(w), axis=1).max(-1)
         raw += w * SNR * zsd / np.median(np.sort(pk)[-max(3, ns // 2):])
@@ -160,3 +164,31 @@ def test_known_truth_positive_and_delays_matter(net, tmp_path):
                      .run(raw, 0.0, prob, 1.0 / FS, 0.0), src)
     assert np.isfinite(best_true).sum() >= 0.9 * len(src), best_true
     assert (best_nod < best_true).sum() >= 2, (best_true, best_nod)
+
+
+def test_lag_per_phase(net, tmp_path):
+    STA, model = net
+    ns = len(STA)
+    rng = np.random.default_rng([SEED, 7])
+    f_id = _file(tmp_path, ns, name="id.json")
+    src = [(np.array([rng.uniform(-8, 8), rng.uniform(-8, 8), rng.uniform(4, 12)]), tau) for tau in ORIGINS]
+    base = dict(**CFG, operator="gcal_c4t", gcal_file=f_id)
+    a0, a1 = ArmD(STA, model, cfg=ArmDConfig(**base)), ArmD(STA, model, cfg=ArmDConfig(**base, lag_ps=(0.25, 0.25)))
+    assert np.array_equal(a0.lag, a1.lag) and a0.nt == a1.nt
+    raw, prob = _record(rng, STA, model, src, load_gcal(f_id, ns))
+    d0, d1 = a0.run(raw, 0.0, prob, 1.0 / FS, 0.0), a1.run(raw, 0.0, prob, 1.0 / FS, 0.0)
+    assert np.array_equal(d0.s, d1.s) and np.array_equal(d0.t, d1.t)
+    for bad in ((0.1,), (0.1, -0.1), (0.1, 2.5)):
+        with pytest.raises(ValueError):
+            ArmD(STA, model, cfg=ArmDConfig(**base, lag_ps=bad))
+    f_lag = _file(tmp_path, ns, lag=0.25, name="lag.json")
+    with pytest.raises(ValueError):
+        ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=f_lag, lag_ps=(0.125, 0.19)))
+    a2 = ArmD(STA, model, cfg=ArmDConfig(**base, lag_ps=(0.125, 0.19)))
+    assert np.allclose(a2.lag[:, 0] * 0.0625, 0.125) and np.allclose(a2.lag[:, 1] * 0.0625, 0.19)
+    rng = np.random.default_rng([SEED, 8])
+    raw, prob = _record(rng, STA, model, src, load_gcal(f_id, ns), lags=(0.125, 0.19))
+    best_ps = _best(a2.run(raw, 0.0, prob, 1.0 / FS, 0.0), src)
+    best_25 = _best(a0.run(raw, 0.0, prob, 1.0 / FS, 0.0), src)
+    assert np.isfinite(best_ps).sum() >= 0.9 * len(src), best_ps
+    assert (best_25 < best_ps).sum() >= 2, (best_ps, best_25)

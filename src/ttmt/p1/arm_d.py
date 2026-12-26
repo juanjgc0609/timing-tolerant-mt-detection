@@ -64,6 +64,8 @@ class ArmDConfig:
     near_km: float = 10.0                 # M6-CAL
     thr: float = -np.inf                  # every candidate kept (route B); the gate score does the selection
     lag_s: float = 0.25                   # onset-to-peak lag of the filtered arrivals (R1: 0.24-0.27 s)
+    lag_ps: tuple = ()                    # (P, S) lag in s; () = lag_s for both (registered). Per network and phase
+                                          # only if a P1 amendment adopts it (draft, GCAL p1_cal_card §12)
     m0: bool = True
     operator: str = "straight"            # "straight" (registered) or "ray" (RAY1D, only if the card adopts it);
                                           # "gcal_c4t" only if ADR-0014 is adopted (draft, off)
@@ -202,6 +204,8 @@ class ArmD:
             if self.cal["matched_fc"] != float(self.cfg.matched_fc):
                 raise ValueError(f"matched_fc {self.cfg.matched_fc} differs from the calibration file's "
                                  f"{self.cal['matched_fc']}")
+            if self.cal["lag_s"] is not None and self.cfg.lag_ps:
+                raise ValueError("lag_ps with a calibration file that carries its own lag_s: one source of the lag")
             if self.cal["lag_s"] is not None and float(self.cfg.lag_s) != self.cal["lag_s"]:
                 raise ValueError(f"lag_s {self.cfg.lag_s} differs from the file's measured {self.cal['lag_s']}")
             G = operators(self.XN, self.STA, model, "gcal_c4t", tt=self.tt, cal=self.cal)
@@ -210,7 +214,10 @@ class ArmD:
             G = operators(self.XN, self.STA, model, self.cfg.operator)
         self.G = G
         self.kernel = kernel_for(self.cfg.matched_fc)
-        if float(self.cfg.matched_fc) != 2.0 and float(self.cfg.lag_s) == ArmDConfig.lag_s:
+        if self.cfg.lag_ps and (len(self.cfg.lag_ps) != 2 or not all(0.0 <= float(x) < 2.0 for x in self.cfg.lag_ps)):
+            raise ValueError(f"lag_ps {self.cfg.lag_ps}: two lags (P, S) in [0, 2) s")
+        lag_pair = tuple(float(x) for x in self.cfg.lag_ps) if self.cfg.lag_ps else (float(self.cfg.lag_s),) * 2
+        if float(self.cfg.matched_fc) != 2.0 and not self.cfg.lag_ps and float(self.cfg.lag_s) == ArmDConfig.lag_s:
             raise ValueError("matched_fc other than 2 Hz with the 2 Hz onset-to-peak lag: set the lag measured for it")
         dt = KERNEL.dt
         if self.kernel.dt != dt:
@@ -219,11 +226,12 @@ class ArmD:
         step = c.tau_step * dt
         self.taus = np.round(np.arange(0.0, c.core_s + 2 * c.pad_s - 1e-9, step), 10)        # window time, s
         tmax = float(np.nanmax(self.tt) + np.max(self.terms.values, initial=0.0))
-        self.nt = int(np.ceil((self.taus[-1] + tmax + c.lag_s + c.post_s) / dt)) + 1
+        self.nt = int(np.ceil((self.taus[-1] + tmax + max(lag_pair) + c.post_s) / dt)) + 1
         cells = len(self.XN) * len(self.taus) * 6 * self.ns
         if cells > c.max_cells:
             raise MemoryError(f"{cells:.3g} cells per window > max_cells {c.max_cells:.3g}: coarser lattice or shorter window")
-        self.lag = np.full((self.ns, 2), c.lag_s / dt)
+        self.lag = np.empty((self.ns, 2))
+        self.lag[:, 0], self.lag[:, 1] = lag_pair[0] / dt, lag_pair[1] / dt
 
     def engine(self, L):
         from ..radiation import basis, stack_Q
