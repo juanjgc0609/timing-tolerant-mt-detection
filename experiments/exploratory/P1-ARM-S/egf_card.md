@@ -12,7 +12,8 @@ then owner approval (rule 14: replaces a declared plan after seeing data).
   window). The gcal half stays whole for GCAL. The v3 half has served its use (the V-3 repeat may not be run
   again) and was read only for the generator check, never for any arm-S choice; so it is development data for
   arm S. V-3 read the waveforms of 847 of the 1,225 events (PhaseNet picks and SNR, runs of 25 and 26 December;
-  generator check only, nothing of arm S tuned on them); the other 378 were never read. The declared Ridgecrest
+  generator check only, nothing of arm S tuned on them); the other 378 were never read. V4-GEN-FIX (realism thread, 26 December) will read the 398 v3 events with
+  snr_med >= 32 as sources, read-only, tuning nothing; shared read use, stated. The declared Ridgecrest
   extension 08-08 to 08-22 is set aside for generator validation and is not used. The lists depend on PR #94
   (reviewed at c024713, not merged): nothing is read before it is merged (rule 21). The R0 EGF sources that P1
   reinjects are not used. Allocation written in `docs/DATA_USE_LEDGER.md` before
