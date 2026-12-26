@@ -148,4 +148,15 @@ predicted arrival (`pred_model`, true origin and location) +- 2 samples.
   descent over the pulses (3 sweeps). Gain = RSS(H1) - RSS(H2), with the noisy scenes. Reported per scene; C1
   scenes have H2's second source at the C1 target's position shifted by the median pair dtau (0.375 s), as a
   same-class null.
+- S, synthetic known-truth control of D1, run FIRST (review addendum 3 item B): the same stations, the 8 pairs'
+  source positions, origins and dtau, but pulses drawn from the D1 family (k, phi uniform on the grids' ranges,
+  random 3-vector amplitudes) plus white noise at peak SNR 10: S+ with both sources, S- with the first only (4
+  noise draws each, 32 + 32 scenes). Reading: D1 code works if every S+ gain exceeds the largest S- gain; otherwise
+  D1 is not run on real scenes.
 Variants tried are all listed in the output (rule 28). Script `diag/egf_sameclass.py`.
+
+Note (review addendum 3 item A): the smoke test's "quiet" noise windows exclude only the D-3 isolated origins, so
+they can hold other catalogued aftershocks. Checked post hoc (`diag/egf_noise_catalogue_out.txt`; 572 catalogued
+origins that day within 100 km): 20 of the 48 windows hold at least one catalogued origin, but none of the 3
+K2-null C1 splits has one inside its window (one has an origin within 60 s of it), so catalogued aftershocks do
+not explain them.
