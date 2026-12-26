@@ -28,8 +28,10 @@ ORIGINS = (8.0, 20.0, 33.0)
 CFG = dict(depths_km=(4.0, 8.0, 12.0), node_step_km=3.0, kmax=4)
 
 
-def _file(tmp_path, ns, c4=None, p3=(0.0, 0.0, 0.0, 1.0), delays=None, fc=2.0, name="cal.json", clean=True):
-    d = {"c4": (np.ones(6 * ns) if c4 is None else np.asarray(c4)).tolist(), "p3": list(p3),
+def _file(tmp_path, ns, c4=None, p3=(0.0, 0.0, 0.0, 1.0), delays=None, fc=2.0, name="cal.json", clean=True,
+          lag=None):
+    d = {"lag_s": lag} if lag is not None else {}
+    d |= {"c4": (np.ones(6 * ns) if c4 is None else np.asarray(c4)).tolist(), "p3": list(p3),
          "delays": (np.zeros((ns, 2)) if delays is None else np.asarray(delays)).tolist(), "matched_fc": fc,
          "stations": [f"S{i}" for i in range(ns)], "calibration_events": "test", "not_p1_targets": clean}
     p = tmp_path / name
@@ -77,6 +79,18 @@ def test_delays_and_refusals(net, tmp_path):
              cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=_file(tmp_path, ns, delays=d)))
     with pytest.raises(ValueError):                                   # filter differs from the file's
         ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", matched_fc=4.5, gcal_file=_file(tmp_path, ns)))
+    with pytest.raises(ValueError):                                   # 4.5 Hz file without its measured lag
+        load_gcal(_file(tmp_path, ns, fc=4.5), ns)
+    f45 = _file(tmp_path, ns, fc=4.5, lag=0.12, name="c45.json")
+    with pytest.raises(ValueError):                                   # 4.5 Hz with the 2 Hz lag of the config
+        ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", matched_fc=4.5, gcal_file=f45))
+    with pytest.raises(ValueError):                                   # lag of the config differs from the file's
+        ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", matched_fc=4.5, lag_s=0.2, gcal_file=f45))
+    with pytest.raises(ValueError):                                   # 4.5 Hz on the straight operator, 2 Hz lag
+        ArmD(STA, model, cfg=ArmDConfig(**CFG, matched_fc=4.5))
+    bad = np.ones(6 * ns); bad[1] = 1.2                               # components of one (phase, station) differ
+    with pytest.raises(ValueError):
+        load_gcal(_file(tmp_path, ns, c4=bad, name="bad.json"), ns)
     with pytest.raises(ValueError):                                   # calibration not declared free of P1 targets
         load_gcal(_file(tmp_path, ns, clean=False), ns)
     with pytest.raises(ValueError):                                   # wrong number of stations

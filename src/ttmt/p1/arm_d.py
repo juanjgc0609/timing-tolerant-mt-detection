@@ -146,8 +146,15 @@ def load_gcal(path, ns):
     c4, p3, dl = np.asarray(d["c4"], float), tuple(float(v) for v in d["p3"]), np.asarray(d["delays"], float)
     if c4.shape != (6 * ns,) or len(p3) != 4 or dl.shape != (ns, 2) or not np.all(np.isfinite(c4)):
         raise ValueError(f"{path}: shapes c4 {c4.shape}, p3 {len(p3)}, delays {dl.shape} for {ns} stations")
-    return {"c4": c4, "p3": p3, "delays": dl, "matched_fc": float(d["matched_fc"]), "stations": list(d["stations"]),
-            "sha256": hashlib.sha256(raw).hexdigest()}
+    c3 = c4.reshape(2 * ns, 3)
+    if np.max(np.abs(c3 - c3[:, :1])) > 1e-12 * max(np.max(np.abs(c4)), 1e-300):
+        raise ValueError(f"{path}: gains differ between the 3 components of a (phase, station): not a C4t file")
+    fc = float(d["matched_fc"])
+    lag = d.get("lag_s")
+    if fc != 2.0 and lag is None:
+        raise ValueError(f"{path}: matched_fc {fc} needs its own measured lag_s (the 0.25 s lag is the 2 Hz one)")
+    return {"c4": c4, "p3": p3, "delays": dl, "matched_fc": fc, "lag_s": None if lag is None else float(lag),
+            "stations": list(d["stations"]), "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def gcal_operator(x, STA, model, tt_x, cal):
@@ -195,12 +202,16 @@ class ArmD:
             if self.cal["matched_fc"] != float(self.cfg.matched_fc):
                 raise ValueError(f"matched_fc {self.cfg.matched_fc} differs from the calibration file's "
                                  f"{self.cal['matched_fc']}")
+            if self.cal["lag_s"] is not None and float(self.cfg.lag_s) != self.cal["lag_s"]:
+                raise ValueError(f"lag_s {self.cfg.lag_s} differs from the file's measured {self.cal['lag_s']}")
             G = operators(self.XN, self.STA, model, "gcal_c4t", tt=self.tt, cal=self.cal)
             self.tt = self.tt + self.cal["delays"].T[None]              # C4t: delays move onsets and the read
         else:
             G = operators(self.XN, self.STA, model, self.cfg.operator)
         self.G = G
         self.kernel = kernel_for(self.cfg.matched_fc)
+        if float(self.cfg.matched_fc) != 2.0 and float(self.cfg.lag_s) == ArmDConfig.lag_s:
+            raise ValueError("matched_fc other than 2 Hz with the 2 Hz onset-to-peak lag: set the lag measured for it")
         dt = KERNEL.dt
         if self.kernel.dt != dt:
             raise ValueError("matched-filter kernel with another sample interval")

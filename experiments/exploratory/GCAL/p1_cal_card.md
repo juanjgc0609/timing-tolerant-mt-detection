@@ -19,7 +19,8 @@ Status: preparation only. Nothing is adopted; the operator stays OFF in arm D un
 - **What counts as pass** (written before running): (a) split-half check: the events are split by
   sha256(f"{scsn_id}|p1cal-v1") (first 8 bytes LE / 2^64 < 0.5). Fit on half A, apply to half B, and vice versa.
   On each half, C4t with the other half's fit beats the 1-D ray at 4 Hz (same events) with the 95 % bootstrap lower
-  bound > 0. (b) Sanity: every gain in [0.2, 5], every |delay| < 1.0 s, fit converged. A fail stops the file (no
+  bound > 0. (b) Sanity: every gain in [0.2, 5], every |delay| < 1.0 s, fit converged (`fit_gains` with 200 and with 201 iterations differ by < 1e-8 in every gain;
+  the attenuation fit is a grid search and always ends). A fail stops the file (no
   adoption candidate); the result is reported either way.
 
 ## 2. lag_s at 4.5 Hz
@@ -34,5 +35,16 @@ Status: preparation only. Nothing is adopted; the operator stays OFF in arm D un
 ## 3. 4.5 Hz positive control of arm D
 
 - As test 5 of `tests/test_p1_arm_d_gcal.py`, with `matched_fc=4.5`, `lag_s` = the value of §2, Ricker pulses of
-  4.5 Hz centred at onset + lag_s, known C4t file (gains, law, delays). Pass: ≥ 0.9 of the 3 sources hit, and the
+  4.5 Hz centred at onset + lag_s, known C4t file (gains, law, delays). Pass: 3/3 sources hit, and the
   noise-only record (picker silent) scores below the lowest true hit. Added as a test once §2 gives lag_s.
+
+## 4. Declarations (review of ddd76e9)
+
+- **Mixed operators:** P1 does **not** start with C4t on Ridgecrest and another operator on Hi-net. If only the
+  Ridgecrest file exists, P1 waits, or the owner decides otherwise once the Hi-net data are in (rule 20).
+- **Station terms (rule 26):** with `gcal_c4t`, the file's P and S delays replace, in arm D only, the comparators'
+  onset station terms (arm D refuses both at once). The comparators keep their own terms. So each side uses its own
+  best timing correction, each estimated on data that are not P1 targets. The amendment states it.
+- **File checks in code:** same gain in the 3 components of each (phase, station) (C4t form); a filter other than
+  2 Hz needs the lag measured for it in the file, and arm D refuses a non-2 Hz filter with the 2 Hz lag
+  (tests in `tests/test_p1_arm_d_gcal.py`).
