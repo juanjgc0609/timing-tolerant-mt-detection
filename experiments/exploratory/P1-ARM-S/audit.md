@@ -98,13 +98,17 @@ the three seeds started at the generator's block times reach RSS 9722 (noise lev
 | base C3 (200) | 27/200 [0.091, 0.190] | 18/200 [0.054, 0.139] |
 | base C1 (200) | 14/200 [0.039, 0.115] | 14/200 [0.039, 0.115] |
 - Instrument: the as-run rows reproduce 35, 27 and 14.
-- **Defect located (rule 39):** with an exact model and no noise, the seed block times of overlapping events end up
-  to about 4 samples off (P blocks mostly; `diag/` follow-up on exploration seed 999) and the second atom repairs
-  that misfit; seeds started at the true times remove every clean false split.
-- **But it explains only part of the realistic failure.** At SNR 12 with mismatched pulses the oracle takes C3 from
-  27 to 18 of 200 (9 scenes), and C1 not at all. The reading fixed before the run ("base C3 at most C1's level")
-  holds only approximately (18 against 14). The rest is the design: the move step lets two atoms on one source fit
-  a mismatched pulse (step 1: 0/200 in C1 with matched pulses).
+- **The declared reading is NOT met.** It required both "clean-snapped C3 at most 2/40" (met: 0/40) and "base C3 at
+  most C1's level" (not met: 18 against 14). By its "if not" branch, diagnosis continues.
+- Scope of what is located (rule 39): the seed block-time defect is located **for the clean case**: with an exact
+  model and no noise, the seed block times of overlapping events end up to about 4 samples off (P blocks mostly;
+  `diag/` follow-up on exploration seed 999) and the second atom repairs that misfit; seeds at the true times remove
+  every clean false split. **In the realistic case it explains 9 of 27 C3 false splits; the remaining 18 (and C1's
+  14) are not yet diagnosed.** Step 1 points to the design (the move step lets two atoms on one source fit a
+  mismatched pulse: 0/200 in C1 with matched pulses), but that is a hypothesis until tested.
+- Note on the declaration of step 3 (review of 56644a9): it was declared after a check on clean-snapped scene 0 of
+  the same block (RSS 9722 with true times) and `diag/c1_snapped`; the mark "at most 2/40" was fixed after seeing
+  that one scene.
 - Even with perfect seed times, the false-split target (upper bound <= 0.10) would be a near miss in C1 (0.115) and
   C3 (0.139). So control 3 stays FAILED as recorded; arm S at thr 23.8 is not a negative of the idea either, because
   its threshold was calibrated (M6-CAL) for a different, weaker search.
