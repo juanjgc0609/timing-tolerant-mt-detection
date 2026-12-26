@@ -329,3 +329,9 @@ TOW2 (§11.1). TOW2's bad analyst S does not drive the S lag measured from the p
   - a lag-sensitivity check: the true lag injected and read at ±0.06 s.
   - The change goes in as a P1 amendment (ArmDConfig.lag_s becomes a per-dataset, per-phase table) with the owner's
     words and date.
+
+### 12.1 Owner decision (2026-12-26 11:53 Bogotá, card)
+
+"Uno por red y fase" (option A): Hi-net stays at 0.25 s; Ridgecrest is fixed at P 0.125 s and S 0.19 s, then
+confirmed on 150 unused gcal-half events (seed 20261230) with the §12 rule, and the arm D controls are repeated
+before P1. The frozen config is not touched until the confirmation passes and is reviewed.
