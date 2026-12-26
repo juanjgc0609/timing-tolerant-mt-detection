@@ -308,3 +308,9 @@ Script `diag/egf_d2b.py`; output `diag/egf_d2b_out.txt`.
 - (review addendum 11) Draws whose two signal energies are both 0 are skipped and counted. The synthetic
   control scales each template per station to the energy of the WHOLE front-end EGF window (as D2), not to the
   signal-only energy used for the strata.
+
+### D2b run stopped by its own rule (`diag/egf_d2b_out.txt`; nothing fitted, nothing read)
+2019-07-26 has 687 SCSN origins; excluding all of them leaves 65 quiet complete windows, fewer than the declared
+72. Stopped as declared. Proposal (needs review before any change): take the first day, in the order 07-29, 07-30,
+07-27, 07-25 (days with at least 40 `cal` sources, never used by arm S), that has at least 72 quiet windows, the
+check made from the phase files and day-file completeness only.

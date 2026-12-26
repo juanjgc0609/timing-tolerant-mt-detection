@@ -1,0 +1,3 @@
+SCSN origins that day (all phase files): 687
+day 2019-07-26: usable cal sources 75; quiet windows 65
+fewer than 72 quiet windows: stop
