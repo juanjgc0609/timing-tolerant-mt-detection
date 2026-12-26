@@ -152,12 +152,17 @@ def load_gcal(path, ns):
     c3 = c4.reshape(2 * ns, 3)
     if np.max(np.abs(c3 - c3[:, :1])) > 1e-12 * max(np.max(np.abs(c4)), 1e-300):
         raise ValueError(f"{path}: gains differ between the 3 components of a (phase, station): not a C4t file")
+    excl = [tuple(x) for x in d.get("excluded", [])]
+    if excl:
+        from ..gcal import excluded_rows
+        if np.any(c4[excluded_rows(d["stations"], excl)] != 0):
+            raise ValueError(f"{path}: excluded rows {excl} must carry gain 0")
     fc = float(d["matched_fc"])
     lag = d.get("lag_s")
     if fc != 2.0 and lag is None:
         raise ValueError(f"{path}: matched_fc {fc} needs its own measured lag_s (the 0.25 s lag is the 2 Hz one)")
     return {"c4": c4, "p3": p3, "delays": dl, "matched_fc": fc, "lag_s": None if lag is None else float(lag),
-            "stations": list(d["stations"]), "sha256": hashlib.sha256(raw).hexdigest()}
+            "stations": list(d["stations"]), "excluded": excl, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def gcal_operator(x, STA, model, tt_x, cal):

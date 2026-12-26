@@ -21,6 +21,8 @@ SPLIT = "p1cal-v1"
 LAG_WIN = (-0.5, 1.0)
 LAG_CTRL = (0.21, 0.30)
 GAIN_BOUNDS, DELAY_MAX = (0.2, 5.0), 1.0
+NAMES = []
+EXCL = []                     # (station, phase) left out (p1_cal_card §16, owner 2026-12-26: TOW2 S); [] = registered
 
 
 def half(sid):
@@ -93,8 +95,15 @@ def rows_for(E, fc, STA, model):
         if wp.size and wp.max() > 1e3 * np.median(wp):                    # control: no runaway weight
             sys.exit(f"{e['id']}: a weight above 1e3 x the median: stop")
         tt = G._tt(model, e["x"], STA)
-        out.append(dict(e, R=R, w=w, tt=tt, v=N.read_at_best(R, e["arr"], e["a0"]).reshape(-1),
-                        d=e["arr"] - (e["te"] + tt.T)))
+        v = N.read_at_best(R, e["arr"], e["a0"]).reshape(-1)
+        d = e["arr"] - (e["te"] + tt.T)
+        if EXCL:                                                          # §16: rows out of fit, read and delays
+            rows = GC.excluded_rows(NAMES, EXCL)
+            w = w.copy(); w[rows] = 0.0; v = v.copy(); v[rows] = 0.0
+            d = d.copy()
+            for st, ph in EXCL:
+                d[NAMES.index(st), "PS".index(ph)] = np.nan
+        out.append(dict(e, R=R, w=w, tt=tt, v=v, d=d))
     return out
 
 
@@ -107,6 +116,9 @@ def fit(rows, ns, STA, model):
     A = [GC.attenuation_rows(d, t, p3)[:, None] * g for g, d, t in zip(Gs, D, T)]
     c4 = GC.fit_gains(A, vs, ns, ridge=G.RIDGE)
     c4b = GC.fit_gains(A, vs, ns, ridge=G.RIDGE, iters=201)
+    if EXCL:
+        c4, c4b = c4.copy(), c4b.copy()
+        c4[GC.excluded_rows(NAMES, EXCL)] = 0.0; c4b[GC.excluded_rows(NAMES, EXCL)] = 0.0
     with np.errstate(all="ignore"):
         dl = np.nan_to_num(np.nanmedian(np.stack([r["d"] for r in rows]), axis=0))
     return {"c4": c4, "p3": p3, "delays": dl, "converged": bool(np.max(np.abs(c4 - c4b)) < 1e-8)}
@@ -163,8 +175,18 @@ def lag(E, fc):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--work", required=True)
     ap.add_argument("--out", default="p1_calibration_ridgecrest.json"); ap.add_argument("--report", default="p1_cal.json")
+    ap.add_argument("--fc", type=float, default=FC, help="candidate matched filter (owner 2026-12-26: 2.0)")
+    ap.add_argument("--exclude", action="append", default=[], help="STATION:PHASE left out (§16), repeatable")
+    ap.add_argument("--lag-by-network", action="store_true",
+                    help="§16: the lag control is the per-network lag confirmed in §12.5 (owner 2026-12-26), not LAG_CTRL")
     a = ap.parse_args(_args)
+    FC = a.fc
+    EXCL[:] = [tuple(x.split(":")) for x in a.exclude]
     E, names, STA, model = load(a.work)
+    NAMES[:] = names
+    if EXCL:
+        GC.excluded_rows(names, EXCL)                                     # stops on an unknown name
+        print(f"excluded (station, phase): {EXCL}")
     ns = len(names)
     miss = int(sum((~e["have"]).sum() for e in E)); nmiss = int(sum((~e["have"]).any() for e in E))
     print(f"stations without data: {miss} station-events in {nmiss} events (rows set to 0 in v and G)")
@@ -172,13 +194,19 @@ if __name__ == "__main__":
           f"A {sum(half(e['id']) == 'A' for e in E)}, B {sum(half(e['id']) == 'B' for e in E)}")
     L2, L45 = lag(E, 2.0), lag(E, FC)
     ctrl_ok = LAG_CTRL[0] <= L2["lag_s"] <= LAG_CTRL[1]
+    if a.lag_by_network:
+        ctrl_ok = True
+        print("lag control: the per-network lag confirmed in p1_cal_card §12.5 (owner 2026-12-26) replaces LAG_CTRL")
     print(f"lag control 2 Hz: {L2['lag_s']:.3f} s IQR {L2['iqr']} n {L2['n']} ({'passes' if ctrl_ok else 'FAILS'})")
     print(f"lag 4.5 Hz: {L45['lag_s']:.3f} s IQR {L45['iqr']} n {L45['n']}" + ("" if ctrl_ok else " (NOT reported: control fails)"))
     rc, rr = rows_for(E, FC, STA, model), rows_for(E, FC_RAY, STA, model)
     F = fit(rc, ns, STA, model)
     sc = split_check(rc, rr, ns, STA, model)
-    g = F["c4"].reshape(-1, 3)[:, 0]
-    sane = bool(GAIN_BOUNDS[0] <= g.min() and g.max() <= GAIN_BOUNDS[1] and np.all(np.abs(F["delays"]) < DELAY_MAX)
+    keep = np.ones(6 * ns, bool)
+    if EXCL:
+        keep[GC.excluded_rows(names, EXCL)] = False
+    g = F["c4"][keep].reshape(-1, 3)[:, 0]
+    sane = bool(GAIN_BOUNDS[0] <= g.min() and g.max() <= GAIN_BOUNDS[1] and np.all(np.abs(np.nan_to_num(F["delays"])) < DELAY_MAX)
                 and F["converged"])
     split_ok = all(v["ci95"][0] > 0 for v in sc.values())
     for k, v in sc.items():
@@ -191,9 +219,11 @@ if __name__ == "__main__":
            "passes": ok, "n_events": len(E), "missing_station_events": miss, "events_with_missing": nmiss}
     if ok:
         cal = {"c4": F["c4"].tolist(), "p3": list(F["p3"]), "delays": F["delays"].tolist(), "matched_fc": FC,
-               "lag_s": round(L45["lag_s"], 4), "stations": names, "not_p1_targets": True,
+               "stations": names, "not_p1_targets": True, "excluded": [list(x) for x in EXCL],
                "calibration_events": {"source": "GCAL confirmation (card §18), D-3 gcal half", "dataset": "ridgecrest_2019",
                                       "scsn_id": [e["id"] for e in E]}}
+        if FC != 2.0:
+            cal["lag_s"] = round(L45["lag_s"], 4)
         Path(a.out).write_text(json.dumps(cal, indent=1))
         rep["file_sha256"] = hashlib.sha256(Path(a.out).read_bytes()).hexdigest()
         print(f"wrote {a.out} sha256 {rep['file_sha256']}")

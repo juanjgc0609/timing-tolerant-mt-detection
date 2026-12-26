@@ -33,8 +33,10 @@ CFG = dict(depths_km=(4.0, 8.0, 12.0), node_step_km=3.0, kmax=4)
 
 
 def _file(tmp_path, ns, c4=None, p3=(0.0, 0.0, 0.0, 1.0), delays=None, fc=2.0, name="cal.json", clean=True,
-          lag=None):
+          lag=None, excluded=None):
     d = {"lag_s": lag} if lag is not None else {}
+    if excluded is not None:
+        d["excluded"] = excluded
     d |= {"c4": (np.ones(6 * ns) if c4 is None else np.asarray(c4)).tolist(), "p3": list(p3),
          "delays": (np.zeros((ns, 2)) if delays is None else np.asarray(delays)).tolist(), "matched_fc": fc,
          "stations": [f"S{i}" for i in range(ns)], "calibration_events": "test", "not_p1_targets": clean}
@@ -194,3 +196,24 @@ def test_lag_per_phase(net, tmp_path):
     best_25 = _best(a0.run(raw, 0.0, prob, 1.0 / FS, 0.0), src)
     assert np.isfinite(best_ps).sum() >= 0.9 * len(src), best_ps
     assert (best_25 < best_ps).sum() >= 2, (best_ps, best_25)
+
+
+def test_excluded_rows_in_the_file(net, tmp_path):
+    """p1_cal_card §16 (owner 2026-12-26: TOW2 S out): an excluded (station, phase) must carry gain 0 in the file, and
+    its operator rows are then 0; a file without the field behaves as before (default equivalence)."""
+    STA, model = net
+    ns = len(STA)
+    c4 = np.ones(6 * ns)
+    c4[3 * ns + 3: 3 * ns + 6] = 0.0                                  # station S1, phase S
+    f_ex = _file(tmp_path, ns, c4=c4, excluded=[["S1", "S"]], name="ex.json")
+    cal = load_gcal(f_ex, ns)
+    assert cal["excluded"] == [("S1", "S")]
+    x = np.array([1.0, 2.0, 8.0])
+    tt = travel_times(x[None], STA, model)[0]
+    Gx = gcal_operator(x, STA, model, tt, cal)
+    assert np.all(Gx[3 * ns + 3: 3 * ns + 6] == 0) and np.any(Gx[3 * ns: 3 * ns + 3] != 0)
+    with pytest.raises(ValueError):                                   # excluded rows with a non-zero gain
+        load_gcal(_file(tmp_path, ns, excluded=[["S1", "S"]], name="bad.json"), ns)
+    with pytest.raises(ValueError):                                   # unknown station
+        load_gcal(_file(tmp_path, ns, c4=c4, excluded=[["ZZ", "S"]], name="bad2.json"), ns)
+    assert load_gcal(_file(tmp_path, ns, name="plain.json"), ns)["excluded"] == []

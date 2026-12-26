@@ -564,3 +564,24 @@ C4t at 2 Hz vs the best 1-D ray at 4 Hz, with TOW2 S removed from both methods: 
 in 70 % (n 550). Both controls pass. For comparison, all rows give +68.3 % and dropping TOW2 S and SRT S gives
 +78.4 %. These figures come from the same 550 events. Whichever option is chosen is confirmed on new events, with
 its rule and power written before (rule 16). The owner's card was posted 2026-12-26.
+
+## 16. Owner decision on the calibration file (2026-12-26 13:17 Bogotá, card): "Quitar solo la S de TOW2"
+
+Declared before running, as the owner's card set it:
+- **Builder:** `python p1_cal.py --work <work> --fc 2.0 --exclude TOW2:S --lag-by-network --out
+  p1_calibration_ridgecrest.json`.
+  - The filter is 2 Hz (owner, 12:45). TOW2 S is left out of the fit, the reads, the delays and the sanity check;
+    its gain in the file is 0 and the file lists it under `excluded`. The lag control is the per-network lag
+    confirmed in §12.5 (owner, 11:53), not [0.21, 0.30].
+  - Everything else is as registered (§1): analyst-pick reference, registered grid, split-half rule, gains in
+    [0.2, 5], |delay| < 1.0 s. With no flags, p1_cal behaves exactly as before.
+- **Code:** `ttmt.gcal.excluded_rows`. `arm_d.load_gcal` requires gain 0 on excluded rows. Tests:
+  `test_excluded_rows`, `test_excluded_rows_in_the_file` (a file without the field behaves as before).
+- **Confirmation on new events (rule 16, written before the file exists):**
+  - Data: 150 gcal-half events, seed 20261232, excluding the 550 confirm_ext events and the 150 of §12.5.
+  - Statistic: C4t from the frozen file (2 Hz, TOW2 S out) against the best 1-D ray at 4 Hz, which keeps all rows,
+    as the fair rival.
+  - Pass: the lower end of the 95 % CI is > 0. Both controls must pass.
+  - Power: the detectable effect at n 150 is about +16 % (§15 table, sd 0.49), against the +75 % expected (§13.8).
+  - It runs once, after the file passes and the code is reviewed.
+- If the builder fails the registered sanity check, it is reported as it stands and goes to the owner (rule 14).
