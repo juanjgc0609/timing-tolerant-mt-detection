@@ -416,6 +416,11 @@ Orden, en el portátil, entre ensayos de HARPA:
   portátil `win2sac_32` no está y la extracción se hace de otra manera (cuentas leídas en Python), entonces hace falta
   la conversión por canal, LSB / (S·10^(G/20))·1e9, con la tabla de canales guardada. En ese caso se para y se declara
   antes de medir.
+  Dato del coordinador (2026-12-26): el portátil no tiene `win2sac_32`, así que el guion de V-3 se revisará para
+  extraer en Python con la tabla de canales y entregar nm/s. **Requisito, con parada:** cada ventana `win_*.npz` debe
+  llevar el campo `unit="nm/s"`, escrito por el guion después de la conversión. Si falta o dice otra cosa, la corrida
+  se para (test con un caso sin campo y otro con "counts"). Así se distinguen cuentas y nm/s, que el cociente de RMS
+  no separa.
 - **Banda:** cada ventana nueva pasa por el mismo Butterworth de fase cero de 4 polos de 2-8 Hz (`hinet_match_tune`)
   antes del front end, para que candidata, rayo y controles vean la banda del tune. Test:
   `test_hinet_tune_band_match` (4 Hz pasa con ganancia ~1 y sin desfase; 0.5 Hz y 20 Hz se cortan).

@@ -31,7 +31,7 @@ for e in range(len(tr.t)):
                 "picks": {s: {"P": 1.0, "S": 2.0} for s in names}})
     k = int(round((tr.t[e] - tr.t0 + G.HN_WIN0) * 100))
     f = W / "win" / f"win_{int(round(t + G.HN_WIN0))}.npz"
-    np.savez_compressed(f, data=sig[:, :, k:k + 15000], t0=t + G.HN_WIN0, codes=np.array(G.HN_STATIONS))
+    np.savez_compressed(f, data=sig[:, :, k:k + 15000], t0=t + G.HN_WIN0, codes=np.array(G.HN_STATIONS), unit="nm/s")
     rows.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}")
     if len(iso) == 10:
         break

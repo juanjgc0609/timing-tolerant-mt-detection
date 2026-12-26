@@ -886,6 +886,8 @@ def hinet_window(W, e, listed):
     if listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest():
         raise SystemExit(f"{f.name}: missing from windows.sha256 or hash differs: stop")
     z = np.load(f)
+    if "unit" not in z.files or str(z["unit"]) != "nm/s":                  # section 16.2: declared by the fetch tool
+        raise SystemExit(f"{f.name}: no unit field 'nm/s' (counts or unknown units): stop and declare")
     if list(z["codes"]) != HN_STATIONS or abs(float(z["t0"]) - t0w) > 1e-3:
         raise SystemExit(f"{f.name}: station codes or start time differ from the fetch tool: stop")
     k0 = int(round((float(e["t"]) - WIN[0] - t0w) * 100.0))
