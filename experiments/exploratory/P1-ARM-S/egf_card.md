@@ -331,3 +331,8 @@ Reading (development, n 32 + 36): the one-against-two idea works when the pulse 
 neighbour's waveform within 3 km is not close enough: its misfit is as large as a second event. This was the
 last attempt declared for this line; it goes back to the owner. Attempts on real waveforms, all recorded (rule 28):
 arm S K2-null and K2-A2 (smoke), oracle audit, D1 (same-class Ricker), D2 (control failed), D2b (fails).
+
+## Owner decision (26 December 2026, 12:02 UTC, card "¿Qué hago con el brazo S tras fallar también con plantillas de vecinos?")
+Chose "Registrar el límite y pausar": the limit is recorded as above (own-waveform pulses separate down to < 3 %
+energy ratio on 32 pairs; neighbour templates within 3 km do not, 2/8 in the [0.3, 1] stratum); arm S is paused
+until P1's result. Not closed as negative; nothing more runs now.
