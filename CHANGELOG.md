@@ -11,6 +11,10 @@ Dated record of changes to the project's process, code and documents. Results ar
   (i.i.d. fake day, must hold), C2 (fake day with a common burst, must break), C3 (catalogue windows, power) and
   diagnostic D1 (station-decoupled real noise); `run_ts.py --decouple`, coherent `fake`, printed verdict. Two rows in
   `docs/DATA_USE_LEDGER.md`.
+- M7-TIMESLIDE result (run once in the cloud, 26-27 December 2026): the time-slide null HOLDS on 101231 by the card
+  rule (P(p <= 0.05) = 0.042 [0.036, 0.050], n 4,038); D1 and the 3141 contrast hold; C3 passes. Scope limited to the
+  correlation of E19 (constant, same sign, zero lag); spectral surrogate; size to bound the 1e-3 tail (about 37,000
+  windows), not run.
 - P1 card amendment 1 (`experiments/exploratory/P1/card.md`) and ADR-0011 amendment 1: arm S withdrawn from P1 by the
   owner's decision of 26 December 2026, 11:18 UTC ("P1 solo con el brazo D y probar D2"), before any run of any P1 arm.
   Δ_T is arm D minus the best comparator; controls 2 and 3 withdrawn (numbers kept); smoke run needs controls 1, 4
