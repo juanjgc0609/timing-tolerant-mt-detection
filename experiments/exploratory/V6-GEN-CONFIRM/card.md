@@ -1,8 +1,7 @@
 # V6-GEN-CONFIRM: confirmar el generador con todas las estaciones y la SNR de registro (BORRADOR, 2026-12-27)
 
-**Estado:** borrador en revisión. **No corre sin el visto bueno del dueño** (tarjeta del 2026-12-27, opciones
-"Ridgecrest y Hi-net" / "solo Ridgecrest" / "no por ahora"). No se ha descargado ni leído ningún dato nuevo para esta
-ficha.
+**Estado:** el dueño eligió "Sí, Ridgecrest y Hi-net" (tarjeta, 2026-12-27 03:32 UTC). **No se lee ningún dato nuevo
+hasta que la revisión apruebe esta ficha.** No se ha descargado ni leído ningún dato nuevo para escribirla.
 
 ## Por qué
 - La confirmación de V4 (Ridgecrest 08-22..09-04) falla en ≤ 5 con la SNR de registro cuando se comparan solo los
@@ -62,6 +61,19 @@ medido en la confirmación.
   corregir el nivel. Lo que baja es la potencia conjunta: ≈ 0.93 si la brecha es 0, y ≈ 0.73 si es −0.05 en Hi-net. Se
   informa cada región por separado.
 
+**Riesgo de un Pasa falso** (revisión de f7474b5). Es la probabilidad de que una celda dé |Δ̂| ≤ 0.10 cuando la
+brecha verdadera es Δ, con la misma aproximación normal:
+
+| Δ verdadera | 0 | −0.05 | −0.08 | −0.10 | −0.12 | −0.15 | −0.20 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Hi-net (EE 0.047) | 0.97 | 0.86 | 0.66 | 0.50 | **0.34** | 0.14 | 0.02 |
+| Ridgecrest (EE 0.012) | 1.00 | 1.00 | 0.95 | 0.50 | 0.05 | 0.00 | 0.00 |
+
+En Hi-net, una brecha real de −0.12 pasaría con probabilidad 0.34. Por eso **cada celda se informa con su IC del 95 %
+(bootstrap agrupado por donante) junto a la zona**. Si el IC de una celda que pasa llega más allá de ±0.10, el informe
+dice que esa celda pasa por la estimación puntual, pero que el IC no descarta una brecha fuera de tolerancia. La zona
+no cambia por eso: la regla registrada es la estimación puntual.
+
 ## Controles (regla 40), antes de que cuente la cifra
 - Positivo: pos frente a real, |d| ≤ 0.02 por celda.
 - Negativo: neg, el donante con tiempos alterados, tiene que salir fuera.
@@ -70,6 +82,15 @@ medido en la confirmación.
 - Sesgo de la referencia 1-D: corrida `--ref model` sobre los primeros 600 eventos (todos en Hi-net). La diferencia
   entre brazos tiene que ser ≤ 0.03.
 
+## Si fallan solo las medidas 2 o 3 (escrito antes; revisión de f7474b5)
+Las medidas 2 (razón de sd del residuo) y 3 (Δf_an_w) se juzgan, como estaban registradas, sobre los bloques comunes
+con pick de analista. Ahí pesa el mismo sesgo de selección que encontró la H1/H2. Si la medida 1 pasa y falla solo la
+2 o la 3:
+- Si su versión con todas las estaciones (descriptiva, con la referencia 1-D) queda dentro de tolerancia, la zona es
+  **Cerca**, no Pasa. El informe la etiqueta como posible efecto de selección: es una hipótesis, no un hecho. El dueño
+  decide.
+- Si su versión con todas las estaciones también queda fuera, la zona es **Falla**, por esa medida.
+
 ## Qué se concluye
 - **Pasa en las dos:** el generador reproduce la tasa de pick real en todas las franjas de SNR_rec, incluida ≤ 5, en
   eventos aislados de dos redes. Así puede sostener afirmaciones por franja con la SNR de registro. Alcance: tasa de
@@ -77,8 +98,10 @@ medido en la confirmación.
 - **Pasa en una y Cerca o Falla en la otra:** realismo demostrado solo en la red que pasa. Las afirmaciones en la otra
   red y en ≤ 5 quedan sin respaldo, y el dueño decide.
 - **Cerca:** el dueño decide con las cifras.
-- **Falla:** el diagnóstico H2 queda refutado en esa región (regla 39: antes, auditoría con verdad conocida del
-  arnés). El generador no sostiene afirmaciones en ≤ 5, y se vuelve a H1 con la variante Mmag ya declarada.
+- **Falla:** H2 no basta para explicar la brecha en esa red. Eso no refuta H2: solo dice que, con todas las
+  estaciones, en esa red queda una brecha. Antes de registrar el negativo se hace una auditoría del arnés con verdad
+  conocida (regla 39). El generador no sostiene afirmaciones en ≤ 5 en esa red, y se prueba H1 con la variante Mmag ya
+  declarada.
 
 ## Semillas y salidas
 - Semilla 20261233.
