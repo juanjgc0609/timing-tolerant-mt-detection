@@ -1,0 +1,20 @@
+ridgecrest: targets 1105; without donor 310 (0.281); station blocks per phase with donor (record SNR of the P window; the S cell has the same stations):
+   5-15 from 5: 504
+   5-15 from 7: 525
+   5-15 from 10: 654
+    <=5 from 0: 120
+    <=5 from 2: 900
+    <=5 from 3: 819
+    <=5 from 4: 428
+    >15 from 15: 4662
+  <=5 total 2267
+isolated.json sha256 e032c9bcbd1eb5e3813d06888d753eabca6e932da92649920891daf74697a1ba
+missing continuous_waveforms/2019/2019_259/CICLC__HHE___2019259.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_259/CICLC__HHN___2019259.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_259/CICLC__HHZ___2019259.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_260/CICLC__HHE___2019260.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_260/CICLC__HHN___2019260.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_260/CICLC__HHZ___2019260.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_261/CICLC__HHE___2019261.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_261/CICLC__HHN___2019261.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_261/CICLC__HHZ___2019261.ms HTTP Error 404: Not Found
