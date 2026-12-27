@@ -1020,3 +1020,40 @@ n 66 ≥ 15.
    - a calibration file fitted at 4.5 Hz and confirmed on new events (V4x is a 2 Hz file);
    - the Hi-net lag at 4.5 Hz.
 3. Run both as P1 cells: 2 Hz primary as approved, 4.5 Hz descriptive (amendment 2, part C). This adds no delay.
+
+### 19.13 Why the loud-stretch mask (b) changes the zone: descriptive diagnosis on the stored rows (cloud, no new data, verdict unchanged)
+
+Script `diag/hinet_loudmask_diag.py`, output `diag/hinet_loudmask_diag_out.txt`.
+
+- **Is the mask applied as written (rule 39)?** Measured facts:
+  - (a), (b) and (c) have the same 66 usable events, with the same ids, so the usable n does not change.
+  - The mask touches only the noise reference: the event windows are not changed.
+  - One keep mask, from the 2 Hz pre-filtered noise, is applied to every operator and filter. Ray and candidate are
+    treated the same.
+  - Share masked per station: ATKH 0.55, INWH 0.46, NAZH 0.41, ONIH 0.48, THTH 0.49, TSTH 0.31, YNZH 0.43. No
+    station is masked whole.
+- **What the mask does to the margins (measured).**
+  - The masked reference is much quieter. Median margins rise about 3-4×: 2 Hz candidate ×3.08, ray ×3.79, ray_d ×3.83.
+  - The ray gains more than the candidate. So in (a) the loud stretches raised the ray's noise quantile more than the
+    candidate's. The candidate's advantage in (a) partly comes from that.
+  - Reference (c), same date (real pre-origin noise of these days, 15 % loud), moves both much less (×1.26 vs ×1.30)
+    and keeps the zones of (a).
+- **What "loud" means here.**
+  - 41 % of the tune noise is above 10× the 5th-percentile floor. That is regimes of the non-stationary tune block
+    (§19.6), not rare outliers.
+  - So (b) measures the margin against the quietest tune noise. That is a different question from "against typical
+    noise", and neither (a) nor (b) is the operating noise of a real detector.
+  - That (c) is the closest to operating noise is a hypothesis.
+- **Detection-like share (margin ≥ 1, descriptive; it changes with the reference).**
+
+  | Reading | 2 Hz candidate | 4.5 Hz candidate | Ray |
+  |:--|:--|:--|:--|
+  | (a) | 0.02 | 0.03 | 0.00 |
+  | (b) | 0.89 | 0.95 | 0.76 |
+  | (c) | 0.05 | 0.06 | 0.14 |
+
+  The sign of the difference changes between references. That is a further reason not to read any of these as a
+  detection gain.
+- **The top station.** The candidate's top-station share is 0.50 (ray 0.34). The stored rows have one margin per
+  event, so a leave-one-station-out reading needs the laptop. It would be exploratory, because it was not registered.
+- **Verdict.** Unchanged (§19.12): it depends on the noise reference and goes to the owner.
