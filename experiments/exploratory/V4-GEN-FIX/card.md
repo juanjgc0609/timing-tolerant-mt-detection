@@ -141,6 +141,10 @@ Si un control falla, el informe sella las medidas reales y no se lee nada más.
 
 ## Confirmación con el criterio corregido (decisión del dueño, 2026-12-26 11:18 UTC: "Criterio corregido y confirmar")
 
+> **Nota de resultado (2026-12-26, regla 19):** la confirmación dio "Pasa con cobertura parcial" solo con la SNR de
+> etiqueta. Con la SNR de registro en los dos brazos falla en ≤ 5 (P −0.215, S −0.233; `result.md`). El generador no
+> sostiene afirmaciones en SNR ≤ 5.
+
 Escrita antes de leer ningún dato de la ventana nueva. El criterio es el de `result.md`, sección "Propuesta para el
 dueño", sin cambios:
 
@@ -189,3 +193,55 @@ dueño", sin cambios:
     no detectado.
   - **Prueba que la cerraría:** comparar, en los bloques inyectados de TOW2, el tiempo del pick de PhaseNet con el S
     del analista del donante.
+
+## Cambio de criterio declarado: una sola definición de SNR (regla 14 y 27; 2026-12-27)
+**Decisión del dueño** (2026-12-26 23:35 UTC, con sus palabras): "Y en cuanto a lo del simulador, sí. Tenemos la
+fuerza de la señal de una sola forma, la misma de los registros reales."
+
+**Qué cambia.** Desde ahora, la única SNR por estación es la de registro, **SNR_rec**: la señal más ruido en el
+numerador, la misma que se mide en datos reales.
+- Código: `ttmt.synth.inject.record_snr`, y la opción del generador `snr_def="record"`, que escala cada objetivo a su
+  SNR_rec. Un objetivo por debajo del suelo de solo ruido (unos 3) no se puede inyectar: se descarta, y su par entero
+  con él.
+- Glosario: `docs/GLOSSARY.md`, filas SNR_rec y SNR_lab.
+- Pruebas: `tests/test_snr_record.py`, con controles positivo y negativo. Sin la opción, el generador da lo mismo que
+  antes, byte a byte.
+
+**Razón.** Con dos definiciones, el mismo umbral "≤ 5" no significa lo mismo en los dos brazos (V5-COVERAGE
+`record_snr.py`). Con la SNR de registro en los dos brazos, el criterio original falla en ≤ 5 (P −0.215, S −0.233).
+
+**Lo que no cambia.** Los conjuntos congelados (ATLAS-0, P1) no se tocan: conservan SNR_lab y su hash de
+configuración. Cada lectura por franja de SNR sobre ellos debe decir qué definición usa y, cuando se pueda, informar
+también la franja recalculada con SNR_rec sobre los registros inyectados.
+
+**Lecturas por franja afectadas** (dicen SNR_lab y no se pueden comparar con datos reales por debajo de unos 5):
+1. V-3, la repetición de V-3, V4 y la confirmación de V4 (este directorio): franjas ≤ 5 / 5-15 / > 15 por etiqueta. Ya
+   se informan con las dos definiciones (`result.md`).
+2. P1 y ATLAS-0: celdas y franjas SNR_med de los conjuntos congelados (`ttmt.atlas.cells.network_snr` sobre SNR_lab),
+   incluidas la población de FE-FIX (`snr_med >= 5`) y el rango del generador `snr_range` (3, 60), que es por
+   etiqueta. La franja ≤ 5 por etiqueta mezcla registros con SNR_rec de 2 a 5. Lo lleva el hilo del plan (enmienda 2).
+3. Las cifras de M6 dicen SNR_blk, que es otra métrica, y las de la teoría dicen SNR_net. No cambian, pero ninguna se
+   pone junto a SNR_rec sin convertirla.
+
+### Añadidos tras la revisión de 330c4d6 (2026-12-27)
+Medido con `snr_rec_pairs.py` (`out/snr_rec_pairs.txt`): ruido gaussiano de prueba con suelo medido de 2.84, EGF
+limpios, snr_range (3, 60) y cocientes de energía (1, 10, 100), 12 bloques por modo. A esto se suma la fracción
+exacta del plan log-uniforme.
+- **El descarte vacía los casos difíciles.** Si el segundo miembro de un par recibe un objetivo SNR_rec (primero ×
+  rel), se pierden los pares cuyo segundo miembro queda bajo el suelo: con suelo 3, el 0 % con cociente 1, el 38.4 %
+  con cociente 10 y el 76.9 % con cociente 100. En la prueba se descarta el 34 % de los objetivos, y de los 25 bloques
+  0-3 de pares solo queda 1.
+- **Propuesta para cubrirlos: opción `pair_scale="amplitude"`.** El primer miembro se escala a su objetivo SNR_rec. El
+  segundo sigue el cociente físico de amplitud: su SNR solo de señal es rel × la del primero. Su SNR_rec se mide, no
+  se fija, así que un miembro más débil que el suelo se queda. En la prueba no se descarta ningún objetivo y quedan 21
+  bloques 0-3 de pares (25 con la etiqueta antigua). Las franjas se leen siempre sobre la SNR_rec medida. Se recomienda
+  esta opción para todo trabajo nuevo con `snr_def="record"`.
+- **snr_range (3, 60) se mantiene, leído en SNR_rec.** El límite inferior coincide con el suelo (~3). Así, un primer
+  miembro o un evento suelto con objetivo entre 3 y el suelo de ese bloque no se puede alcanzar y se descarta: con
+  suelo 3.1, menos del 1 % del plan. Los eventos más débiles que el suelo entran como segundos miembros por amplitud.
+- **Topes.** La meta `scale_cap_hits` cuenta los objetivos limitados por el tope. En la prueba, 63 (modo objetivo) y
+  56 (modo amplitud), todos del tope de EGF 0.25, porque los EGF de prueba no alcanzan SNR altas. El tope de 10× para
+  fuentes fk no se tocó porque la prueba no tiene fk. Queda contado en cada corrida real.
+- **Condiciones para las corridas nuevas** (revisión de f0be05c): toda corrida con `snr_def="record"` declara
+  `pair_scale="amplitude"`, porque el valor por defecto sigue siendo el antiguo. Los topes se informan por subfranja,
+  leídos con la mezcla de SNR_rec alcanzada, no con la planificada.

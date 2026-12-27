@@ -140,7 +140,7 @@ el repositorio:
 Los dos se reconstruyen con `tools/data/ridgecrest_isolated.py` (etapas catalogue, select, fetch y snr). La ventana
 08-22 a 09-05 queda apartada en el libro de uso y nada la ha leído.
 
-## Confirmación con el criterio corregido: **Pasa con cobertura parcial** (Ridgecrest 2019-08-22..09-04, corrida única, 2026-12-26)
+## Confirmación con el criterio corregido: **Pasa con cobertura parcial con la SNR de etiqueta; Falla en ≤ 5 con la SNR de registro** (Ridgecrest 2019-08-22..09-04, corrida única, 2026-12-26)
 
 Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". Lectura con la regla registrada en
 `card.md` ("Confirmación"), sin cambios después de ver el dato. Salida: `out/confirm_report_ridgecrest.txt`. Picks:
@@ -175,6 +175,25 @@ Decisión del dueño (2026-12-26 11:18 UTC): "Criterio corregido y confirmar". L
     los eventos sin un donante fuerte a ≤ 3 km. Que sean sobre todo los alejados de los grupos de eventos grandes de
     la mitad v3 es una hipótesis, sin probar: se cerraría con un mapa de los eventos con y sin donante. **El "Pasa" vale para los eventos con donante,
     no para toda la ventana.**
+
+**Criterio original sobre los mismos bloques: Falla (V5-COVERAGE, O-desc, descriptivo; regla 19).** Con el
+criterio original de V4 sin reponderar, sobre los mismos 10 775 bloques comunes, la confirmación da **Falla** en las
+celdas ≤ 5: P −0.177 [−0.254, −0.097] y S −0.202 [−0.280, −0.122] (`../V5-COVERAGE/out/odesc.txt`, rama
+claude/v5-coverage).
+- Dentro de ≤ 5 hay 325 bloques inyectados en 0-2 en P, frente a 5 reales (hecho medido). La primera explicación,
+  "el generador reparte la SNR de forma más dispersa", queda retirada: la dispersión entre estaciones es la misma.
+- **Hipótesis en prueba** (`../V5-COVERAGE/record_snr.py`): las dos SNR tienen definiciones distintas (regla 27). La
+  real tiene en el numerador señal más ruido, con un suelo de unos 3 en una estación con solo ruido. La etiqueta tiene
+  solo la señal y puede bajar casi a 0.
+- **Resultado de esa prueba (V5-COVERAGE `record_snr.py`, `out/record_snr_confirm.txt`):** con la SNR de registro
+  en los dos brazos, el criterio original sigue dando **Falla** en ≤ 5: P −0.215 [−0.291, −0.135] y S −0.233
+  [−0.312, −0.151], razón de sd P ≤ 5 1.95. La definición de SNR explica el montón de bloques en 0-2, pero no la falla.
+- **Alcance que queda (regla 19, corregido 2026-12-26 ~22:45 UTC):** el "Pasa con cobertura parcial" vale **solo**
+  con la SNR de etiqueta y en bloques comunes reponderados. Con la SNR de registro, que es la que se ve en datos
+  reales, el generador **falla en SNR ≤ 5 y no sostiene afirmaciones ahí**. Por encima de 5 no hay celda fuera de
+  tolerancia con ninguna de las dos definiciones. Se informa con las dos definiciones hasta que el dueño elija una
+  (punto a, por el coordinador). La causa, fidelidad (H1) o selección del analista (H2), está en prueba (V5-COVERAGE,
+  "Prueba H1 frente a H2").
 
 **Lo que no prueba y lo que queda cerca del límite (regla 15):**
 - El alcance es el declarado: forma de onda a igual SNR, en las estaciones que el analista picó en el evento y en el

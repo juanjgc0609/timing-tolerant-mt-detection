@@ -10,3 +10,15 @@ parse: 7405 J records, 31 without hypocentre (all FAR FIELD) skipped; 7374 event
 select: catalogue 7374; candidates 221; noise windows 454
 sha256 events.json      56830281373a2efd5e3ecc455614b46ca9d792053549d5b44e4f8aee1275cf49
 sha256 candidates.json  fc49f972a6c6d8620d16519dd9955fb178732a716620e8addbd7eec9c456d7c9
+
+# waves + snr (laptop, worktree at 30d1b92, --select7 approved by the owner 2026-12-26 16:53/16:57Z; finished 23:13Z)
+waves: 675/675; 0101 selection restored to all stations (checked: get_selected_stations("0101") -> [])
+snr: candidates 221; isolated with SNR_med >= 8.0 on >= 5 stations: 173 (gcal 80, v3 93)
+npz with unit="nm/s": 675/675; no NaN channel row, no empty window
+isolated.json sha256 67f81c8e024585d948ceae12f6079cb57c9bf7a66ab2b12013c93b951ac57c46
+windows.sha256 (675 lines) sha256 0fcb852cbbe7b388e5f61c9c4df11fa5625c4779ae2454dcbafe0fb0feb4e185
+NIED answered 'Fail to request some data. Skipped.' 8 times during waves (13:04-17:39 JST-local log); per-window completeness not cross-checked yet
+raw data only on the laptop: C:/Users/juanj/ttmt/v3_hinet (not in the repository)
+completeness (laptop, scratch script, structure only: shape, NaN, exact-zero runs > 1 s): 675/675 complete
+  (event 221, noise 454; gcal isolated 80, v3 isolated 93; 0 incomplete); the 8 NIED 'Skipped' requests each
+  retried once after 30 s and succeeded; completeness.txt sha256 72922f8974898ca6c7210454d244ab38d9cfb1fde32915c5a20657e884cfe605

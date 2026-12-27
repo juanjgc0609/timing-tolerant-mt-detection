@@ -64,6 +64,13 @@ def card_snr(sig, noise, fs, tP, t0=0.0):
     return out
 
 
+def record_snr(record, fs, tP, t0=0.0):
+    """THE per-station SNR of the project from 27 Dec 2026 (owner, 2026-12-26 23:35Z: "Tenemos la fuerza de la señal
+    de una sola forma, la misma de los registros reales"; rule 27, docs/GLOSSARY.md "SNR_rec"): card_snr of a record
+    against itself, numerator = signal + noise, as it is measured on real data. A noise-only station reads about 3."""
+    return card_snr(record, record, fs, tP, t0)
+
+
 def radiated_vectors(wave, fs, arr, t0=0.0):
     """g (ns, 2, 3): the band-passed (2-20 Hz) velocity vector at the peak of its norm in [t - 0.05, t + 0.5] s after
     each arrival (P window cut at the S arrival); nan where the arrival is absent."""
@@ -122,10 +129,13 @@ def max_cc(wave, atoms, fs, band=(2.0, 20.0)):
     return best, arg
 
 
-def label_snr(unit, noise, fs, tP, sc, t0=0.0, egf_noise=False):
-    """per-station card SNR of a source injected at scale sc. egf_noise=False (frozen sets): noise = the new noise
+def label_snr(unit, noise, fs, tP, sc, t0=0.0, egf_noise=False, snr_def="label"):
+    """snr_def="record": record_snr of the injected record noise + sc * unit (the one definition from 27 Dec 2026;
+    egf_noise is then irrelevant, the record holds everything). snr_def="label" (frozen sets, legacy): per-station card SNR of a source injected at scale sc. egf_noise=False (frozen sets): noise = the new noise
     only. egf_noise=True (V-3 fix, 26 Dec 2026): noise = the composite record before P, new noise + sc * unit, so the
     recorded noise an EGF carries under its own event is counted (V3-GEN-REALISM/result.md)."""
+    if snr_def == "record":
+        return record_snr(noise + sc * unit, fs, tP, t0)
     return card_snr(sc * unit, noise + sc * unit if egf_noise else noise, fs, tP, t0)
 
 
@@ -160,17 +170,21 @@ def pick_source(sources, own, k, need, exclude=None):
     return min(ok, key=lambda j: float(np.linalg.norm(sources[j].xyz - sources[k].xyz)))
 
 
-def solve_scale(unit, noise, fs, tP, target, cap, t0=0.0, egf_noise=False, tol=1e-4):
+def solve_scale(unit, noise, fs, tP, target, cap, t0=0.0, egf_noise=False, tol=1e-4, snr_def="label"):
     """scale sc in (0, cap] whose network median label SNR is the target (cap when the target is out of reach).
+    snr_def="record": bisection on the median record_snr; nan when the target is at or below the noise-only floor
+    (median record SNR at sc = 0), which no injection can reach.
     egf_noise=False: the closed form target / median(SNR at unit scale), as the frozen generator; True: bisection
     (the median label SNR grows monotonically with sc when the noise counts sc * unit)."""
-    if not egf_noise:
+    if not egf_noise and snr_def == "label":
         med = float(np.nanmedian(card_snr(unit, noise, fs, tP, t0)))
         return min(target / med, cap) if np.isfinite(med) and med > 0 else np.nan
 
     def med(sc):
-        v = label_snr(unit, noise, fs, tP, sc, t0, True)
+        v = label_snr(unit, noise, fs, tP, sc, t0, True, snr_def)
         return float(np.nanmedian(v)) if np.isfinite(v).any() else np.nan
+    if snr_def == "record" and not med(0.0) < target:
+        return np.nan
     m_cap = med(cap)
     if not np.isfinite(m_cap):
         return np.nan
@@ -338,23 +352,39 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
             continue
         rows.append((e, s, unit, med, snr_t, tP, tim))
     # pair scales: the first of a pair sets the SNR, the second follows its energy ratio
-    scale = {}
+    scale, cap_hits = {}, 0
     for k, (e, s, unit, med, snr_t, tP, tim) in enumerate(rows):
+        j = None
         if e["pair"] >= 0 and any(r[0]["pair"] == e["pair"] for r in rows[:k]):
             j = next(jj for jj, r in enumerate(rows[:k]) if r[0]["pair"] == e["pair"])
             target = rows[j][4] * e["rel"]
         else:
             target = snr_t
-        if c.get("egf_noise_in_snr", False) and s.kind == "egf":
+        if c.get("snr_def", "label") == "record" and j is not None and c.get("pair_scale") == "amplitude":
+            # second member of a pair: its signal-only SNR is rel x the first's, as a physical amplitude ratio; its
+            # record SNR is measured, not targeted, so a member weaker than the noise floor stays (the hard cases)
+            sc = e["rel"] * scale[j] * rows[j][3] / med if np.isfinite(scale[j]) else np.nan
+            if s.kind == "egf" and np.isfinite(sc) and sc > c["max_egf_scale"]:
+                sc, cap_hits = c["max_egf_scale"], cap_hits + 1
+        elif c.get("snr_def", "label") == "record":            # one SNR definition (27 Dec 2026): record SNR
+            cap = c["max_egf_scale"] if s.kind == "egf" else 10.0 * target / med
+            sc = solve_scale(unit, noise, fs, tP + tim + st_static, target, cap, a, True, snr_def="record")
+            cap_hits += int(np.isfinite(sc) and sc >= cap * (1 - 1e-9))
+        elif c.get("egf_noise_in_snr", False) and s.kind == "egf":
             sc = solve_scale(unit, noise, fs, tP + tim + st_static, target, c["max_egf_scale"], a, True)
         else:
             sc = target / med
             if s.kind == "egf":
                 sc = min(sc, c["max_egf_scale"])
         scale[k] = sc
+    # snr_def="record": a target at or below the noise-only floor cannot be injected; its pair goes whole
+    floor_pairs = {r[0]["pair"] for k, r in enumerate(rows) if not np.isfinite(scale[k]) and r[0]["pair"] >= 0}
+    n_dropped += sum(1 for k, r in enumerate(rows) if not np.isfinite(scale[k]) or r[0]["pair"] in floor_pairs)
     ids, ts, xyz, mag, arr, arr_obs, snr, pair, gvec = [], [], [], [], [], [], [], [], []
     for k, (e, s, unit, med, snr_t, tP, tim) in enumerate(rows):
         sc = scale[k]
+        if not np.isfinite(sc) or (e["pair"] >= 0 and e["pair"] in floor_pairs):
+            continue                            # snr_def="record": target at or below the noise-only floor
         sig += sc * unit
         ids.append(f"{label}#{k}")
         ts.append(e["t"])
@@ -364,7 +394,8 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
         arr.append(at)
         obs = at + (tim + st_static)[:, None]
         arr_obs.append(obs)
-        snr.append(label_snr(unit, noise, fs, obs[:, 0], sc, a, c.get("egf_noise_in_snr", False) and s.kind == "egf"))
+        snr.append(label_snr(unit, noise, fs, obs[:, 0], sc, a, c.get("egf_noise_in_snr", False) and s.kind == "egf",
+                             c.get("snr_def", "label")))
         pair.append(e["pair"])
         gvec.append(radiated_vectors(sc * unit, fs, obs, a))
         keep = [j for j in range(len(atoms or [])) if not atom_ids or atom_ids[j] != s.id]
@@ -409,9 +440,11 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
                   meta={"seed": None if isinstance(seed, np.random.Generator) else int(seed), "config_hash": config_hash(c), "config": c, "dataset": rec.dataset,
                         "block": [a, b], "targets": tmeta, "kmec_empirical": kmec_emp.tolist(),
                         "max_cc": [x["max_cc"] for x in tmeta] + [float("nan")] * nn,
-                        "dropped_targets": n_dropped if c.get("egf_own_ratio") else None,
+                        "dropped_targets": n_dropped if c.get("egf_own_ratio") or c.get("snr_def") == "record" else None,
                         "stations": rec.codes, "xyz": rec.xyz.tolist(), "fs": fs,
                         "components": "E, N, Z up", "label": label})
+    if c.get("snr_def") == "record":
+        truth.meta["scale_cap_hits"] = cap_hits
     return sig, noise, truth
 
 
