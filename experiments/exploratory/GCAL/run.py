@@ -1011,7 +1011,7 @@ def confirm_ext_hinet_stage(a):
     print(f"tune noise floor {tune_rms:.4g}; share of unmasked 2 s windows above 10x the floor: "
           f"{float(np.mean(_r > 10 * tune_rms)):.3f} (card 19.6, descriptive)")
     loud_share = float(np.mean(_r > 10 * tune_rms))
-    ratios = []
+    ratios, ratio_ids = [], []
 
     def items():
         for e in sample:
@@ -1020,13 +1020,16 @@ def confirm_ext_hinet_stage(a):
                 continue
             if have.any():                                # sections 16 and 16.2: units, on every file read
                 ratio = float(noise_floor(N.pre16(seg[have])) / tune_rms)
-                ratios.append(ratio)
+                ratios.append(ratio); ratio_ids.append(e["id"])
                 if not UNIT_RATIO[0] <= ratio <= UNIT_RATIO[1]:
                     raise SystemExit(f"{e['id']}: pre-origin noise RMS / tune noise RMS = {ratio:.3g}, outside "
                                      f"{UNIT_RATIO}: units or gain differ from the tune record: stop and declare")
             X, Y = DS.HINET.to_xy(float(e["lat"]), float(e["lon"]), centre)
             yield e["id"], float(e["t"]), e.get("mag"), np.array([float(X), float(Y), float(e["dep"])]), seg, have
         if ratios:
+            i_lo, i_hi = int(np.argmin(ratios)), int(np.argmax(ratios))   # card 19.11: which files set the range
+            print(f"unit check extremes: lowest {ratio_ids[i_lo]} {ratios[i_lo]:.3g}, highest {ratio_ids[i_hi]} "
+                  f"{ratios[i_hi]:.3g}")
             print(f"unit check on {len(ratios)} files: noise RMS / tune, median {np.median(ratios):.3g}, range "
                   f"[{min(ratios):.3g}, {max(ratios):.3g}]")
 

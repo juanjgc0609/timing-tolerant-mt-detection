@@ -928,3 +928,28 @@ Written before any new Hi-net event is read.
 - **New guard in the stage, which also protects the real run.** A window name listed twice in windows.sha256 stops
   the run. Dry-run negative: a duplicated line stops it.
 - **Cloud dry run with 0.3 s pairs:** 40 windows read through all three readings, and every control passes.
+
+### 19.11 Smoke attempt 5 (7201281) read, and what it says about the real run (written before any real window is read)
+
+- **Smoke result.**
+  - Exit 0. Only fake tune windows were read; `v3_hinet` was not opened.
+  - Both controls pass: +633.9 % and −76.7 %.
+  - Unit check on 96 files: median 1.04, range [0.854, 5.83], inside [0.1, 10].
+  - 3 of 24 events usable (+85.2 %, n 3, descriptive only).
+- **Why 21 of 24 were dropped (hypothesis, with the evidence for it).**
+  - Every drop is below the §12 bar on snr_med (18 of 21 have snr_med < 5) and/or on picks (< 6).
+  - The fake events are Hi-net tune targets. That set is built across low SNR (SNR_lab 3-60) and includes close
+    pairs. Some drops have a high snr_med and only 1-4 picks (29.2 with 1 pick, 17.3 with 4), which fits a partner
+    event confusing the picker.
+  - The 80 real gcal-half events were selected by the V-3 rule "SNR_med ≥ 8 on ≥ 5 stations" and are isolated
+    (±30 s), so the expected drop rate is lower.
+  - That this smoke figure says little about the real n is a hypothesis. It is not measured, and it is not measured
+    before the run, because counting usable events reads the real windows.
+- **What stands if the real usable n is low (fixed now, rules 14 and 15).**
+  - The §12 rule is not changed.
+  - If n < 15, the zone is "invalid" and it is reported as such, with the reasons per event (`dropped_why`).
+  - If 15 ≤ n < 80, the report gives the power at that n with the §16.3 formula.
+- **The 5.83 ratio.** It is inside the limits; the stage did not print which file gave it. From this commit the stage
+  prints the files with the lowest and highest ratio (print only; no computation changes; dry run passes). The tune
+  noise is not stationary (§19.6). A fake window cut where the tune record holds another event or its coda is the
+  likely source (hypothesis).
