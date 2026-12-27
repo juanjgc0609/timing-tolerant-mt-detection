@@ -64,3 +64,30 @@ por cada n:
 - **Sin decidir:** que en Hi-net falle solo por el n es la explicación más probable, pero sigue siendo una hipótesis.
   Un fallo de implementación propio de Hi-net no está descartado. El sesgo de la referencia 1-D en P (+0.045, con n
   17 y 44) tampoco: con ese n es compatible con el azar, pero no lo demuestra.
+
+### Caminos para Hi-net (regla 44; para el dueño, sin abrir el sellado)
+1. **Leer solo el control positivo** (`pos_control_only.py`, revisado antes). Carga solo los brazos real y pos, nunca
+   inj ni neg. Compara tres resúmenes del control con el percentil 99 de 1000 sub-muestras de Ridgecrest de n = 72
+   (`out/pos_control_ref_n72.json`: |Δtasa| máx 0.100, |log razón| máx 0.99, |Δf| 0.043). La regla de veredicto está
+   escrita en el guion antes de leer. Si sale "compatible con el azar con este n", el fallo se explica por el n; si
+   no, toca auditar la implementación de Hi-net.
+   - Coste: un minuto en el portátil, sin datos nuevos.
+   - No cambia la zona, que sigue siendo "no válido" según la regla registrada.
+   - Límite: el percentil 99 de la razón de sd es muy ancho. Es una prueba débil contra fallos pequeños.
+   - Probado con los datos de Ridgecrest como sustituto: da "compatible".
+2. **Más eventos de Hi-net** (ampliación ya declarada hasta el 10-01). Duplicaría el n hasta unos 150, pero con 150
+   eventos el control registrado aún falla el 84 % de las veces por azar.
+   - Coste: otra descarga en el portátil, unas 6 h, con permiso del dueño para la cuenta NIED.
+   - Por sí solo no resuelve nada.
+3. **Control positivo dependiente de n, como cambio de criterio declarado** (regla 14). Tolerancias del control
+   fijadas desde la distribución de sub-muestras de Ridgecrest con el mismo n, con el percentil 99 como en el camino 1.
+   Con él, la corrida de Hi-net ya hecha se podría abrir.
+   - Coste: ninguna corrida nueva.
+   - Lo decide el dueño, y la revisión tiene que comprobar que no afloja la validez: el control sigue exigiendo que
+     pos y real coincidan tanto como lo hacen en Ridgecrest con el mismo n.
+4. **Dejar Hi-net como no válido** y apoyar el realismo solo en Ridgecrest. La regla 35 (más de una región) queda sin
+   cumplir para el generador, y se registra como riesgo.
+
+**Recomendación:** el camino 1 ahora, porque es barato y no lee las medidas. Si da "compatible", el camino 3 como
+cambio de criterio que decide el dueño. El camino 2 solo si el dueño quiere más precisión en ≤ 5, donde con n 59 ya
+era baja.
