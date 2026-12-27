@@ -1,0 +1,87 @@
+# V6-GEN-CONFIRM: confirmar el generador con todas las estaciones y la SNR de registro (BORRADOR, 2026-12-27)
+
+**Estado:** borrador en revisión. **No corre sin el visto bueno del dueño** (tarjeta del 2026-12-27, opciones
+"Ridgecrest y Hi-net" / "solo Ridgecrest" / "no por ahora"). No se ha descargado ni leído ningún dato nuevo para esta
+ficha.
+
+## Por qué
+- La confirmación de V4 (Ridgecrest 08-22..09-04) falla en ≤ 5 con la SNR de registro cuando se comparan solo los
+  bloques con pick de analista.
+- La prueba H1/H2 (`../V5-COVERAGE/result.md`, diagnóstico sobre esos mismos datos) mostró que, con todas las
+  estaciones, la brecha en ≤ 5 es P −0.008 y S +0.016, con todos los controles pasando. La falla venía de la selección
+  del analista.
+- Eso es un diagnóstico sobre datos ya usados. Esta ficha lo confirma una sola vez sobre datos nuevos, en dos regiones
+  (regla 35).
+
+## Cambio de criterio declarado (regla 14; necesita el visto bueno del dueño)
+1. **La medida 1 (tasa de pick) se calcula sobre todas las estaciones con datos**, no solo sobre los bloques que el
+   analista picó en los dos brazos.
+   - Referencia: el pick de analista donde existe y, si no, la llegada 1-D, en los dos brazos. En el inyectado, la del
+     donante.
+   - Semiventanas sin cambio: P 1.0 s y S 1.5 s.
+2. **SNR de registro (SNR_rec) en los dos brazos**, la única definición desde el 27-12 (decisión del dueño del 26-12
+   23:35 UTC).
+3. **Generador:** `snr_def="record"` y `pair_scale="amplitude"`, declarados aunque aquí solo haya eventos aislados.
+   Los topes de escala se informan por subfranja, con la mezcla alcanzada.
+4. **Sin cambio:**
+   - las tolerancias (medida 1: |Δ| ≤ 0.10; medida 2: razón de sd en [0.5, 2]; medida 3: |Δf_an_w| ≤ 0.10);
+   - las zonas Pasa / Cerca (fuera por menos de 1.5 × tolerancia; decide el dueño) / Falla;
+   - la reponderación a la mezcla real de subfranjas (0-2, 2-3, 3-4, 4-5; 5-7, 7-10, 10-15; > 15);
+   - el bootstrap agrupado por donante (10 000 réplicas);
+   - el donante (mitad v3, SNR_med ≥ max(32, 4 × objetivo), ≤ 3 km, tope de escala 0.25, hasta 10 usos por donante).
+   - Las medidas 2 y 3 se siguen calculando sobre los bloques comunes con pick de analista, como estaban registradas,
+     porque necesitan el tiempo del analista. Como descripción se informan también con todas las estaciones.
+
+## Datos (comprobados en `docs/DATA_USE_LEDGER.md`, 2026-12-27)
+- **Ridgecrest 2019-09-05..09-18** (14 días UTC, CI, las 11 estaciones de D-3). No figura en el libro: sin usar. No
+  está reservada (la reserva es Kīlauea 2024 y Magna 2020). Se baja de scedc-pds como las ventanas anteriores.
+- **Hi-net 2012, 93 aislados de la mitad v3** (D-3 Hi-net, 2012-09-03..09-17 JST; isolated.json sha256 67f81c8e…).
+  - Para V-3: sin usar. Solo se corrieron la descarga, la SNR por estación y la comprobación de que las ventanas
+    están completas.
+  - La mitad gcal (80) es de GCAL y aquí no se toca.
+  - No se solapa con el registro gastado "Hi-net 2012 swarm, evaluation" (otro registro, 2012-09-02).
+  - Los donantes de Hi-net salen de la misma mitad v3 (SNR_med ≥ max(32, 4 × objetivo), ≤ 3 km); el objetivo nunca es
+    su propio donante. Corre en el portátil.
+
+## Potencia (regla 30)
+Regla de decisión: la estimación puntual de cada celda dentro de la tolerancia. Para una celda ≤ 5 reponderada, con n
+bloques reales por brazo y tasa p, el error típico de la brecha es ≈ √(2p(1 − p)/n · deff), con deff de 0.95 a 1.16
+medido en la confirmación.
+- **Ridgecrest.** En la H1/H2 (1114 eventos) hubo unos 3650 bloques ≤ 5 por fase en todas las estaciones, con
+  p ≈ 0.25-0.38. Para 14 días nuevos se esperan del mismo orden. El error típico es ≈ 0.012 y P(|Δ̂| ≤ 0.10) ≈ 1,
+  tanto si la brecha es 0 como si es −0.05.
+- **Hi-net.** Supuesto declarado: el 30 % de los bloques estación-fase en ≤ 5, como en Ridgecrest. Eso da
+  93 × 7 × 0.30 ≈ 195 bloques por fase. Con p ≈ 0.25 y deff 1.16, el error típico es ≈ 0.047.
+  - P(|Δ̂| ≤ 0.10) = 0.97 si la brecha es 0, y 0.85 si es −0.05.
+  - Las dos fases a la vez: 0.93 y 0.73.
+  - **El n real se cuenta antes de correr PhaseNet**, solo con la SNR de registro por estación (no son picks). Si
+    alguna celda ≤ 5 queda por debajo de 150 bloques, la celda se juzga igual y se informa su potencia. Ampliar a
+    10-01 exige bajar más datos, y eso necesita otro visto bueno del dueño.
+- **Corrección por dos pruebas.** La conclusión conjunta ("el generador es realista en las dos regiones") exige Pasa
+  en las dos. Es una prueba de intersección-unión, así que el riesgo de un Pasa conjunto falso no crece y no hace falta
+  corregir el nivel. Lo que baja es la potencia conjunta: ≈ 0.93 si la brecha es 0, y ≈ 0.73 si es −0.05 en Hi-net. Se
+  informa cada región por separado.
+
+## Controles (regla 40), antes de que cuente la cifra
+- Positivo: pos frente a real, |d| ≤ 0.02 por celda.
+- Negativo: neg, el donante con tiempos alterados, tiene que salir fuera.
+- Modelo de llegada: mediana de |1-D − analista| ≤ 0.5 s en P, y fracción fuera de la semiventana ≤ 10 % en S (si no,
+  lectura con S 2.5 s).
+- Sesgo de la referencia 1-D: corrida `--ref model` sobre los primeros 600 eventos (todos en Hi-net). La diferencia
+  entre brazos tiene que ser ≤ 0.03.
+
+## Qué se concluye
+- **Pasa en las dos:** el generador reproduce la tasa de pick real en todas las franjas de SNR_rec, incluida ≤ 5, en
+  eventos aislados de dos redes. Así puede sostener afirmaciones por franja con la SNR de registro. Alcance: tasa de
+  pick con PhaseNet, eventos aislados, Ridgecrest y Hi-net.
+- **Pasa en una y Cerca o Falla en la otra:** realismo demostrado solo en la red que pasa. Las afirmaciones en la otra
+  red y en ≤ 5 quedan sin respaldo, y el dueño decide.
+- **Cerca:** el dueño decide con las cifras.
+- **Falla:** el diagnóstico H2 queda refutado en esa región (regla 39: antes, auditoría con verdad conocida del
+  arnés). El generador no sostiene afirmaciones en ≤ 5, y se vuelve a H1 con la variante Mmag ya declarada.
+
+## Semillas y salidas
+- Semilla 20261233.
+- Guiones: `../V5-COVERAGE/allblocks.py` (modo de confirmación, que se añade antes de correr) y el informe con las
+  zonas.
+- Salidas en `out/`. Copias de los picks en /mnt/project-files/v3-realismo/v6/.
