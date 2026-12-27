@@ -92,6 +92,13 @@ con pick de analista. Ahí pesa el mismo sesgo de selección que encontró la H1
   **Cerca**, no Pasa. El informe la etiqueta como posible efecto de selección: es una hipótesis, no un hecho. El dueño
   decide.
 - Si su versión con todas las estaciones también queda fuera, la zona es **Falla**, por esa medida.
+- **Aclaración antes de leer datos nuevos** (2026-12-27 ~04:00 UTC, pendiente de revisión y del dueño). La línea
+  anterior es más dura que la regla registrada en un caso: una sola medida fuera por menos de 1.5 × su tolerancia da
+  Cerca con la regla registrada y Falla con esa línea. Además, la tarjeta del dueño decía "si fallan solo esas, queda
+  cerca". Por eso se propone que, si la versión con todas las estaciones también queda fuera, se aplique la regla
+  registrada sin cambio (Cerca si es una sola medida y queda por debajo de 1.5 ×; Falla en otro caso). Así la regla A
+  no endurece ni relaja nada fuera de su propio caso. Se detectó con la comprobación del arnés sobre datos ya usados
+  (`out/harness_check_v4confirm_data.txt`), no con datos nuevos.
 
 ## Qué se concluye
 - **Pasa en las dos:** el generador reproduce la tasa de pick real en todas las franjas de SNR_rec, incluida ≤ 5, en

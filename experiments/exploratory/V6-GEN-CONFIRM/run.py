@@ -45,8 +45,17 @@ TOL1, TOL3, SD = 0.10, 0.10, (0.5, 2.0)
 def setup(a):
     """patches common to every stage; returns (work folder holding the targets' isolated.json, donors folder)."""
     from ttmt.synth import inject as INJ
-    INJ.solve_scale = functools.partial(INJ.solve_scale, snr_def="record")
-    INJ.label_snr = functools.partial(INJ.label_snr, snr_def="record")
+    def record(f, npos):
+        @functools.wraps(f)
+        def g(*args, **kw):
+            if len(args) < npos:                     # snr_def not given positionally: record SNR
+                kw.setdefault("snr_def", "record")
+            return f(*args, **kw)
+        return g
+    if not getattr(INJ.solve_scale, "_v6", False):
+        INJ.solve_scale = record(INJ.solve_scale, 10)
+        INJ.label_snr = record(INJ.label_snr, 8)
+        INJ.solve_scale._v6 = INJ.label_snr._v6 = True
     base_choose = R.choose_donor
 
     def choose(e, donors, *k):
@@ -110,6 +119,16 @@ def stage_picks(a):
     out = W / "v4_picks_ridgecrest.json"
     assert not out.exists(), "would overwrite"
     rec, state = AB.patch(W, a.ref)
+    # measure 3 stays registered: f_an_w with the analyst arrivals only (target's for real/pos, donor's for inj/neg);
+    # fan_w is called once per arm, in V3.ARMS order, after both arrivals() calls of the event
+    base_fan, calls = V3.fan_w, {"k": 0}
+
+    def fan(n1, x, ta, arr_abs, xyz, STA):
+        arm = V3.ARMS[calls["k"] % len(V3.ARMS)]
+        calls["k"] += 1
+        flag = state["arr"][-1 if arm in ("inj", "neg") else -2][2]
+        return base_fan(n1, x, ta, np.where(flag, arr_abs, np.nan), xyz, STA)
+    V3.fan_w = fan
     R.stage_picks(a)
     tag = "" if a.ref == "analyst" else "_refmodel"
     out.rename(W / f"v6_picks_{a.net}{tag}.json")
@@ -147,7 +166,16 @@ def stage_report(a):
     rec, mres = S_["rec"], S_["model_res"]
     events = d["events"]
     L = [f"V6-GEN-CONFIRM {a.net}: {len(events)} targets with donor, {len(d['skipped'])} left out; seed {d['seed']}"]
-    T = V3.table(d["rows"], events)
+    # controls as registered (V4 run.py): on the analyst-referenced blocks of each arm (real/pos: the target's
+    # analyst picks; inj/neg: the donor's). On the 1-D-referenced blocks the residual sd is that of noise picks in
+    # every arm, so the negative control could not fail there by construction of the measure, not of the generator.
+    def analyst(r):
+        e = rec.get(r["id"])
+        if e is None:
+            return False
+        k = e["codes"].index(r["sta"]); j = "PS".index(r["ph"])
+        return bool((e["an_inj"] if r["arm"] in ("inj", "neg") else e["an_real"])[k][j])
+    T = V3.table([r for r in d["rows"] if analyst(r)], events)
     st_pos, f_pos = V3.stats(T, "pos")
     st_neg, _ = V3.stats(T, "neg")
     jud = [v for v in st_pos.values() if v["n"] >= V3.MIN_CELL]
@@ -225,7 +253,9 @@ def stage_report(a):
     # (possible selection, hypothesis); out on both -> Falla. Measure 3 has no all-station version (it needs analyst
     # arrivals): it keeps the registered rule. (The owner's answer on this rule is pending; card.)
     if w1 <= 1 and w2 > 1 and m3 <= 1:
-        zone = "Cerca (measure 2 out only on analyst blocks; possible selection, hypothesis)" if w2a <= 1 else "Falla"
+        if w2a <= 1:
+            zone = "Cerca (measure 2 out only on analyst blocks; possible selection, hypothesis)"
+        # else: the registered rule above stands (card, clarification of 2026-12-27 ~04:00 UTC)
     n_all = len(events) + len(d["skipped"])
     f_ev = sum(s_["reason"] == "no donor" for s_ in d["skipped"]) / max(n_all, 1)
     L.append(f"targets without donor {f_ev:.3f}")
