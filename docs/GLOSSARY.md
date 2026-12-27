@@ -7,6 +7,18 @@ file and every use in the same PR.
 
 ## Signal-to-noise ratio (three meanings in use; always qualify)
 
+**One per-station definition from 27 December 2026 (owner, 2026-12-26 23:35Z: "Tenemos la fuerza de la señal de una
+sola forma, la misma de los registros reales").** New work uses only **SNR_rec**. The legacy **SNR_lab** stays only to
+read the frozen sets, which are not changed.
+
+| Name to use | Definition | Computed by | Used in |
+|:--|:--|:--|:--|
+| **SNR_rec** (record, THE definition) | peak abs of the band-passed vertical in [tP, tP + 2] s over the sd of the same record in [tP - 5, tP - 0.5] s; numerator = signal + noise, as measured on real data; a noise-only station reads about 3 | `ttmt.synth.inject.record_snr`; generator option `snr_def="record"` | real data (D-3, V-3/V4 real arm), all new injections and readings by SNR band |
+| **SNR_lab** (legacy injection label) | the same ratio with the injected signal alone in the numerator (`egf_noise_in_snr` adds the EGF's own noise to the denominator); can approach 0 | `ttmt.synth.inject.label_snr` (default `snr_def="label"`) | frozen ATLAS-0 / P1 sets only; not comparable to SNR_rec below about 5 (V5-COVERAGE `record_snr.py`) |
+
+SNR_med below is the network median of either; say which.
+
+
 | Name to use | Definition | Computed by | Used in |
 |:--|:--|:--|:--|
 | **SNR_blk** (per-block peak) | median over the strong (station, phase) blocks of the peak of the matched-filter output of the source, over the robust sd of the filtered noise of that block | `M6-JOINT/run.py` (`noise_mf`, source scaling) | M6-JOINT, M6-CAL, M6-THEORY, M6-BIAS ("SNR 12", "SNR 8") |

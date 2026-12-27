@@ -3,6 +3,10 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2026-12-27
+
+- One SNR definition (owner 2026-12-26 23:35Z): SNR_rec = record SNR (`ttmt.synth.inject.record_snr`, generator option `snr_def="record"`, default unchanged so frozen sets keep SNR_lab); glossary rows SNR_rec / SNR_lab; tests/test_snr_record.py; declared criterion change and affected band readings in V4-GEN-FIX/card.md.
+
 ## 2026-12-26
 
 - V4-GEN-FIX confirmation (Ridgecrest 2019-08-22..09-04, single run): **Pasa con cobertura parcial** with the corrected criterion (40 % of events without donor; corrected in view after review, the label line was missing from confirm.py); the original criterion (not reweighted) on the same common blocks FAILS at <=5 (P -0.177, S -0.202): with record SNR in both arms it still FAILS at <=5 (P -0.215, S -0.233; V5-COVERAGE record_snr.py), so the generator supports no claim at SNR <= 5 (rule 19 correction); cause (fidelity H1 vs analyst selection H2) under test; controls pass; worst measure 2 at P <=5 (sd ratio 1.85, 0.92 x tol). Scope: analyst-picked stations, Ridgecrest only.

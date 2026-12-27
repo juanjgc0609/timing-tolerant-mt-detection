@@ -193,3 +193,32 @@ dueño", sin cambios:
     no detectado.
   - **Prueba que la cerraría:** comparar, en los bloques inyectados de TOW2, el tiempo del pick de PhaseNet con el S
     del analista del donante.
+
+## Cambio de criterio declarado: una sola definición de SNR (regla 14 y 27; 2026-12-27)
+**Decisión del dueño** (2026-12-26 23:35 UTC, con sus palabras): "Y en cuanto a lo del simulador, sí. Tenemos la
+fuerza de la señal de una sola forma, la misma de los registros reales."
+
+**Qué cambia.** Desde ahora, la única SNR por estación es la de registro, **SNR_rec**: la señal más ruido en el
+numerador, la misma que se mide en datos reales.
+- Código: `ttmt.synth.inject.record_snr`, y la opción del generador `snr_def="record"`, que escala cada objetivo a su
+  SNR_rec. Un objetivo por debajo del suelo de solo ruido (unos 3) no se puede inyectar: se descarta, y su par entero
+  con él.
+- Glosario: `docs/GLOSSARY.md`, filas SNR_rec y SNR_lab.
+- Pruebas: `tests/test_snr_record.py`, con controles positivo y negativo. Sin la opción, el generador da lo mismo que
+  antes, byte a byte.
+
+**Razón.** Con dos definiciones, el mismo umbral "≤ 5" no significa lo mismo en los dos brazos (V5-COVERAGE
+`record_snr.py`). Con la SNR de registro en los dos brazos, el criterio original falla en ≤ 5 (P −0.215, S −0.233).
+
+**Lo que no cambia.** Los conjuntos congelados (ATLAS-0, P1) no se tocan: conservan SNR_lab y su hash de
+configuración. Cada lectura por franja de SNR sobre ellos debe decir qué definición usa y, cuando se pueda, informar
+también la franja recalculada con SNR_rec sobre los registros inyectados.
+
+**Lecturas por franja afectadas** (dicen SNR_lab y no se pueden comparar con datos reales por debajo de unos 5):
+1. V-3, la repetición de V-3, V4 y la confirmación de V4 (este directorio): franjas ≤ 5 / 5-15 / > 15 por etiqueta. Ya
+   se informan con las dos definiciones (`result.md`).
+2. P1 y ATLAS-0: celdas y franjas SNR_med de los conjuntos congelados (`ttmt.atlas.cells.network_snr` sobre SNR_lab),
+   incluidas la población de FE-FIX (`snr_med >= 5`) y el rango del generador `snr_range` (3, 60), que es por
+   etiqueta. La franja ≤ 5 por etiqueta mezcla registros con SNR_rec de 2 a 5. Lo lleva el hilo del plan (enmienda 2).
+3. Las cifras de M6 dicen SNR_blk, que es otra métrica, y las de la teoría dicen SNR_net. No cambian, pero ninguna se
+   pone junto a SNR_rec sin convertirla.
