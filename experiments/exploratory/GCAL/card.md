@@ -1103,3 +1103,40 @@ runs).**
   - None of this changes the registered verdict.
 - Laptop order: 14 runs of reference (a) only, about 1-2 min each, between HARPA trials:
   `python diag/hinet_drop_one.py C:/Users/juanj/ttmt/v3_hinet > diag/hinet_drop_one_out.txt 2>&1`.
+
+### 19.15 Drop-one-station reading (830e1f0, exploratory), read with the criterion of §19.14
+
+- **Metric.** Each line marked "PRIMARY" in `diag/hinet_drop_one_out.txt` is the registered statistic with
+  reference (a) only. The run used `primary_only=True`, so neither (b) nor (c) was computed. Same 66 usable events,
+  and the controls pass in all 14 rows.
+- **Figures** (gain [95 % CI], C4t vs the best 1-D ray at 3 Hz; the registered figure is in the first row):
+
+  | Station dropped | 2 Hz | 4.5 Hz |
+  |:--|:--|:--|
+  | none (registered) | +15.6 % [+1.8, +42.2] | +37.5 % [+21.5, +69.7] |
+  | ATKH | +3.5 % [−10.4, +23.1] | +22.5 % [+5.9, +43.9] |
+  | INWH | +28.7 % [+7.9, +54.2] | +45.6 % [+19.5, +74.3] |
+  | NAZH | +43.6 % [+26.2, +66.3] | +76.1 % [+56.3, +109.4] |
+  | ONIH | +9.5 % [−7.7, +25.5] | +32.0 % [+11.8, +51.4] |
+  | THTH | +21.0 % [+2.6, +41.5] | +43.5 % [+21.5, +67.6] |
+  | TSTH | +12.9 % [+2.2, +30.9] | +36.1 % [+22.1, +59.3] |
+  | YNZH | +7.9 % [−10.4, +34.1] | +27.1 % [+9.9, +59.0] |
+
+- **Reading, with the criterion written before.**
+  - **4.5 Hz: the gain does not rest on one station.** With any station dropped it stays ≥ +20 % (lowest +22.5 %,
+    without ATKH) and its lower bound stays > 0.
+  - **2 Hz: the gain depends on single stations.** Dropping ATKH, ONIH or YNZH takes the lower bound to ≤ 0, and
+    dropping ATKH takes the gain to +3.5 %.
+  - Under the criterion, the named stations get a metadata and data check (rule 35). ATKH is the largest effect.
+- **NAZH (dropping it raises both filters a lot).**
+  - Measured: NAZH is the quietest station in the Hi-net tune noise, with std about 640-840 nm/s against 850-16 600
+    at the others (`diag/hinet_unit_probe_out.txt`). It therefore gets the largest whitening weight in both methods.
+  - Hypothesis: through that weight, NAZH favours the ray, perhaps through a mismatch of the candidate's gain or
+    delay at NAZH from its Hi-net tune calibration.
+  - Test that would close it: print the candidate's NAZH gain, delay and per-station contribution next to the ray's,
+    on the laptop and without new events.
+  - NAZH is not removed (no registered reason).
+- **ATKH**, whose drop hurts the candidate most, is the noisiest tune station (std 9 700-16 600 nm/s). That the
+  candidate's per-station gains up-weight it where the ray cannot is a hypothesis, closed by the same per-station
+  print.
+- None of this changes the registered verdict.
