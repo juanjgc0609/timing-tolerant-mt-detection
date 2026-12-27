@@ -631,3 +631,15 @@ this redo.
   told apart from the arm.
   - Caveat: SCSN analyst S picks at TOW2 are known to be early (signal-model thread); they are used as they are, and the count of TOW2 S analyst onsets is reported with the fractions.
 - **Addendum 27**: truepicks approved (73a6073). Sensitivity reading `truepicks notow2s`: no pick at all for TOW2 S, everything else the same. No figure from partial outputs is cited until they are replaced.
+
+## Cut of 26-27 December (container restart, about 23:30-02:50 UTC)
+- Every run in progress died with the container. Partial outputs are kept as `diag/*_cut1.txt` and are not cited
+  (addendum 27). The killed runs were:
+  - D5 PhaseNet (112 rows);
+  - D5 truepicks and truepicks without TOW2 S (18 rows each);
+  - D3 (V0 and V1 complete);
+  - D6 fixoracle (header only).
+- Resumed at 02:52 UTC with the same scripts, seeds and arguments, from the start (they are not resumable).
+- D3 resumes at V2 (`D3_SKIP=V0,V1`). The V0 and V1 readings in `egf_d3_near_out_cut1.txt` are complete and are
+  used as they are, so the selection line printed by the resumed run covers V2-V5 only. The final selection is
+  applied by hand, with the declared rule, over V0-V5.

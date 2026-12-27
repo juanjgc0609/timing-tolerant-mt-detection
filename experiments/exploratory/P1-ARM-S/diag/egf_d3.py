@@ -313,7 +313,11 @@ def main():
     if stage == "dev":
         sc = scenes_for_day(B.SEED)               # D2b's development scenes (07-29, seed 20270101)
         passed = {}
-        for v, (K, r, R) in VARIANTS.items():
+        skip = set(filter(None, __import__("os").environ.get("D3_SKIP", "").split(",")))   # resume after a cut:
+        for v, (K, r, R) in VARIANTS.items():                                                # variants already read
+            if v in skip:
+                print(f"{v}: skipped (already read before the cut of 26 Dec; see the card)", flush=True)
+                continue
             OUTSIDE.clear()
             prep, left = prepare(sc, pool, K, r, R)
             nh = sum(1 for p in prep for u in (p[6][:1] if p[0] == "C1" else p[6]) if u is None)

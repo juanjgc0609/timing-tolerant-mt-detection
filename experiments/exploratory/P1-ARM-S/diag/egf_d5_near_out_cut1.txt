@@ -85,3 +85,35 @@ Kf-null C1 : gain -99316.8, own split False
 Kf-A2 C1 : gain -987836.3, own split False
 Kf-null C1 : gain 10354.0, own split True
 Kf-A2 C1 : gain -8566.7, own split False
+Kf-null pair ratio 0.5570: gain -25349.5, own split False
+Kf-A2 pair ratio 0.5570: gain -46465.0, own split False
+Kf-null pair ratio 0.8208: gain -318000.4, own split False
+Kf-A2 pair ratio 0.8208: gain -660377.5, own split False
+Kf-null pair ratio 0.4989: gain -31724.1, own split False
+Kf-A2 pair ratio 0.4989: gain -120471.1, own split False
+Kf-null pair ratio 0.4168: gain -117502.0, own split False
+Kf-A2 pair ratio 0.4168: gain -462995.7, own split False
+Kf-null pair ratio 0.4132: gain 26621.8, own split True
+Kf-A2 pair ratio 0.4132: gain -469399.4, own split False
+Kf-null pair ratio 0.3712: gain -8301584.9, own split False
+Kf-A2 pair ratio 0.3712: gain -18596105.4, own split False
+Kf-null pair ratio 0.6843: gain 26380.3, own split True
+Kf-A2 pair ratio 0.6843: gain -323927.7, own split False
+Kf-null pair ratio 0.4297: gain -504563.3, own split False
+Kf-A2 pair ratio 0.4297: gain -1000538.2, own split False
+Kf-null pair ratio 0.1281: gain -2134115.9, own split False
+Kf-A2 pair ratio 0.1281: gain -5277610.3, own split False
+Kf-null pair ratio 0.2503: gain -1232180.5, own split False
+Kf-A2 pair ratio 0.2503: gain -2041601.3, own split False
+Kf-null pair ratio 0.2348: gain -269338.1, own split False
+Kf-A2 pair ratio 0.2348: gain -761558.6, own split False
+Kf-null pair ratio 0.1401: gain -23100632.9, own split False
+Kf-A2 pair ratio 0.1401: gain -73597850.8, own split False
+Kf-null pair ratio 0.1740: gain -2263820.5, own split False
+Kf-A2 pair ratio 0.1740: gain -3947877.3, own split False
+Kf-null pair ratio 0.1993: gain 35743.8, own split True
+Kf-A2 pair ratio 0.1993: gain -38589.8, own split False
+Kf-null pair ratio 0.2733: gain 79397.2, own split True
+Kf-A2 pair ratio 0.2733: gain -300074.9, own split False
+Kf-null pair ratio 0.0769: gain -178490.9, own split False
+Kf-A2 pair ratio 0.0769: gain -1462551.8, own split False

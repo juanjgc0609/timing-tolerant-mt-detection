@@ -1,0 +1,25 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+near pairs [0.3, 1]: n 8, separation max 2.5 km, > 3 km 0
+near pairs [0.1, 0.3]: n 7, separation max 3.6 km, > 3 km 2
+near pairs [0.03, 0.1]: n 8, separation max 4.3 km, > 3 km 3
+near pairs [0.0, 0.03]: n 3, separation max 3.0 km, > 3 km 0
+known-truth: corrected check passed (diag/egf_d5_check_v3A_out.txt); the Ricker check of the first version is withdrawn (it was outside the arm's model class)
+Kf-tp-null C1 : gain -265920.2, own split False
+Kf-tp-A2 C1 : gain -860332.7, own split False
+Kf-tp-null C1 : gain 1307.7, own split True
+Kf-tp-A2 C1 : gain -52405.0, own split False
+Kf-tp-null C1 : gain -767051.2, own split False
+Kf-tp-A2 C1 : gain -1208875.9, own split False
+Kf-tp-null C1 : gain -52314050.8, own split False
+Kf-tp-A2 C1 : gain -100865863.4, own split False
+Kf-tp-null C1 : gain -9842.1, own split False
+Kf-tp-A2 C1 : gain -53364.5, own split False
+Kf-tp-null C1 : gain -82685.9, own split False
+Kf-tp-A2 C1 : gain -207492.2, own split False
+Kf-tp-null C1 : gain 935581.8, own split True
+Kf-tp-A2 C1 : gain -6900650.6, own split False
+Kf-tp-null C1 : gain 7232.6, own split True
+Kf-tp-A2 C1 : gain -67128.1, own split False
+Kf-tp-null C1 : gain -196264.7, own split False
+Kf-tp-A2 C1 : gain -447328.0, own split False
