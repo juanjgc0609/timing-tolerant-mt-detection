@@ -130,6 +130,21 @@ The instrument separates a valid null from a coherent-transient one. Real run wa
 - **Correlation between stations** of the matched-filter noise of 101231 (300 random noise slots, all pairs and
   components): zero-lag mean -0.0006 (se 0.0005), against 0.05 in the synthetic check E19 that broke the slide null
   (P(p <= 0.05) = 0.34). Same check on the C1 i.i.d. day: +0.0005. `diag_corr.py`, `diag_corr_out.txt`.
-- **Scope.** C2 shows the test detects a common burst present in 20 % of windows; HOLDS excludes coherence of that
-  size and frequency, not rarer transients. The 1e-3 tail is 2.7 times nominal with a wide interval (D1: 1.0 times):
-  bounding it to within 1.5 times nominal needs about 30,000 noise windows (exact binomial at 1e-3) and B >= 999.
+- **Scope (corrected after the result review of 27 December 2026).** The correlation check rules out *the
+  correlation of E19* on 101231: a constant, same-sign, zero-lag correlation between stations. It does not cover
+  coherence with moveout (propagating noise), with different signs between stations or components, or episodic
+  coherence. C2 shows the test detects a common burst in 20 % of windows; HOLDS excludes coherence of that size and
+  frequency, not rarer transients.
+- **Surrogate (review follow-up, no new data; `diag_corr2.py`, `diag_corr2_out.txt`).** Same statistics with station
+  j read at another random noise slot (same spectrum, no coherence). 101231: 95th percentile of |corr| 0.202 real,
+  0.185 surrogate (i.i.d. day 0.157 both); mean max |corr| over +-2 s 0.201 real, 0.191 surrogate (0.190 both).
+  About 60 % of the excess over the i.i.d. day is spectral; the rest (0.017 in the 95th percentile, 0.010 in the
+  lag maximum) is time-aligned coherence that is not constant in sign or time. Signed mean -0.0006, bootstrap
+  standard error by slot 0.0005. Measured fact; it fits the 1e-3 tail being above nominal in the coupled run
+  (0.0027) and not in D1 (0.0010), which stays a hypothesis.
+- **What bounding the 1e-3 tail would take.** The pooled tail uses the pooled slid quantile (B x n of about 800,000
+  values), so B = 199 is enough for it; B >= 999 is needed only for a per-window p-value of 1e-3. With the true rate
+  at nominal, the exact (Clopper-Pearson) upper 95 % bound reaches 1.5e-3 near 23,500 independent windows. The
+  windows are dependent: the bootstrap interval at n = 4,038 is 1.56 times wider than the binomial, so about
+  37,000 windows (width ratio) to 55,000 (variance ratio, deff 2.4); this card uses 37,000 as the lower figure.
+  That is about 9 days of new noise; not done (rules 10, 16): it needs its own card and the owner's approval.
