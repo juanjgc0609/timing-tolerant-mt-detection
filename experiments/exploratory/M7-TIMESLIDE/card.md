@@ -110,3 +110,10 @@ changes. What is added or fixed now, before the real run:
   "simultaneous" by the coherence diagnostic (18 % of all windows). `ctl_C2_coh_out.txt`.
 - C3 on both fake days: P(p <= 0.05) = 0.996 of 240 catalogue windows (rule >= 0.80).
 The instrument separates a valid null from a coherent-transient one. Real run waits for the independent review.
+
+### Addendum 1: execution notes (26-27 December 2026, before the 3141 contrast was analysed)
+- The cloud runs were cut twice by session interruptions; each time the saved parts were checked (all load) and the
+  same commands were relaunched, which skip finished parts. No part was run twice.
+- Seed 3141: networks ladder_4 2909 and 2911 cannot be built (catalogue slot pool exhausted), exactly as in the
+  registered Task 2M run (Supplementary Evidence, Task 2M execution: "seed 3141 ran 49 of 51"). The contrast uses
+  the same 49 parts; the remaining parts were run one by one with the unchanged code.
