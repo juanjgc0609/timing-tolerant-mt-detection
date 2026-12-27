@@ -1,0 +1,33 @@
+allblocks: 1114 events, 24508 (event, station, phase) blocks
+1-D model vs analyst, P: n 18342, median |res| 0.149 s, p90 0.428 s
+1-D model vs analyst, S: n 12428, median |res| 0.350 s, p90 0.909 s
+tolerance check P: half window 1.0 s; analyst blocks with |1-D - analyst| > half window: 0.001
+tolerance check S: half window 1.5 s; analyst blocks with |1-D - analyst| > half window: 0.000
+
+bias check (analyst-picked blocks in both arms, SNR <= 5 record, events in both runs): rate with analyst ref - rate with 1-D ref
+  P: real +0.000 (n 103), inj +0.000 (n 239), difference +0.000 -> symmetric
+  S: real +0.000 (n 153), inj -0.011 (n 185), difference +0.011 -> symmetric
+
+[analyst-picked in both arms (as the confirmation)]
+  P 0-2: real n     5 rate 0.200 | inj n    26 rate 0.077 | pos rate 0.200
+  P 2-3: real n    35 rate 0.314 | inj n   142 rate 0.225 | pos rate 0.314
+  P 3-4: real n   106 rate 0.585 | inj n   225 rate 0.431 | pos rate 0.585
+  P 4-5: real n   114 rate 0.684 | inj n   174 rate 0.690 | pos rate 0.702
+  P <=5 reweighted to the real record-SNR mix: real 0.585, gap inj-real -0.075; positive control pos-real +0.008
+  S 0-2: real n    10 rate 0.500 | inj n    25 rate 0.480 | pos rate 0.500
+  S 2-3: real n    82 rate 0.573 | inj n   117 rate 0.462 | pos rate 0.573
+  S 3-4: real n   146 rate 0.842 | inj n   172 rate 0.634 | pos rate 0.836
+  S 4-5: real n    96 rate 0.865 | inj n   135 rate 0.837 | pos rate 0.875
+  S <=5 reweighted to the real record-SNR mix: real 0.772, gap inj-real -0.127; positive control pos-real -0.000
+
+[ALL stations with data]
+  P 0-2: real n   186 rate 0.065 | inj n   193 rate 0.047 | pos rate 0.059
+  P 2-3: real n  1564 rate 0.097 | inj n  1439 rate 0.090 | pos rate 0.094
+  P 3-4: real n  1309 rate 0.292 | inj n  1336 rate 0.288 | pos rate 0.290
+  P 4-5: real n   589 rate 0.594 | inj n   648 rate 0.577 | pos rate 0.599
+  P <=5 reweighted to the real record-SNR mix: real 0.245, gap inj-real -0.008; positive control pos-real -0.001
+  S 0-2: real n   186 rate 0.226 | inj n   193 rate 0.269 | pos rate 0.220
+  S 2-3: real n  1564 rate 0.246 | inj n  1439 rate 0.268 | pos rate 0.244
+  S 3-4: real n  1309 rate 0.434 | inj n  1336 rate 0.446 | pos rate 0.433
+  S 4-5: real n   589 rate 0.671 | inj n   648 rate 0.671 | pos rate 0.677
+  S <=5 reweighted to the real record-SNR mix: real 0.381, gap inj-real +0.016; positive control pos-real -0.000

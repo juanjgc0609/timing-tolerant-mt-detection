@@ -88,3 +88,35 @@ llevárselo al dueño: reaplicar el criterio con una sola definición es un camb
 por el analista. La llegada de referencia de los no picados sale del modelo 1-D, en los dos brazos, y la SNR se mide
 con una sola definición. Si la brecha desaparece, era H2. Si queda, es H1, y la cura apunta a la forma del donante
 (por ejemplo, elegir donantes de magnitud parecida al objetivo).
+
+## Prueba H1 frente a H2: se sostiene H2, la selección del analista (2026-12-27, diagnóstico sobre datos ya usados)
+Guion `allblocks.py`, ficha b39f2ab. Salida en `out/allblocks_confirm.txt`. Los picks están guardados en
+/mnt/project-files/v3-realismo/v5run/. Se usaron 1114 eventos y 24 508 bloques, con la SNR de registro en los dos
+brazos y la semilla 20261231.
+
+**Controles (todos pasan):**
+- Positivo, pos frente a real: P −0.001 y S −0.000 en todas las estaciones; +0.008 y −0.000 en los bloques de
+  analista. Todo dentro de |d| ≤ 0.02.
+- Modelo de llegada 1-D frente al analista: mediana P 0.149 s y S 0.350 s, por debajo de 0.5 s. Fuera de la
+  semiventana queda el 0.1 % de los bloques en P y el 0.0 % en S, así que no hace falta la lectura con 2.5 s.
+- Sesgo de la referencia 1-D (600 eventos, bloques de analista ≤ 5): P real +0.000 frente a inyectado +0.000, y S
+  +0.000 frente a −0.011. Diferencias de 0.000 y 0.011, ambas ≤ 0.03: simétrico.
+
+**Lectura** (franjas ≤ 5 por SNR de registro, reponderadas a la mezcla real):
+
+| Conjunto | P real | P brecha iny − real | S real | S brecha iny − real |
+|:--|--:|--:|--:|--:|
+| Solo bloques con pick de analista en los dos brazos | 0.585 | −0.075 | 0.772 | −0.127 |
+| **Todas las estaciones con datos** | 0.245 | **−0.008** | 0.381 | **+0.016** |
+
+- **Predicción de H2** (escrita antes de correr): |d| ≤ 0.05 en P y en S, y que la tasa real baje ≥ 0.10. **Se
+  cumple:** las brechas son −0.008 y +0.016, y la tasa real baja 0.34 en P y 0.39 en S.
+- **Predicción de H1** (brecha ≤ −0.10 en todas las estaciones): no se cumple.
+- **Hecho medido sobre datos ya usados:** con todas las estaciones, el generador da la misma tasa de pick que los
+  datos reales en SNR ≤ 5. La falla en ≤ 5 venía de comparar solo los bloques que el analista eligió: un bloque real
+  débil entra solo si era visible, mientras que el inyectado entra por el pick del donante.
+- **Lo que no prueba (regla 18):** es un diagnóstico, no una confirmación. Confirmarlo exige una corrida única, con
+  este criterio escrito antes, sobre datos nuevos no reservados. La ventana Ridgecrest 09-05..09-18 queda sin usar
+  hasta que el dueño lo decida.
+- **Consecuencia para las variantes:** Mmag (prevista para el caso H1) no hace falta. Las variantes de cobertura
+  siguen teniendo sentido: el 40 % de eventos sin donante no depende de H1 ni de H2.
