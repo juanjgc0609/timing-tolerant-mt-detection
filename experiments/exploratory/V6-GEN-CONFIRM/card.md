@@ -83,6 +83,8 @@ no cambia por eso: la regla registrada es la estimación puntual.
   entre brazos tiene que ser ≤ 0.03.
 
 ## Si fallan solo las medidas 2 o 3 (escrito antes; revisión de f7474b5)
+**Aprobada por el dueño** (2026-12-27 03:34 UTC, respondiendo a la pregunta del coordinador sobre esta regla:
+"siiii"). Es un cambio de criterio (regla 14), aprobado antes de leer ningún dato nuevo.
 Las medidas 2 (razón de sd del residuo) y 3 (Δf_an_w) se juzgan, como estaban registradas, sobre los bloques comunes
 con pick de analista. Ahí pesa el mismo sesgo de selección que encontró la H1/H2. Si la medida 1 pasa y falla solo la
 2 o la 3:
