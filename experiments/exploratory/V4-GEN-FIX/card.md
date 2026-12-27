@@ -242,3 +242,6 @@ exacta del plan log-uniforme.
 - **Topes.** La meta `scale_cap_hits` cuenta los objetivos limitados por el tope. En la prueba, 63 (modo objetivo) y
   56 (modo amplitud), todos del tope de EGF 0.25, porque los EGF de prueba no alcanzan SNR altas. El tope de 10× para
   fuentes fk no se tocó porque la prueba no tiene fk. Queda contado en cada corrida real.
+- **Condiciones para las corridas nuevas** (revisión de f0be05c): toda corrida con `snr_def="record"` declara
+  `pair_scale="amplitude"`, porque el valor por defecto sigue siendo el antiguo. Los topes se informan por subfranja,
+  leídos con la mezcla de SNR_rec alcanzada, no con la planificada.
