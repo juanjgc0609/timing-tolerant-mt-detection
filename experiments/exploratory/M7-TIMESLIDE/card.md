@@ -138,8 +138,9 @@ The instrument separates a valid null from a coherent-transient one. Real run wa
 - **Surrogate (review follow-up, no new data; `diag_corr2.py`, `diag_corr2_out.txt`).** Same statistics with station
   j read at another random noise slot (same spectrum, no coherence). 101231: 95th percentile of |corr| 0.202 real,
   0.185 surrogate (i.i.d. day 0.157 both); mean max |corr| over +-2 s 0.201 real, 0.191 surrogate (0.190 both).
-  About 60 % of the excess over the i.i.d. day is spectral; the rest (0.017 in the 95th percentile, 0.010 in the
-  lag maximum) is time-aligned coherence that is not constant in sign or time. Signed mean -0.0006, bootstrap
+  At zero lag, about 62 % of the excess of the 95th percentile over the i.i.d. day is spectral (0.028 of 0.045) and
+  the rest (0.017) is coherence. In the maximum over +-2 s, about 90 % of the excess is coherence (0.010 of 0.011):
+  weak coherence with moveout, not constant in sign or time, which is the kind the E19 check does not cover. Signed mean -0.0006, bootstrap
   standard error by slot 0.0005. Measured fact; it fits the 1e-3 tail being above nominal in the coupled run
   (0.0027) and not in D1 (0.0010), which stays a hypothesis.
 - **What bounding the 1e-3 tail would take.** The pooled tail uses the pooled slid quantile (B x n of about 800,000
