@@ -643,3 +643,10 @@ this redo.
 - D3 resumes at V2 (`D3_SKIP=V0,V1`). The V0 and V1 readings in `egf_d3_near_out_cut1.txt` are complete and are
   used as they are, so the selection line printed by the resumed run covers V2-V5 only. The final selection is
   applied by hand, with the declared rule, over V0-V5.
+- **Addendum 28.** V0 and V1 of D3 ran with 8f5d5e9 (P window ends at S - 0.3 s). The cut output starts with
+  "window check (P ends at S - 0.3 s): PASS", printed only from 8f5d5e9 on, and egf_d3.py did not change between
+  8f5d5e9 and b99ae7c, so they are not repeated.
+- The final selection over V0-V5 is made by `diag/egf_d3_select.py`. It parses both outputs and applies the declared
+  rule unchanged, and it also prints the D2b zone.
+- While runs are in progress, filtered copies of their outputs (`*_part.txt`) are committed and pushed every 30
+  minutes. They are not cited.
