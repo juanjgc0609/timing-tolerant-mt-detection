@@ -914,3 +914,11 @@ The Hi-net reading (GCAL card §19.12-19.15) has C4t passing at 4.5 Hz, but P1 i
     PASS here is "file ready except the lag". It is not a confirmed file.
   - A 4.5 Hz file would still need its own confirmation on 150 new events from the 409 never read (seed declared
     then), and the owner's choice of filter.
+- **Attempt 27 result.**
+  - Split halves pass: +129.7 % [+91.2, +164.2] and +124.3 % [+99.5, +159.9].
+  - Sanity FAILS: the fit did not converge in 200 iterations. Gains are [0.25, 1.71]; the largest |delay| is 1.03 s
+    at SRT S, which is exempt, and the next largest is at CCC S. The law is at the grid edges again: (0, 1.6, 0.4, 16).
+  - Lag 4.5 Hz, network median: 0.132 s, IQR [0.04, 0.49] (wide, as in §15).
+  - The file is not written.
+- **Attempt 28 (declared now, before running).** The same settings with `--iters 5000`, the V2i route of §17.5. The
+  reading is the same.
