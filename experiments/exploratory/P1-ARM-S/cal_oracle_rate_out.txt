@@ -1,0 +1,2 @@
+oracle clean C1: split 0/200 = 0.000 [0.000, 0.018]; seeds-only relative RSS median 1.42e-03, max 6.59e-03
+oracle clean C3-snapped: split 5/200 = 0.025 [0.008, 0.057]; seeds-only relative RSS median 1.33e-06, max 1.86e-06

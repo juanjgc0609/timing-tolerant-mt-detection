@@ -1,0 +1,11 @@
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+C1: not enough neighbours within 3 km, left out
+pair1.00: not enough neighbours within 3 km, left out
+scenes left out for lack of neighbours: 9 (C1, C1, C1, C1, C1, C1, C1, C1, pair1.00)
+fewer than 15 usable nulls: no reading

@@ -215,7 +215,33 @@ def _free_station(Ri, tP, tS, resp, half, return_times=False):
     return (*fit(th), float(th[0]), float(th[1])) if return_times else fit(th)
 
 
-def free_one_event_joint(Y, others, a, G, resp, rounds=3, half=16):
+def _free_station_shape(Ri, tP, tS, resp, half, h=0.5):
+    """ARM-S-CAL variant A2 (draft ADR-0015): as ``_free_station`` but each pulse also has free shape terms,
+    v r(t - T) + w r'(t - T) + u r''(t - T) (central differences, step h samples). Two pulses e samples apart about
+    their centroid are (a + b) r + O(e) r' + O(e^2) r'': the r' term is a time shift, the r'' term a broadening, so the
+    alternative contains what two close pulses on one source can do to second order. Times start from ``_free_station``'s optimum, then a local
+    search. Returns (residual (3, NT), rss)."""
+    nt = Ri.shape[-1]
+    _d, _r, t0P, t0S = _free_station(Ri, tP, tS, resp, half, return_times=True)
+    th0 = np.array([t0P, t0S])
+
+    def cols(t):
+        rm, r0, rp = _resp_full(t - h, nt, resp), _resp_full(t, nt, resp), _resp_full(t + h, nt, resp)
+        return [r0, (rp - rm) / (2 * h), (rp - 2 * r0 + rm) / (h * h)]
+
+    def fit(th):
+        A = np.stack(cols(th[0]) + cols(th[1]), 1)                    # (NT, 6)
+        V, *_ = np.linalg.lstsq(A, Ri.T, rcond=None)
+        d = Ri - (A @ V).T
+        return d, float((d * d).sum())
+    from scipy.optimize import minimize
+    res = minimize(lambda th: fit(th)[1], th0, method="Nelder-Mead",
+                   options={"xatol": 1e-3, "fatol": 1e-9, "initial_simplex": th0 + np.array([[0, 0], [0.5, 0], [0, 0.5]])})
+    th = res.x if res.fun <= fit(th0)[1] else th0
+    return fit(th)
+
+
+def free_one_event_joint(Y, others, a, G, resp, rounds=3, half=16, shape=False):
     """residual sum of squares of the ONE-event alternative in the same class as the two-event fit (review T5.2 of
     9 November 2026, items b1-b3): atom a's blocks are explained per station by one P and one S pulse with free times
     (+-half samples, 1 s at 16 Hz) and free 3-vectors fitted jointly (A.3(a)), and the OTHER atoms are refitted
@@ -228,7 +254,7 @@ def free_one_event_joint(Y, others, a, G, resp, rounds=3, half=16):
     for _ in range(rounds):
         R = Y - (model(oth, G, Y.shape, resp) if oth else 0.0)
         for i in range(ns):
-            d, _r = _free_station(R[i], tc[0, i], tc[1, i], resp, half)
+            d, _r = (_free_station_shape if shape else _free_station)(R[i], tc[0, i], tc[1, i], resp, half)
             F[i] = R[i] - d
         if not oth:
             break

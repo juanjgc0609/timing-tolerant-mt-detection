@@ -5,6 +5,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Arm S record (branch `registro/brazo-s`, development only, nothing enters P1): ARM-S-CAL
+  (`experiments/exploratory/P1-ARM-S/cal_card.md`; simulation stage A, clean known-truth checks, pulse-mismatch
+  robustness, real R0 pulse mismatch: 2 Hz kernel misfit 0.83) and ARM-S-EGF (`egf_card.md`; real-EGF smoke,
+  oracle audit, D1, D2 and D2b with neighbour templates; D2b's first pairs were 6-23 km apart (median), so it was repeated on
+  co-located pairs (<= 3 km, else <= 5 km): 2/8 in [0.3, 1] again, registered as a negative for the real neighbour
+  template; `diag/egf_pair_separation.py`), with every script and output;
+  `m6._free_station_shape` (draft ADR-0015 null, default off), `arm_s.reacquire_seeds` pair step and polish
+  (`tests/test_arm_s_reacquire.py`); data use in `docs/DATA_USE_LEDGER.md`. Owner decisions of 26 December 2026
+  recorded in the card with their words. Merge resolution with #75: `_free_station(return_times=True)` returns the
+  two times as floats (main's form); its two callers here adapted.
 - EQNet2 amendment 7b attempt 4 (group counterfactual, run at afd4168, output ba864ef): controls hold; main PASSES in
   both sets, Ridgecrest median d 0.549 [0.530, 0.578] n 113, Hi-net 0.133 [0.049, 0.376] n 55; original 0.10 rule
   passes too. Hi-net covers 55 of 111 targets (those away from catalogued events). Reading in the ATLAS-0 card;

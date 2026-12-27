@@ -1,0 +1,382 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+draws skipped with both signal energies 0: 0
+pairs per stratum: [0.3, 1.01): 8, [0.1, 0.3): 8, [0.03, 0.1): 8, [0.0, 0.03): 8
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHE___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHN___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_213/CICLC__HHZ___2019213.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHE___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHN___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_218/CICLC__HHZ___2019218.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHE___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHN___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_215/CICLC__HHZ___2019215.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHE___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHN___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_216/CICLC__HHZ___2019216.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHE___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHN___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_214/CICLC__HHZ___2019214.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHE___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHN___2019217.ms HTTP Error 404: Not Found
+missing continuous_waveforms/2019/2019_217/CICLC__HHZ___2019217.ms HTTP Error 404: Not Found
+scenes left out for lack of neighbours: 7; nulls usable 36
+syn C1 : G 279.5, energy 8.256e+05
+syn C1 : G 312.1, energy 1.684e+06
+syn C1 : G 425.2, energy 2.458e+07
+syn C1 : G 39.5, energy 2.102e+05
+syn C1 : G 247.0, energy 4.153e+05
+syn C1 : G 306.0, energy 3.327e+08
+syn C1 : G 179.8, energy 9.373e+05
+syn C1 : G 249.8, energy 1.787e+06
+syn C1 : G 138.7, energy 3.708e+05
+syn C1 : G 88.8, energy 4.204e+05
+syn C1 : G 484.5, energy 7.285e+05
+syn C1 : G 530.9, energy 1.512e+05
+syn C1 : G 34.7, energy 2.606e+05
+syn C1 : G 121.3, energy 2.697e+06
+syn C1 : G 605.2, energy 4.012e+05
+syn C1 : G 99.2, energy 9.334e+06
+syn C1 : G 119.0, energy 6.367e+05
+syn C1 : G 527.4, energy 5.384e+06
+syn C1 : G 97.9, energy 1.691e+05
+syn C1 : G 263.2, energy 2.307e+05
+syn C1 : G 244.6, energy 3.679e+08
+syn C1 : G 159.2, energy 3.534e+06
+syn C1 : G 120.1, energy 4.083e+05
+syn C1 : G 559.6, energy 3.542e+05
+syn C1 : G 82.1, energy 5.68e+05
+syn C1 : G 127.5, energy 1.481e+05
+syn C1 : G 149.6, energy 3.586e+05
+syn C1 : G 257.7, energy 1.005e+06
+syn C1 : G 163.8, energy 4.925e+07
+syn C1 : G 286.1, energy 3.125e+06
+syn C1 : G 140.6, energy 3.985e+06
+syn C1 : G 100.0, energy 1.571e+05
+syn C1 : G 388.6, energy 3.821e+05
+syn C1 : G 121.1, energy 1.461e+07
+syn C1 : G 280.7, energy 2.234e+05
+syn C1 : G 303.8, energy 4.735e+06
+syn pair ratio 0.8285: G 736894.5, energy 3.405e+06
+syn pair ratio 0.5744: G 55762.9, energy 2.359e+05
+syn pair ratio 0.8301: G 1609813.5, energy 4.303e+06
+syn pair ratio 0.8870: G 2082828.4, energy 6.727e+06
+syn pair ratio 0.4843: G 6253.6, energy 1.928e+05
+syn pair ratio 0.4660: G 112534.0, energy 4.662e+05
+syn pair ratio 0.4148: G 220196.0, energy 7.747e+05
+syn pair ratio 0.6543: G 270642.9, energy 2.014e+06
+syn pair ratio 0.1281: G 3028389.6, energy 7.784e+06
+syn pair ratio 0.1595: G 381977.0, energy 4.235e+06
+syn pair ratio 0.2503: G 858552.2, energy 6.393e+06
+syn pair ratio 0.2962: G 75760.2, energy 9.385e+05
+syn pair ratio 0.2962: G 200052.4, energy 3.826e+06
+syn pair ratio 0.1861: G 412705.8, energy 1.001e+06
+syn pair ratio 0.2768: G 1307906.5, energy 3.813e+06
+syn pair ratio 0.1974: G 256168.1, energy 7.482e+05
+syn pair ratio 0.0778: G 148845.5, energy 2.548e+06
+syn pair ratio 0.0564: G 138225.4, energy 2.749e+06
+syn pair ratio 0.0316: G 294259.6, energy 4.481e+06
+syn pair ratio 0.0358: G 281405.4, energy 8.811e+06
+syn pair ratio 0.0398: G 22183922.7, energy 5.683e+08
+syn pair ratio 0.0409: G 1453768.5, energy 4.249e+07
+syn pair ratio 0.0574: G 136366.1, energy 6.429e+06
+syn pair ratio 0.0154: G 82969.1, energy 1.163e+06
+syn pair ratio 0.0006: G 85471.8, energy 2.16e+08
+syn pair ratio 0.0121: G 94260.9, energy 2.105e+06
+syn pair ratio 0.0020: G 18613771.8, energy 4.931e+08
+syn pair ratio 0.0003: G 311656.5, energy 4.352e+08
+syn pair ratio 0.0034: G 187525.3, energy 8.916e+07
+syn: null energy median 6.826e+05; thresholds (p95) low-SNR 566.4 (n 18), high-SNR 490.9 (n 18)
+syn: ratio stratum [0.3, 1]: detected 8/8
+syn: ratio stratum [0.1, 0.3]: detected 8/8
+syn: ratio stratum [0.03, 0.1]: detected 7/7
+syn: ratio stratum [0.0, 0.03]: detected 6/6
+minimum detectable energy ratio with exact templates: 0.0 (smallest stratum lower edge with >= 75 % detected)
+synthetic control: PASS
+real C1 : G 103971.1, energy 8.263e+05
+real C1 : G 31809.1, energy 1.685e+06
+real C1 : G 535734.0, energy 2.462e+07
+real C1 : G 3117.3, energy 2.105e+05
+real C1 : G 14361.6, energy 4.149e+05
+real C1 : G 31584480.4, energy 3.326e+08
+real C1 : G 11793.9, energy 9.39e+05
+real C1 : G 30252.8, energy 1.79e+06
+real C1 : G 13370.8, energy 3.644e+05
+real C1 : G 4345.8, energy 4.2e+05
+real C1 : G 37316.8, energy 7.197e+05
+real C1 : G 1967.5, energy 1.526e+05
+real C1 : G 1662.4, energy 2.622e+05
+real C1 : G 46089.5, energy 2.697e+06
+real C1 : G 13434.7, energy 4.097e+05
+real C1 : G 133347.4, energy 9.328e+06
+real C1 : G 22890.5, energy 6.373e+05
+real C1 : G 852429.5, energy 5.381e+06
+real C1 : G 5227.1, energy 1.703e+05
+real C1 : G 1539.0, energy 2.321e+05
+real C1 : G 10363567.0, energy 3.682e+08
+real C1 : G 71696.2, energy 3.542e+06
+real C1 : G 5575.0, energy 4.661e+05
+real C1 : G 9860.1, energy 3.522e+05
+real C1 : G 13838.6, energy 5.666e+05
+real C1 : G 5860.1, energy 1.473e+05
+real C1 : G 13162.0, energy 3.584e+05
+real C1 : G 14412.1, energy 1.009e+06
+real C1 : G 2677807.9, energy 4.925e+07
+real C1 : G 656145.6, energy 3.13e+06
+real C1 : G 18798.5, energy 3.982e+06
+real C1 : G 2262.1, energy 1.579e+05
+real C1 : G 8065.6, energy 3.804e+05
+real C1 : G 10969.2, energy 1.464e+07
+real C1 : G 5315.7, energy 2.217e+05
+real C1 : G 258770.1, energy 4.742e+06
+real pair ratio 0.8285: G 139787.9, energy 3.431e+06
+real pair ratio 0.5744: G 19761.0, energy 2.394e+05
+real pair ratio 0.8301: G 138952.4, energy 3.851e+06
+real pair ratio 0.8870: G 99278.5, energy 6.697e+06
+real pair ratio 0.4843: G 734.5, energy 1.918e+05
+real pair ratio 0.4660: G 38229.6, energy 4.654e+05
+real pair ratio 0.4148: G 62804.1, energy 7.953e+05
+real pair ratio 0.6543: G 30489.8, energy 2.004e+06
+real pair ratio 0.1281: G 716415.7, energy 7.968e+06
+real pair ratio 0.1595: G 221484.0, energy 4.243e+06
+real pair ratio 0.2503: G 640215.5, energy 5.369e+06
+real pair ratio 0.2962: G 22219.8, energy 9.546e+05
+real pair ratio 0.2962: G 48979.3, energy 3.755e+06
+real pair ratio 0.1861: G 36422.5, energy 1.047e+06
+real pair ratio 0.2768: G 326443.4, energy 3.833e+06
+real pair ratio 0.1974: G 88042.1, energy 6.872e+05
+real pair ratio 0.0778: G 107096.2, energy 2.523e+06
+real pair ratio 0.0564: G 63607.1, energy 2.854e+06
+real pair ratio 0.0316: G 99049.3, energy 4.41e+06
+real pair ratio 0.0358: G 647366.9, energy 8.813e+06
+real pair ratio 0.0398: G 16750218.0, energy 5.63e+08
+real pair ratio 0.0409: G 6024464.3, energy 4.742e+07
+real pair ratio 0.0574: G 978021.2, energy 6.432e+06
+real pair ratio 0.0154: G 22082.0, energy 1.163e+06
+real pair ratio 0.0006: G 4390570.6, energy 2.158e+08
+real pair ratio 0.0121: G 29274.2, energy 2.103e+06
+real pair ratio 0.0020: G 9703976.1, energy 4.951e+08
+real pair ratio 0.0003: G 6413962.7, energy 4.352e+08
+real pair ratio 0.0034: G 869778.1, energy 8.924e+07
+real: null energy median 6.785e+05; thresholds (p95) low-SNR 15640.9 (n 18), high-SNR 13546704.0 (n 18)
+real: ratio stratum [0.3, 1]: detected 2/8
+real: ratio stratum [0.1, 0.3]: detected 0/8
+real: ratio stratum [0.03, 0.1]: detected 1/7
+real: ratio stratum [0.0, 0.03]: detected 0/6
+rule: 0.25 detected in [0.3, 1] -> fails
