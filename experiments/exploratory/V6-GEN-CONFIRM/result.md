@@ -30,3 +30,37 @@ sha256 de los picks en `out/sha256_ridgecrest.txt`. Copias en /mnt/project-files
   Vale para eventos aislados con donante y PhaseNet.
 - **Lo que falta:** Hi-net, la segunda región que pide la regla 35. Se detuvo antes de leer ningún pick por una ruta
   fija (corregida en b42fc7c) y queda pendiente con la orden nueva.
+
+## Hi-net, v3 half (corrida única, 2026-12-27 07:58-07:59 UTC, commit a4690484): **no válido** (control positivo falla)
+- **Informe literal** (sin las medidas, que están selladas): 72 objetivos con donante y 21 sin donante. Control
+  positivo FALLA y control negativo pasa. Modelo 1-D: mediana P 0.133 s, S fuera de la semiventana 0.000. Sesgo de la
+  referencia 1-D: P +0.045 (n 17/44) y S +0.019 (n 39/52). La diferencia en P pasa del límite de 0.03, así que este
+  control también falla.
+- **sha256:**
+  - v6_picks_hinet.json 35b1933fbd82d921c2568fc1db0538b2d080af114a1bf68373f30c109f386395
+  - v6_snr_hinet.json 1c0f43bc840fde0895ed662c4d9f0f1d6cd6d34d76242a06992d3ecdb45c3c63
+  - v6_picks_hinet_refmodel.json e65ed7435e16c82f42fb83015dfc8bde5b5621028efb3a44c28c843edb6bcdf4
+  - v6_snr_hinet_refmodel.json 881eac90243489ac68093bc9b88807c981689b345723422f07779e9407d2bd67
+  - v6_report_hinet_sealed.txt 31dca7cd5b6c950eeea74c669257ff1f1aefd6943f1af371f843a774a7c7bb1e
+- **Incidencia de proceso:** al comprobar los archivos, el portátil abrió una vez el informe sellado. No lo copió ni
+  pasó su contenido. Nadie en este hilo lo ha leído. Regla: un archivo sellado se comprueba solo por sha256 y tamaño.
+
+### Diagnóstico del control positivo sin abrir el sellado (regla 39)
+`pos_control_n.py` (`out/pos_control_n.txt`) aplica el control positivo registrado a sub-muestras de la corrida de
+Ridgecrest, donde el control pasa con 795 eventos y la implementación funciona. Hace 1000 extracciones sin reemplazo
+por cada n:
+
+| n eventos | falla el control | por tasa | por razón de sd | por f_an_w |
+|--:|--:|--:|--:|--:|
+| 46 (mismos bloques que 72 eventos a 7 estaciones) | 0.76 | 0.33 | 0.65 | 0.19 |
+| **72 (Hi-net)** | **0.87** | 0.54 | 0.70 | 0.12 |
+| 150 | 0.84 | 0.61 | 0.61 | 0.05 |
+| 300 | 0.66 | 0.34 | 0.50 | 0.01 |
+
+- **Hecho medido:** con el n de Hi-net, el control positivo registrado falla en torno al 76-87 % de las veces aunque
+  la implementación funcione. Sus tolerancias (|Δtasa| ≤ 0.02, razón de sd en [0.9, 1.1] por celda y |Δf| ≤ 0.02)
+  están pensadas para cientos o miles de eventos. Además, al crecer n se juzgan más celdas (≥ 10 bloques), así que
+  la tasa de fallo no baja de forma monótona.
+- **Sin decidir:** que en Hi-net falle solo por el n es la explicación más probable, pero sigue siendo una hipótesis.
+  Un fallo de implementación propio de Hi-net no está descartado. El sesgo de la referencia 1-D en P (+0.045, con n
+  17 y 44) tampoco: con ese n es compatible con el azar, pero no lo demuestra.

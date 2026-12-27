@@ -1,0 +1,6 @@
+Ridgecrest V6, all 795 events: fails on rate False, sd ratio False, f_an_w False
+n   46 events (1000 draws): positive control fails 0.762; by part: rate 0.329, sd ratio 0.648, f_an_w 0.191
+n   72 events (1000 draws): positive control fails 0.865; by part: rate 0.544, sd ratio 0.701, f_an_w 0.122
+n  150 events (1000 draws): positive control fails 0.838; by part: rate 0.608, sd ratio 0.613, f_an_w 0.053
+n  300 events (1000 draws): positive control fails 0.660; by part: rate 0.343, sd ratio 0.496, f_an_w 0.006
+(n 72 = Hi-net targets with donor; n 46 = same number of station blocks at 11 stations as 72 events at 7)
