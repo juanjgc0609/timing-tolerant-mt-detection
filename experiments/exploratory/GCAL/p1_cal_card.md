@@ -899,3 +899,18 @@ docs/DATA_USE_LEDGER.md.
 - The "verdict needs both sets" line printed by the stage belongs to the operator test (§6 of the GCAL card), not
   to this Ridgecrest calibration file, whose rule (§17.6-17.8) is Ridgecrest only.
 - Events spent: logged in docs/DATA_USE_LEDGER.md. 409 eligible gcal-half events remain unread.
+
+### 17.11 Preparing the 4.5 Hz path (exploratory, used data only; declared before running, 2026-12-27 08:00 UTC)
+
+The Hi-net reading (GCAL card §19.12-19.15) has C4t passing at 4.5 Hz, but P1 is set at 2 Hz. If the owner chooses
+4.5 Hz, three pieces are missing: a 4.5 Hz calibration file, the S reading lag at 4.5 Hz, and the Hi-net lag at
+4.5 Hz. This section prepares the first piece on the 550 events already used; nothing new is read.
+
+- **Run (attempt 27).** V4x's settings at `--fc 4.5`:
+  `python p1_cal.py --work <work> --fc 4.5 --mask-unpicked --exclude TOW2:S --exempt-delay SRT:S --lag-by-network --out diag/s45/V4x45.cal.json --report diag/s45/V4x45.json`.
+- **Reading.**
+  - The same rule as §17.6 is applied: split halves CI > 0, sanity, convergence.
+  - The lag control `--lag-by-network` stands for the 2 Hz lags only. At 4.5 Hz the S lag is not fixed (§15), so a
+    PASS here is "file ready except the lag". It is not a confirmed file.
+  - A 4.5 Hz file would still need its own confirmation on 150 new events from the 409 never read (seed declared
+    then), and the owner's choice of filter.
