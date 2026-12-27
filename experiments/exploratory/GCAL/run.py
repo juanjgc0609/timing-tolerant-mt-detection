@@ -209,7 +209,8 @@ def _boot(rows, keys, unit, seed, base=None):
         out[k] = {"base": list(b), "gain": pts[k], "ci95": np.quantile(bs[k], [0.025, 0.975]).tolist(),
                   "median": float(np.median([r[k] for r in rows])),
                   "share_improved": float(np.mean([r[k] > r[bb] for r in rows])),
-                  "p_one_sided": float(np.mean(np.asarray(bs[k]) <= 0.0))}          # card 19.3 (Holm), report only
+                  "p_one_sided": float(np.mean(np.asarray(bs[k]) <= 0.0)),         # card 19.3 (Holm), report only
+                  "lower": {f"{al:g}": float(np.quantile(bs[k], al)) for al in (0.005, 0.02, 0.025)}}  # card 19.9
     return out
 
 
@@ -980,6 +981,9 @@ def confirm_ext_hinet_stage(a):
     iso = json.load(open(W / "isolated.json"))
     if iso["rule"].get("split") != "d3-split-v1":
         raise SystemExit("isolated.json was not built with the d3-split-v1 rule: stop")
+    _ln = [ln.split("  ", 1)[1] for ln in (W / "windows.sha256").read_text().split("\n") if ln]
+    if len(_ln) != len(set(_ln)):                       # card 19.10: one window file per event
+        raise SystemExit("windows.sha256 lists a window name twice: two events share a file: stop")
     listed = dict(reversed(ln.split("  ", 1)) for ln in (W / "windows.sha256").read_text().split("\n") if ln)
     t0_tune = __import__("obspy").UTCDateTime(DS.HINET.t0_utc).timestamp
     seen = [t0_tune + r["t"] for r in json.load(open(a.confirm))["rows"] if r["set_id"] == HN_SET]

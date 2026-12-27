@@ -22,10 +22,14 @@ for li, lab in enumerate(rd.labels):
   sig, nz = rd.arrays(lab); sig = sig + nz; tr = rd.truth(lab)
   if len(iso) >= NMAX:
     break
+  order = [names.index(c) for c in G.HN_STATIONS]          # the files carry HN_STATIONS order, as the fetch tool
+  sig = sig[order]
   for e in range(len(tr.t)):
       if not tr.target[e] or not (61 < tr.t[e] - tr.t0 < sig.shape[-1] / 100.0 - 91):
           continue
-      t = t0e + tr.t[e] - tr.t0 + 400.0 * li                # labels offset in time so the window names differ
+      # card 19.10: every fake event gets its own clock time, 400 s apart, so that no two share a window name (close
+      # pairs of the tune set rounded to the same second in attempt 4); the waveform is still cut at its tune time
+      t = t0e + 400.0 * len(iso) + (tr.t[e] - tr.t0) % 1.0
       x, y, z = tr.xyz[e]
       i = f"jma:smoke{li:03d}{e:05d}"
       if G.d3_split(i) != "gcal":
@@ -35,6 +39,7 @@ for li, lab in enumerate(rd.labels):
                   "picks": {s: {"P": 1.0, "S": 2.0} for s in names}})
       k = int(round((tr.t[e] - tr.t0 + G.HN_WIN0) * 100))
       f = W / "win" / f"win_{int(round(t + G.HN_WIN0))}.npz"
+      assert not f.exists(), f"{f.name}: two smoke events share a window name"
       np.savez_compressed(f, data=sig[:, :, k:k + 15000], t0=t + G.HN_WIN0, codes=np.array(G.HN_STATIONS), unit="nm/s")
       rows.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}")
       if len(iso) >= NMAX:

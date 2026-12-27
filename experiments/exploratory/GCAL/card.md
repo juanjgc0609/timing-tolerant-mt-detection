@@ -871,3 +871,58 @@ Written before any new Hi-net event is read.
   missing stations are handled as in Ridgecrest §12: the usability rule drops them, they are not replaced, and the
   run prints and records the reasons (`dropped_why`). If fewer than 15 events remain, the zone is "invalid" (§16).
 - **Reading.** This row stands as written. If the real n is smaller, the report gives the power at that n.
+
+### 19.9 Hi-net: fallback procedure (owner, 2026-12-26 18:35 Bogotá; replaces the fixed sequence of 19.4; written before any gcal-half Hi-net event is read)
+
+- **Owner's words** (project chat, 2026-12-26 23:35 UTC): "Sí, prueba 2 primero y si no pasa 4 o 5. Dos primero."
+  - "4 o 5" is read as the 4.5 Hz filter already declared (§19.3). No new filter is added.
+  - Under the fixed sequence of 19.4, a T2 run after a failed T1 would not count, so 19.4 does not fit these words.
+- **Procedure: fallback (Wiens 2003).** The family-wise one-sided error stays at 0.025.
+  - T1, C4t at 2 Hz vs the best 1-D ray at 3 Hz: level 0.020. It rejects if its bootstrap lower 2 % bound is > 0.
+  - T2, C4t at 4.5 Hz vs the same ray: level 0.025 if T1 rejected, else 0.005. It rejects if the lower 2.5 % or
+    0.5 % bound is > 0.
+  - Each test's zone follows §6: it passes only if it rejects and the point gain is ≥ +20 % and both controls pass and
+    n ≥ 15. "Near" if one of the first two holds; "fails" otherwise; "invalid" if a control fails or n < 15.
+- **Declared change.** T1 is tested at 0.020 instead of the 0.025 approved in §19.2. This is the cost of also being
+  able to confirm 4.5 Hz when 2 Hz fails.
+- **Power at n 80** (paired log-ratio, power 0.80; smallest gain detectable, then power at +20 % and +30 %):
+
+  | Test (level) | sd 0.49 | sd 0.62 |
+  |:--|:--|:--|
+  | T1 (0.020) | +17.2 %; 0.90 / 1.00 | +22.2 %; 0.72 / 0.96 |
+  | T2 after a T1 pass (0.025) | +16.6 %; 0.91 / 1.00 | +21.4 %; 0.75 / 0.97 |
+  | T2 after a T1 fail (0.005) | +20.6 %; 0.77 / 0.99 | +26.7 %; 0.52 / 0.89 |
+
+  These are powers of "ventaja demostrada" (the bound > 0). "Pasa" also needs an estimate ≥ +20 %; see §16.3.
+- **What a T2-only pass would mean.** The owner chose 2 Hz for P1 (§19.2). If only 4.5 Hz passes, the P1 filter goes
+  back to the owner with these figures. At 4.5 Hz the S lag is not fixed: it is station-dependent and was not
+  confirmed (p1_cal_card §15).
+- **Code.**
+  - `_boot` now also stores the lower bounds at 0.005, 0.02 and 0.025. This is an addition: no field changes.
+  - `diag/hinet_fallback.py` applies the rule to the two registered outputs. Its self-test has positive and negative
+    cases, including the cost of the split and the invalid zone, and it passes.
+- **Laptop orders, unchanged** apart from the reading: the 2 Hz and 4.5 Hz runs of §19.2-19.3, then
+  `python diag/hinet_fallback.py confirm_ext_hinet.json confirm_ext_hinet_45.json`.
+
+### 19.10 Smoke attempt 4 stop (195395e): cause found, fixed, reproduced in the cloud
+
+- **What was read.** Only the fake tune windows. The smoke builds isolated.json, win/*.npz and windows.sha256 in a
+  fresh temporary folder from the Hi-net **tune** arrays (`SetReader(HN_SET, "tune")`, `work=tempfile.mkdtemp()`).
+  `C:/Users/juanj/ttmt/v3_hinet` is never opened. The 24 "gcal-half" events are fake ids (`jma:smoke…`) that pass the
+  split rule. No real gcal-half Hi-net window has been read.
+- **Cause (reproduced).**
+  - The tune set has close pairs (by design). Two fake events 0.3 s apart round to the same window name, so the
+    second file overwrote the first.
+  - The first event then read a window whose start time was 0.3 s off, and the start-time check stopped the run, as
+    it should.
+  - The 400 s offset per label also let labels share clock times.
+  - The cloud dry run had events 5 s apart, so it never met this case. With 0.3 s pairs it reproduces the stop
+    exactly.
+- **Fix (smoke only).**
+  - Each fake event gets its own clock time, 400 s apart, and keeps the fractional second of its tune time. The
+    waveform is still cut at its tune time.
+  - The fake files carry the stations in HN_STATIONS order, as the fetch tool does.
+  - The start-time check is unchanged.
+- **New guard in the stage, which also protects the real run.** A window name listed twice in windows.sha256 stops
+  the run. Dry-run negative: a duplicated line stops it.
+- **Cloud dry run with 0.3 s pairs:** 40 windows read through all three readings, and every control passes.

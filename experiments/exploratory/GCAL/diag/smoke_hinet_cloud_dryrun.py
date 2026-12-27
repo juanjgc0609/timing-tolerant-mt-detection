@@ -18,7 +18,8 @@ DS.HiNet.frame = lambda self: (LAT0, LON0)
 DS.HiNet._sac = lambda self, name, comp: types.SimpleNamespace(stats=types.SimpleNamespace(
     sac=types.SimpleNamespace(stla=sta_ll[name][0], stlo=sta_ll[name][1])))
 m = 400
-truth = types.SimpleNamespace(t=np.linspace(100.0, 2200.0, m), t0=0.0, target=np.ones(m, bool),
+_tt = np.linspace(100.0, 2200.0, m); _tt[1::2] = _tt[0::2] + 0.3   # card 19.10: close pairs (0.3 s), as in the tune set
+truth = types.SimpleNamespace(t=_tt, t0=0.0, target=np.ones(m, bool),
                               xyz=np.c_[rng.uniform(-5, 5, (m, 2)), rng.uniform(5, 15, m)])
 class FakeReader:  # two labels (card 19.7: the smoke reads every tune label)
     def __init__(self, set_id, part, verify=None):
@@ -44,9 +45,16 @@ def fake_measure(a, var, S, STA_, model, items, ukey, n_elig, label):
     print(f"dry run: {k} windows read through confirm_ext_hinet_stage ({label}, {n_elig} eligible)")
 G._ext_measure = fake_measure
 os.environ.setdefault("SMOKE_FC", "2.0,3.0")
-runpy.run_path("diag/smoke_confirm_ext_hinet_tune.py", run_name="__main__")
+_g = runpy.run_path("diag/smoke_confirm_ext_hinet_tune.py", run_name="__main__")
 assert seen.get("n", 0) >= 5, seen
 print("dry run passes")
+# card 19.10 negative: a window name listed twice in windows.sha256 stops the stage before any window is read
+_ws = _g["W"] / "windows.sha256"; _l = _ws.read_text().splitlines(); _ws.write_text("\n".join(_l + _l[:1]) + "\n")
+try:
+    G.confirm_ext_hinet_stage(_g["a"]); raise AssertionError("duplicate window name not caught")
+except SystemExit as _e:
+    assert "window name twice" in str(_e), _e
+print("duplicate window name control passes (stop)")
 # card 19.6 control: a unit error still moves the floor by its factor (and so stops the run), a burst does not
 _x = rng.normal(size=(ns, 3, 1440)); _b = _x.copy(); _b[..., 700:] *= 400
 assert abs(G.noise_floor(_x * 1e9) / G.noise_floor(_x) - 1e9) < 1e-3 * 1e9
