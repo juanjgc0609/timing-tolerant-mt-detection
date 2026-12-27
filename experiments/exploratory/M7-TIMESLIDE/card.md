@@ -117,3 +117,19 @@ The instrument separates a valid null from a coherent-transient one. Real run wa
 - Seed 3141: networks ladder_4 2909 and 2911 cannot be built (catalogue slot pool exhausted), exactly as in the
   registered Task 2M run (Supplementary Evidence, Task 2M execution: "seed 3141 ran 49 of 51"). The contrast uses
   the same 49 parts; the remaining parts were run one by one with the unchanged code.
+
+### Real-noise results (26-27 December 2026, cloud, run once)
+- **Seed 2718, day 101231 (decision): NULL HOLDS by the card rule.** 4,038 noise windows, B = 199:
+  P(p <= 0.01) = 0.0067 [0.0038, 0.0099], P(p <= 0.05) = 0.042 [0.036, 0.050], P(p <= 0.1) = 0.083 [0.075, 0.091],
+  P(p <= 0.2) = 0.174. Pooled tail: 0.0094 at 1e-2, **0.0027 [0.0004, 0.0054] at 1e-3** (11 windows; not part of the
+  rule). C3: 0.936 of 1,440 catalogue windows at p <= 0.05 (passes). `real_2718_out.txt`.
+- **D1 (station-decoupled 101231, B = 99): holds.** P(p <= 0.05) = 0.038 [0.033, 0.043], P(p <= 0.1) = 0.084;
+  1e-3 tail 0.0010 [0.0001, 0.0017]. `real_2718_D1_out.txt`.
+- **Contrast 3141 (100210 + 100211, 49 parts): holds, conservative.** P(p <= 0.05) = 0.016 [0.011, 0.021],
+  P(p <= 0.1) = 0.043; C3 0.987 of 980. `real_3141_out.txt`.
+- **Correlation between stations** of the matched-filter noise of 101231 (300 random noise slots, all pairs and
+  components): zero-lag mean -0.0006 (se 0.0005), against 0.05 in the synthetic check E19 that broke the slide null
+  (P(p <= 0.05) = 0.34). Same check on the C1 i.i.d. day: +0.0005. `diag_corr.py`, `diag_corr_out.txt`.
+- **Scope.** C2 shows the test detects a common burst present in 20 % of windows; HOLDS excludes coherence of that
+  size and frequency, not rarer transients. The 1e-3 tail is 2.7 times nominal with a wide interval (D1: 1.0 times):
+  bounding it to within 1.5 times nominal needs about 30,000 noise windows (exact binomial at 1e-3) and B >= 999.
