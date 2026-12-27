@@ -1,6 +1,103 @@
 # Output of: SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py (from experiments/exploratory/GCAL)
-# commit 2d090ff, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T23:46:48Z; run while HARPA a6 was stopped between trials. Attempt 4 (attempts 1-3: _out_attempt1.txt, _out_attempt2.txt, _out_attempt3.txt; attempt 3 json: _attempt3.json).
+# commit 59dbd03, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-27T03:06:34Z; run while HARPA a6 was stopped between trials. Attempt 5 (attempts 1-4: _out_attempt1.txt to _out_attempt4.txt; attempt 3 json: _attempt3.json). Fake windows from the tune partition only, in a temp dir; v3_hinet not opened.
 sample: 24 of 24 eligible gcal-half Hi-net events; frozen variant C4t; matched filter candidate 2.0 Hz, 1-D ray 3.0 Hz
 tune noise floor 5.311; share of unmasked 2 s windows above 10x the floor: 0.412 (card 19.6, descriptive)
-win_1346556469.npz: station codes or start time differ from the fetch tool: stop
-# exit 1, ended 2026-12-26T23:47:52Z
+unit check on 24 files: noise RMS / tune, median 1.04, range [0.854, 5.83]
+usable 3; dropped by the section 12 usability rule 21 (not replaced)
+  dropped jma:smoke00000003: picks 5 (need 6), snr_med 2.01 (need 5.0), stations 7
+  dropped jma:smoke00000006: picks 4 (need 6), snr_med 2.19 (need 5.0), stations 7
+  dropped jma:smoke00100004: picks 5 (need 6), snr_med 2.63 (need 5.0), stations 7
+  dropped jma:smoke00100005: picks 8 (need 6), snr_med 3.14 (need 5.0), stations 7
+  dropped jma:smoke00100006: picks 9 (need 6), snr_med 3.14 (need 5.0), stations 7
+  dropped jma:smoke00100007: picks 3 (need 6), snr_med 1.61 (need 5.0), stations 7
+  dropped jma:smoke00200004: picks 8 (need 6), snr_med 2.47 (need 5.0), stations 7
+  dropped jma:smoke00200005: picks 4 (need 6), snr_med 17.29 (need 5.0), stations 7
+  dropped jma:smoke00200007: picks 8 (need 6), snr_med 1.80 (need 5.0), stations 7
+  dropped jma:smoke00200008: picks 8 (need 6), snr_med 1.69 (need 5.0), stations 7
+  dropped jma:smoke00300003: picks 6 (need 6), snr_med 2.28 (need 5.0), stations 7
+  dropped jma:smoke00300006: picks 2 (need 6), snr_med 1.27 (need 5.0), stations 7
+  dropped jma:smoke00400003: picks 3 (need 6), snr_med 1.68 (need 5.0), stations 7
+  dropped jma:smoke00400005: picks 1 (need 6), snr_med 29.21 (need 5.0), stations 7
+  dropped jma:smoke00400006: picks 7 (need 6), snr_med 1.83 (need 5.0), stations 7
+  dropped jma:smoke00500004: picks 8 (need 6), snr_med 3.79 (need 5.0), stations 7
+  dropped jma:smoke00500006: picks 7 (need 6), snr_med 2.32 (need 5.0), stations 7
+  dropped jma:smoke00600004: picks 7 (need 6), snr_med 2.68 (need 5.0), stations 7
+  dropped jma:smoke00600005: picks 1 (need 6), snr_med 2.37 (need 5.0), stations 7
+  dropped jma:smoke00600006: picks 5 (need 6), snr_med 9.41 (need 5.0), stations 7
+  dropped jma:smoke00700007: picks 4 (need 6), snr_med 1.57 (need 5.0), stations 7
+  C4t (2.0 Hz) vs best 1-D ray reading (3.0 Hz) ['ray', 'ray_d']: +37.5% [95 % +10.2%, +49.7%], improved in 100% (PRIMARY, Hi-net only)
+  frozen@2_vs_same_base: +37.5% [95 % +10.2%, +49.7%] (descriptive)
+  frozen@2_vs_ray@2: -9.0% [95 % -21.5%, +14.5%] (descriptive)
+  cand_vs_ray_read_same_way: +37.5% [95 % +12.2%, +237.5%] (descriptive)
+  controls: + +507.4% (passes), - -80.7% (passes)
+  top-station share median: ray 0.34, candidate 0.45
+  fewer than 15 usable events: descriptive only (card section 6)
+Hi-net reading only; the pass / near / fail verdict needs both sets (section 6)
+card 19.8: loud mask share per station: ATKH 0.55, INWH 0.46, NAZH 0.41, ONIH 0.48, THTH 0.49, TSTH 0.31, YNZH 0.43
+card 19.6 sensitivity (descriptive): loud stretches masked in the noise reference -> diag/smoke_confirm_ext_hinet_tune_loudmask.json
+unit check on 48 files: noise RMS / tune, median 1.04, range [0.854, 5.83]
+usable 3; dropped by the section 12 usability rule 21 (not replaced)
+  dropped jma:smoke00000003: picks 5 (need 6), snr_med 2.01 (need 5.0), stations 7
+  dropped jma:smoke00000006: picks 4 (need 6), snr_med 2.19 (need 5.0), stations 7
+  dropped jma:smoke00100004: picks 5 (need 6), snr_med 2.63 (need 5.0), stations 7
+  dropped jma:smoke00100005: picks 8 (need 6), snr_med 3.14 (need 5.0), stations 7
+  dropped jma:smoke00100006: picks 9 (need 6), snr_med 3.14 (need 5.0), stations 7
+  dropped jma:smoke00100007: picks 3 (need 6), snr_med 1.61 (need 5.0), stations 7
+  dropped jma:smoke00200004: picks 8 (need 6), snr_med 2.47 (need 5.0), stations 7
+  dropped jma:smoke00200005: picks 4 (need 6), snr_med 17.29 (need 5.0), stations 7
+  dropped jma:smoke00200007: picks 8 (need 6), snr_med 1.80 (need 5.0), stations 7
+  dropped jma:smoke00200008: picks 8 (need 6), snr_med 1.69 (need 5.0), stations 7
+  dropped jma:smoke00300003: picks 6 (need 6), snr_med 2.28 (need 5.0), stations 7
+  dropped jma:smoke00300006: picks 2 (need 6), snr_med 1.27 (need 5.0), stations 7
+  dropped jma:smoke00400003: picks 3 (need 6), snr_med 1.68 (need 5.0), stations 7
+  dropped jma:smoke00400005: picks 1 (need 6), snr_med 29.21 (need 5.0), stations 7
+  dropped jma:smoke00400006: picks 7 (need 6), snr_med 1.83 (need 5.0), stations 7
+  dropped jma:smoke00500004: picks 8 (need 6), snr_med 3.79 (need 5.0), stations 7
+  dropped jma:smoke00500006: picks 7 (need 6), snr_med 2.32 (need 5.0), stations 7
+  dropped jma:smoke00600004: picks 7 (need 6), snr_med 2.68 (need 5.0), stations 7
+  dropped jma:smoke00600005: picks 1 (need 6), snr_med 2.37 (need 5.0), stations 7
+  dropped jma:smoke00600006: picks 5 (need 6), snr_med 9.41 (need 5.0), stations 7
+  dropped jma:smoke00700007: picks 4 (need 6), snr_med 1.57 (need 5.0), stations 7
+  C4t (2.0 Hz) vs best 1-D ray reading (3.0 Hz) ['ray', 'ray_d']: +28.7% [95 % -0.6%, +32.7%], improved in 67% (PRIMARY, Hi-net, loud stretches masked (descriptive) only)
+  frozen@2_vs_same_base: +28.7% [95 % -0.6%, +32.7%] (descriptive)
+  frozen@2_vs_ray@2: -7.7% [95 % -37.0%, +79.7%] (descriptive)
+  cand_vs_ray_read_same_way: +28.7% [95 % -0.6%, +233.1%] (descriptive)
+  controls: + +629.0% (passes), - -77.2% (passes)
+  top-station share median: ray 0.34, candidate 0.45
+  fewer than 15 usable events: descriptive only (card section 6)
+Hi-net, loud stretches masked (descriptive) reading only; the pass / near / fail verdict needs both sets (section 6)
+unit check on 72 files: noise RMS / tune, median 1.04, range [0.854, 5.83]
+card 19.8 same-date reference: share of samples in loud stretches (> 10x the station floor) 0.466 (not masked: no catalogue mask beyond the V-3 isolation rule)
+card 19.8 same-date noise reference (descriptive), 9600 noise samples -> diag/smoke_confirm_ext_hinet_tune_samedate.json
+unit check on 96 files: noise RMS / tune, median 1.04, range [0.854, 5.83]
+usable 3; dropped by the section 12 usability rule 21 (not replaced)
+  dropped jma:smoke00000003: picks 5 (need 6), snr_med 2.01 (need 5.0), stations 7
+  dropped jma:smoke00000006: picks 4 (need 6), snr_med 2.19 (need 5.0), stations 7
+  dropped jma:smoke00100004: picks 5 (need 6), snr_med 2.63 (need 5.0), stations 7
+  dropped jma:smoke00100005: picks 8 (need 6), snr_med 3.14 (need 5.0), stations 7
+  dropped jma:smoke00100006: picks 9 (need 6), snr_med 3.14 (need 5.0), stations 7
+  dropped jma:smoke00100007: picks 3 (need 6), snr_med 1.61 (need 5.0), stations 7
+  dropped jma:smoke00200004: picks 8 (need 6), snr_med 2.47 (need 5.0), stations 7
+  dropped jma:smoke00200005: picks 4 (need 6), snr_med 17.29 (need 5.0), stations 7
+  dropped jma:smoke00200007: picks 8 (need 6), snr_med 1.80 (need 5.0), stations 7
+  dropped jma:smoke00200008: picks 8 (need 6), snr_med 1.69 (need 5.0), stations 7
+  dropped jma:smoke00300003: picks 6 (need 6), snr_med 2.28 (need 5.0), stations 7
+  dropped jma:smoke00300006: picks 2 (need 6), snr_med 1.27 (need 5.0), stations 7
+  dropped jma:smoke00400003: picks 3 (need 6), snr_med 1.68 (need 5.0), stations 7
+  dropped jma:smoke00400005: picks 1 (need 6), snr_med 29.21 (need 5.0), stations 7
+  dropped jma:smoke00400006: picks 7 (need 6), snr_med 1.83 (need 5.0), stations 7
+  dropped jma:smoke00500004: picks 8 (need 6), snr_med 3.79 (need 5.0), stations 7
+  dropped jma:smoke00500006: picks 7 (need 6), snr_med 2.32 (need 5.0), stations 7
+  dropped jma:smoke00600004: picks 7 (need 6), snr_med 2.68 (need 5.0), stations 7
+  dropped jma:smoke00600005: picks 1 (need 6), snr_med 2.37 (need 5.0), stations 7
+  dropped jma:smoke00600006: picks 5 (need 6), snr_med 9.41 (need 5.0), stations 7
+  dropped jma:smoke00700007: picks 4 (need 6), snr_med 1.57 (need 5.0), stations 7
+  C4t (2.0 Hz) vs best 1-D ray reading (3.0 Hz) ['ray', 'ray_d']: +85.2% [95 % +41.6%, +101.9%], improved in 100% (PRIMARY, Hi-net, same-date noise (descriptive) only)
+  frozen@2_vs_same_base: +85.2% [95 % +41.6%, +101.9%] (descriptive)
+  frozen@2_vs_ray@2: +33.9% [95 % -6.4%, +60.4%] (descriptive)
+  cand_vs_ray_read_same_way: +87.8% [95 % +53.5%, +404.4%] (descriptive)
+  controls: + +633.9% (passes), - -76.7% (passes)
+  top-station share median: ray 0.34, candidate 0.45
+  fewer than 15 usable events: descriptive only (card section 6)
+Hi-net, same-date noise (descriptive) reading only; the pass / near / fail verdict needs both sets (section 6)
+# exit 0, ended 2026-12-27T03:07:54Z
