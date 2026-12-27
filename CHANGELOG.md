@@ -5,7 +5,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-27
 
-- One SNR definition (owner 2026-12-26 23:35Z): SNR_rec = record SNR (`ttmt.synth.inject.record_snr`, generator option `snr_def="record"`, default unchanged so frozen sets keep SNR_lab); glossary rows SNR_rec / SNR_lab; tests/test_snr_record.py; declared criterion change and affected band readings in V4-GEN-FIX/card.md.
+- One SNR definition (owner 2026-12-26 23:35Z): SNR_rec = record SNR (`ttmt.synth.inject.record_snr`, generator option `snr_def="record"`, default unchanged so frozen sets keep SNR_lab); glossary rows SNR_rec / SNR_lab; tests/test_snr_record.py; declared criterion change and affected band readings in V4-GEN-FIX/card.md. Review add-ons: option `pair_scale="amplitude"` keeps weak pair members (record target pairs drop 38 % / 77 % at energy ratio 10 / 100), `scale_cap_hits` meta, snr_rec_pairs.py.
 
 ## 2026-12-26
 

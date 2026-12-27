@@ -352,16 +352,24 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
             continue
         rows.append((e, s, unit, med, snr_t, tP, tim))
     # pair scales: the first of a pair sets the SNR, the second follows its energy ratio
-    scale = {}
+    scale, cap_hits = {}, 0
     for k, (e, s, unit, med, snr_t, tP, tim) in enumerate(rows):
+        j = None
         if e["pair"] >= 0 and any(r[0]["pair"] == e["pair"] for r in rows[:k]):
             j = next(jj for jj, r in enumerate(rows[:k]) if r[0]["pair"] == e["pair"])
             target = rows[j][4] * e["rel"]
         else:
             target = snr_t
-        if c.get("snr_def", "label") == "record":            # one SNR definition (27 Dec 2026): record SNR
+        if c.get("snr_def", "label") == "record" and j is not None and c.get("pair_scale") == "amplitude":
+            # second member of a pair: its signal-only SNR is rel x the first's, as a physical amplitude ratio; its
+            # record SNR is measured, not targeted, so a member weaker than the noise floor stays (the hard cases)
+            sc = e["rel"] * scale[j] * rows[j][3] / med if np.isfinite(scale[j]) else np.nan
+            if s.kind == "egf" and np.isfinite(sc) and sc > c["max_egf_scale"]:
+                sc, cap_hits = c["max_egf_scale"], cap_hits + 1
+        elif c.get("snr_def", "label") == "record":            # one SNR definition (27 Dec 2026): record SNR
             cap = c["max_egf_scale"] if s.kind == "egf" else 10.0 * target / med
             sc = solve_scale(unit, noise, fs, tP + tim + st_static, target, cap, a, True, snr_def="record")
+            cap_hits += int(np.isfinite(sc) and sc >= cap * (1 - 1e-9))
         elif c.get("egf_noise_in_snr", False) and s.kind == "egf":
             sc = solve_scale(unit, noise, fs, tP + tim + st_static, target, c["max_egf_scale"], a, True)
         else:
@@ -435,6 +443,8 @@ def realise(rec, block, sources, seed, c=None, atoms=None, atom_ids=None, label=
                         "dropped_targets": n_dropped if c.get("egf_own_ratio") or c.get("snr_def") == "record" else None,
                         "stations": rec.codes, "xyz": rec.xyz.tolist(), "fs": fs,
                         "components": "E, N, Z up", "label": label})
+    if c.get("snr_def") == "record":
+        truth.meta["scale_cap_hits"] = cap_hits
     return sig, noise, truth
 
 

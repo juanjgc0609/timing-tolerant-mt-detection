@@ -222,3 +222,23 @@ también la franja recalculada con SNR_rec sobre los registros inyectados.
    etiqueta. La franja ≤ 5 por etiqueta mezcla registros con SNR_rec de 2 a 5. Lo lleva el hilo del plan (enmienda 2).
 3. Las cifras de M6 dicen SNR_blk, que es otra métrica, y las de la teoría dicen SNR_net. No cambian, pero ninguna se
    pone junto a SNR_rec sin convertirla.
+
+### Añadidos tras la revisión de 330c4d6 (2026-12-27)
+Medido con `snr_rec_pairs.py` (`out/snr_rec_pairs.txt`): ruido gaussiano de prueba con suelo medido de 2.84, EGF
+limpios, snr_range (3, 60) y cocientes de energía (1, 10, 100), 12 bloques por modo. A esto se suma la fracción
+exacta del plan log-uniforme.
+- **El descarte vacía los casos difíciles.** Si el segundo miembro de un par recibe un objetivo SNR_rec (primero ×
+  rel), se pierden los pares cuyo segundo miembro queda bajo el suelo: con suelo 3, el 0 % con cociente 1, el 38.4 %
+  con cociente 10 y el 76.9 % con cociente 100. En la prueba se descarta el 34 % de los objetivos, y de los 25 bloques
+  0-3 de pares solo queda 1.
+- **Propuesta para cubrirlos: opción `pair_scale="amplitude"`.** El primer miembro se escala a su objetivo SNR_rec. El
+  segundo sigue el cociente físico de amplitud: su SNR solo de señal es rel × la del primero. Su SNR_rec se mide, no
+  se fija, así que un miembro más débil que el suelo se queda. En la prueba no se descarta ningún objetivo y quedan 21
+  bloques 0-3 de pares (25 con la etiqueta antigua). Las franjas se leen siempre sobre la SNR_rec medida. Se recomienda
+  esta opción para todo trabajo nuevo con `snr_def="record"`.
+- **snr_range (3, 60) se mantiene, leído en SNR_rec.** El límite inferior coincide con el suelo (~3). Así, un primer
+  miembro o un evento suelto con objetivo entre 3 y el suelo de ese bloque no se puede alcanzar y se descarta: con
+  suelo 3.1, menos del 1 % del plan. Los eventos más débiles que el suelo entran como segundos miembros por amplitud.
+- **Topes.** La meta `scale_cap_hits` cuenta los objetivos limitados por el tope. En la prueba, 63 (modo objetivo) y
+  56 (modo amplitud), todos del tope de EGF 0.25, porque los EGF de prueba no alcanzan SNR altas. El tope de 10× para
+  fuentes fk no se tocó porque la prueba no tiene fk. Queda contado en cada corrida real.

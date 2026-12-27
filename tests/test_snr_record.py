@@ -47,3 +47,19 @@ def test_generator_record_option_and_default_unchanged():
     assert len(rec) and np.all(np.abs(rec / 8.0 - 1) < 0.03)
     _, _, t2 = INJ.realise(_Rec(), (0.0, 300.0), _sources(), 1, dict(base, snr_def="record", snr_range=(1.0, 1.0001)))
     assert int(t2.target.sum()) == 0 and t2.meta["dropped_targets"] > 0   # below the floor: nothing injected
+
+
+def test_amplitude_pairs_keep_weak_second_members():
+    from test_v4_gen_fix import _src
+    src = []
+    for k in range(3):
+        s, _, _ = _src(0.2, 10 + k)
+        s.id, s.xyz = f"c{k}", np.array([float(k), 0.0, 5.0])
+        src.append(s)
+    cfg = {"snr_range": (6.0, 6.0001), "energy_ratio": (100.0,), "max_egf_scale": 0.25, "egf_noise_in_snr": True,
+           "p_single": 0.0, "snr_def": "record"}
+    _, _, t = INJ.realise(_Rec(), (0.0, 300.0), src, 3, cfg)
+    assert int(t.target.sum()) == 0                                  # negative: target pairs (6 / 10 < floor) drop
+    _, _, t2 = INJ.realise(_Rec(), (0.0, 300.0), src, 3, dict(cfg, pair_scale="amplitude"))
+    assert int(t2.target.sum()) > 0 and np.any(t2.pair[t2.target] >= 0)   # positive: the pairs stay
+    assert t2.meta["scale_cap_hits"] >= 0
