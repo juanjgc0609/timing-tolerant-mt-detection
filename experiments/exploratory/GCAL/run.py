@@ -173,10 +173,24 @@ def _egf_cal(rd, STA, model, sd, w):
     return cal
 
 
+DROP_STATION = [None]          # card 19.14 (exploratory): index of a station whose rows are zeroed in every operator
+
+
+def _drop(Gw):
+    i = DROP_STATION[0]
+    if i is None:
+        return Gw
+    assert Gw.shape[0] % 6 == 0, Gw.shape
+    G2 = np.array(Gw, float, copy=True).reshape(2, Gw.shape[0] // 6, 3, -1)
+    G2[:, i] = 0.0
+    return G2.reshape(Gw.shape)
+
+
 def _margins(ops, Vs, o_t, tt, Vn, o_n):
     R1 = ray1d()
     out = {}
     for k, Gw in ops.items():
+        Gw = _drop(Gw)
         Q = basis(Gw)
         sn = max(float(np.quantile(R1._smt(Vn, o_n, tt, Q, True), QNOISE)), 1e-300)
         out[k] = float(R1._smt(Vs, o_t, tt, Q, True)[0]) / sn
@@ -1034,6 +1048,8 @@ def confirm_ext_hinet_stage(a):
                   f"[{min(ratios):.3g}, {max(ratios):.3g}]")
 
     _ext_measure(a, var, S, STA, model, items(), "id", n_elig, "Hi-net")
+    if getattr(a, "primary_only", False):                # card 19.14 drop-one reading: reference (a) only
+        return
     if loud_share > LOUD_SHARE or getattr(a, "force_loudmask", False):
         lk = loud_keep(N.pre16(S[2.0]["noise"]), S[2.0]["keep"], names=names)     # same mask for every filter
         S2 = {fc: dict(st, Vn=N.peak_vectors(st["mfn"] * lk / st["sd"][:, None, None])) for fc, st in S.items()}

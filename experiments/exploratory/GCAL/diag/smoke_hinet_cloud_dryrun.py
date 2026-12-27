@@ -55,6 +55,18 @@ try:
 except SystemExit as _e:
     assert "window name twice" in str(_e), _e
 print("duplicate window name control passes (stop)")
+_ws.write_text("\n".join(_l) + "\n")                    # restore
+# card 19.14: the drop-one driver's plumbing (primary only, station index set and reset)
+import types as _T
+_calls = []
+G._ext_measure = lambda a, var, S, STA_, model, items, ukey, n_elig, label: _calls.append((G.DROP_STATION[0], a.out, sum(1 for _ in items)))
+for _i in (0, 6):
+    G.DROP_STATION[0] = _i
+    G.confirm_ext_hinet_stage(_T.SimpleNamespace(**{**vars(_g["a"]), "primary_only": True, "force_loudmask": False,
+                                                   "out": f"/tmp/drop_{_i}.json"}))
+G.DROP_STATION[0] = None
+assert [c[0] for c in _calls] == [0, 6] and all(c[2] >= 5 for c in _calls), _calls
+print("drop-one driver plumbing passes (primary only, one reading per station)")
 # card 19.6 control: a unit error still moves the floor by its factor (and so stops the run), a burst does not
 _x = rng.normal(size=(ns, 3, 1440)); _b = _x.copy(); _b[..., 700:] *= 400
 assert abs(G.noise_floor(_x * 1e9) / G.noise_floor(_x) - 1e9) < 1e-3 * 1e9

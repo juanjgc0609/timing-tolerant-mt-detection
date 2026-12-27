@@ -1057,3 +1057,49 @@ Script `diag/hinet_loudmask_diag.py`, output `diag/hinet_loudmask_diag_out.txt`.
 - **The top station.** The candidate's top-station share is 0.50 (ray 0.34). The stored rows have one margin per
   event, so a leave-one-station-out reading needs the laptop. It would be exploratory, because it was not registered.
 - **Verdict.** Unchanged (§19.12): it depends on the noise reference and goes to the owner.
+
+### 19.14 What the Hi-net "pass" is and is not; the drop-one-station reading, declared before it runs
+
+**First, next to every "pasa" (review of 25c8d7c).**
+- With the registered reference (a), almost no Hi-net event clears the noise threshold: candidate 0.02-0.03 of
+  events, ray 0.00.
+- With the same-date reference (c), the ray clears it in more events than the candidate: 0.14 vs 0.05-0.06.
+- The +37.5 % is a ratio of median margins, not a detection gain.
+
+**What this means for P1 (hypotheses, each with the test that would close it).**
+- H1, the threshold. With either signal model, arm D would see almost no isolated Hi-net event of this size at the
+  q0.999 of this noise. P1 uses arm D's own score and threshold, not this margin.
+  - Test: the P1 tuning records already define arm D's operating point. Their positive control (3/3 hits) is
+    synthetic, so the test is arm D's hit rate on these 66 real events. That reading needs its own card.
+- H2, the noise reference. The tune noise block is louder than typical operating noise: 41 % of it is above 10× the
+  floor.
+  - Test: margins against the same-date noise are 1.2-1.3× those of (a) and still < 1. So the noise explains part,
+    not all.
+- H3, the signal model. Both models fit Hi-net poorly. FE-FIX already measured an uncapped Hi-net margin of about
+  0.002 at the true position.
+  - Test: the f_g fit measure on these 66 events (RAY1D/FE-FIX tools), with no new data.
+- None of these changes the registered verdict. They decide whether P1 can say anything in Hi-net with arm D.
+
+**Diagnosis 1, the noise reference (§19.13).** It was run before its reading was written. It stays descriptive, and
+it is reported as such (rule 14).
+
+**Diagnosis 2, drop one station (EXPLORATORY: not registered; laptop, Hi-net windows; declared now, before it
+runs).**
+- What runs: the registered statistic, reference (a) only, with one station's rows zeroed in every operator
+  (candidate and ray alike). Each of the 7 stations, at 2 Hz and 4.5 Hz, vs the best 1-D ray at 3 Hz. Same 80-event
+  sample, the same usable rule and seed. Script `diag/hinet_drop_one.py`.
+- Code:
+  - `run._drop` / `DROP_STATION` (default None: the code path is unchanged) and `primary_only`.
+  - Controls in `diag/drop_one_selftest.py`: dropping the only signal station cuts the margin (0.70 → 0.38), and
+    dropping a station with no signal changes it < 10 % (0.70 → 0.72). The first threshold (0.5×) did not allow for
+    the CAP6 cap, which bounds a single station; it was set at 0.75× before any real data.
+  - The cloud dry run of the driver passes.
+- **Reading, written now:**
+  - If, for every dropped station, the 4.5 Hz gain stays ≥ +20 % and its 95 % lower bound > 0, the gain does not
+    rest on one station.
+  - If dropping one station takes it below +20 % or the bound to ≤ 0, the gain depends on that station. That station
+    is named, and its metadata and data are checked (rule 35) before anything else.
+  - The same reading applies to 2 Hz against its own figure (+15.6 %).
+  - None of this changes the registered verdict.
+- Laptop order: 14 runs of reference (a) only, about 1-2 min each, between HARPA trials:
+  `python diag/hinet_drop_one.py C:/Users/juanj/ttmt/v3_hinet > diag/hinet_drop_one_out.txt 2>&1`.
