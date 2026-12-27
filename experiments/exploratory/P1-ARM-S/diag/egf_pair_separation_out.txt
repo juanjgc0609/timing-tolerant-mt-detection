@@ -1,8 +1,10 @@
-SCSN origins that day (all phase files): 418
-day 2019-07-29: usable cal sources 43; quiet complete windows 159
-D2b/D3/D4 development pairs (07-29, seed 20270101): hypocentral separation per stratum
+D2b pairs (as run first), 07-29, seed 20270101: hypocentral separation
 [0.3, 1]: n 8, median 22.7 km, min 7.9, max 40.2, <= 3 km 0
 [0.1, 0.3]: n 8, median 12.1 km, min 2.6, max 38.3, <= 3 km 2
 [0.03, 0.1]: n 8, median 6.4 km, min 2.1, max 20.7, <= 3 km 1
 [0.0, 0.03]: n 8, median 22.2 km, min 13.4, max 38.9, <= 3 km 0
-all source pairs of the day: 903; within 3 km 36, within 5 km 88
+D2b pairs (near), 07-29, seed 20270101: hypocentral separation
+[0.3, 1]: n 8, median 2.1 km, min 1.0, max 2.5, <= 3 km 8
+[0.1, 0.3]: n 7, median 2.6 km, min 1.2, max 3.6, <= 3 km 5
+[0.03, 0.1]: n 8, median 2.8 km, min 1.6, max 4.3, <= 3 km 5
+[0.0, 0.03]: n 3, median 2.7 km, min 2.7, max 3.0, <= 3 km 3

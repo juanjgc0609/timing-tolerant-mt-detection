@@ -813,7 +813,71 @@ signal check before stage 2 (first check, amendment 7, amendment 7b) is closed w
 EQNet2 is fed correctly, is taken as shown by the frame check (known truth: each target alone on Gaussian noise read
 in EQNet2's origin frame, 0.948 / 0.737; origin error of tt 0.10 / 1.24 s; units, channels, station order and
 geometry as in stage 1). Not shown, and recorded as a risk: EQNet2's response on the real noise of the blocks (the
-7b hypothesis subset suggests it is weak in Hi-net, +0.031, n 25). Stage 2 (60 trials in `tuning_ledger_a5.csv`, as
+7b hypothesis subset suggests it is weak in Hi-net, +0.031, n 25). [Update 26 December 2026: attempt 4, run afterwards under rule 44,
+PASSES in both sets; see its result below. The decision above stands; the check is no longer 'without a pass'.] Stage 2 (60 trials in `tuning_ledger_a5.csv`, as
 in the runbook) runs when HARPA frees the laptop. If EQNet2's tuned recall in Hi-net is far below the other
 comparators', its input on Hi-net is audited before that figure is used (rules 26 and 39). The cause of the 7b failure
 stays a hypothesis; no attempt 4.
+
+Attempt 4 of 7b, group counterfactual (declared 26 December 2026 before any run; rule 44). The owner's rule of 26
+December 2026, 18:44 UTC ("de todas las tarjetas que me has entregado, en realidad siempre conviene probar todas ... a
+excepción de las opciones que descartan de una"), relayed with his request to test the options set aside since 25
+December, reopens the option of the card of 26 December not taken ("Intento 4 quitando el grupo"). It is added to the
+60 tuning trials of EQNet2, not a substitute and not a gate on them.
+- Change (rule 14, declared): ref_e is read on the record without every injected event, target or not, whose origin
+  lies within +-3 s of e's origin (e included; `eqnet2_same_context.py --group`, `group_of`), instead of without e
+  alone. Everything else is as registered for 7b: origin-frame reading (`near_origin_max`), targets near catalogued
+  events excluded, rule (validity bound > 1e-4, goal median >= 0.10, pass / near / fail, near decided in advance by
+  the owner), positive control on Gaussian noise with the same counterfactual (must pass), negative control shifted
+  by 150 s (must fail), seeds, bootstrap by record. Seen before this was written: attempts 1-3 and the descriptive
+  subset of attempt 3 (targets with no other target within 6 s: positive d +0.858 / +0.557, main d +0.538 / +0.031).
+- What it can conclude: whether EQNet2's score responds to the presence of an event group (a pair at 0.1-3 s counts
+  as one group), which is the unit EQNet2 detects; not the contribution of one member of a pair. Limit: an injected
+  event 3-4.5 s away stays in the counterfactual and its origin estimate can fall inside +-3 s (origin error of tt
+  0.10 / 1.24 s, frame check), which biases d toward 0; the group size per target is printed.
+- Power: n 113 / 55 targets in 10 records each; with the isolated-subset effect (+0.5 to +0.9 on Gaussian noise) the
+  positive control has ample margin; on the real blocks the main statistic is open (Hi-net subset +0.031).
+- Cost: about 500 inferences of 1-2 s on the laptop GPU (about 10 min), in a gap between HARPA trials, after the work
+  that leads to P1. Known-truth test of `group_of` in `tests/test_associate.py`.
+- The original demand, reported and not lowered (rule 44 audit, 26 December 2026, row 7: moving 0.10 from rule to
+  goal lowered the yardstick after the context control was seen). The output also gives, per set, (i) the original
+  rule of a9be0a2 (pass if median d >= 0.10 and bootstrap bound > 0, else fail) for the main statistic and both
+  controls, with the median and interval; (ii) a relative measure with the same demand: r_e = d_e / (0.96 - ref_e)
+  over targets with headroom >= 0.10, pass if median r >= 0.20 and bound > 1e-4, labelled "relative measure, not
+  equivalent to 0.10": it is laxer where the headroom is small and stricter where it is large, and 0.20 restates the
+  original demand on the mean gap (0.10 was a fifth of a gap of about 0.5, item 3) after the ceiling was seen (rule
+  14); next to it, the ratio of sums sum(d) / sum(0.96 - ref) and the median absolute d of the targets that pass r,
+  so the owner sees whether passing r is a real effect or saturation (review of efab7a3);
+  (iii) the number of targets whose headroom 0.96 - ref_e is below 0.10, where the absolute 0.10 cannot be reached
+  by construction. If (i) fails while (ii) passes and (iii) is large, the ceiling is shown by the run itself rather
+  than assumed; if (ii) fails too, the demand is not met and the report says so. The positive control must pass (ii)
+  as well. These are reported next to the registered outcome; which one stands is the owner's decision with the
+  figures in front of him (rules 14, 36 and 44). Bootstraps of (ii) use seed 20261208, so every figure of the
+  registered outcome is unchanged.
+
+Attempt 4 of 7b, result (run on the laptop at afd4168, output ba864ef:
+`experiments/exploratory/COMPARATORS/eqnet2_same_context_attempt4_out.{json,txt}`, exit 0). Read by the rule above,
+unchanged. Controls hold in both sets (positive passes, negative median 0.0 [0.0, 0.0] fails as it must), so the main
+statistic is read.
+- Ridgecrest (n 113 used of 118, 5 near catalogue): main median d 0.549 [0.530, 0.578] -> PASS (validity bound >
+  1e-4 and goal 0.10 met). Positive 0.865 [0.844, 0.880].
+- Hi-net (n 55 used of 111, 56 near catalogue): main median d 0.133 [0.049, 0.376] -> PASS (bound 0.049 > 1e-4,
+  median 0.133 >= 0.10). Positive 0.773 [0.689, 0.860]. The interval is wide and its lower end is below 0.10, so the
+  goal is met by the median, not with margin.
+- Original rule of a9be0a2 (i): main pass in both sets, positive pass, negative fail. Relative measure (ii), not
+  equivalent to 0.10: Ridgecrest r 0.927 [0.899, 0.956] n 86 (ratio of sums 0.837, median |d| of passers 0.620),
+  Hi-net r 0.352 [0.082, 0.751] n 52 (ratio of sums 0.327, median |d| of passers 0.463); both pass, and the absolute d
+  of the passers is large, so passing r is not saturation. (iii) headroom below 0.10: Ridgecrest 27 of 113, Hi-net 3
+  of 55.
+- Descriptive, not part of the rule: with the near-catalogue targets kept, Hi-net median d 0.049 [0.009, 0.179]
+  (below the goal) and Ridgecrest 0.541 [0.390, 0.560].
+What this supports: EQNet2, read in the origin frame with the whole group removed, responds to injected events in
+both networks; together with the frame check this closes the input-validity question that attempts 1-3 left open,
+and the cause of attempt 3 (a partner within 3 s left in the counterfactual) is consistent with this result
+(measured fact for the outcome; the mechanism stays a hypothesis because attempt 4 changed only that, not a
+contrafactual on the same rows). What it does not support: the response of one event in the presence of its close
+partner (the group is removed together), and anything on Hi-net near catalogued events. Limits stated before the
+run still apply (events 3-4.5 s away remain; four attempts on the same targets, declared under rule 14). The owner's
+decision of 26 December (signal check closed, 60 tuning trials) stands; this result removes the Hi-net
+weak-response risk recorded then for the 55 Hi-net targets away from catalogued events; for the other 56 of 111
+(half the set) the risk stays open, and P1 will have catalogued events nearby (review of bbe61b4, rule 22).

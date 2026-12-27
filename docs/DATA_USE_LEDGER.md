@@ -42,7 +42,7 @@ Counts as the cards state them. "Not stated" means the card does not give a coun
 | Comparators, PyOcto | 60 trials (a1), 60 with station terms (a6) | frozen `_a6`, objective 0.2814 | `COMPARATORS/README.md`, `ST-RETUNE/README.md` |
 | Comparators, GaMMA | 60 registered (37 failed by E63, 23 valid), 3 (a3, stopped), 60 (a4), 60 with terms (a6) | frozen `_a6`, objective 0.2838 | same |
 | Comparators, HARPA | 60 trials (a5) | ledger `harpa-a5/tuning_ledger_a5.csv` | ATLAS-0 amendment 5 |
-| Comparators, EQNet2 | stage 1 scores; stage 2 not run | pending | CHANGELOG 2026-11-17 |
+| Comparators, EQNet2 | stage 1 scores; signal check on the same tune blocks: first check, amendment 7, 7b attempts 1-4 (1 stopped by wiring, 2-3 controls failed, 4 group counterfactual passes both sets), frame check; stage 2 (60 trials) not run | signal check passes at attempt 4 (Ridgecrest 0.549 n 113, Hi-net 0.133 n 55); stage 2 pending | ATLAS-0 card, amendments 7/7b; CHANGELOG 2026-11-17, 2026-12-25/26 |
 | C18 (Ridgecrest CAL) | about twenty configurations on the same 16 events | gate met in sample, fails out of sample | error log E53, E59 |
 | M5 e-value | 3 (product, heavier tails, station average) + `--weighted` fit + `--local` | negative | `M5-EVALUE/card.md` |
 | M5 ACAP | not stated (c values on 2M seeds; one held-out read) | negative | `M5-ACAP/card.md` |

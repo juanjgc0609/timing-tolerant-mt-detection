@@ -5,6 +5,26 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- Arm S record (branch `registro/brazo-s`, development only, nothing enters P1): ARM-S-CAL
+  (`experiments/exploratory/P1-ARM-S/cal_card.md`; simulation stage A, clean known-truth checks, pulse-mismatch
+  robustness, real R0 pulse mismatch: 2 Hz kernel misfit 0.83) and ARM-S-EGF (`egf_card.md`; real-EGF smoke,
+  oracle audit, D1, D2 and D2b with neighbour templates; D2b's first pairs were 6-23 km apart (median), so it was repeated on
+  co-located pairs (<= 3 km, else <= 5 km): 2/8 in [0.3, 1] again, registered as a negative for the real neighbour
+  template; `diag/egf_pair_separation.py`), with every script and output;
+  `m6._free_station_shape` (draft ADR-0015 null, default off), `arm_s.reacquire_seeds` pair step and polish
+  (`tests/test_arm_s_reacquire.py`); data use in `docs/DATA_USE_LEDGER.md`. Owner decisions of 26 December 2026
+  recorded in the card with their words. Merge resolution with #75: `_free_station(return_times=True)` returns the
+  two times as floats (main's form); its two callers here adapted.
+- EQNet2 amendment 7b attempt 4 (group counterfactual, run at afd4168, output ba864ef): controls hold; main PASSES in
+  both sets, Ridgecrest median d 0.549 [0.530, 0.578] n 113, Hi-net 0.133 [0.049, 0.376] n 55; original 0.10 rule
+  passes too. Hi-net covers 55 of 111 targets (those away from catalogued events). Reading in the ATLAS-0 card;
+  data-use ledger row updated.
+
+- Rule 44 (owner, 26 December 2026): two paths set aside are declared, nothing run. (1) Amendment 7b attempt 4,
+  group counterfactual (`eqnet2_same_context.py --group`, every injected event within +-3 s removed; rule, goal and
+  controls as registered; test in `tests/test_associate.py`); about 10 min of laptop GPU. (2) Retune of PyOcto and
+  GaMMA with the corrected TOW2 S term (`ST-RETUNE/tow2_retune.py`, `tow2_retune_card.md`): the 60 trials of
+  amendment 6 per method, positive control on the frozen a6 trial, reading with GAIN 0.01; laptop CPU about 9 h.
 - Thesis §10: the sentence "almost every commit of the repository is co-authored by it" is replaced by the measured
   counts, keeping the statement on the use of AI tools. Before 8 November 2026, 00:00 UTC, 127 of the 129 non-merge
   commits of `main` name Claude as author or co-author (89 as author); every commit from then on names only the owner.
@@ -46,7 +66,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   Hi-net -0.0016), nothing read. Probable cause, a hypothesis (descriptive, `eqnet2_attempt3_strata.py`): most targets have a partner within
   3 s, which the single-event counterfactual leaves in place; with no other target within 6 s the positive control gives
   +0.858 / +0.557. Design defect of the statistic, not a negative about EQNet2.
-- Owner's decision (26 December 2026): the EQNet2 signal check is closed without a pass (declared change of a
+- Owner's decision (26 December 2026; attempt 4, run later under rule 44, passes, see above): the EQNet2 signal check is closed without a pass (declared change of a
   registered prerequisite, rule 14); the frame check stands for input validity; stage 2 (60 trials) runs when HARPA
   frees the laptop; risk recorded: weak response on Hi-net real noise (hypothesis).
 - Arm S of P1 brought to main: PR #90 (arm S runner `ttmt.p1.arm_s`, control 3, P1-ARM-S-AUDIT steps 1-3) was
