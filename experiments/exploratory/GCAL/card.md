@@ -953,3 +953,11 @@ Written before any new Hi-net event is read.
   prints the files with the lowest and highest ratio (print only; no computation changes; dry run passes). The tune
   noise is not stationary (§19.6). A fake window cut where the tune record holds another event or its coda is the
   likely source (hypothesis).
+- **Estimate of the usable n without reading new windows (review suggestion, 2026-12-27 03:17 UTC).**
+  - SNR: V-3 measured SNR_med with the same `card_snr`, at the JMA catalogue onsets, and kept only events with ≥ 8
+    on ≥ 5 stations. The §12 bar is 5, at the automatic onsets. So the SNR part should drop few of the 80 events
+    (hypothesis: the onsets differ).
+  - Picks: the ≥ 6 automatic picks cannot be counted without the waveforms. The catalogue part (≥ 6 JMA picks, and
+    snr_med ≥ 5 from isolated.json) is what `hinet_sample` applies first, and the run's first line prints it
+    ("sample: k of N eligible") before any statistic.
+  - So the only unknown is the automatic-pick count. If n < 15, the zone is "invalid", as fixed above.
