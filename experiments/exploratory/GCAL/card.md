@@ -1140,3 +1140,14 @@ runs).**
   candidate's per-station gains up-weight it where the ray cannot is a hypothesis, closed by the same per-station
   print.
 - None of this changes the registered verdict.
+- **Precision (review of 1d5d96e).** The "top-station share" line in the drop-one output is computed without
+  dropping the station (`run.py` line 794: `GC.top_station_share(basis(Gr|Gv))` uses the operator before `_drop`).
+  Those 14 share lines are therefore the same as the registered ones and say nothing about the dropped station.
+- **Check of ATKH, ONIH and YNZH (rule 35, as declared).**
+  - From the cloud, measured:
+    - They are the three noisiest tune stations after the ATKH outlier: tune noise std ATKH 9 700-16 600, YNZH
+      4 600-5 600, ONIH 850-1 420 nm/s (`diag/hinet_unit_probe_out.txt`).
+    - None of them is masked whole (loud share 0.55 / 0.48 / 0.43).
+    - They are in the unit check range of all 80 files.
+  - Their metadata (SAC headers: coordinates, orientation, LSB/sensitivity) can be checked only on the laptop. That
+    check is a read-only print with no new events, and it is pending.
