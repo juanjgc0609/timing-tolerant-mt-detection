@@ -876,8 +876,9 @@ Written before any new Hi-net event is read.
 
 - **Owner's words** (project chat, 2026-12-26 23:35 UTC): "Sí, prueba 2 primero y si no pasa 4 o 5. Dos primero."
   - "4 o 5" is read as the 4.5 Hz filter already declared (§19.3). No new filter is added.
-    This is an INTERPRETATION. The owner was told so on 2026-12-27 02:51 UTC, and it stands unless he corrects it
-    before the real run.
+    CONFIRMED by the owner on 2026-12-27 03:26 UTC (2026-12-26 22:26 Bogotá), through his personal agent with his
+    Allow: "4 o 5" meant the 4.5 Hz filter already declared, not 4 Hz or 5 Hz. It is recorded in
+    supervision/revision-gcal-013af77-lag-confirm.md. The real reading stays fixed at 8ceede9.
   - Under the fixed sequence of 19.4, a T2 run after a failed T1 would not count, so 19.4 does not fit these words.
 - **Procedure: fallback (Wiens 2003).** The family-wise one-sided error stays at 0.025.
   - T1, C4t at 2 Hz vs the best 1-D ray at 3 Hz: level 0.020. It rejects if its bootstrap lower 2 % bound is > 0.
