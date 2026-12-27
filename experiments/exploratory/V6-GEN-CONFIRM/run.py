@@ -63,6 +63,7 @@ def setup(a):
     R.choose_donor = choose
     W = Path(a.work)
     if a.net == "ridgecrest":
+        assert a.donors, "--donors is required for Ridgecrest"
         return W, Path(a.donors)
     import hinet_isolated_fetch as HF                                    # on sys.path through V3
     iso = json.load(open(W / "isolated.json"))
@@ -118,7 +119,7 @@ def stage_picks(a):
     a.work = str(W)
     out = W / "v4_picks_ridgecrest.json"
     assert not out.exists(), "would overwrite"
-    rec, state = AB.patch(W, a.ref)
+    rec, state = AB.patch(W, a.ref, WD)
     # measure 3 stays registered: f_an_w with the analyst arrivals only (target's for real/pos, donor's for inj/neg);
     # fan_w is called once per arm, in V3.ARMS order, after both arrivals() calls of the event
     base_fan, calls = V3.fan_w, {"k": 0}
@@ -274,7 +275,7 @@ if __name__ == "__main__":
     ap.add_argument("stage", choices=["count", "picks", "report"])
     ap.add_argument("--net", choices=["ridgecrest", "hinet"], required=True)
     ap.add_argument("--work", required=True)
-    ap.add_argument("--donors", default="/home/user/v3work")
+    ap.add_argument("--donors", default=None, help="Ridgecrest: folder of the D-3 donors (v3 half); Hi-net: unused")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--ref", choices=["analyst", "model"], default="analyst")
     ap.add_argument("--quick", action="store_true", help="fewer bootstrap draws (harness check only)")

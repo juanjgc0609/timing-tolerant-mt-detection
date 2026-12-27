@@ -117,3 +117,35 @@ con pick de analista. Ahí pesa el mismo sesgo de selección que encontró la H1
 - Guiones: `../V5-COVERAGE/allblocks.py` (modo de confirmación, que se añade antes de correr) y el informe con las
   zonas.
 - Salidas en `out/`. Copias de los picks en /mnt/project-files/v3-realismo/v6/.
+
+## Hi-net: potencia con el n real, escrita antes de leer ningún pick (2026-12-27 ~08:00 UTC; la regla no cambia)
+Recuento del portátil (paso a, commit 52f74730): 93 objetivos v3, 21 sin donante (0.226) y **59 bloques ≤ 5 por
+fase**, por debajo de 150. v6/isolated.json tiene sha256 48eec9a4bc9e48c3c0e15a9f2d490fde56e7290c3922efc7a95ea6cc6c0ee458:
+93 eventos v3 y ninguno gcal. La celda se juzga igual, como dice la ficha. Cálculo con la fórmula de `confirm.power`,
+n = 59, P p ≈ 0.25 deff 0.95 y S p ≈ 0.40 deff 1.16. Los valores son P(|Δ̂| ≤ 0.10 | Δ verdadera):
+
+| Δ verdadera | 0 | −0.05 | −0.10 | −0.12 | −0.15 | −0.20 |
+|:--|--:|--:|--:|--:|--:|--:|
+| P ≤ 5 (EE 0.076) | 0.81 | 0.72 | 0.50 | 0.39 | 0.25 | 0.09 |
+| S ≤ 5 (EE 0.105) | 0.66 | 0.61 | 0.47 | 0.41 | 0.31 | 0.17 |
+
+**Qué se podrá concluir en Hi-net.**
+- Las celdas 5-15 (104 bloques) y > 15 (341) tienen potencia razonable y sostienen lo que digan.
+- En ≤ 5 la potencia es baja y el riesgo de un Pasa falso es alto: con una brecha real de −0.12 pasaría con
+  probabilidad 0.39 a 0.41. Por eso, un **Pasa en Hi-net solo respalda ≤ 5 si el IC de esas celdas queda dentro de
+  ±0.10**. Si no, el informe dirá "Pasa en Hi-net según la regla registrada; ≤ 5 sin precisión suficiente: el
+  realismo en señales débiles queda demostrado solo en Ridgecrest".
+- Un Falla o un Cerca en ≤ 5 se informa con su IC. Con este n tampoco es concluyente por sí solo.
+- La zona sigue siendo la de la regla registrada. Esto solo fija, antes de leer, cómo se interpreta.
+
+## Corrección de rutas (2026-12-27; ningún resultado de Hi-net leído)
+El paso b se detuvo en el portátil porque `allblocks.patch` tenía fija la ruta de la nube `/home/user/v3work`. Ahora
+`patch` recibe la carpeta de los donantes y V6 le pasa la suya. `--donors` deja de tener ruta por defecto y es
+obligatorio en Ridgecrest. No hay más rutas fijas en los guiones que usa V6.
+- Para Ridgecrest es la misma carpeta, así que el resultado no cambia.
+- Modo Hi-net probado de a a d con una carpeta falsa (`fake_hinet.py`, en /tmp): corre sin errores. Las cifras son de
+  ruido y no significan nada.
+- **Limitación del control de sesgo, vista en esa prueba:** en la corrida `--ref model` también cambia la llegada que
+  usa la escala del inyectado (tPn). El brazo inyectado de esa corrida queda escalado un poco distinto. En Ridgecrest
+  el efecto es pequeño (la referencia 1-D se aparta 0.15 s de mediana en P), pero el control compara dos inyecciones
+  algo distintas. Se informa como limitación y la regla no cambia.

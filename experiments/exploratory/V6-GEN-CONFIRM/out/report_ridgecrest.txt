@@ -1,0 +1,26 @@
+V6-GEN-CONFIRM ridgecrest: 795 targets with donor, 310 left out; seed 20261233
+positive control PASSES; negative control PASSES; 1-D model median |res| P 0.148 s (ok), S outside 1.5 s 0.001
+1-D reference bias P: real -0.010 (n 105), inj +0.000 (n 245), difference -0.010
+1-D reference bias S: real +0.000 (n 132), inj +0.010 (n 204), difference -0.010
+blocks: all stations 17224, analyst-picked in both arms 7673; donor groups 197
+
+[measure 1: ALL stations, record SNR, reweighted to the real sub-band mix] phase band n_real rate_real rate_inj_rw gap [95% CI] | sd ratio [95% CI]
+  P <=5     2267 0.251 0.251 +0.001 [-0.025, +0.027] | 0.38 [0.29, 0.50]
+  P 5-15    1683 0.936 0.930 -0.007 [-0.023, +0.010] | 0.71 [0.60, 0.85]
+  P >15     4662 0.997 0.994 -0.003 [-0.007, +0.001] | 1.32 [1.17, 1.50]
+  S <=5     2267 0.395 0.433 +0.038 [+0.002, +0.076] | 0.50 [0.39, 0.66]
+  S 5-15    1683 0.911 0.905 -0.006 [-0.029, +0.015] | 0.74 [0.59, 0.93]
+  S >15     4662 0.959 0.943 -0.017 [-0.033, -0.002] | 0.72 [0.60, 0.87]
+
+[measures 2 (sd ratio, registered) on common analyst blocks; its gap column is descriptive] phase band n_real rate_real rate_inj_rw gap [95% CI] | sd ratio [95% CI]
+  P <=5      164 0.622 0.531 -0.091 [-0.175, -0.008] | 1.43 [0.84, 2.08]  (CI reaches beyond +-0.10)
+  P 5-15     972 0.972 0.954 -0.018 [-0.036, -0.001] | 0.96 [0.84, 1.21]
+  P >15     3904 0.997 0.995 -0.003 [-0.007, +0.001] | 1.42 [1.24, 1.62]
+  S <=5      236 0.805 0.661 -0.145 [-0.224, -0.065] | 0.69 [0.51, 0.96]  (CI reaches beyond +-0.10)
+  S 5-15     487 0.984 0.979 -0.004 [-0.023, +0.014] | 1.12 [0.90, 1.41]
+  S >15     1910 0.956 0.947 -0.009 [-0.025, +0.007] | 0.98 [0.81, 1.17]
+
+measure 3 f_an_w (analyst arrivals, registered): real 0.373, inj 0.331, diff -0.042 [-0.100, +0.013]
+measure 1 worst 0.38 x tol at ('S', '<=5'); measure 2 worst 0.73 x tol at ('S', '<=5') (all-station descriptive 1.33); measure 3 0.42 x tol
+targets without donor 0.281
+zone (ridgecrest): Pasa

@@ -21,7 +21,8 @@ R, V3 = CF.R, CF.V3
 SUB = ((0, 2), (2, 3), (3, 4), (4, 5))
 
 
-def patch(W, ref="analyst"):
+def patch(W, ref="analyst", donors=Path("/home/user/v3work")):
+    """donors: folder of the donors' isolated.json (default: the cloud folder V5 used; V6 passes its own)."""
     from ttmt.synth import realdata as RD
     from ttmt.synth.media import first_arrival
     from ttmt.synth.inject import card_snr
@@ -31,7 +32,7 @@ def patch(W, ref="analyst"):
     M = RD.pred_model("ridgecrest_2019")
     kx = 111.19 * np.cos(np.radians(lat0))
     src, state = {}, {"arr": []}
-    for f in (W / "isolated.json", Path("/home/user/v3work/isolated.json")):
+    for f in (W / "isolated.json", Path(donors) / "isolated.json"):
         for e in json.load(open(f))["isolated"]:
             src[e["id"]] = e
     base_arr = R.arrivals

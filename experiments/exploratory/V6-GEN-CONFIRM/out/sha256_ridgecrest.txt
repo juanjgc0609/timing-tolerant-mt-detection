@@ -1,0 +1,4 @@
+ad0cb7413e703f4121a7ba94b0d30c38d4eb6cc13ef2969cfb0e187c8632bc09  /home/user/v6work/v6_picks_ridgecrest.json
+78bee5e5eddf30b68c6af76f93c8fd9ae431a2c8c8de123b013bb91852b2157d  /home/user/v6work/v6_picks_ridgecrest_refmodel.json
+c5eb8ba5f3d5920deee54911a4fdb2ed1dd050fc8ffcffc9877d1a63577814f7  /home/user/v6work/v6_snr_ridgecrest.json
+389ca251550dfea1a401242265ed56ad502b6fbbe598b772018593d9f41a728f  /home/user/v6work/v6_snr_ridgecrest_refmodel.json
