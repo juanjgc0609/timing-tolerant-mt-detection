@@ -1,0 +1,4 @@
+corrected terms file sha256 4f5d9b2a8c1378dc641e38368e204035671af21710ffc65676e8da04b1f30627
+phasenet+pyocto: a6 rows 60, trials differing from space.trials 0
+phasenet+gamma: a6 rows 60, trials differing from space.trials 0
+check passed: nothing was run
