@@ -962,3 +962,61 @@ Written before any new Hi-net event is read.
     snr_med ≥ 5 from isolated.json) is what `hinet_sample` applies first, and the run's first line prints it
     ("sample: k of N eligible") before any statistic.
   - So the only unknown is the automatic-pick count. If n < 15, the zone is "invalid", as fixed above.
+
+### 19.12 Hi-net real reading (da22cd4, run once on the laptop at 8ceede9): read with the registered rule
+
+**Run.** Sample 80 of 80 eligible gcal-half events. 66 usable; 14 dropped by the §12 rule, all of them on snr_med
+(3.5-4.6 at the automatic onsets; picks 8-11). The §19.11 hypothesis that "the SNR part drops few" was wrong for
+these 14: V-3 measured ≥ 8 at the JMA onsets with the same `card_snr`. A measured fact; its cause is not studied.
+n 66 ≥ 15.
+
+**Registered statistics (primary, noise reference (a)), fallback §19.9:**
+
+| Test | Gain [95 % CI] | Improved | Lower bound at its level | Controls + / − | Zone |
+|:--|:--|:--|:--|:--|:--|
+| T1, C4t 2 Hz vs best 1-D ray 3 Hz (level 0.020) | +15.6 % [+1.8, +42.2] | 55 % | +1.4 % > 0 → rejects | +934 % / −76 % pass | **near** (gain < +20 %) |
+| T2, C4t 4.5 Hz vs best 1-D ray 3 Hz (level 0.025, because T1 rejected) | +37.5 % [+21.5, +69.7] | 77 % | +21.5 % > 0 → rejects | +1032 % / −74 % pass | **passes** |
+
+- The gains in `hinet_fallback_out.txt` (0.1556 and 0.3747) are exactly these primary figures.
+- The +13.5 % and +30.7 % quoted in the laptop summary are the **same-date reference (c), descriptive**. The decision
+  uses the primary (a), as registered in §19.8.
+
+**Joint verdict, section 6 (pass needs both sets).** Each set is read at its declared pairing (§17.4, §19.2-19.9).
+- **C4t at 4.5 Hz: passes in both sets.**
+  - Ridgecrest: +73.3 % [+56.1, +91.1] vs the ray at 4 Hz, n 550.
+  - Hi-net: +37.5 % [+21.5, +69.7] vs the ray at 3 Hz, n 66.
+- **C4t at 2 Hz: near.**
+  - Ridgecrest: +68.3 % [+57.4, +90.7], the declared 2 Hz row.
+  - Hi-net: +15.6 %, CI above 0 but below the +20 % goal.
+
+**Noise-reference sensitivities (§19.6, §19.8, criterion written before reading).**
+
+| Reading | 2 Hz | 4.5 Hz |
+|:--|:--|:--|
+| (a) registered | +15.6 % [+1.8, +42.2], near | +37.5 % [+21.5, +69.7], passes |
+| (b) loud stretches masked (41 % loud > 5 %, so run) | −4.2 % [−20.6, +9.8]: T1 does not reject → **fails** | +24.3 % [+2.1, +47.0]; T2 then at 0.005, lower −4.8 % → **near** |
+| (c) same date (15 % of its samples loud) | +13.5 % [+2.1, +36.6]; lower 2 % bound +1.2 % → near (same) | +30.7 % [+15.6, +58.3] → passes (same) |
+
+- (c) agrees with (a). (b) changes the zone for both filters.
+- So, under the §19.8 rule: **the Hi-net result depends on the noise reference.** It goes to the owner with all three
+  figures. It is not used for P1 until he decides.
+- Why masking the loud stretches removes most of the 2 Hz gain is not known. One hypothesis: unmasked loud tune
+  stretches raise the ray's q0.999 more than the candidate's. A diagnosis on the stored rows can test it, in the
+  cloud and descriptive only.
+
+**Other checks.**
+- Unit check: 80 files, median 1.34, range [0.396, 4.32], inside [0.1, 10].
+  - Lowest file: jma:2012091602294928.
+  - Highest file: jma:2012090506184397.
+- Top-station share (median): ray 0.34; candidate 0.50 at 2 Hz and 0.49 at 4.5 Hz.
+  - No leave-one-station-out test was registered. If one is run, it is exploratory.
+  - The same pattern was seen in Ridgecrest (0.29 → 0.50).
+
+**For P1 (owner's earlier choice: 2 Hz).** Possible paths, rule 44:
+1. Keep 2 Hz as the primary. The Ridgecrest calibration file V4x and its lags are confirmed. The operator evidence is
+   "near" in Hi-net and depends on the noise reference.
+2. Move to 4.5 Hz. It passes the registered rule in both sets, but three things are missing:
+   - the S reading lag at 4.5 Hz, which is station-dependent and not fixed (p1_cal_card §15);
+   - a calibration file fitted at 4.5 Hz and confirmed on new events (V4x is a 2 Hz file);
+   - the Hi-net lag at 4.5 Hz.
+3. Run both as P1 cells: 2 Hz primary as approved, 4.5 Hz descriptive (amendment 2, part C). This adds no delay.
