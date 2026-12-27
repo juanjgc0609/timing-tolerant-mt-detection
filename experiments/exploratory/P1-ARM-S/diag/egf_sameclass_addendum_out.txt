@@ -1,0 +1,8 @@
+pair 0 dtau 0.10: A D1 gain/energy 0.078; B D0 null gain/energy -0.00000
+pair 1 dtau 0.25: A D1 gain/energy 0.029; B D0 null gain/energy -0.00000
+pair 2 dtau 0.50: A D1 gain/energy 0.105; B D0 null gain/energy -0.00000
+pair 3 dtau 1.00: A D1 gain/energy 0.008; B D0 null gain/energy -0.00000
+pair 4 dtau 0.10: A D1 gain/energy 0.023; B D0 null gain/energy -0.00000
+pair 5 dtau 0.25: A D1 gain/energy 0.053; B D0 null gain/energy -0.00000
+pair 6 dtau 0.50: A D1 gain/energy 0.156; B D0 null gain/energy -0.00000
+pair 7 dtau 1.00: A D1 gain/energy 0.027; B D0 null gain/energy -0.00000
