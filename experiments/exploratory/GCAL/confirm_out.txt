@@ -1,0 +1,15 @@
+# Output of: python experiments/exploratory/GCAL/run.py confirm --select experiments/exploratory/GCAL/select.json --out experiments/exploratory/GCAL/confirm.json
+# commit 9059cda, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-25T22:36:25Z. Attempt 2 (attempt 1: data root not set, nothing computed).
+  hinet_2012: 8 of 8 injected sources excluded from the new events
+ss_hinet_2012_egf_v1: n 1 new events; calibration 14 rows from 6 sources; C3 law (2.5, 1.6, 0.8, 16.0)
+  ridgecrest_2019: 12 of 12 injected sources excluded from the new events
+ss_ridgecrest_2019_egf_v1: n 15 new events; calibration 22 rows from 9 sources; C3 law (0.5, 1.6, 0.0, 16.0)
+  straight m median 0.563; vs ray -8.6% [95 % -23.9%, +23.3%]; improved in 40%  (descriptive)
+  C1       m median 0.619; vs ray +0.5% [95 % -27.9%, +52.8%]; improved in 40%  (descriptive)
+  C2       m median 0.809; vs ray +31.2% [95 % -13.6%, +99.0%]; improved in 73%  (descriptive)
+  C3       m median 0.683; vs ray +10.8% [95 % -26.1%, +61.8%]; improved in 60%  (descriptive)
+  C4       m median 0.829; vs ray +34.4% [95 % -7.6%, +91.5%]; improved in 67%  (CONFIRMATORY)
+  controls: + gain +123.3% (passes), - gain -79.3% (passes)
+  top-station share median: ray 0.29, C4 0.43
+zones (card): C4 vs ray >= +20 % AND lower 95 % bound > 0 in both sets, n >= 15, both controls passing -> ADR proposal; <= 0 in both (controls passing) -> negative; anything else -> near, owner decides
+# exit 0, ended 2026-12-25T22:36:46Z

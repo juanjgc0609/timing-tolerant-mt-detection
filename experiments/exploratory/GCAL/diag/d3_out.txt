@@ -1,0 +1,28 @@
+ss_hinet_2012_egf_v1 n=7 events, leave-one-event-out; columns: median f, median f·q6/qd (noise-threshold-adjusted proxy), min f
+  ray                          0.34  0.34  min 0.30
+  ray+gains                    0.67  0.67  min 0.39
+  ray+gains3                   0.83  0.83  min 0.76
+  ray_fs                       0.55  0.55  min 0.40
+  ray_fs+gains                 0.89  0.89  min 0.84
+  ray_fs+gains3                0.90  0.90  min 0.86
+  empirical k=1                0.32  0.66  min 0.05
+  empirical k=2                0.81  1.32  min 0.64
+  empirical k=3                0.82  1.14  min 0.64
+  empirical k=6                0.93  0.93  min 0.71
+  ray_fs+gains ∪ emp k=1       0.90  0.83  min 0.87
+  ray_fs+gains ∪ emp k=2       0.93  0.80  min 0.87
+  nearest EGF (k=1)            0.56  1.15  min 0.00
+ss_ridgecrest_2019_egf_v1 n=12 events, leave-one-event-out; columns: median f, median f·q6/qd (noise-threshold-adjusted proxy), min f
+  ray                          0.14  0.14  min 0.02
+  ray+gains                    0.46  0.46  min 0.15
+  ray+gains3                   0.59  0.59  min 0.19
+  ray_fs                       0.21  0.21  min 0.08
+  ray_fs+gains                 0.56  0.56  min 0.22
+  ray_fs+gains3                0.62  0.62  min 0.11
+  empirical k=1                0.23  0.48  min 0.02
+  empirical k=2                0.32  0.52  min 0.04
+  empirical k=3                0.37  0.51  min 0.21
+  empirical k=6                0.46  0.46  min 0.27
+  ray_fs+gains ∪ emp k=1       0.62  0.57  min 0.23
+  ray_fs+gains ∪ emp k=2       0.63  0.54  min 0.25
+  nearest EGF (k=1)            0.16  0.33  min 0.03

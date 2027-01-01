@@ -124,6 +124,39 @@ Dated record of changes to the project's process, code and documents. Results ar
 - D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
   2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
   `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
+- GCAL card (`experiments/exploratory/GCAL/card.md`, declared before any measure): search for a signal operator better
+  than the straight and 1-D rays. Exploratory diagnosis on the 19 tune EGF sources (leave one event out, `diag/`):
+  the 1-D ray directions are not the bottleneck (polarisation ceiling 0.76 / 0.67), amplitudes are (S/P, decay with
+  distance, site); free surface helps uncalibrated; station-phase gains learnt on other events double f in Ridgecrest
+  with the same 6 dimensions. Candidates C1-C4 (`src/ttmt/gcal.py`, tests `tests/test_gcal.py`, in CI); cloud
+  known-truth controls pass (`controls.json`). Laptop stages `count`, `select` (tune, leave one source out) and
+  `confirm` (new catalogued events, never read blocks). Cloud code check of the Ridgecrest half of `select`
+  (`select_cloud_ridgecrest_out.txt`): C4 +28.1 % [+2.2, +47.8] over the 1-D ray on 61 tune targets, C1-C3 within
+  ±10 %; no candidate is chosen until both sets run. Not used by the model unless an ADR adopts it.
+- GCAL Hi-net reading (card §16.1, declared before any Hi-net download is read): `confirm_ext --set hinet` on the
+  V-3 isolated list (gcal half), each method with its filter chosen on Hi-net tune; shared core `_ext_measure`
+  (Ridgecrest smoke identical before/after); unit test `test_hinet_sample_and_window`; laptop smoke script.
+  §16.2: new windows are nm/s (win2sac_32) and get the tune's 2-8 Hz zero-phase band (`hinet_match_tune`); unit check
+  on every file; incomplete stations zeroed.
+- GCAL laptop run (commit 9059cda, outputs 4f8bee9): `select` chose C4 (Hi-net +70.6 % [+9.5, +175.2], Ridgecrest
+  +28.1 % [+2.2, +47.8] over the 1-D ray, tune). Confirmation on new catalogued events: Hi-net n = 1 (below n 15, not
+  read); Ridgecrest n = 15, C4 +34.4 % [-7.6, +91.5], controls pass. Zone "near" (card §6): the owner decides.
+- GCAL widened confirmation (owner, 2026-12-25): card §13 C4 variants chosen on tune only (`select2`), judged
+  against the best 1-D ray reading; card §15 declares, before reading, 150 events of the gcal half of the D-3 isolated
+  Ridgecrest list (seed 20261229, detectable +12 % log mean); new stage `confirm_ext` with stops and +/- controls.
+- GCAL `select2` (laptop, tune only, outputs 6151914): C4t frozen (score 0.3917 vs C4 0.2806; Hi-net +44.0 %
+  [+4.2, +82.9], Ridgecrest +39.2 % [+9.4, +60.6] vs the best 1-D ray reading). Selection among 8 operators, not a
+  confirmed result.
+- GCAL confirmation of C4t (card §15-§19; owner decisions with their words and dates in the card):
+  - Ridgecrest, n 550 new gcal-half events (cloud, 6b22a6a): C4t at 4.5 Hz vs the best 1-D ray at 4 Hz gives
+    +73.3 % [+56.1, +91.1], and the controls pass. It is a ratio of median margins, not a detection gain.
+  - Hi-net, 66 usable of 80 gcal-half events (laptop, 8ceede9; fallback procedure of §19.9):
+    - 2 Hz: +15.6 % [+1.8, +42.2], near.
+    - 4.5 Hz: +37.5 % [+21.5, +69.7], passes.
+    - The zone depends on the noise reference (§19.8, §19.13), and almost no event clears the threshold.
+    - Dropping one station at a time: 4.5 Hz holds; 2 Hz depends on ATKH, ONIH and YNZH (§19.15, exploratory).
+  - Owner, 2027-01-01: C4t enters P1 at 2 Hz as the primary cell and at 4.5 Hz as a descriptive cell. The
+    calibration file and arm D wiring are on branch `p1/operador-senal`.
 - P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
   7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
   (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound

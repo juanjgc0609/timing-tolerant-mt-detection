@@ -1,0 +1,18 @@
+# Output of: D10_SETS=ss_hinet_2012_egf_v1 D10_FCS=2.0,2.5,3.0,3.5,4.0,4.5,5.0,6.0 D10_OUT=diag/d10_hinet_pulse.json python diag/d10_pulse.py (from experiments/exploratory/GCAL)
+# commit a5e376d, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T17:32:14Z; run while HARPA a6 was stopped between trials.
+fc 2.0: ss_hinet_2012_egf_v1 49 targets
+fc 2.5: ss_hinet_2012_egf_v1 49 targets
+fc 3.0: ss_hinet_2012_egf_v1 49 targets
+fc 3.5: ss_hinet_2012_egf_v1 49 targets
+fc 4.0: ss_hinet_2012_egf_v1 49 targets
+fc 4.5: ss_hinet_2012_egf_v1 49 targets
+fc 5.0: ss_hinet_2012_egf_v1 49 targets
+fc 6.0: ss_hinet_2012_egf_v1 49 targets
+ss_hinet_2012_egf_v1 fc 2.5: n 49; C4t vs C4t@2Hz +27.6% [+6.1%, +69.1%]; ray vs ray@2Hz -4.8%; C4t vs best ray same fc +106.0%; noise q999 of C4t -0.4%
+ss_hinet_2012_egf_v1 fc 3.0: n 49; C4t vs C4t@2Hz +23.9% [+9.6%, +67.2%]; ray vs ray@2Hz +4.5%; C4t vs best ray same fc +82.3%; noise q999 of C4t +1.4%
+ss_hinet_2012_egf_v1 fc 3.5: n 49; C4t vs C4t@2Hz +39.4% [+18.8%, +83.3%]; ray vs ray@2Hz -14.9%; C4t vs best ray same fc +111.2%; noise q999 of C4t +5.1%
+ss_hinet_2012_egf_v1 fc 4.0: n 49; C4t vs C4t@2Hz +37.2% [+9.6%, +83.1%]; ray vs ray@2Hz -9.0%; C4t vs best ray same fc +122.9%; noise q999 of C4t +1.5%
+ss_hinet_2012_egf_v1 fc 4.5: n 49; C4t vs C4t@2Hz +34.9% [+11.0%, +86.8%]; ray vs ray@2Hz -10.7%; C4t vs best ray same fc +132.3%; noise q999 of C4t +9.9%
+ss_hinet_2012_egf_v1 fc 5.0: n 49; C4t vs C4t@2Hz +36.1% [+7.5%, +84.4%]; ray vs ray@2Hz -15.1%; C4t vs best ray same fc +139.6%; noise q999 of C4t +13.1%
+ss_hinet_2012_egf_v1 fc 6.0: n 49; C4t vs C4t@2Hz +39.6% [+14.0%, +87.4%]; ray vs ray@2Hz -8.1%; C4t vs best ray same fc +133.4%; noise q999 of C4t +1.5%
+# exit 0, ended 2026-12-26T17:36:34Z
