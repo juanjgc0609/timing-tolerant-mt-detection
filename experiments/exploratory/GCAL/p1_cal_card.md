@@ -922,3 +922,16 @@ The Hi-net reading (GCAL card §19.12-19.15) has C4t passing at 4.5 Hz, but P1 i
   - The file is not written.
 - **Attempt 28 (declared now, before running).** The same settings with `--iters 5000`, the V2i route of §17.5. The
   reading is the same.
+- **Attempt 28 result (2026-12-27).**
+  - Converged in ≤ 5000 iterations. Split halves +129.7 % [+91.2, +164.2] and +124.3 % [+99.5, +159.9]. Gains
+    [0.25, 1.71]; |delay| max 1.03 s at SRT S (exempt); law (0, 1.6, 0.4, 16), at the grid edges.
+  - The §17.6 rule **passes** on used data. Written: `diag/s45/V4x45i.cal.json`, sha256 8cf4e15f…9a9df1.
+  - Limits, all of them open:
+    - The file carries `lag_s` 0.132 s, the network median over P and S at 4.5 Hz, IQR [0.04, 0.49]. That is not a
+      confirmed lag: the S lag at 4.5 Hz is station-dependent (§15), so this value must not be used as is.
+    - This is "ready except the lag". It is not confirmed on new events.
+    - It is not adopted; that needs the owner's choice on the card.
+  - Next steps if the owner takes 4.5 Hz:
+    - the S lag at 4.5 Hz, by network or by station, fixed on the 550 used events;
+    - one confirmation of the file and the lag on 150 of the 409 unread events, with the seed declared then;
+    - the Hi-net lag at 4.5 Hz on the laptop.
