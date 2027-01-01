@@ -1040,14 +1040,54 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
   - P: 0.83 reading at the registered lag, 0.80 at each station's own median.
   - S: 0.68 at the registered lag, 0.69 at each station's own median.
   - Even at SLA S: 0.65 registered vs 0.63 own.
-  - So a per-station table would **not** recover signal. The loss (~20-30 %) comes from the event-to-event scatter of
-    the peak, not from a station bias. The broad 2 Hz envelope makes a 1 s station offset cost about as much as the
-    scatter does.
+  - *Corrected after review (2027-01-01):* the first version concluded that "a per-station table would not recover
+    signal". That does not follow. This proxy barely moves with a 1.1 s offset (SLA S: 0.65 vs 0.63), while arm D
+    loses 54-60 % of its score at ±0.06 s, so the proxy is blind to what drives arm D.
+  - The median is also a poor estimator of the best reading time where the distribution is wide (JRC2 P: 0.81 →
+    0.39).
+  - The question is settled with arm D's own score (§17.16).
 - **Power** of a per-station table confirmation at n 150 (subsampled, optimistic): **0.00**. JRC2 P and SLA P have
   power 0.00.
 - **Reading for P1.**
-  - Recorded as a P1 risk (measured proxy, not arm D's score): the registered network lags leave about 17 % of the P
-    and 32 % of the S peak amplitude unread on Ridgecrest. A per-station table would not change this, on this proxy.
-  - No change proposed.
-  - Closing test, if the owner wants it: arm D's own score on the V4x known-truth records with per-station lags from
-    this table vs the network lags. This runs on generated records only and spends no new data.
+  - Recorded as a P1 risk (measured): 12 of 21 station-phases are off the registered network lag by more than 0.05 s,
+    up to 1.5 s at SLA.
+  - Its effect on arm D is measured in §17.16 before P1.
+
+
+### 17.16 Closing test: arm D's own score with the network lag vs per-station lags (declared before running, 2027-01-01; used data; arm D and the registered lag unchanged)
+
+- **Data.** The 550 confirm_ext Ridgecrest events (used), with their PhaseNet picks as in §17.15.
+  - Split into halves by `sha256(id|lag16-split)`, first 8 bytes LE / 2^64 < 0.5.
+  - Lags are estimated on one half and scored on the other, in both directions (rule 16).
+- **Arm D.**
+  - The frozen P1 configuration: `ArmDConfig()` defaults, C4t operator, calibration file V4x (sha256 13c43949…), at
+    2 Hz.
+  - Each event is read with one core window [origin − 5 s, origin + 1 s), using the real waveforms and the PhaseNet
+    probabilities.
+  - The lag enters only through the (ns, 2) per-station lag array, which this diagnostic overrides. Arm D's code is
+    not changed.
+- **Score of an event.** The largest gate score among atoms within 0.5 s and 6 km of the catalogue origin; 0 if none.
+- **Readings (all reported, rule 28).**
+  - N: the network lags (P 0.125, S 0.19).
+  - T-med: per-station median from the other half.
+  - T-mode: per-station mode from the other half (Gaussian kernel, bandwidth 0.03 s, on a 0.01 s grid).
+  - Station-phases with fewer than 20 values in the estimating half keep N.
+  - Station-phases that are excluded (TOW2 S) are unchanged.
+- **Statistic.**
+  - Per event: log(score_T / score_N), taken over events where score_N > 0, with the events that become 0 or leave 0
+    counted separately.
+  - Reported: the median ratio with a bootstrap 95 % CI (2000 resamples, seed 20270105), pooled over both directions.
+  - Also reported: the hit share, and the ratio on events where SLA, JRC2 or CCC carries a pick.
+- **Reading rule (descriptive, written now).**
+  - "A per-station table recovers arm D score" if, for at least one estimator, the pooled median ratio is > 1 with the
+    CI's lower bound > 1.05, **and** the hit share does not fall.
+  - "No recovery" if every estimator's CI contains 1 or lies below it.
+  - Either way it goes to the owner as a measured P1 risk. Any change is an amendment he decides (rules 14 and 20).
+- **Controls (rule 40), on the scoring half, before the result counts.**
+  - Positive: every station's waveform is delayed by 0.30 s, with the picks unchanged, so reading at N is 0.30 s
+    early. N + 0.30 s must beat N (ratio CI lower > 1).
+  - Negative: the T-med offsets shuffled across stations (seed 20270106). The shuffled table must not beat N (CI
+    upper ≤ 1.05).
+- **Cost first.** 6 events, timed, before the full run. The run is stopped and reported if the full run would take
+  more than 3 h of CPU.
+- The PR will be merged with squash: the StationXML files are in the branch's history (§17.14).
