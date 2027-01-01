@@ -204,7 +204,7 @@ def main():
             while True:
                 try:
                     j, a, row, nk = pickle.load(fh)
-                except EOFError:
+                except (EOFError, pickle.UnpicklingError, ValueError, TypeError):   # last record cut mid-write
                     break
                 done[(j, a)] = (row, nk)
         print(f"checkpoint {ck.name}: {len(done)} scene-arm records reused", flush=True)

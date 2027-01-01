@@ -98,4 +98,6 @@ if len(_argv) > 3:
     S3.PROCS = int(_argv[3])
 
 if __name__ == "__main__":
+    print(f"checkpoint: {len(list(CKPT.glob('*.pkl'))) if CKPT.exists() else 0} scenes reused from ckpt/ "
+          "(delete ckpt/ whenever the computing code changes)", flush=True)
     S3.main()

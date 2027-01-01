@@ -673,3 +673,8 @@ this redo.
   - The D6 wrapper `M6-SPLIT-PRECAL/run.py` caches each control and pair scene in `ckpt/`.
   - The checkpoints are pushed every 20 minutes, with a log in `/mnt/project-files/brazo-s/sync.log`.
   - Results do not change, because scenes, seeds and code paths are the same; only reuse is added.
+- **Addenda 30-31** (review approved af3a55f and the checkpoints).
+  - A record cut mid-write ends the reading of the checkpoint, with the usual pickle errors caught.
+  - `ckpt/` is deleted whenever the computing code changes.
+  - D6 prints how many scenes it reuses.
+  - The `.pkl` files are deleted from the branch when the runs close, because they are not citable output.
