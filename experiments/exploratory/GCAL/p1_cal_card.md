@@ -1159,3 +1159,34 @@ error.
 - **Descriptive only, not the rule.** The σ of log(neg_perm / N) is 0.233, which would give MDE80 ×1.08.
   - The declared σ comes from a control that moves every lag by a lot, so it is probably pessimistic.
   - The rule is kept as written, and this is reported beside it.
+
+#### 17.16.2 Stage B result (read with the rule as written; descriptive; used data)
+
+Source: `diag/armd_lag_table_B.json`, from `diag/armd_lag_table_parts.jsonl`. 120 events, 60 per half, none with an
+error.
+
+| Reading vs N (registered network lag) | n | median ratio [95 % CI] | became 0 / left 0 |
+|:--|:--|:--|:--|
+| T-med (per-station median, other half) | 97 | **×0.78 [0.73, 0.88]** | 1 / 9 |
+| T-mode (per-station mode, other half) | 94 | ×0.96 [0.86, 1.08] | 4 / 5 |
+| T-med, events with no dead station | 67 | ×0.78 [0.65, 0.88] | 1 / 6 |
+| T-mode, events with no dead station | 66 | ×1.02 [0.92, 1.18] | 2 / 3 |
+
+- Hit share: N 0.82, T-med 0.88, T-mode 0.83.
+- The SLA/JRC2/CCC subset is almost every event (95 of 97), with the same figures.
+- **Reading by the declared rule: "inconclusive".**
+  - Neither estimator has a CI lower bound > 1.05, so the table does not "recover".
+  - Both CIs have a lower bound ≤ 1, which would be "no recovery". Stage A's power was 0.08 (§17.16.1), so that
+    outcome is renamed "inconclusive", as declared.
+- **What the figures say (measured, not the rule).**
+  - No estimator of a per-station table beats the registered network lag on arm D's own score.
+  - The median table **lowers** the score by about 22 %, with the CI entirely below 1. It finds 9 events that N
+    misses and loses 1. That hit gain is descriptive and not the declared statistic.
+  - The mode table is indistinguishable from N.
+  - So the large per-station offsets of §17.15 (SLA, JRC2) do not translate into a score loss that a table recovers
+    on this arm D. Hypothesis: arm D's refit of ±0.125 s and the broad 2 Hz pulse absorb much of it. This is not
+    tested.
+- **For P1.**
+  - No amendment is indicated. The registered network lag stays.
+  - The §17.15 risk stays recorded, with this measured result beside it.
+  - The dead-station crash (§17.17) is a separate risk, with its own draft guard.
