@@ -15,7 +15,8 @@ work = args[0]
 NMAX = int(args[args.index("--n") + 1]) if "--n" in args else None
 OUT = args[args.index("--out") + 1] if "--out" in args else "diag/armd_lag_table.json"
 STAGE = args[args.index("--stage") + 1] if "--stage" in args else "A"
-NPROC = 4
+NPROC = int(args[args.index("--nproc") + 1]) if "--nproc" in args else 1
+ONLY = [int(x) for x in args[args.index("--only") + 1].split(",")] if "--only" in args else None
 PARTS = "diag/armd_lag_table_parts.jsonl"
 V4X = "diag/s176/V4x.cal.json"
 src = open("diag/lag_picker_ridgecrest.py").read()
@@ -81,8 +82,14 @@ def prob_for(raw, t0):
 
 def score(i, T, delay=0.0):
     e = E[i]; te = e["te"]; j0 = int(round((te - 5.0 - e["a0"]) * 100)); j1 = j0 + 4000
-    raw = segs[i][:, :, j0:j1]
+    raw = segs[i][:, :, j0:j1].copy()
     pr = PR[i]
+    dead = [k for k in range(nsx) if not np.any(raw[k])]
+    if dead:          # arm D's noise covariance is undefined on an all-zero station (crash, §17.16): seeded white noise
+        lev = np.median([raw[k].std() for k in range(nsx) if k not in dead])       # at the live stations' median
+        g = np.random.default_rng(int(e["id"]) % 2**32)                              # level; no picks, no signal;
+        for k in dead:                                                               # same for every reading
+            raw[k] = g.normal(0.0, lev, raw[k].shape)
     if delay:
         d = int(round(delay * 100)); raw = np.concatenate([np.zeros_like(raw[..., :d]), raw[..., :-d]], -1)
     arm.lag[:] = T / dt
@@ -122,6 +129,13 @@ SHUF = {h: np.random.default_rng(20270106 + h).permutation(nsx) for h in (0, 1)}
 
 
 def job(i):
+    try:
+        return _job(i)
+    except Exception as ex:                                     # recorded, never silently dropped (rule 28)
+        return {"id": str(E[i]["id"]), "i": int(i), "half": int(half[i]), "stage": STAGE, "error": repr(ex)}
+
+
+def _job(i):
     global PR
     e = E[i]; j0 = int(round((e["te"] - 5.0 - e["a0"]) * 100))
     PR = {i: prob_for(segs[i][:, :, j0:j0 + 4000], e["te"] - 5.0)}
@@ -134,6 +148,7 @@ def job(i):
         if i not in CTRL:
             r["N"] = score(i, N)
         r.update(Tmed=score(i, Tab[h]["med"]), Tmode=score(i, Tab[h]["mode"]))
+    r["dead"] = [names[k] for k in range(nsx) if not np.any(segs[i][:, :, j0:j0 + 4000][k])]
     r["has_SLA_JRC2_CCC"] = bool(any(np.isfinite(e["arr"][names.index(s)]).any() for s in ("SLA", "JRC2", "CCC")))
     return r
 
@@ -144,10 +159,15 @@ if __name__ == "__main__":
     if os.path.exists(PARTS):
         done = {(json.loads(l)["i"], json.loads(l)["stage"]) for l in open(PARTS) if l.strip()}
     todo = [i for i in (CTRL if STAGE == "A" else order) if (i, STAGE) not in done]
+    if ONLY:
+        todo = ONLY
     print(f"stage {STAGE}: {len(todo)} events to score ({len(done)} parts done)", flush=True)
     t1 = time.time()
-    with mp.get_context("fork").Pool(NPROC) as pool:
-        for n, r in enumerate(pool.imap_unordered(job, todo)):
+    pool = mp.get_context("fork").Pool(NPROC) if NPROC > 1 else None
+    with (pool or open(os.devnull)):
+        for n, r in enumerate(pool.imap_unordered(job, todo) if pool else map(job, todo)):
+            if "error" in r:
+                print("ERROR", r, flush=True)
             with open(PARTS, "a") as f:
                 f.write(json.dumps(r) + "\n")
             print(n, r["id"], f"{(time.time() - t1) / (n + 1):.0f} s/event wall", flush=True)

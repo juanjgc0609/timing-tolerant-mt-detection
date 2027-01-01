@@ -1,0 +1,25 @@
+stage A: 30 events to score (0 parts done)
+ERROR {'id': '38694607', 'i': 470, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+0 38694607 0 s/event wall
+ERROR {'id': '38683399', 'i': 370, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+1 38683399 0 s/event wall
+ERROR {'id': '38689231', 'i': 422, 'half': 0, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+2 38689231 0 s/event wall
+ERROR {'id': '38694207', 'i': 466, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+3 38694207 0 s/event wall
+ERROR {'id': '38695703', 'i': 480, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+4 38695703 1 s/event wall
+ERROR {'id': '38678575', 'i': 340, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+5 38678575 1 s/event wall
+ERROR {'id': '38685935', 'i': 388, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+6 38685935 3 s/event wall
+ERROR {'id': '38692671', 'i': 455, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+7 38692671 4 s/event wall
+ERROR {'id': '38702143', 'i': 525, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+8 38702143 3 s/event wall
+ERROR {'id': '38685263', 'i': 383, 'half': 0, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+9 38685263 4 s/event wall
+ERROR {'id': '38698711', 'i': 500, 'half': 0, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
+10 38698711 4 s/event wall
+11 38671231 17 s/event wall
+12 38644295 16 s/event wall

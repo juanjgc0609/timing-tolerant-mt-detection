@@ -1123,3 +1123,12 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
   - **Stage B.** T-med and T-mode on all 120, plus N on the 90 non-control events. Reader:
     `diag/armd_lag_table_read.py`.
   - Partial results go to `diag/armd_lag_table_parts.jsonl`, committed as the run goes.
+- **Finding while running stage A (2027-01-01 ~18:00 UTC): arm D crashes on a record with an all-zero station.**
+  - 11 of the first 13 control events had a station with no data in the window, most often CLC. The Tyler noise
+    covariance of that station is undefined, and `m0.whiten` raises "Eigenvalues did not converge".
+  - The same happens serially, so it is not a parallelism artefact. The first parallel attempt was stopped; its
+    parts are kept out of the reading (`/tmp`, not scored).
+  - For this diagnostic only, a dead station gets seeded white noise at the live stations' median level: no picks,
+    no signal, and the same data for every reading. Each event records which stations were dead.
+  - **This is a P1 risk reported to the coordinator.** P1 records with a missing station would crash arm D. The fix
+    is not made here: arm D is frozen.

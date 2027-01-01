@@ -4,6 +4,8 @@ import json, sys
 import numpy as np
 from scipy.stats import norm
 R = [json.loads(l) for l in open("diag/armd_lag_table_parts.jsonl") if l.strip()]
+ERR = [r for r in R if "error" in r]; R = [r for r in R if "error" not in r]
+print("events with an error (reported, not scored):", [(r["id"], r["stage"], r["error"][:80]) for r in ERR])
 A = {r["i"]: r for r in R if r["stage"] == "A"}; B = {r["i"]: r for r in R if r["stage"] == "B"}
 
 
