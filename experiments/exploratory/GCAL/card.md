@@ -1151,3 +1151,15 @@ runs).**
     - They are in the unit check range of all 80 files.
   - Their metadata (SAC headers: coordinates, orientation, LSB/sensitivity) can be checked only on the laptop. That
     check is a read-only print with no new events, and it is pending.
+
+### 19.16 Owner decision on the filter for P1 (2027-01-01 22:23 UTC, card)
+
+- Card "¿Con qué filtro entra el modelo de señal nuevo en el piloto P1?" (decision
+  `cmsg_01EKwH6WHaTfTUVR3YLubAhAYUUs1k52FRM1Kps5buEqMg`, GCAL thread). The owner chose option A, **"Las dos celdas;
+  preparar 4.5 Hz"**.
+- C4t enters P1 at **2 Hz as the primary cell**. **4.5 Hz** is a **descriptive** cell, and the 4.5 Hz path is
+  prepared in parallel.
+- The 4.5 Hz cell runs only once its reading lag is confirmed: today the file carries `lag_confirmed: false` and
+  arm D refuses it.
+- The calibration file, the arm D wiring and the record of this decision are on branch `p1/operador-senal`
+  (`p1_cal_card.md` §17.19, commit 957d4dc).
