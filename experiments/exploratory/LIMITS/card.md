@@ -171,3 +171,55 @@ needs his OK before the run, as does the choice among the options below. No data
 - α₁ = 30·L/3600 is a lax level: 0.08 to 0.33 for L between 10 and 40 s (z² from 1.9 down to 0.2).
 - The distance from α₁ to the search level 8.3·10⁻⁹ (z² ≈ 32) is the price of the search.
 - The distribution of L is reported.
+
+### Amendment 1: simulation result (`sim_lambda.py`, seed 20270102, `sim_lambda_out.txt`) and proposal
+
+**Read with the rule as written** (criteria (i)-(iii) above):
+
+| Option | (i) above at λ = 0 | (ii) below at λ ≥ z² | (iii) power, below at λ = z²/4 | Eligible as written |
+|:--|:--|:--|:--|:--|
+| O1 raw energy | 0.049 | 0.050 | 0.051 | yes |
+| O2 model, p = 21 | 0.007 | 0.051 | 0.059 | **no** (by 0.001; MC SE ≈ 0.005) |
+| O2b model with the true amplitude pattern, p = 1 | 0.000 | **0.308** | 0.394 | **no** |
+| O3 EGF template, p = 21 | 0.005 | 0.050 | 0.051 | yes |
+| O4 magnitude scaling, σ 0.5 | 0.000 | 0.048 | **0.540** | yes |
+| O4, σ 1.0 | 0.000 | 0.062 | 0.220 | **no** (by 0.012; MC SE ≈ 0.011) |
+| O4, σ 1.5 | 0.000 | 0.050 | 0.145 | yes |
+
+**What this shows** (measured in simulation; the reason is also shown).
+- **From the recordings alone, an event cannot be certified as below the oracle's threshold.** O1, O2 and O3 say
+  "below" about 5 % of the time, whatever the true λ. That is chance.
+- The reason: at α₁, z² lies between 0.2 and 1.9. Any estimate of λ has sd ≥ √2 (at least one degree of freedom),
+  so its bound cannot fall below z².
+- This is a version of the point of T1-T3: proving that no detector sees an event takes the same information as
+  detecting it.
+- A model that fixes the amplitudes (O2b) is precise but underestimates λ by ρ², so its "below" is not valid (0.31).
+  A waveform model can therefore only support statements about its own model, never about the data.
+- **Only an amplitude estimate from outside the recordings (O4) has power.** Its validity rests on the
+  amplitude-magnitude law and on its measured scatter.
+- O2 and O4 at σ 1.0 fail (ii) by less than their Monte Carlo error. They are reported as failing, as written
+  (rule 15).
+
+**Power of "data limit"** (80 % of the 80 events certified below; `power_o4.py`, seed 20270103,
+`power_o4_out.txt`), for O4 with all 80 events at the same λ:
+
+| Scatter σ_lnλ | λ = z²/4 | λ = z²/16 | λ = z²/64 |
+|:--|:--|:--|:--|
+| 0.5 | 0.00 | 1.00 | 1.00 |
+| 1.0 | 0.00 | 0.00 | 0.48 |
+| 1.5 | 0.00 | 0.00 | 0.00 |
+
+"Data limit" can be reached only if the amplitude law is tight (σ ≈ 0.5) and the events are well below the
+threshold. Otherwise the likely outcome is "mixed". This is declared now.
+
+**Proposal (needs the owner's OK before the run, rule 14):**
+1. (a) primary = **O4**, labelled "data limit conditional on the amplitude-magnitude law".
+   - Its scatter is measured on calibration events that are **not** among the 80, and not in the v3 half.
+   - They come from already-used Hi-net data (R1 development partition, or GCAL tune sources), with magnitude
+     ≥ 1.5 so that raw energy gives λ precisely.
+   - The exact list is written into this card before the 80 are read.
+2. O1 is reported next to it.
+3. O2 and O3 (C4t or ray, EGF) are reported only as a "model ceiling", never as a data limit.
+4. The outcome "data limit" becomes: ≥ 80 % of the 80 events certified below by O4, and the Gaussian reading valid
+   (`limits.statistic_validity`). Without that validity, the outcome is "no detector tested reaches them". The
+   other outcomes are unchanged.

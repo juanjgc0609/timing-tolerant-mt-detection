@@ -10,15 +10,19 @@ caller:
 - lambda_hat (glossary: "energía blanqueada en exceso"). sum of squared whitened samples over the event window minus
   its noise expectation (the number of samples). Unbiased for the whitened signal energy lambda when signal and noise
   are independent; var ~ 2 n + 4 lambda under Gaussian noise.
-- (a) Gaussian oracle with lambda_hat: Pd = Phi(sqrt(max(lambda_hat, 0)) - z_alpha), the Neyman-Pearson power for a
-  KNOWN waveform in Gaussian noise (T1). "Detected" = Pd >= 0.5, i.e. lambda_hat >= z_alpha^2. It is NOT a ceiling
-  with real noise (T4, heavy tails; F1, dependence between stations): it is the theoretical reference.
+- (a) Gaussian oracle, amendment 1 of the card: an event is CERTIFIED below (above) the oracle's threshold when the
+  one-sided 95 % upper (lower) bound of its lambda estimate is below (above) z_alpha^2 (``certify``). The raw-energy
+  lambda_hat has sd sqrt(2 n + 4 lambda) >> z^2, so with it almost nothing is certified (review of 0076994); the card
+  compares the estimators O1-O4 in simulation (``sim_lambda.py``). Pd = Phi(sqrt(lambda) - z) is NOT a ceiling with
+  real noise (T4, heavy tails; F1, dependence between stations).
 - (b) Realisable detector (lower bound): the same whitened energy, with the threshold at the empirical 1 - alpha
   quantile of the same statistic on noise windows of the same length. It does not know the waveform, so it is
   weaker than any waveform-aware optimum: it shows what can AT LEAST be achieved.
-- (e) Tails: excess kurtosis and the 4-sigma tail ratio of the whitened noise (Gaussian: 0 and 1).
+- (e) Tails: excess kurtosis and the 4-sigma tail ratio of the whitened noise (Gaussian: 0 and 1); descriptive, and
+  the rule only for the 8.3e-9 sensitivity (amendment 1). The primary validity rule is ``statistic_validity``.
 - alpha for a single test: B * L / 3600 (B false alarms per hour, L the window length in s), the level of a detector
-  that tested every disjoint window of length L at the budget B.
+  that tested every disjoint window of length L at the budget B. A lax level (0.08-0.33 for L 10-40 s); the distance
+  to the search level 8.3e-9 is the price of the search.
 
 Decision (card, written before any run): ``verdict``. Intervals: Wilson 95 %. Paired test: ``stats.exact_mcnemar``
 (single source, rule 27). numpy and scipy only.
@@ -87,8 +91,28 @@ def oracle_pd(lam, alpha):
     return float(norm.sf(norm.isf(alpha) - sqrt(max(float(lam), 0.0))))
 
 
-def oracle_detects(lam, alpha):
-    return bool(lam >= norm.isf(alpha) ** 2)
+def certify(est, sd, alpha, q=1.6448536269514722):
+    """three states of (a): +1 certified above z_alpha^2, -1 certified below, 0 indeterminate (one-sided 95 % bounds)."""
+    z2 = norm.isf(alpha) ** 2
+    return 1 if est - q * sd > z2 else (-1 if est + q * sd < z2 else 0)
+
+
+def energy_sd(lam, n):
+    """sd of the raw-energy lambda_hat under white Gaussian noise (plug-in lambda clipped at 0)."""
+    return float(sqrt(2.0 * n + 4.0 * max(float(lam), 0.0)))
+
+
+def statistic_validity(noise_E, n, alpha, lo=0.8, hi=1.25):
+    """primary validity rule of the Gaussian reading (card, amendment 1): on noise windows with n whitened samples
+    each, var(E)/(2n) in [lo, hi] and the false-alarm rate at the chi2_n threshold inside the binomial 95 % interval
+    of alpha. Returns (ok, ratio, rate, interval)."""
+    from scipy.stats import binom, chi2
+    E = np.asarray(noise_E, float)
+    ratio = float(np.var(E, ddof=1) / (2.0 * n))
+    rate = float(np.mean(E > chi2.isf(alpha, n)))
+    k_lo, k_hi = binom.ppf(0.025, len(E), alpha), binom.ppf(0.975, len(E), alpha)
+    iv = (k_lo / len(E), k_hi / len(E))
+    return bool(lo <= ratio <= hi and iv[0] <= rate <= iv[1]), ratio, rate, iv
 
 
 def empirical_threshold(noise_stats, alpha):
@@ -123,26 +147,30 @@ def wilson(k, n, z=1.959963984540054):
     return (max(0.0, c - h), min(1.0, c + h))
 
 
-def verdict(det_a, det_b, det_d, heavy, low=0.20, high=0.50, p_mc=0.05):
-    """Outcome of the LIMITS rule (card section "Criterio"). det_a, det_b, det_d: booleans per event for the Gaussian
-    oracle (a), the realisable detector (b) and arm D, on the same events. heavy: result of ``heavy_tails``.
+def verdict(cert_a, det_b, det_d, valid, share=0.80, high=0.50, p_mc=0.05):
+    """Outcome of the LIMITS rule (card, amendment 1). cert_a: per event -1/0/+1 from ``certify`` with the chosen
+    estimator; det_b, det_d: booleans per event for the realisable detector (b) and arm D, on the same events;
+    valid: result of the validity rule of the Gaussian reading (``statistic_validity``, all noise sets).
 
-    Returns (outcome, details). Outcomes, checked in this order:
-      'datos'      upper Wilson bound of (a) < low, and no heavy tails
-      'ninguno'    upper bound of (a) < low, but heavy tails (the Gaussian ceiling does not hold: T4)
-      'metodo'     lower bound of (b) >= high, and arm D detects fewer (one-sided exact McNemar p < p_mc)
-      'sin_problema' lower bound of (b) >= high, and arm D not worse than (b)
-      'mixto'      anything else
+    Outcomes, checked in this order:
+      'datos'        >= share of the events certified below (a)'s threshold, and the Gaussian reading valid
+      'ninguno'      >= share certified below, but the Gaussian reading not valid (T4: its ceiling does not hold)
+      'metodo'       lower Wilson bound of (b) >= high, and arm D detects fewer (one-sided exact McNemar p < p_mc)
+      'sin_problema' lower Wilson bound of (b) >= high, and arm D not worse than (b)
+      'mixto'        anything else
     """
-    a, b, d = (np.asarray(x, bool) for x in (det_a, det_b, det_d))
-    n = len(a)
-    ka, kb, kd = int(a.sum()), int(b.sum()), int(d.sum())
-    ia, ib, idd = wilson(ka, n), wilson(kb, n), wilson(kd, n)
+    c = np.asarray(cert_a, int)
+    b, d = (np.asarray(x, bool) for x in (det_b, det_d))
+    n = len(c)
+    k_below, k_above = int(np.sum(c == -1)), int(np.sum(c == 1))
+    kb, kd = int(b.sum()), int(d.sum())
+    ib, idd = wilson(kb, n), wilson(kd, n)
     only_b, only_d = int(np.sum(b & ~d)), int(np.sum(d & ~b))
     p = exact_mcnemar(only_b, only_d)
-    det = dict(n=n, a=(ka, ia), b=(kb, ib), d=(kd, idd), only_b=only_b, only_d=only_d, p_mcnemar=p, heavy=heavy)
-    if ia[1] < low:
-        return ("ninguno" if heavy else "datos"), det
+    det = dict(n=n, a_below=(k_below, wilson(k_below, n)), a_above=(k_above, wilson(k_above, n)), b=(kb, ib),
+               d=(kd, idd), only_b=only_b, only_d=only_d, p_mcnemar=p, valid=valid)
+    if n and k_below / n >= share:
+        return ("datos" if valid else "ninguno"), det
     if ib[0] >= high:
         return ("metodo" if p < p_mc else "sin_problema"), det
     return "mixto", det

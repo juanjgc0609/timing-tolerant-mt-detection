@@ -61,7 +61,6 @@ def test_negative_control_noise_only_rate_is_alpha():
 
 def test_oracle_matches_neyman_pearson():
     assert abs(L.oracle_pd(9.0, 0.01) - norm.sf(norm.isf(0.01) - 3)) < 1e-12
-    assert L.oracle_detects(norm.isf(1e-3) ** 2 + 1e-9, 1e-3) and not L.oracle_detects(1.0, 1e-3)
     assert L.alpha_single(30, 10) == 30 * 10 / 3600
 
 
@@ -81,15 +80,35 @@ def test_empirical_threshold_refuses_too_few_windows():
     raise AssertionError
 
 
+def test_negative_control_a_on_noise_only():
+    """rule 40, the control missing in 0076994: on pure noise, (a) must certify 'above' in <= 5 % of windows."""
+    rng = np.random.default_rng(5)
+    n, alpha = 10500, 0.1
+    above = [L.certify(e - n, L.energy_sd(e - n, n), alpha) == 1 for e in np.sum(rng.standard_normal((400, n)) ** 2, 1)]
+    assert np.mean(above) <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / 400)
+
+
+def test_statistic_validity_gauss_passes_laplace_fails_ratio():
+    rng = np.random.default_rng(6)
+    n = 500
+    Eg = np.sum(rng.standard_normal((2000, n)) ** 2, 1)
+    El = np.sum(rng.laplace(0, 1 / np.sqrt(2), (2000, n)) ** 2, 1)
+    assert L.statistic_validity(Eg, n, 0.1)[0]
+    ok, ratio, *_ = L.statistic_validity(El, n, 0.1)
+    assert not ok and ratio > 1.25            # Laplace: var(x^2) = 5 instead of 2
+
+
 def test_verdict_outcomes():
     n = 80
     z = np.zeros(n, bool)
+    below = -np.ones(n, int)
+    none = np.zeros(n, int)
     few = z.copy(); few[:5] = True
     many = z.copy(); many[:60] = True
     half = z.copy(); half[:30] = True
-    assert L.verdict(few, few, few, heavy=False)[0] == "datos"
-    assert L.verdict(few, few, few, heavy=True)[0] == "ninguno"
-    assert L.verdict(many, many, few, heavy=False)[0] == "metodo"
-    assert L.verdict(many, many, many, heavy=False)[0] == "sin_problema"
-    assert L.verdict(half, half, half, heavy=False)[0] == "mixto"
+    assert L.verdict(below, few, few, valid=True)[0] == "datos"
+    assert L.verdict(below, few, few, valid=False)[0] == "ninguno"
+    assert L.verdict(none, many, few, valid=True)[0] == "metodo"
+    assert L.verdict(none, many, many, valid=True)[0] == "sin_problema"
+    assert L.verdict(none, half, half, valid=True)[0] == "mixto"
     assert abs(L.wilson(16, 80)[0] - 0.127) < 0.002 and abs(L.wilson(16, 80)[1] - 0.300) < 0.002

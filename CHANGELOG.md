@@ -15,6 +15,13 @@ Dated record of changes to the project's process, code and documents. Results ar
   T3 pick-based methods under the ceiling, T4 the Gaussian ceiling fails with non-Gaussian noise; classical results,
   written with their assumptions. Numerical checks `experiments/exploratory/LIMITS/check_ac.py` (seed 20270101) and
   `check_ac_out.txt`.
+- LIMITS amendment 1 (before any data is read; the owner's OK is pending): the review of 0076994 showed that (a)
+  with raw-energy λ̂ "detects" about 45 % of noise-only windows. Options O1-O4 for λ were compared in simulation
+  (`sim_lambda.py`) under a rule written before it ran. From the recordings alone, no event can be certified below
+  the threshold (power ≈ 0.05); only magnitude scaling (O4) has power. `limits.certify`, `energy_sd`,
+  `statistic_validity` (primary validity rule on the statistic) and a new `verdict`; noise-only control for (a) in
+  `tests/test_limits.py`. Runner `run.py`: fake end-to-end check only, real mode locked until #93 and the arm-D
+  branch merge.
 
 ## 2026-12-26
 
