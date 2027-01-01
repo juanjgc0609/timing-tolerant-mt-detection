@@ -1,6 +1,6 @@
 # Statistical analysis plan, phase 6 (and the phase-4 gate)
 
-Version 0.3, 21 November 2026 (v0.1, 23 October 2026, statistical design thread; v0.2, 14 November 2026, drops the e-value guarantee of 7.6 after G-M5c; v0.3 changes are listed in Section 11, with the owner's approval of items 2, 4 and 6). Draft: it becomes binding for a test when the text is copied
+Version 0.4, 1 January 2027 (v0.4 adds Section 4.1, model selection, listed in Section 12 with the owner's approval; v0.3, 21 November 2026; v0.1, 23 October 2026, statistical design thread; v0.2, 14 November 2026, drops the e-value guarantee of 7.6 after G-M5c; v0.3 changes are listed in Section 11, with the owner's approval of items 2, 4 and 6). Draft: it becomes binding for a test when the text is copied
 into that test's registration and anchored (ADR-0004). It applies the single beat rule of ADR-0008 to the two
 confirmatory tests of phase 6 (registrations R2 and R3, drafts in `preregistration/drafts/`) and to the phase-4 gate
 G4. Code: `src/ttmt/stats.py` (every decision rule) and `experiments/exploratory/P6-SAP/sample_size.py` (sample size).
@@ -89,6 +89,33 @@ and period; a model whose training data overlap the test network and period is r
 Comparators and the equal tuning budget follow ADR-0008, items 6 and 9, and the protocol, Section 3. The tuning ledger
 and the frozen configuration of every method are part of the freeze list. Every method receives the same waveforms,
 station list, velocity model and typed station terms.
+
+4.1 **Model selection and the train-test gap [v0.4].** Scope: every choice among configurations or variants of a
+method (hyperparameters, operators, components, learned weights) made after v0.4, for every method alike (the same
+rule for the model and the comparators, rule 26). Tuning already under way at v0.4 (HARPA a6 and EQNet2, 60 trials
+each under ADR-0008 item 9) is not redone; for it only rule (c) applies. The rules are fixed before any data they
+could depend on (rule 14).
+(a) *Selection criterion.* The choice is made by the out-of-sample objective on a validation that mimics use: inside
+    the development partition, folds by network, by station or by time block (the units of Section 3.2), never random
+    folds of windows. The objective is that of ADR-0008 item 9. ADR-0008's equal budget and tuning ledger stay as they
+    are.
+(b) *One-standard-error rule.* The standard error of each candidate's objective is the stratified block bootstrap of
+    Section 7 over the validation folds. Among the candidates within one standard error of the best, the simplest is
+    chosen, in this order: fewer free parameters, then less computation, then less dependence on local calibration.
+    This is not a cap on the gap: a candidate with a larger gap wins when its out-of-sample advantage exceeds that
+    standard error.
+(c) *The gap is a diagnostic, not a criterion.* Every card reports the gap between fit and grouped validation, and
+    the gap between validation and test, with their intervals. A large gap discards nothing. It obliges two checks: a
+    leak or selection check against `docs/DATA_USE_LEDGER.md`, and a measurement of the same candidate on the most
+    distant partition available (the other network). If the candidate falls there below the simpler alternative, the
+    simpler one is chosen by rule (a), not by the gap.
+(d) *Selection optimism.* Whenever one of k > 1 variants is chosen on the same data, the report gives k (rule 28),
+    the maximum recomputed in each bootstrap replicate, and simultaneous max-T intervals (Westfall-Young) over the k
+    variants. Only a variant declared primary before the data decides a zone or a hypothesis.
+References: Roberts et al. (2017), Ecography 40, 913-929 (grouped and blocked cross-validation); Cawley and Talbot
+(2010), JMLR 11, 2079-2107 (selection bias); the one-standard-error rule as taught in Hastie, Tibshirani and Friedman,
+The Elements of Statistical Learning, ch. 7 (exact section and its origin in Breiman et al. 1984 to be checked in the
+book before the thesis cites them).
 
 ## 5. Hit rule
 
@@ -193,3 +220,12 @@ of ADR-0004 item 4.
 | 6 | 7.6 | Deployable hypothesis not tested with fewer than 37 hours of record | new condition, fixed before any R2 data | **approved** by the owner, 21 Nov 2026 01:51 UTC ("Apruebo los tres") |
 
 Items 2, 4 and 6 were approved together on the owner's decision card. No data of R2 or R3 has been read; every change is made before any result it could depend on.
+
+## 12. Changes from v0.3 (1 January 2027)
+
+| # | Section | Change | Kind | Owner's approval (rule 14) |
+|:--|:--|:--|:--|:--|
+| 1 | 4.1 | Model selection: grouped out-of-sample criterion, one-standard-error rule towards the simplest (fewer free parameters, then less computation, then less dependence on local calibration), the train-test gap as a diagnostic only, selection optimism corrected by max-T; new choices only, not retroactive to HARPA a6 or EQNet2 | new analysis rule, fixed before P1 and before any R2 or R3 data | **approved** by the owner, 1 Jan 2027 22:48 UTC ("Para los puntos 3 y 4, sí, doy aprobación"; point 3 was this rule, "solo para lo nuevo") |
+
+Proposal and its check against v0.3: `supervision/propuesta-seleccion-modelos-brecha-2027-01-01.md` (project files).
+No data of R2 or R3 has been read; no threshold changes.

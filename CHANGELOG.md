@@ -3,6 +3,13 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- SAP v0.4 (`docs/protocol/PHASE6_SAP.md` Section 4.1, changes in Section 12): model selection by grouped
+  out-of-sample validation, one-standard-error rule towards the simplest candidate, the train-test gap as a diagnostic
+  only, selection optimism corrected with max-T; applies to new choices only. Owner's approval of 1 January 2027
+  recorded with his words. Conformance checklist item 28.
+
 ## 2026-12-26
 
 - Arm S record (branch `registro/brazo-s`, development only, nothing enters P1): ARM-S-CAL

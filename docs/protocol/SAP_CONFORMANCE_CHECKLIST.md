@@ -53,3 +53,4 @@ session (CR-19).
 25. (SAP v0.3, 7.2) R2: lag-1 autocorrelation of d_j reported; if above 0.2, the primary analysis used 2-hour blocks and the 1-hour analysis is a sensitivity analysis.
 26. (SAP v0.3, 7.6) Hours of evaluated record stated; with fewer than 37 hours the deployable hypothesis was not tested.
 27. (SAP v0.3, 2) The ADR-0013 zone of the point estimate is reported next to H1; "sufficient" or "ambition met" is not written as confirmed unless H1 is rejected.
+28. (SAP v0.4, 4.1) Every choice among k > 1 variants after v0.4: grouped validation folds named; one-standard-error rule and simplicity order applied; k, the bootstrap maximum and max-T intervals reported; train-test gaps reported as diagnostics, not used as a criterion.
