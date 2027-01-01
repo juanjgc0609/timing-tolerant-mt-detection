@@ -130,3 +130,44 @@ do not, so that the 80 windows are read once, with every part present.
   keep it.
 - The ceiling is that of known time and place, on these stations and components. It is not "the most that can be
   improved". A method with more stations or components can exceed it.
+
+## Amendment 1 (1 January 2027, before any data is read): the definition of "detected" in (a) changes
+
+**Why.** The review of 0076994 (`/mnt/project-files/supervision/revision-pr104-0076994.md`) proved a defect in (a).
+λ̂ = Σx² − n has sd √(2n + 4λ), about 145 for the 7 Hi-net stations and 5 s windows. That is far above
+z_α₁² ≈ 0.2-1.9. On pure noise, "λ̂ ≥ z²" fires in about 45 % of windows. "Data limit" was unreachable by construction,
+and the negative control for (a) was missing (rule 40). This was my error: the unit test checked the formula and not
+the estimator. It is in the learning register.
+
+**Change (rule 14).** "Detected by (a)" no longer means "λ̂ ≥ z²". The owner approved the v3 criterion, so this change
+needs his OK before the run, as does the choice among the options below. No data has been read.
+
+**The options for estimating λ** (rule 44: all are tried, in simulation only, with one rule written now):
+
+| Option | How λ is estimated | What its "data limit" would mean |
+|:--|:--|:--|
+| O1 | Raw energy with its upper CI bound (three states: above, below, indeterminate) | Data limit, with no model |
+| O2 | Projection on a waveform model (C4t or ray, free amplitude per channel, p = 21): λ̂_G = Σ⟨w, g⟩² − p | Only a **model** limit: it estimates ρ²λ ≤ λ, so it can never certify that the data lack energy |
+| O3 | Projection on a neighbour EGF template (p = 21) | As O2, with a model closer to the truth |
+| O4 | Amplitude scaling: log λ regressed on catalogue magnitude over well-recorded events (where energy gives λ precisely), then the upper prediction bound for each small event | Data limit, conditional on the magnitude-scaling model, whose scatter is measured |
+
+**Rule, written before the simulation** (`sim_lambda.py`, seed 20270102). Per option, with the event's λ known:
+- **(i) Noise-only control:** on λ = 0, the share declared "above z²" must be ≤ 0.05.
+- **(ii) Validity of a data-limit claim:** when the true λ ≥ z², the share declared "below z²" must be ≤ 0.05.
+- **(iii) Power:** when the true λ ≤ z²/4, the share declared "below z²" is measured.
+- An option may support "data limit" only if (i) and (ii) hold. Among the eligible options, the one with the
+  highest (iii) is proposed. An option that fails (ii) can only support a statement about its model, and is labelled
+  as such.
+- O4 is simulated at three true scatters (σ_lnλ = 0.5, 1.0, 1.5), because its real scatter is unknown until it is
+  measured. The real run measures that scatter on calibration events that are not among the 80.
+
+**Validity rule of the Gaussian reading, replacing the tails rule as the primary rule (review §2).**
+- On the noise windows, var(E)/(2n) must lie in [0.8, 1.25].
+- The false-alarm rate at the χ² threshold must fall inside the binomial 95 % interval of α₁.
+- Kurtosis and the 4σ ratio stay as descriptive measures, and as the rule for the 8.3·10⁻⁹ sensitivity only, with
+  ≥ 10⁵ samples per channel.
+
+**α₁ (review §4).**
+- α₁ = 30·L/3600 is a lax level: 0.08 to 0.33 for L between 10 and 40 s (z² from 1.9 down to 0.2).
+- The distance from α₁ to the search level 8.3·10⁻⁹ (z² ≈ 32) is the price of the search.
+- The distribution of L is reported.
