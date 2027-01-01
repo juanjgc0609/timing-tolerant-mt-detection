@@ -373,3 +373,10 @@ much signal each detector needs.
     them.
   - R1 is unchanged.
 - GaMMA and PyOcto stay as written (a6 registered configurations).
+
+### Owner decision on amendment 2 (1 January 2027, 23:11 UTC, decision card)
+
+Card: "¿Cambiamos E1 por E1' (curvas con sismos reales inyectados en ruido real)?". The owner chose **"Sí, usar E1'"**.
+E1' replaces E1. Amendment 1 (O1-O4) stays as the record of why. The data part (O4) is descriptive. E2 is unchanged.
+Nothing runs before #93 and P1's arm-D branch are merged (rule 21) and the smoke run's time per window is written
+here.
