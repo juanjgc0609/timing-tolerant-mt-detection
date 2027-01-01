@@ -1,0 +1,11 @@
+rebuilt 22ea3fca6e36580c manifest 821e2a2cd1d776fc copy 871224e523f75484
+rebuilt == manifest: False | rebuilt == copy: False
+/meta/kmec_empirical: 10/12 differ, max rel 6.4e-14
+/meta/max_cc: 12/20 differ, max rel 1.2e-15
+/meta/targets/g: 584/792 differ, max rel 1.9e-12
+/meta/targets/log10_scale: 5/12 differ, max rel 5.3e-15
+/meta/targets/max_cc: 12/12 differ, max rel 1.2e-15
+/meta/targets/pair_dist_km: 2/12 differ, max rel 1.2e-16
+/meta/targets/scale: 5/12 differ, max rel 1.6e-15
+/snr: 104/220 differ, max rel 5.2e-15
+scoring fields identical: {'id': True, 't': True, 'xyz': True, 'mag': True, 'arr_t': True, 'snr': False, 't0': True, 't1': True, 'target': True, 'pair': True, 'kmec': True, 'arr_t_obs': True}

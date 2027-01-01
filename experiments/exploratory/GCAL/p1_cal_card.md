@@ -1231,3 +1231,37 @@ with the same times, positions and scores on the known-truth record (`diag/armd_
   - Timing: its own amendment, left as a draft, to be taken to the owner after P1. It must be adopted before the first
     real-data run of arm D, and always before the reserved windows.
   - P1's number is untouched either way: with no dead sample the guard is not entered, which is verified identical.
+
+#### 17.17.4 Truth files: does the original build reproduce? (review of 6ec570a, point 1; measured, cloud)
+
+- **Test.** One realisation (`ss_ridgecrest_2019_egf_v1_02100.0_000`) rebuilt from its ATLAS-0 seed with the generator
+  checked out at **e79c024**, the commit that wrote the EGF manifests (2026-10-30). Three copies are compared: the
+  rebuild, the stored cloud copy, and the manifest's sha256. Script `diag/truth_rebuild_one.py`; output
+  `diag/truth_rebuild_one_out.txt`. Cloud environment: Python 3.13, numpy 2.5.3, scipy-openblas.
+- **Result.** No two of the three agree byte for byte: rebuild `22ea3fca…`, cloud copy `871224e5…`, manifest `821e2a2c…`.
+  - **Bit-identical** between the rebuild and the copy: every field used for scoring and matching, namely `id`, `t`,
+    `xyz`, `mag`, `arr_t`, `arr_t_obs`, `target`, `pair`, `t0`, `t1` and `kmec`.
+  - **Different only in the last bits:** `snr` (104 of 220 values, largest relative difference 5e-15) and meta values
+    computed with linear algebra: `g` (1.9e-12), `kmec_empirical` (6.4e-14), `max_cc`, `scale`, `log10_scale` and
+    `pair_dist_km` (≤ 5e-15).
+- **Reading (measured for this realisation; the same cause for the rest is a hypothesis).**
+  - The same code and seed give the same truth up to floating-point rounding. `json.dumps` writes floats with repr,
+    so a last-bit difference from another BLAS or numpy changes the bytes.
+  - The manifest sha therefore pins the original machine's rounding, which cannot be reproduced here or on the
+    laptop. No copy "deviated" in content: the byte sha is the wrong check for these files.
+  - Scoring is unaffected, because the fields it reads are identical. An SNR band could change only for a value
+    within about 1e-14 of a band edge.
+  - Closing test for all files: the new digest (below), cloud against laptop, must show the exact fields identical
+    and the float fields within 1e-9.
+- **Digest fixed (review point 2).** `diag/synth_tune_digest.py` now:
+  - covers every array of each npz;
+  - for the truth, hashes the exact fields and gives per-field sums for `snr` and for every numeric leaf of `meta`.
+  `diag/synth_tune_digest_compare.py A B` reports, per field, how many files match exactly and the largest relative
+  difference. Self-compare control: all fields exact. Perturbation control: a 1e-13 change is reported, and a
+  changed `t` is reported as "hard".
+  - Cloud copy: `diag/synth_tune_digest_cloud.json`. The cloud has the Hi-net truths but not its npz (11 files missing).
+- **Proposal for SetReader (review point 3; own PR, not adopted).** A content check in two parts:
+  - exact fields compared by hash;
+  - float fields (npz arrays, `snr`, numeric meta) compared by their sums with rtol 1e-9.
+  It would live next to the current `fingerprint`, with its test. The P1 runner would use it (amendment text for
+  the owner).
