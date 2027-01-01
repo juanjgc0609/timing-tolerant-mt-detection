@@ -1105,3 +1105,21 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
   - Controls run on the first 30 of those 120.
   - 4 parallel processes, about 1.2 h in total.
   - The reading rule and controls are unchanged.
+- **Reduced design approved by review (2027-01-01 17:24 UTC), with its three conditions, written before running.**
+  - The 3 events read in the stopped run are excluded from the 120.
+  - **Stage A.** On the 30 control events only: N, the two negatives and the positive. Nothing else is read.
+    - σ = sd of log(neg_shuffled / N).
+    - se of the median at n 120 = 1.2533 σ / √120.
+    - MDE80 = exp(2.80 se).
+    - Power for a true ×1.05 to give a CI lower bound > 1.
+    - These are committed **before** stage B is read. If that power is < 0.8, the "no recovery" outcome is renamed
+      **"inconclusive"**.
+  - **Negatives.**
+    - The shuffled-offsets negative passes almost by construction: moving each station's offset to another station
+      can only misalign the reading.
+    - A second negative is added, "neg_perm": the table estimated on lag values whose station labels are permuted
+      within phase (seed 20270108). It carries no station information and must give a median ratio within
+      [1/1.05, 1.05].
+  - **Stage B.** T-med and T-mode on all 120, plus N on the 90 non-control events. Reader:
+    `diag/armd_lag_table_read.py`.
+  - Partial results go to `diag/armd_lag_table_parts.jsonl`, committed as the run goes.

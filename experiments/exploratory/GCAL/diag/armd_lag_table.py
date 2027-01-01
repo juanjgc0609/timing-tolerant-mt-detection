@@ -14,6 +14,9 @@ from ttmt.p1.arm_d import ArmD, ArmDConfig, KERNEL
 work = args[0]
 NMAX = int(args[args.index("--n") + 1]) if "--n" in args else None
 OUT = args[args.index("--out") + 1] if "--out" in args else "diag/armd_lag_table.json"
+STAGE = args[args.index("--stage") + 1] if "--stage" in args else "A"
+NPROC = 4
+PARTS = "diag/armd_lag_table_parts.jsonl"
 V4X = "diag/s176/V4x.cal.json"
 src = open("diag/lag_picker_ridgecrest.py").read()
 ns_ = dict(globals())
@@ -91,56 +94,61 @@ def score(i, T, delay=0.0):
     return best
 
 
-t_start = time.time()
-PR = {}
-for i, e in enumerate(E):
-    j0 = int(round((e["te"] - 5.0 - e["a0"]) * 100))
-    PR[i] = prob_for(segs[i][:, :, j0:j0 + 4000], e["te"] - 5.0)
-print(f"picker probabilities: {time.time() - t_start:.0f} s for {len(E)} events", flush=True)
-Tab = {h: {"med": table(1 - h, "med"), "mode": table(1 - h, "mode")} for h in (0, 1)}   # scored half h, estimated on 1-h
-rng = np.random.default_rng(20270106)
-res = {"tables": {f"score_half{h}": {k: v.tolist() for k, v in Tab[h].items()} for h in (0, 1)}, "events": []}
-t1 = time.time()
-for i in range(len(E)):
-    h = int(half[i]); off = Tab[h]["med"] - NET; perm = rng.permutation(nsx)
-    r = {"id": E[i]["id"], "half": h,
-         "N": score(i, np.tile(NET, (nsx, 1))), "Tmed": score(i, Tab[h]["med"]), "Tmode": score(i, Tab[h]["mode"]),
-         "neg_shuffled": score(i, np.tile(NET, (nsx, 1)) + off[perm]),
-         "pos_N_delayed": score(i, np.tile(NET, (nsx, 1)), delay=0.30),
-         "pos_N030_delayed": score(i, np.tile(NET, (nsx, 1)) + 0.30, delay=0.30),
-         "has_SLA_JRC2_CCC": bool(any(np.isfinite(E[i]["arr"][names.index(s)]).any() for s in ("SLA", "JRC2", "CCC")))}
-    res["events"].append(r)
-    if i < 6 or i % 50 == 0:
-        print(i, {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()},
-              f"{(time.time() - t1) / (i + 1):.1f} s/event", flush=True)
+
+SEEN = {"38638839", "38638943", "38639031"}                         # read in the stopped run: kept out (review)
+cand = [i for i, e in enumerate(E) if str(e["id"]) not in SEEN]
+sel = np.random.default_rng(20270107)
+pick = [int(x) for h in (0, 1) for x in sel.choice([i for i in cand if half[i] == h], 60, replace=False)]
+order = list(np.random.default_rng(20270107).permutation(pick))      # first 30 of this order = control events
+CTRL = order[:30]
 
 
-def ratio(a, b, sub=None):
-    ev = [r for r in res["events"] if (sub is None or r["has_SLA_JRC2_CCC"]) and r[b] > 0 and r[a] > 0]
-    lr = np.log([r[a] / r[b] for r in ev])
-    if lr.size < 5:
-        return {"n": int(lr.size)}
-    bs = np.random.default_rng(20270105)
-    med = [np.median(bs.choice(lr, lr.size)) for _ in range(2000)]
-    return {"n": int(lr.size), "median_ratio": float(np.exp(np.median(lr))),
-            "ci95": np.exp(np.quantile(med, [0.025, 0.975])).tolist(),
-            "became_0": sum(r[b] > 0 and r[a] == 0 for r in res["events"]),
-            "left_0": sum(r[b] == 0 and r[a] > 0 for r in res["events"])}
+def perm_table(h):
+    """negative 2: lag values of the estimating half with station labels permuted within phase (seed 20270108)."""
+    r = np.random.default_rng(20270108); T = np.tile(NET, (nsx, 1))
+    for b in range(2):
+        keys = [k for k in range(nsx) if (names[k], b) not in EXCL]
+        vals = [(k, rows[i][(k, b)][0]) for i in range(len(rows)) if half[i] == h for k in keys if (k, b) in rows[i]]
+        lab = r.permutation([k for k, _ in vals])
+        for k in keys:
+            d = np.array([v for (kk, v), l in zip(vals, lab) if l == k])
+            if d.size >= 20:
+                T[k, b] = np.median(d)
+    return T
 
 
-hit = lambda k: float(np.mean([r[k] > 0 for r in res["events"]]))
-S = {"Tmed_vs_N": ratio("Tmed", "N"), "Tmode_vs_N": ratio("Tmode", "N"),
-     "Tmed_vs_N_SLA_JRC2_CCC": ratio("Tmed", "N", 1), "Tmode_vs_N_SLA_JRC2_CCC": ratio("Tmode", "N", 1),
-     "neg_shuffled_vs_N": ratio("neg_shuffled", "N"), "pos_vs_N_delayed": ratio("pos_N030_delayed", "pos_N_delayed"),
-     "hit_share": {k: hit(k) for k in ("N", "Tmed", "Tmode", "neg_shuffled", "pos_N_delayed", "pos_N030_delayed")}}
-pos_ok = S["pos_vs_N_delayed"].get("ci95", [0])[0] > 1
-neg_ok = S["neg_shuffled_vs_N"].get("ci95", [0, 9])[1] <= 1.05
-rec = any(S[k].get("ci95", [0])[0] > 1.05 and S["hit_share"][k.split("_")[0]] >= S["hit_share"]["N"]
-          for k in ("Tmed_vs_N", "Tmode_vs_N"))
-nor = all(S[k].get("ci95", [0, 0])[0] <= 1 for k in ("Tmed_vs_N", "Tmode_vs_N"))
-S["controls_pass"] = bool(pos_ok and neg_ok)
-S["reading"] = ("controls fail: no reading" if not (pos_ok and neg_ok) else
-                "a per-station table recovers arm D score" if rec else "no recovery" if nor else "between (neither rule)")
-res["summary"] = S
-print(json.dumps(S, indent=1))
-json.dump(res, open(OUT, "w"), indent=1)
+Tab = {h: {"med": table(1 - h, "med"), "mode": table(1 - h, "mode"), "perm": perm_table(1 - h)} for h in (0, 1)}
+SHUF = {h: np.random.default_rng(20270106 + h).permutation(nsx) for h in (0, 1)}
+
+
+def job(i):
+    global PR
+    e = E[i]; j0 = int(round((e["te"] - 5.0 - e["a0"]) * 100))
+    PR = {i: prob_for(segs[i][:, :, j0:j0 + 4000], e["te"] - 5.0)}
+    h = int(half[i]); N = np.tile(NET, (nsx, 1)); r = {"id": str(e["id"]), "i": int(i), "half": h, "stage": STAGE}
+    if STAGE == "A":
+        r.update(N=score(i, N), neg_shuffled=score(i, N + (Tab[h]["med"] - NET)[SHUF[h]]),
+                 neg_perm=score(i, Tab[h]["perm"]), pos_N_delayed=score(i, N, delay=0.30),
+                 pos_N030_delayed=score(i, N + 0.30, delay=0.30))
+    else:
+        if i not in CTRL:
+            r["N"] = score(i, N)
+        r.update(Tmed=score(i, Tab[h]["med"]), Tmode=score(i, Tab[h]["mode"]))
+    r["has_SLA_JRC2_CCC"] = bool(any(np.isfinite(e["arr"][names.index(s)]).any() for s in ("SLA", "JRC2", "CCC")))
+    return r
+
+
+if __name__ == "__main__":
+    import multiprocessing as mp, os
+    done = set()
+    if os.path.exists(PARTS):
+        done = {(json.loads(l)["i"], json.loads(l)["stage"]) for l in open(PARTS) if l.strip()}
+    todo = [i for i in (CTRL if STAGE == "A" else order) if (i, STAGE) not in done]
+    print(f"stage {STAGE}: {len(todo)} events to score ({len(done)} parts done)", flush=True)
+    t1 = time.time()
+    with mp.get_context("fork").Pool(NPROC) as pool:
+        for n, r in enumerate(pool.imap_unordered(job, todo)):
+            with open(PARTS, "a") as f:
+                f.write(json.dumps(r) + "\n")
+            print(n, r["id"], f"{(time.time() - t1) / (n + 1):.0f} s/event wall", flush=True)
+    print("stage done", flush=True)
