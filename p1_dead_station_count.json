@@ -1,0 +1,842 @@
+{
+ "records": [
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_000__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_000__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_000__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_001__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_001__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_001__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_002__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_002__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_002__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_003__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_003__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_003__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_004__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_004__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_004__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_005__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_005__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_005__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_006__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_006__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_006__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_007__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_007__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_007__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_008__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_008__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_008__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_009__k4",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_009__k6",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_ridgecrest_2019_egf_v1_02100.0_009__k8",
+   "set_id": "ss_ridgecrest_2019_egf_v1",
+   "k": 8
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_000__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_000__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_001__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_001__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_002__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_002__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_003__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_003__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_004__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_004__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_005__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_005__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_006__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_006__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_007__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_007__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_008__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_008__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_009__k4",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 4
+  },
+  {
+   "by_zero_runs": [],
+   "by_nonfinite": [],
+   "dropped": [],
+   "gaps_kept": [],
+   "live_fraction": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "name": "ss_hinet_2012_egf_v1_00000.0_009__k6",
+   "set_id": "ss_hinet_2012_egf_v1",
+   "k": 6
+  }
+ ],
+ "summary": {
+  "ss_ridgecrest_2019_egf_v1|clean": 30,
+  "ss_hinet_2012_egf_v1|clean": 20
+ },
+ "cause": {
+  "ss_ridgecrest_2019_egf_v1|none": 30,
+  "ss_hinet_2012_egf_v1|none": 20
+ }
+}
