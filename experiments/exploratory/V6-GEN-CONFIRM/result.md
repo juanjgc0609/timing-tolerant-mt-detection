@@ -111,3 +111,17 @@ era baja.
   P(|Δ| ≥ 0.019) = 0.451 en S. Que el sesgo de Hi-net sea azar es compatible con esas cifras, pero sigue siendo una
   hipótesis: la referencia es Ridgecrest, no Hi-net. Si el dueño elige el camino 3, el control dependiente de n tiene que cubrir
   también este control, con la misma construcción: cuantil de la distribución de Ridgecrest con los mismos recuentos.
+
+## Lectura del control positivo de Hi-net (pos_control_only.py en d2f93704, portátil, 2027-01-01)
+Salida: `out/pos_control_only_hinet.txt`. Es una transcripción; el archivo original tiene sha256 d35ef01c…ddc0eebd y se queda en el portátil.
+- Las dos pruebas de la regla (quitar el 30 % de los picks y añadir N(0, 0.10 s)) salen ABOVE, así que la lectura es
+  válida según la regla escrita.
+- Las 6 celdas y f_an_w quedan dentro del cuantil de la referencia de Ridgecrest igualada por bloques. La mayor es
+  P ≤5, con n 18: |d_rate| 0.056 frente a 0.111. Veredicto: **compatible con el azar con este tamaño** (hecho medido
+  contra la referencia de Ridgecrest).
+- Qué sostiene: el fallo del control positivo en la corrida única de Hi-net es coherente con un n pequeño, no con un fallo
+  de implementación en Hi-net. Que la causa sea solo el n sigue siendo una hipótesis, porque la referencia es otra red.
+- Qué NO cambia: con la regla registrada (control fijo), la corrida de Hi-net sigue **no válida** y sus medidas siguen
+  selladas. El control de sesgo 1-D en P también falló (+0.045; p-valor 0.166 con estos recuentos, `out/bias_pvalue.txt`).
+  Validarla exige un cambio de criterio (camino 3: controles que dependan de n, incluido el de sesgo), y eso lo decide el
+  dueño antes de abrir lo sellado.
