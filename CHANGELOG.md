@@ -8,7 +8,7 @@ Dated record of changes to the project's process, code and documents. Results ar
 - SAP v0.4 (`docs/protocol/PHASE6_SAP.md` Section 4.1, changes in Section 12): model selection by grouped
   out-of-sample validation, one-standard-error rule towards the simplest candidate, the train-test gap as a diagnostic
   only, selection optimism corrected with max-T; applies to new choices only. Owner's approval of 1 January 2027
-  recorded with his words. Conformance checklist item 28.
+  recorded with his words. Conformance checklist item 28. OSF draft points to v0.4 (the 25 December update note stays as written).
 
 ## 2026-12-26
 
