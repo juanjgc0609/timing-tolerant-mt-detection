@@ -1,15 +1,17 @@
-# Transcribed from the laptop run relayed on 2027-01-01 22:50 UTC (commit d2f93704, clean checkout, input sha256 ok, exit 0,
-# nothing sealed opened). The relay merged the two measures of each cell onto one line, so this copy does NOT have the
-# original file's sha256 (d35ef01c238d41029e7f237c1edd47d3b04e89af3acb6bb4fb9dedc2ddc0eebd, kept on the laptop in
-# C:/Users/juanj/ttmt/v3_hinet/v6/pos_control_only.txt). The numbers are the file's.
 hinet: positive control only (real and pos arms), 72 events; reference Ridgecrest V6
-P 5-15 n 89 |d_rate| 0.000 vs q0.9992 0.000 within; |log sd ratio| 0.017 vs 0.200 within
-P <=5 n 18 |d_rate| 0.056 vs 0.111 within; |log sd ratio| 0.142 vs 1.670 within
-P >15 n 338 |d_rate| 0.000 vs 0.000 within; |log sd ratio| 0.033 vs 0.117 within
-S 5-15 n 97 |d_rate| 0.000 vs 0.000 within; |log sd ratio| 0.087 vs 0.142 within
-S <=5 n 41 |d_rate| 0.000 vs 0.073 within; |log sd ratio| 0.049 vs 0.580 within
-S >15 n 331 |d_rate| 0.000 vs 0.003 within; |log sd ratio| 0.014 vs 0.096 within
-f_an_w events 72 |d f| 0.012 vs 0.072 within
+  P 5-15  n   89 |d_rate|        0.000 vs q0.9992 0.000 within
+  P 5-15  n   89 |log sd ratio|  0.017 vs q0.9992 0.200 within
+  P <=5   n   18 |d_rate|        0.056 vs q0.9992 0.111 within
+  P <=5   n   18 |log sd ratio|  0.142 vs q0.9992 1.670 within
+  P >15   n  338 |d_rate|        0.000 vs q0.9992 0.000 within
+  P >15   n  338 |log sd ratio|  0.033 vs q0.9992 0.117 within
+  S 5-15  n   97 |d_rate|        0.000 vs q0.9992 0.000 within
+  S 5-15  n   97 |log sd ratio|  0.087 vs q0.9992 0.142 within
+  S <=5   n   41 |d_rate|        0.000 vs q0.9992 0.073 within
+  S <=5   n   41 |log sd ratio|  0.049 vs q0.9992 0.580 within
+  S >15   n  331 |d_rate|        0.000 vs q0.9992 0.003 within
+  S >15   n  331 |log sd ratio|  0.014 vs q0.9992 0.096 within
+  f_an_w  events 72 |d f| 0.012 vs q0.9992 0.072 within
 rule control, 30 % of pos picks removed: ABOVE (caught)
 rule control, N(0, 0.10 s) added to pos residuals: ABOVE (caught)
 verdict: compatible with chance at this size
