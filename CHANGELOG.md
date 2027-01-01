@@ -3,6 +3,19 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- `ttmt.synth.sets.SetReader(verify="content")`: reads a set against a content reference stored beside its manifest
+  (`<set id>.content_ref.json.gz`, written by `tools/synth_content_reference.py`). Truths are compared element by
+  element: integers and text exactly, scoring floats (t, xyz, mag, arr_t, arr_t_obs, t0, t1, kmec) within rtol 1e-12,
+  and snr and meta within 1e-9. Arrays are compared per station and component by Σx, Σ|x|, Σx² and Σi·x, within 1e-9
+  of the row scale. Reason: the manifest's byte sha256 pins the original machine's rounding and zip dates, and no
+  machine reproduces it although the content agrees (p1_cal_card 17.17.4-17.17.5). `fingerprint` does not check
+  truths. Reference written for `ss_ridgecrest_2019_egf_v1` (tune); Hi-net's tune reference needs its npz (laptop).
+  Tests in `tests/test_synth.py`: it passes on the stored copy, and the byte check fails there; it catches a changed
+  scoring float, a permutation, an integer, a meta float and a new key; it tolerates last-bit rounding; it catches an
+  array reversed in time, which `fingerprint` misses; and it refuses a missing reference.
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with

@@ -19,6 +19,7 @@ Seeds (ADR-0004 item 4, ADR-0009 item 5): with ``anchor='ATLAS-0'`` (the default
 'subset')``; s, i, r and the master seed go into Truth.meta. Any other anchor string hashes into a development seed
 with ``derive_seed``, is flagged ``pre_anchor`` in the manifest and must not be used for tuning or reading.
 """
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -174,14 +175,89 @@ def build(set_id, rec, sources, per_block, anchor="ATLAS-0", inj_cfg=None, atoms
     return man
 
 
+# ------------------------------------------------------------------------------------------------ content check
+# verify="content" (rule 29; P1 dead-station count 2027-01-01, p1_cal_card 17.17.4-17.17.5): the manifest's byte sha256
+# pins the rounding of the machine that first built a set (json floats written with repr, npz zip dates), which no
+# other machine reproduces although the content agrees. The content check compares against a reference stored beside
+# the manifest (<set id>.content_ref.json.gz, tools/synth_content_reference.py): every truth value element by element,
+# and per station and component three sums of every array, so a permutation is caught too.
+TRUTH_EXACT = ("id", "target", "pair")                                       # integers, booleans, text: equal
+TRUTH_SCORE = ("t", "xyz", "mag", "arr_t", "arr_t_obs", "t0", "t1", "kmec")  # floats that score: rtol 1e-12
+RTOL_SCORE, RTOL_REST, RTOL_ARRAY = 1e-12, 1e-9, 1e-9
+
+
+def content_ref_path(manifest_path):
+    p = Path(manifest_path)
+    return p.with_name(p.name[:-len(".json")] + ".content_ref.json.gz" if p.name.endswith(".json") else p.name + ".content_ref.json.gz")
+
+
+def array_summary(a):
+    """per leading index pair (station, component) of a (ns, 3, n) array, or per row otherwise: sum x, sum |x|,
+    sum x^2 and sum i*x (i = sample index / n), float64; the last catches a permutation in time."""
+    a = np.asarray(a, np.float64)
+    a2 = a.reshape(-1, a.shape[-1])
+    w = np.arange(a.shape[-1]) / a.shape[-1]
+    return {"shape": list(a.shape), "sum": a2.sum(1).tolist(), "sum_abs": np.abs(a2).sum(1).tolist(),
+            "sum_sq": (a2 * a2).sum(1).tolist(), "sum_ix": (a2 * w).sum(1).tolist()}
+
+
+def array_mismatch(summ, ref, rtol=RTOL_ARRAY):
+    """'' when the summaries agree: each sum within rtol * its row's sum |x| (sum x can be near 0)."""
+    if summ["shape"] != ref["shape"]:
+        return f"shape {summ['shape']} vs {ref['shape']}"
+    scale = np.asarray(ref["sum_abs"], float)
+    scale_sq = np.asarray(ref["sum_sq"], float)
+    for k, sc in (("sum", scale), ("sum_abs", scale), ("sum_ix", scale), ("sum_sq", scale_sq)):
+        d = np.abs(np.asarray(summ[k], float) - np.asarray(ref[k], float))
+        if np.any(d > rtol * np.maximum(sc, 1e-300)):
+            return f"{k} differs (max {float(np.max(d / np.maximum(sc, 1e-300))):.3g} of the row scale)"
+    return ""
+
+
+def truth_mismatch(d, ref):
+    """list of (path, what) where a truth dict (as json.loads of the file) differs from its reference; empty when
+    they agree: TRUTH_EXACT fields and every text, integer or null exactly, TRUTH_SCORE floats within RTOL_SCORE,
+    every other float (snr, meta) within RTOL_REST, element by element."""
+    bad = []
+
+    def walk(x, y, rtol, path):
+        if isinstance(y, dict):
+            if not isinstance(x, dict) or set(x) != set(y):
+                bad.append((path, "keys differ")); return
+            for k in y:
+                walk(x[k], y[k], rtol, f"{path}/{k}")
+        elif isinstance(y, list):
+            if not isinstance(x, list) or len(x) != len(y):
+                bad.append((path, "length differs")); return
+            for j, (u, v) in enumerate(zip(x, y)):
+                walk(u, v, rtol, f"{path}[{j}]")
+        elif rtol is not None and isinstance(y, float) and isinstance(x, (int, float)) and not isinstance(x, bool):
+            if not abs(x - y) <= rtol * max(abs(x), abs(y)):
+                bad.append((path, f"{x!r} vs {y!r}"))
+        elif type(x) is not type(y) or x != y:
+            bad.append((path, f"{str(x)[:40]} vs {str(y)[:40]}"))
+
+    if set(d) != set(ref):
+        bad.append(("", f"top-level keys differ: {sorted(set(d) ^ set(ref))}"))
+    for k in ref:
+        if k in d:
+            walk(d[k], ref[k], None if k in TRUTH_EXACT else (RTOL_SCORE if k in TRUTH_SCORE else RTOL_REST), k)
+    return bad
+
+
 # ------------------------------------------------------------------------------------------------ read
 class SetReader:
     """realisations of one partition of a set; a set not built from the ATLAS-0 anchor (manifest ``pre_anchor``) is
     refused unless ``allow_pre_anchor`` (development only). verify: 'sha256' (exact bytes), 'fingerprint' (rel. tolerance tol, for
-    a rebuild on another platform) or None."""
+    a rebuild on another platform; truth files are not checked), 'content' (truths element by element and array
+    summaries against the stored content reference, see ``truth_mismatch``) or None."""
 
     def __init__(self, set_id, partition, verify="sha256", tol=1e-6, manifest=None, allow_pre_anchor=False):
-        self.man = json.loads(Path(manifest or MANIFEST_DIR / f"{set_id}.json").read_text())
+        self.man_path = Path(manifest or MANIFEST_DIR / f"{set_id}.json")
+        self.man = json.loads(self.man_path.read_text())
+        if verify not in ("sha256", "fingerprint", "content", None):
+            raise ValueError(f"unknown verify mode {verify!r}")
+        self._ref = None
         if self.man.get("pre_anchor", True) and not allow_pre_anchor:
             raise PartitionError(f"set {set_id!r} is not seeded from the ATLAS-0 anchor (pre_anchor); it serves no "
                                  "tuning or reading (pass allow_pre_anchor=True for development only)")
@@ -191,9 +267,26 @@ class SetReader:
         self.root = set_root(set_id)
         self.labels = [r["label"] for r in self.man["realisations"] if r["partition"] == partition]
 
-    def _check(self, name, arr=None):
+    def _content_ref(self, name):
+        if self._ref is None:
+            p = content_ref_path(self.man_path)
+            if not p.exists():
+                raise OSError(f"no content reference for {self.set_id}: {p.name}")
+            self._ref = json.loads(gzip.decompress(p.read_bytes()))
+        ent = self._ref["files"].get(name)
+        if ent is None:
+            raise OSError(f"content reference has no entry for {name}")
+        return ent
+
+    def _check(self, name, arr=None, truth=None):
         ent = self.man["files"][name]
-        if self.verify == "sha256":
+        if self.verify == "content":
+            ref = self._content_ref(name)
+            why = (truth_mismatch(truth, ref["truth"])[:3] if truth is not None else
+                   array_mismatch(array_summary(arr), ref["array"]) if arr is not None else "nothing to check")
+            if why:
+                raise OSError(f"content mismatch: {name}: {why}")
+        elif self.verify == "sha256":
             if sha256(self.root / name) != ent["sha256"]:
                 raise OSError(f"checksum mismatch: {name}")
         elif self.verify == "fingerprint" and arr is not None:
@@ -212,8 +305,9 @@ class SetReader:
 
     def truth(self, label, variant=None):
         r = self._real(label)
-        self._check(r["truth"])
-        t = truth_from_dict(json.loads((self.root / r["truth"]).read_text()))
+        d = json.loads((self.root / r["truth"]).read_text())
+        self._check(r["truth"], truth=d)
+        t = truth_from_dict(d)
         if variant is not None:
             name, st, f = self._variant(r, variant)
             t = INJ.truth_contaminated(t, st, f)
