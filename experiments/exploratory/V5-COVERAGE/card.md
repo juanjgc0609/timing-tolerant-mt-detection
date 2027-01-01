@@ -196,3 +196,23 @@ Precisiones de la revisión de 40d1d73 (escritas antes de leer el informe de D+)
    está comprobado para las cinco (`count`): D+ 156 (0.086), Uinf 407 (0.225), R8 413 (0.228), U20 470 (0.260) y
    R5 498 (0.275). Todas coinciden con sus informes del marco V4.
 El informe final da las dos lecturas: el marco V6 y el criterio original, con el que fallan todas las variantes.
+
+
+## Confirmación única de D+ (escrita 2027-01-01 23:20 UTC, antes de bajar ningún dato; corre solo si el dueño dice que sí)
+- Datos: Ridgecrest 2019-09-19 a 10-02 (14 días UTC, red CI), apartados en el libro y no leídos. Catálogo, selección y
+  descarga con `tools/data/ridgecrest_isolated.py --day0 2019-09-19 --ndays 14`, con los mismos filtros que V4 y V6
+  (aislados ±30 s y 30 km, SNR_med ≥ 8, las 11 estaciones), en la carpeta /home/user/v7work. La cuenta de objetivos y de
+  bloques sale antes de PhaseNet.
+- Generador: D+ tal como se eligió. El conjunto de donantes es la mitad v3 de D-3 más los aislados de la ventana V4
+  (08-08..08-22) y de la confirmación de V4 (08-22..09-04), todos ya usados y solo de lectura. Radio 3 km, tope de 10 usos,
+  cociente 4, SNR de registro, pares por amplitud. Ningún objetivo de la ventana nueva es donante.
+- Criterio: el de V6 sin ningún cambio (medidas 1-3, tolerancias, controles, regla A, zonas, cobertura parcial > 25 % de
+  eventos sin donante o > 15 % de bloques ≤5 perdidos). Comandos: `V6-GEN-CONFIRM/run.py count|picks|report --net ridgecrest
+  --work /home/user/v7work --donors <carpeta D+>`, más la corrida de sesgo `--ref model --limit 600`. Semilla 20261234.
+- Potencia (regla 30): V6 Ridgecrest tuvo EE ≈ 0.012 en la medida 1 en las celdas ≤5, con todas las estaciones. Con un
+  número de eventos parecido (1,105 en V6), P(Pasa | brecha 0) ≈ 1 y P(Pasa | brecha −0.12) ≈ 0. El n real se escribe
+  tras la cuenta y antes de PhaseNet. Si alguna celda ≤5 baja de 150 bloques, se juzga igual y se informa su potencia.
+- Lectura: Pasa sostiene que D+ reproduce las tasas de pick reales con todas las estaciones y SNR de registro en
+  Ridgecrest, cubriendo casi todos los eventos. No dice nada de Hi-net. Cerca: decide el dueño. Falla: se registra como
+  negativo para D+, y el resultado V6 (72 % de cobertura) sigue siendo el que vale. Se informan también los avisos de la
+  elección: el IC de la medida 2 en S ≤5 y la brecha descriptiva de P ≤5 en los bloques del analista.

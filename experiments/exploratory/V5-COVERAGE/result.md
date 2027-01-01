@@ -133,5 +133,15 @@ brazos y la semilla 20261231.
   posibles; Uinf se detuvo al empezar sus picks, sin ninguna salida.
 - Las dos lecturas: con el criterio original (marco V4, solo bloques del analista) fallan todas las variantes, D+ incluida
   (P ≤5, 2.97 × la tolerancia). En los bloques del analista del marco V6, la brecha descriptiva de P ≤5 es −0.170.
+- Avisos de la revisión (bfac4bc):
+  - En la medida 2, el IC de S ≤5, [0.47, 0.83], baja de 0.5, aunque la estimación puntual (0.63) pasa. Si el IC decidiera,
+    esa celda no pasaría.
+  - En los bloques del analista, la brecha de P ≤5 es −0.170 [−0.230, −0.111]. Es descriptiva en el marco V6, pero es el
+    mismo hueco por el que falla el criterio original.
+- Picks intermedios: no van al repositorio (19 MB). Hay copia en /mnt/project-files/v3-realismo/v5run/v6frame/, con sus
+  sha256 en `out/v6frame_D+_sha256.txt`. Se regeneran desde la ventana V4 con:
+  `python experiments/exploratory/V5-COVERAGE/run.py prep --variant D+` (carpeta de donantes), luego
+  `python experiments/exploratory/V5-COVERAGE/v6frame.py picks --variant D+`,
+  `... picks --variant D+ --ref model --limit 600` y `... report --variant D+`.
 - Esto es elección sobre datos ya usados, no evidencia. La ganadora se confirma una sola vez en Ridgecrest 2019-09-19..10-02,
   ventana apartada en el libro y no leída, si el dueño aprueba gastarla.
