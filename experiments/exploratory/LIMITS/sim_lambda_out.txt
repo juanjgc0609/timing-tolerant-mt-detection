@@ -1,0 +1,8 @@
+n 10500, z^2 1.642, replicas 2000 (O4: 400, each with its own 30-event calibration)
+O1             (i) above|lam=0 0.049  (ii) below|lam>=z2 0.050  (iii) below|lam=z2/4 0.051  eligible True   [above|lam=4z2 0.049]
+O2             (i) above|lam=0 0.007  (ii) below|lam>=z2 0.051  (iii) below|lam=z2/4 0.059  eligible False   [above|lam=4z2 0.032]
+O2b            (i) above|lam=0 0.000  (ii) below|lam>=z2 0.308  (iii) below|lam=z2/4 0.394  eligible False   [above|lam=4z2 0.027]
+O3             (i) above|lam=0 0.005  (ii) below|lam>=z2 0.050  (iii) below|lam=z2/4 0.051  eligible True   [above|lam=4z2 0.059]
+O4 sigma 0.5   (i) above|lam=0 0.000  (ii) below|lam>=z2 0.048  (iii) below|lam=z2/4 0.540  eligible True   [above|lam=4z2 0.665]
+O4 sigma 1.0   (i) above|lam=0 0.000  (ii) below|lam>=z2 0.062  (iii) below|lam=z2/4 0.220  eligible False   [above|lam=4z2 0.278]
+O4 sigma 1.5   (i) above|lam=0 0.000  (ii) below|lam>=z2 0.050  (iii) below|lam=z2/4 0.145  eligible True   [above|lam=4z2 0.190]

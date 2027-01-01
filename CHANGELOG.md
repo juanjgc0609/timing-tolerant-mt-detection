@@ -3,6 +3,32 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- LIMITS (owner's choice of 1 January 2027, "Paquete recomendado"): card `experiments/exploratory/LIMITS/card.md`
+  written before any run. E1 on the 80 gcal-half Hi-net events: (a) Gaussian oracle with λ̂, (b) realisable detector
+  (lower bound), (c) arm D, (d) ρ², (e) tails, and the criterion. E2: GaMMA and PyOcto on the same events. Module
+  `src/ttmt/limits.py` (whitening, λ̂, thresholds, tails, Wilson, verdict) and its known-truth controls in
+  `tests/test_limits.py`. No data is read. The runner waits for #93 and `p1/operador-senal` (rule 21).
+- Appendix AC (`docs/proposal/Supplementary_Evidence_Appendix_AC.md`, result in review, rule 31): T1 known-signal
+  ceiling (Neyman-Pearson), T2 data/model/search decomposition (exact for a linear template, approximate for arm D),
+  T3 pick-based methods under the ceiling, T4 the Gaussian ceiling fails with non-Gaussian noise; classical results,
+  written with their assumptions. Numerical checks `experiments/exploratory/LIMITS/check_ac.py` (seed 20270101) and
+  `check_ac_out.txt`.
+- LIMITS amendment 1 (before any data is read; the owner's OK is pending): the review of 0076994 showed that (a)
+  with raw-energy λ̂ "detects" about 45 % of noise-only windows. Options O1-O4 for λ were compared in simulation
+  (`sim_lambda.py`) under a rule written before it ran. From the recordings alone, no event can be certified below
+  the threshold (power ≈ 0.05); only magnitude scaling (O4) has power. `limits.certify`, `energy_sd`,
+  `statistic_validity` (primary validity rule on the statistic) and a new `verdict`; noise-only control for (a) in
+  `tests/test_limits.py`. Runner `run.py`: fake end-to-end check only, real mode locked until #93 and the arm-D
+  branch merge.
+- LIMITS amendment 2 (written before any data is read; needs the owner's OK): E1' replaces E1. Detection curves
+  from real recorded events, scaled and injected into real same-day noise (not the semisynthetic generator). It gives
+  λ₅₀ for the oracle, (b), arm D and the comparators, and the method gap split into search price and model. The data
+  part, conditional on the magnitude law, is descriptive only. Realism checks R1-R3 (rule 24); precision in
+  `power_e1p.py`.
+- LIMITS: the owner approved amendment 2 on 1 January 2027, 23:11 UTC (decision card: "Sí, usar E1'").
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with

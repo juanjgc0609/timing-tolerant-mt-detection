@@ -1,0 +1,13 @@
+T1 MC: FA 0.0098 (alpha 0.01), Pd 0.7499, theory 0.7497
+T1 bounds alpha 1.00e-02 d 3: NP 0.7497  alpha+TV 0.8764  alpha+Pinsker 1.0000
+T1 bounds alpha 1.00e-04 d 3: NP 0.2361  alpha+TV 0.8665  alpha+Pinsker 1.0000
+T1 bounds alpha 8.33e-09 d 3: NP 0.0041  alpha+TV 0.8664  alpha+Pinsker 1.0000
+T2 mismatch: rho 0.825 MC Pd 0.5594 theory 0.5588
+T2 search N     1: eta_N 2.326 (sqrt(2 log N) 0.000), FA of max 0.0091 <= 0.01, Pd at d 3 with search 0.7497
+T2 search N    10: eta_N 3.090 (sqrt(2 log N) 2.146), FA of max 0.0095 <= 0.01, Pd at d 3 with search 0.4641
+T2 search N   100: eta_N 3.719 (sqrt(2 log N) 3.035), FA of max 0.0094 <= 0.01, Pd at d 3 with search 0.2361
+T2 search N  1000: eta_N 4.265 (sqrt(2 log N) 3.717), FA of max 0.0100 <= 0.01, Pd at d 3 with search 0.1030
+T3 picks (thr 1.0): count >= 5, FA 0.0015, Pd 0.3235 <= NP 0.7497
+T3 picks (thr 1.5): count >= 3, FA 0.0084, Pd 0.4833 <= NP 0.7497
+T3 picks (thr 2.0): count >= 3, FA 0.0004, Pd 0.1369 <= NP 0.7497
+T4 Laplace: LR-optimal Pd 0.9578 vs Gaussian NP 0.7497 vs Fisher-information prediction 0.9723
