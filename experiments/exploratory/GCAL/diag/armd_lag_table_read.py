@@ -18,7 +18,8 @@ def ratio(pairs, seed=20270105):
             "became_0": sum(a == 0 < b for a, b in pairs), "left_0": sum(b == 0 < a for a, b in pairs)}
 
 
-out = {"controls": {"pos": ratio([(r["pos_N030_delayed"], r["pos_N_delayed"]) for r in A.values()]),
+nodead = [r for r in A.values() if not r.get("dead")]
+out = {"n_control": len(A), "n_control_no_dead_station": len(nodead), "controls": {"pos": ratio([(r["pos_N030_delayed"], r["pos_N_delayed"]) for r in A.values()]),
                     "neg_shuffled": ratio([(r["neg_shuffled"], r["N"]) for r in A.values()]),
                     "neg_perm": ratio([(r["neg_perm"], r["N"]) for r in A.values()])}}
 c = out["controls"]
@@ -35,6 +36,9 @@ if sys.argv[1] == "B":
     N = {i: (A[i]["N"] if i in A else B[i]["N"]) for i in B}
     S = {k: ratio([(B[i][k], N[i]) for i in B]) for k in ("Tmed", "Tmode")}
     S.update({k + "_SLA_JRC2_CCC": ratio([(B[i][k], N[i]) for i in B if B[i]["has_SLA_JRC2_CCC"]]) for k in ("Tmed", "Tmode")})
+    live = [i for i in B if not B[i].get("dead") and not (i in A and A[i].get("dead"))]
+    S.update({k + "_no_dead_station": ratio([(B[i][k], N[i]) for i in live]) for k in ("Tmed", "Tmode")})
+    S["n_no_dead_station"] = len(live)
     hit = {k: float(np.mean([B[i][k] > 0 for i in B])) for k in ("Tmed", "Tmode")}; hit["N"] = float(np.mean([N[i] > 0 for i in B]))
     S["hit_share"] = hit
     rec = any(S[k]["ci95"][0] > 1.05 and hit[k] >= hit["N"] for k in ("Tmed", "Tmode"))
