@@ -1,0 +1,8 @@
+M6-SPLIT-EST3 part ctrl; seeds 20261191/20261194; numpy 2.5.3
+  rep 0: negative -> not worse; positive (+40 samples) -> C nuisance basin, tmax 39.2
+  rep 1: negative -> not worse; positive (+40 samples) -> C nuisance basin, tmax 39.5
+  rep 2: negative -> not worse; positive (+40 samples) -> C nuisance basin, tmax 41.3
+  rep 3: negative -> not worse; positive (+40 samples) -> C nuisance basin, tmax 41.3
+  rep 4: negative -> not worse; positive (+40 samples) -> C nuisance basin, tmax 37.2
+CONTROLS: negative PASSES; positive FAILS
+11 s

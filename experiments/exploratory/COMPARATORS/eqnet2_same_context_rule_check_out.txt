@@ -1,0 +1,6 @@
+zero (negative control by construction): median 0.0000, 2.5 % 0.0000 -> fail (expected fail)
+float32 jitter below EPS: median 0.0000, 2.5 % 0.0000 -> fail (expected fail)
+large effect: median 0.4992, 2.5 % 0.4900 -> pass (expected pass)
+small real effect: median 0.0396, 2.5 % 0.0385 -> near (expected near)
+no effect, noisy: median 0.0023, 2.5 % -0.0148 -> fail (expected fail)
+all as expected

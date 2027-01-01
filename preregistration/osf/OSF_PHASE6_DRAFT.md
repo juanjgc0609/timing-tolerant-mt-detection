@@ -3,7 +3,7 @@
 BORRADOR, no registrado. 2 de noviembre de 2026. Las instrucciones están en español; el texto para pegar en OSF está en
 inglés, como el resto de los registros del repositorio (`preregistration/drafts/`). Este archivo no cambia ninguna
 regla: copia en los campos de OSF lo que ya fijan `docs/decisions/ADR-0008-single-beat-rule.md`,
-`docs/decisions/ADR-0004-external-anchor.md`, `docs/protocol/PHASE6_SAP.md` (v0.2) y los borradores
+`docs/decisions/ADR-0004-external-anchor.md`, `docs/protocol/PHASE6_SAP.md` (v0.3, con la lectura de ADR-0013 en su §2) y los borradores
 `preregistration/drafts/taskR2_registration_DRAFT.md` y `taskR3_registration_DRAFT.md`. Si alguno de ellos cambia,
 este borrador se actualiza a partir de él, no al revés.
 
@@ -27,7 +27,7 @@ este borrador se actualiza a partir de él, no al revés.
    - el código congelado con su tag `reg/R2/freeze-1` o `reg/R3/freeze-1`.
    Cada hueco está marcado abajo como ⟨…⟩ con la fuente que lo llena. Ninguno se puede llenar con datos reservados.
 4. **Opcional, se puede hacer ya: registrar el plan de análisis.** Un registro "Open-Ended Registration" con
-   ADR-0008 y el SAP v0.2 adjuntos fija con fecha y DOI de un tercero que la regla de victoria existía antes de los
+   ADR-0008 y el SAP v0.3 adjuntos fija con fecha y DOI de un tercero que la regla de victoria existía antes de los
    resultados de desarrollo de G4. No obliga a ningún número y, si el SAP cambia, el cambio queda como enmienda
    visible. Mi recomendación es hacerlo, pero es decisión del autor. Texto propuesto en la sección 5.
 5. **Orden de anclaje (ADR-0004).** Para R2 y R3: commit del registro lleno → tag anotado y Release
@@ -67,7 +67,7 @@ este borrador se actualiza a partir de él, no al revés.
 | Title (R2) | Confirmatory test R2: overlapping-event detection on decimated real networks |
 | Title (R3) | Confirmatory test R3: overlapping-event detection with recorded events injected into unseen networks' noise |
 | Description (proyecto) | Doctoral research project (Universidad Icesi, director Uram Aníbal Sosa Aguirre) on detecting and locating earthquakes whose arrivals overlap within 0.1 to 1 s, where pick-and-associate methods lose events. Code, protocol, decision records and the sealed registration log are in the linked GitHub repository; confirmatory tests of phase 6 are preregistered here (ADR-0004). |
-| Description (R2/R3) | One paragraph: the "Question" of the registration (sección 3/4, campo Hypotheses, primera frase) plus "Analysis rule: ADR-0008; analysis plan: PHASE6_SAP v0.2; anchored by tag and Release reg/R⟨2/3⟩/registration-1 (commit ⟨hash⟩, SHA-256 ⟨hash⟩)." |
+| Description (R2/R3) | One paragraph: the "Question" of the registration (sección 3/4, campo Hypotheses, primera frase) plus "Analysis rule: ADR-0008; analysis plan: PHASE6_SAP v0.3; anchored by tag and Release reg/R⟨2/3⟩/registration-1 (commit ⟨hash⟩, SHA-256 ⟨hash⟩)." |
 | Contributors | Juan José Gordillo Córdoba (ORCID 0009-0005-4252-1263); Uram Aníbal Sosa Aguirre (director) si acepta figurar |
 | Affiliated institutions | Universidad Icesi (si OSF la lista; si no, en la descripción) |
 | License | CC BY 4.0 (texto y documentos). El código del repositorio enlazado es MIT; decirlo en la descripción. |
@@ -116,20 +116,26 @@ Fuente: `preregistration/drafts/taskR2_registration_DRAFT.md` y `docs/protocol/P
 **Study design**
 
 > Paired comparison of detection methods on the same records. Methods: the model ⟨tag, versión⟩ (order statistic: see below) and the core
-> comparator set of ATLAS-0 (registration reg/ATLAS-0/registration-1, commit 7bafb7a, amendments 1 to 4, the last at
-> commit 449d39b): PhaseNet and PhaseNO pickers with GaMMA and PyOcto associators, EQNet, template matching where the
+> comparator set of ATLAS-0 (registration reg/ATLAS-0/registration-1, commit 7bafb7a, amendments 1 to 6, the last at
+> commit 98a6b05): PhaseNet and PhaseNO pickers with GaMMA and PyOcto associators, EQNet, template matching where the
 > truth is not its own product, BOMP-PK and MT-FW; plus the best comparator re-run with the model's picker if that
 > picker is fine-tuned. Each method gets the same tuning budget: 60 configurations by the same random search, seed
 > list and development objective, every trial in a tuning ledger: experiments/exploratory/ATLAS-0/tuning_ledger.csv (SHA-256
 > 759798e13279644ea7a00a85cf16ce06b9bc0eaab548f8f5ebf7639d108b15f0) and, for PhaseNet+GaMMA under ATLAS-0
 > amendment 4, tuning_ledger_a4.csv (SHA-256 25647b2aee9b8293df0c2076d25f989528b7856d144607b7bbc8ae3a0ce93359;
 > 60 trials, best trial 53); the stopped amendment-3 run, tuning_ledger_a3.csv (SHA-256
-> 8c1133f2114f566361b72bfd1e4e49b00d27a0df3ae4ea74afaa9cbf48c2d1ce; 3 trials), is kept and not used; frozen configurations in experiments/exploratory/COMPARATORS/frozen/; ledgers of the
+> 8c1133f2114f566361b72bfd1e4e49b00d27a0df3ae4ea74afaa9cbf48c2d1ce; 3 trials), is kept and not used; under amendment 6 (Ridgecrest station terms), PyOcto and GaMMA re-tuned in
+> tuning_ledger_a6.csv (SHA-256 a0ace05fc277b41891a3816cb0b8ca8309a5c0ad1e85dcaf7045498e94931c1e on 25 December 2026,
+> 60 trials each; the hash changes when HARPA's amendment-6 trials are appended) and, under amendment 5, PhaseNet+HARPA
+> in tuning_ledger_a5.csv (SHA-256 4ce42f669a8073d6427abae8a517d05539d6e33cb1bd0b829fe0d8c5aeb31e3e; 60 trials, 59 valid);
+> frozen configurations in experiments/exploratory/COMPARATORS/frozen/; ledgers of the
 > other comparators and of the model ⟨ruta, SHA-256⟩. All methods receive the
 > same waveforms, station list, velocity model and typed station terms. Evaluation on station subsets of 4 to 12
 > stations of the dense or nodal network ⟨nombre⟩, excluding the stations used to build the truth (network
 > decimation), subsets drawn by ⟨regla⟩ before the run. Replication unit: consecutive 1-hour time blocks within each
-> sequence (T/30 when a sequence holds fewer than 30 hours).
+> sequence (T/30 when a sequence holds fewer than 30 hours). If the lag-1 autocorrelation of d_j over consecutive
+> blocks, pooled over sequences, exceeds 0.2, the primary analysis uses 2-hour blocks (2T/30) and the 1-hour analysis
+> is reported as a sensitivity analysis (SAP 7.2).
 
 > The model's order statistic is fixed before the freeze. The two candidate arms, cap 6 and NOCAP, will be declared in
 > the atlas by an ATLAS-0 amendment (T4.26; ⟨tag de la enmienda⟩). The arm used here is the one chosen on a fresh development segment by a real-seismicity criterion (task
@@ -227,10 +233,14 @@ run.
 > detection emitted twice at origin +- half the cell separation); if it gains recall in T over the comparator it
 > duplicates (one-sided 0.025), the metric is declared broken and no beat claim is made. Deployable-threshold
 > secondary: claimed only for a method whose realised false-alarm rate passes the quasi-Poisson score test against
-> 1.2 x budget at one-sided 0.025, reported stratified by blocks with and without a parent event.
+> 1.2 x budget at one-sided 0.025, reported stratified by blocks with and without a parent event. The deployable
+> hypothesis is not tested when the registration holds fewer than 37 hours of evaluated record (SAP 7.6).
 > Interpretation: H1 and H2 met: superior in T, which holds ⟨Y⟩ % of the events of dense sequences, and not inferior
 > by more than 0.05 elsewhere, on this real data. H2 met alone: not inferior on real data; the T claim rests on R3.
 > H2 not met: worse than at least one tuned comparator outside T, reported with the discordant targets.
+> Ambition and sufficiency (ADR-0013): the point estimate of the H1 difference is reported with its interval and its
+> zone (ambition +0.05, sufficient more than +0.02 over the best tuned comparator). The zones are descriptive, not
+> tests: "sufficient" or "ambition met" is never stated as confirmed unless H1 is rejected.
 
 **Data exclusion**
 
@@ -257,7 +267,7 @@ run.
 
 ### Other
 
-> Analysis rule: docs/decisions/ADR-0008-single-beat-rule.md. Analysis plan: docs/protocol/PHASE6_SAP.md v0.2 (subir la versión si el SAP cambia antes del anclaje),
+> Analysis rule: docs/decisions/ADR-0008-single-beat-rule.md. Analysis plan: docs/protocol/PHASE6_SAP.md v0.3 (subir la versión si el SAP cambia antes del anclaje),
 > Sections 3 to 10 part of this registration. Registration file ⟨ruta⟩, SHA-256 ⟨hash⟩, commit ⟨hash⟩, tag and GitHub
 > Release reg/R2/registration-1 (created_at ⟨UTC⟩), OpenTimestamps proof ⟨ruta .ots⟩. Freeze: reg/R2/freeze-1.
 > Deviations known before the result are logged before it is read. Verification: reimplementation by a separate AI
@@ -333,17 +343,17 @@ confirmatory tests (before development results)`. Campo único:
 
 > This registration fixes, before any phase-4 development result, the rule by which the confirmatory tests R2 and R3
 > will decide whether the model beats the comparators: docs/decisions/ADR-0008-single-beat-rule.md (accepted
-> 24 October 2026) and docs/protocol/PHASE6_SAP.md v0.2 (14 November 2026), attached, at commit 76f6d7b (main on 8 November 2026, after amendment 4's ledger; use the main commit of the day of submission if it moved) of
+> 24 October 2026) and docs/protocol/PHASE6_SAP.md v0.3 (21 November 2026) and docs/decisions/ADR-0013-minimum-acceptable-gain.md, attached, at commit ⟨main commit of the day of submission⟩ of
 > https://github.com/juanjgc0609/timing-tolerant-mt-detection. In short: target regime T = arrival separation
 > [0.1, 1) s at the median station; hit rule LOC+T-V; endpoint recall at 30 false detections per hour, weighted to
 > real prevalence; H1 superiority in T (block sign-flip), then H2 non-inferiority by 0.05 in the complement (clustered
 > score test at the level fixed by a design check), each an intersection-union over every comparator, one-sided
 > 0.025; mandatory duplicator negative control; equal tuning budget of 60 configurations per method. The exploratory
 > failure atlas that motivates the tests is anchored separately (tag reg/ATLAS-0/registration-1, commit 7bafb7a;
-> amendments 1 to 4, the last at 449d39b). This is not the registration of R2 or R3: each will be registered with its
+> amendments 1 to 6, the last at 98a6b05). This is not the registration of R2 or R3: each will be registered with its
 > data, sample size and level before its run, and any change to the rule will be an amendment that cites this one.
 
-Adjuntar ADR-0008, PHASE6_SAP.md, CR04_PREVALENCE.md y `experiments/exploratory/P6-SAP/sample_size_out.txt`.
+Adjuntar ADR-0008, ADR-0013, PHASE6_SAP.md, CR04_PREVALENCE.md y `experiments/exploratory/P6-SAP/sample_size_out.txt`.
 
 ## 6. Registro de anclajes (se llena al enviar)
 
@@ -357,6 +367,11 @@ Adjuntar ADR-0008, PHASE6_SAP.md, CR04_PREVALENCE.md y `experiments/exploratory/
 
 Llenos en esta rama: versión del SAP (0.2 desde el 14 nov, en la descripción y en "Other" de R2) y commit de main del registro
 opcional (76f6d7b, main con el ledger a4; amendment-4 sigue en 449d39b). Ningún otro hueco se puede llenar hoy sin inventar.
+
+**Actualización del 25 de diciembre de 2026 (auditoría de cohesión).** Copiado del SAP v0.3 lo que el autor aprobó el
+21 nov (ítems 2, 4 y 6: zonas de ADR-0013 descriptivas, bloques de 2 h si la autocorrelación pasa de 0.2, hipótesis
+desplegable solo con 37 h o más); citadas las enmiendas 5 y 6 de ATLAS-0 con los ledgers a5 y a6. El commit del
+registro opcional vuelve a ser hueco: 76f6d7b no contiene el SAP v0.3. EQNet2 (enmienda 5) aún no tiene ledger.
 
 | Grupo | Huecos | De qué dependen |
 |:--|:--|:--|

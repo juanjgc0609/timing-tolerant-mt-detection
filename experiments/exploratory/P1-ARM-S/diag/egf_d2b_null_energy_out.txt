@@ -1,0 +1,1 @@
+real C1 nulls n 36: Spearman rho(energy, null gain) 0.877 [0.729, 0.940] (bootstrap 95 %)
