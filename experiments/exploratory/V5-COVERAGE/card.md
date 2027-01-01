@@ -173,3 +173,11 @@ comparen con la misma vara que V6:
   pasa, se informa y no se elige ninguna. La ganadora se confirma una sola vez en una ventana nueva, que se anota antes
   en el libro de uso de datos, porque 09-05..09-18 ya la gastó V6.
 - Comprobación hecha: `count` para D+ da los mismos 156 eventos sin donante que el marco V4.
+- Control de sesgo 1-D (revisión de cc46e4d): cada variante corre también `picks --ref model --limit 600`, como V6. Sin
+  esa corrida el informe de V6 declara la zona no válida.
+- Donantes de D+: como en V5, un objetivo de la ventana V4 puede donar a otro objetivo de la misma ventana, nunca a sí
+  mismo. El conjunto es la mitad v3 de D-3 más los aislados de V4 y de la confirmación de V4.
+- Número de comparaciones sobre la ventana V4 en este marco: como máximo 5 variantes (D+, Uinf, R8, U20, R5). Solo corren
+  las que en el marco V4 quedaron Pasa o Cerca. Se informa cuántas corrieron.
+- Ventana de la confirmación única de la ganadora: Ridgecrest 2019-09-19 a 10-02 (14 días UTC, red CI, de desarrollo,
+  no reservada según `data/reserved/reservation.json`). Su fila ya está en el libro de uso de datos como apartada y no leída.

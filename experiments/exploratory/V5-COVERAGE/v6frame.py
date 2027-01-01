@@ -1,7 +1,9 @@
 """V5 variants read in the V6 frame (record SNR via snr_def="record", all stations, rule A) on the V4 window
 (Ridgecrest 08-08..08-22, already used: variant SELECTION only, never evidence). Declared in card.md, section
 "Variantes en el marco de V6". Usage:
-  python v6frame.py {count,picks,report} --variant D+ [--quick]
+  python v6frame.py picks --variant D+
+  python v6frame.py picks --variant D+ --ref model --limit 600      (1-D bias control, as in V6)
+  python v6frame.py report --variant D+
 Work folder /home/user/v5run/v6_<variant> (targets = V4 window); donors = the variant's donor folder from V5 prep."""
 import argparse, importlib.util, json, sys
 from pathlib import Path
@@ -30,6 +32,8 @@ def main():
     ap.add_argument("--variant", required=True, choices=["D+", "Uinf", "R8", "U20", "R5", "B"])
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--ref", choices=["analyst", "model"], default="analyst",
+                    help="model: the 1-D bias run, as in V6 (use with --limit 600)")
     a = ap.parse_args()
     W = RUN / f"v6_{a.variant}"
     W.mkdir(parents=True, exist_ok=True)
@@ -44,7 +48,7 @@ def main():
         extra = {e["id"] for w in ("v4work", "v5work") for e in json.load(open(Path("/home/user") / w / "isolated.json"))["isolated"]}
         R.v3_half = lambda: half | extra
     ns = argparse.Namespace(net="ridgecrest", work=str(W), donors=str(RUN / f"{a.variant}_donors"),
-                            ref="analyst", quick=a.quick, limit=a.limit)
+                            ref=a.ref, quick=a.quick, limit=a.limit)
     R.MAX_KM, R.MAX_USES, R.RATIO = v["km"], v["uses"], v["ratio"]
     V6.R.SEED = SEED
     getattr(V6, f"stage_{a.stage}")(ns)
