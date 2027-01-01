@@ -3,6 +3,11 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- CI: `tests/test_m7.py` (time-slide null, merged in #100) added to the test list of `.github/workflows/ci.yml`; it was
+  not run by any workflow.
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
