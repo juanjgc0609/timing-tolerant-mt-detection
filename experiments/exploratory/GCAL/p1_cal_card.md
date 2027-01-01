@@ -1183,3 +1183,32 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
 
 `diag/armd_default_equivalence.py <p1/operador-senal src> <this branch src>`: identical, at 2cd1ea0 and again at 77c9fde. Both give 12 detections
 with the same times, positions and scores on the known-truth record (`diag/armd_default_equivalence.json`).
+
+#### 17.17.2 Checksum mismatch on the laptop (2027-01-01 22:50 UTC; rule 29)
+
+- **What happened.** The laptop count failed on its first record: `OSError: checksum mismatch: noise_02100.0.npz`.
+  - `SetReader` defaults to `verify="sha256"`, exact bytes against the set manifest.
+  - The laptop copies were rebuilt on 2026-10-31. The cloud copies in the same root
+    (`/mnt/user-data/uploads/work/synth/`) also fail: 0 of 21 Ridgecrest files match the manifest's sha256.
+  - Every .npz matches the manifest's fingerprint (per-station energy, rtol 1e-6) on the laptop. So the byte layout
+    differs while the values agree, which is what the fingerprint mode exists for.
+- **Who is affected.**
+  - The comparators' tuning manifests (HARPA a6 included) were written with `verify="fingerprint"` (`tune_cli.py`).
+  - Arm D takes its reader from the caller (`run_tuning_record(rec, manifest_dir, reader, ...)`). Its root is
+    `TTMT_WORK_ROOT/synth/<set_id>`.
+  - No P1 runner exists yet. A P1 runner that builds `SetReader(set_id, "tune")` with the default would crash in the
+    same way.
+  - Proposal, for review and the owner: the P1 runner uses `verify="fingerprint"`, the same as the comparators, so
+    both arms read identical data. It also checks the truth files' content, below.
+- **Gap: truth files are not verified in fingerprint mode.** `_check` is called without an array for
+  `truth_*.json`, so nothing is compared. The truths are what P1 is scored against.
+  - `diag/synth_tune_digest.py` (read-only) gives a content digest per tuning file: float32 values for .npz, and
+    canonical JSON with %.9g floats for truths.
+  - The cloud's values are in `diag/synth_tune_digest_cloud.json`: Ridgecrest 11 .npz and 10 truths, Hi-net 10
+    truths; the Hi-net .npz are not in the cloud.
+  - The laptop runs the same script. Equal content digests show that the two machines hold the same truths and
+    Ridgecrest arrays.
+  - It does not show that they equal the original build's truths. No content reference exists for those: the
+    manifest has only their byte sha, which neither machine matches. Hypothesis: the truths come from the same build
+    call as the .npz, whose fingerprints match (`sets.py:153`), so they are the same. This is not tested.
+- The count script now reads with `verify="fingerprint"`, as the comparators do.

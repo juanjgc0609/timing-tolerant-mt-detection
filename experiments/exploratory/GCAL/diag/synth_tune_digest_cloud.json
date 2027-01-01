@@ -1,0 +1,201 @@
+{
+ "ss_ridgecrest_2019_egf_v1/noise_02100.0.npz": {
+  "sha256": "97c19ac3f6dc56fbdb089a3cf8c956e965936b4a0ddf9d5ea811f29cd1c1e861",
+  "manifest_sha256": "6560e8f4dfb17ae0556df6dd89bcafcd78647f35ef8f58551a8e394a91925da7",
+  "content": "99410555cf8c3c6c7528e51b36308016477374c2292c3acd7cb0c643bf64ca51"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_000.npz": {
+  "sha256": "f3efe1d03e2f6ab34fba3dc30fae6a64e5f06c9f318c2ba98f8c1e91c5a1e89d",
+  "manifest_sha256": "8822b962573b9b2e331e7b63375b7bf5daf9c5dd22dcc35e271ddc0fece8c551",
+  "content": "cbdbbeccd2eeaee8edf6add5f603840a8cedfcc2cc71398a433784ba1f740aaa"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_001.npz": {
+  "sha256": "fe1292669fe554bcc41d557bae3800f886ae5cccad0c8dbc56b8200336b2df77",
+  "manifest_sha256": "8a2ed1165d5c2fda7a89a18b0f8994ad3648ca554f94644d01979db617455b28",
+  "content": "a15ca691dc100f74037542ac20e965f3c18892cac32959df98f404765afe925b"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_002.npz": {
+  "sha256": "e14c064d909bdb8e9bdc69e180001d5f8015ede929867d0eb326d46605e05b14",
+  "manifest_sha256": "266e64d713c51369c32eaffdc79c3a1c53d34d7de2653b0670d280b43fa5742b",
+  "content": "cc3a39271c5a3766636300a08132e4dbf3a9fca28fc83a10f3c46b6634b9cef1"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_003.npz": {
+  "sha256": "ae6bcd48e09e429a8ec27eb585ec98e214ac8dc7497bd717379bd1ff6ccaef74",
+  "manifest_sha256": "3de32f5d87e8509c569bf9e8cc567030628701d4bd7c1bb69904488fc7d69828",
+  "content": "48f305beebed8453a130078db4d2cc36cdc59ec700942bbe8567962bcb6ea86e"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_004.npz": {
+  "sha256": "ba00eb1142d8885e0201b38586c5da69109c0f4b579271acb3964b27f7c1b287",
+  "manifest_sha256": "77d8c2b6636e124097bbe3ca0e6384661dc1be6e5798c8974a0bb4488b754e5d",
+  "content": "da976fd7b156a02ff6953a273a1daa0e3de1ba954ca69159168795304b164a58"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_005.npz": {
+  "sha256": "a34b998cc3cbe668b815dc7cca4a42d986e855da88e29d81785e4bb163253f0f",
+  "manifest_sha256": "a212a02e308216ef34a48199d7828f723462c7729196973d6207e21d69892859",
+  "content": "ef1bba1d64a291b9a8f9087e652bb2efbb43293d1ee81599b3356e4bdb66b5ad"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_006.npz": {
+  "sha256": "0d5ecc376e1102e020f4b32098c106c7bcf4bcf340ab743bfe078c5c306e6717",
+  "manifest_sha256": "780ed4649992999bd3abe784f2e1e25f5b588b4bdd0520fe9343f6dba1c988fb",
+  "content": "a9a5cb853447c3b2fc2dd17573a2172f68c7510244a7dc0e65c723f4cf50c783"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_007.npz": {
+  "sha256": "b6f50b26a9bdff56cdc47237369a6e09adc9ff4d5b0546d25fabeefab9d49a21",
+  "manifest_sha256": "8e00d972ca886c9ad473ba8e173faa4214b754a9061c089f53b74ab8d6c065e0",
+  "content": "2ff00ac6eadcc05ce609af7b58d39600447069ffbf437f13600d90170469fe6d"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_008.npz": {
+  "sha256": "6e9b79eec7c7561d6f0c94fc588cdd5bf8b0b0f4ae3cd34a3e2ee309e0e248c4",
+  "manifest_sha256": "9afd53ea0178b8aa736f07cc80f6a77d995a6b4f049d91c66462218aa2b01af3",
+  "content": "b974409eda23e63942a095bb6af047631ef1f61ba435244271c7901db01c3eeb"
+ },
+ "ss_ridgecrest_2019_egf_v1/sig_ss_ridgecrest_2019_egf_v1_02100.0_009.npz": {
+  "sha256": "ed7053f733764c085846e677fda66bd8ded810db4764670f341ff1edd01dd981",
+  "manifest_sha256": "c47f7de87715998d5770f759c4a1755d960d7c4932737a276225f9c72b9b294c",
+  "content": "8fdc8055864e8a68ef6e89ea8f693dfcde4ad82d8ad1420c24de453f3e5ad50a"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_000.json": {
+  "sha256": "871224e523f7548446138fa48616380c9ef37ddeba192f653b24658112e8ff46",
+  "manifest_sha256": "821e2a2cd1d776fc6fe1312257d79ddc3e4d10353a2fc8b82433fe9711a6a8b7",
+  "content": "9a8460bc06288501d24c5cb78f082bb2c0fbdca8dd2105e228228df03c1d01ad"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_001.json": {
+  "sha256": "14f551c024622086d7fa6d78a8ee0d94dca9eaa6fd1711c32b107e2d82d09df5",
+  "manifest_sha256": "6b5f34ecbf578e01863ba6bdfe289db8e4a0f2bccaf76816132a5429e50caed3",
+  "content": "017ccdbf9edeb70692c34963fd428b9402ba6c98e0fafe6a6301b92baca6cf17"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_002.json": {
+  "sha256": "ebf92b2fe5ad47dacd85b4dd32febbdb17db946793de3f0205e42ba8b4c45532",
+  "manifest_sha256": "42a1f5bd80e583b37ad1c1d4f8d509bb4c13303feba9f26df2de602f5490af9c",
+  "content": "af9adab1f7e97a51219e565c347c0e6eb3c022f28d302ed57fa6c9f8893d7458"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_003.json": {
+  "sha256": "1315e9d7b280c4aade357c3045ebcb9094a2bab45ff13ac9de310d4a0f073114",
+  "manifest_sha256": "24657f9b2b3b8a0a8310dd08e359313c840fc4042852105cb40e3aee9d001c04",
+  "content": "d65709c6ec3d92491be011ff44459600c3c7a771069c0618ffe943989bfee072"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_004.json": {
+  "sha256": "8f415dfc9bbad1e3badf02cd445301eb9c95c60029147e7036654befc3b2a1ff",
+  "manifest_sha256": "28c57de34a90d539ca96fb12db15500b734c882f853a17d0db974e31443d40e5",
+  "content": "f6df4cd8c85632b4254ffefda0c4d958c30a746cfe126f792eee257a07c7fb3d"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_005.json": {
+  "sha256": "b2fcfbf1ee1ca3b4cdca50ec5bf197397b3074b8b8854f7b59458edafbe255bc",
+  "manifest_sha256": "24f40aeb7d91e6593fe3fe05f146fabbb289bd1b8a7b0a0f81c44cd8a7717c6f",
+  "content": "ee2b4e1eadf0298dba14f27ae6f577121a9f44bdb8729be67ecd8470d8eae0b4"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_006.json": {
+  "sha256": "be9710d95d7bb68d44086378a9dfbcc8c4b4d2b609b8180a856d6374ebfb4672",
+  "manifest_sha256": "0eedbad8454b5a88019c8ddc0be8df05249fbf9b08f3aecda781e97f69e9ef1a",
+  "content": "9e3cafa6eaf1bbd5432aaf8d5baf16ee7e41a920a244c527a2f9428561ebc246"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_007.json": {
+  "sha256": "da6772535b9577b0cacc55c0e39d1d024dfd79cb5a3f7982f2d82885634021eb",
+  "manifest_sha256": "343d1779a35e48140f8f6757b8328a840d680af4a9db954fbd13dd83de258563",
+  "content": "8cc3c48c5c9fe06c7d898d44c9a7d845e0b1710d41999430850116014664b37a"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_008.json": {
+  "sha256": "2ee7d392a0d3021bbd1c7158b75fca99dd71fb3511f5676572ca8da091aa86ce",
+  "manifest_sha256": "656a277e17323859401a824a958305dba38245489343aa543b9e9d35fd3baf6d",
+  "content": "896163d8c7b84a737e3936fd73a4463c9c82610af29c889364c0749bb2116148"
+ },
+ "ss_ridgecrest_2019_egf_v1/truth_ss_ridgecrest_2019_egf_v1_02100.0_009.json": {
+  "sha256": "839824e501a268491fa78de5c309bc4c76ad7ccdc871087ac7a182cbbc3c8fbd",
+  "manifest_sha256": "802f8660a69f3d675f5d068530945dba8284eed38a461f35094213c87709a424",
+  "content": "6a73da17faf52d3022cfda923d9915a9c520389acd11c4eb5b16379703bc9e3f"
+ },
+ "ss_hinet_2012_egf_v1/noise_00000.0.npz": {
+  "missing": true,
+  "manifest_sha256": "2627df0764a95ea258cd07010e0608bf4618d92ca29b1a50ebec99b0c519c118"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_000.npz": {
+  "missing": true,
+  "manifest_sha256": "30b7cce7983c54e542d5ec078c42ca255c6c0d6c471e5585b33e408bcfab70c6"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_001.npz": {
+  "missing": true,
+  "manifest_sha256": "cd7b9e028cc52f9b0c6c2aebec7392d06978c7bd661957910fb25a7aa0fadff1"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_002.npz": {
+  "missing": true,
+  "manifest_sha256": "3937e3d14c54aebf6e1da48854c9cb2faedc9f33898b150a77dddbc578a84414"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_003.npz": {
+  "missing": true,
+  "manifest_sha256": "2a1d3e09231c4b81e84f6c83f3346819f23293b646caedcaaba0801947d0194e"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_004.npz": {
+  "missing": true,
+  "manifest_sha256": "ff73b283d9b53f22b2d94dc92f657f165abf45018121f9fae4da6dcfd16e5929"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_005.npz": {
+  "missing": true,
+  "manifest_sha256": "b1452aec2d0dfc339647ced8e9c795e1b9056c7d32316e8368b0d21532a0c5be"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_006.npz": {
+  "missing": true,
+  "manifest_sha256": "3f084e644b6f6d84631989be3213a7ab29c11aa77c53b0f94a2cde5841d81f9b"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_007.npz": {
+  "missing": true,
+  "manifest_sha256": "594801b22b892d0bb517f4548e0917050c726e9ff72a083d00005f775a3c8baa"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_008.npz": {
+  "missing": true,
+  "manifest_sha256": "87e4e3a606c8723f78e2d2f2f3ea3b45f612f9aaf0d775314b2a46b6a3d5cff9"
+ },
+ "ss_hinet_2012_egf_v1/sig_ss_hinet_2012_egf_v1_00000.0_009.npz": {
+  "missing": true,
+  "manifest_sha256": "2a3e04d3bafd27b8d90e60af4044342347d1b2ca31242fe373d53e1bd7d0f960"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_000.json": {
+  "sha256": "d4d3a13c48fd00dc9153a8d8619f21705c9effe5106e041b51ea24c2f6083fa7",
+  "manifest_sha256": "30ab37ef0646997757d3ff804f63f3bdd9e72ad8588fcd8b53c0ccfc0c775082",
+  "content": "d2eab4a63bb63b154efd4857f60e19a1c7c08c0cfa401bc7d62a5d7c7d2203ee"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_001.json": {
+  "sha256": "a75d418cafe229c0033c0a2ec573deada88185327797295a6bb4327df8b12a71",
+  "manifest_sha256": "48ff658a8cd474a82b920b4749688af138e35c8bab1586d7e7b7b5c58a8117a2",
+  "content": "170a005d2e03653c9978cecc1b99a2cdcd851cd7d209dbec30f329bfc64cfc2b"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_002.json": {
+  "sha256": "f4b458c2de79b3ed7b28dd2e33b4ab6f4ebb9bbc6f4f9be38497dde185729cf5",
+  "manifest_sha256": "165c1afe7313a081bb0f31029b1c96f333711ca1eb486e5ae5f93bf442b1804a",
+  "content": "418a33644106399c808ff258943f66350f543ced749a8cf4865a4c727003c727"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_003.json": {
+  "sha256": "dc4c2f0797e0a4844234527921fe668c0b4519574d4432829b3b6b4d6fd9c863",
+  "manifest_sha256": "48c61cfe2cdeae716ee643ee06bb27a6a47cff74616320e3cf18972407d4467e",
+  "content": "69461e12aa241c824fa0d2b3aa6318b11bf65f42ca6bfd763e807ab3859a6593"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_004.json": {
+  "sha256": "fcd93a449fc8b6d64599b51dbf44afbbeb73b2d4df488abbebde1bfba61872e0",
+  "manifest_sha256": "f747cb40e9e5b85a0063f4e18910f666758df01d547fe176b1c9cf62c2e3369f",
+  "content": "fb2cb5a88b7657ee649d1b3bee5c1876708f5b345fb7b1b4f94118a05db3a481"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_005.json": {
+  "sha256": "2fdcbdde5e867099f3c818a8399ce382ae7d41c679f89ca70ef810c4dc801f1a",
+  "manifest_sha256": "254d1965e54d910d4d5eba474271fcb435dbb2c32bafef1c2d1e272fc80e4de1",
+  "content": "80d7c17465829338ab911e50f12f8644305e02915a3df0bd1e1e18874dfe57a9"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_006.json": {
+  "sha256": "5cd56517cb898b4e350911e34dc43b601bf10d0491b0cb2304e68587c1cfe958",
+  "manifest_sha256": "0b0fed0dd7f18a1bec8df5f27e6eeea0532af434e507a27c586d608f10c8e85b",
+  "content": "5454c620382c06084f17822a8daf6ec9616b7bba4dc54453c3e3e38abfb2ca49"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_007.json": {
+  "sha256": "c795ded892524479018d774c31a792b915f8385a4da154e8c81d07b9a3e55755",
+  "manifest_sha256": "465f61281632c5795144694a81c785b23c1f29761374175e8053c659a762ea88",
+  "content": "7fede8bc3ebda0f3336449e5757e7e0960ad388622cf78bae4cfb5bf201bbeb4"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_008.json": {
+  "sha256": "429901cb9de51a2c556cf919269df8fd808734086ee8c547efafeed902e91185",
+  "manifest_sha256": "f5fb70fddc5f30288a965fba58de51c4dcf62c7a0ef57ded0ba87f1b6112d9b8",
+  "content": "d3f48e3409d4bf29ba27e7caeb7f6d939660e7d74dee4bced4a2138db9301d50"
+ },
+ "ss_hinet_2012_egf_v1/truth_ss_hinet_2012_egf_v1_00000.0_009.json": {
+  "sha256": "b4b45e0091cdb63ef8d818b48776f3065ad6760ce713bc62d6f0b4591241bfbb",
+  "manifest_sha256": "3a7e709995ef9d338cbb06feb4099d247937eab578367b02faa5116cd23c8f3f",
+  "content": "1a5e705d953ee56366c762c5dae3a4391d277004173e4970693f01b14f6cf27c"
+ }
+}

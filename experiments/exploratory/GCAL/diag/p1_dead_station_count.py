@@ -22,7 +22,7 @@ def records(paths):
     for p in paths:
         for r in json.load(open(p))["records"]:
             sub = list(next(iter({tuple(s) for s in r["subsets"] if s is not None})))
-            rd = readers.setdefault(r["set_id"], SetReader(r["set_id"], "tune"))
+            rd = readers.setdefault(r["set_id"], SetReader(r["set_id"], "tune", verify="fingerprint"))   # as the comparators (tune_cli)
             yield r["name"], r["set_id"], int(r["k"]), rd.data(r["label"])[sub]
 
 
