@@ -1,0 +1,7 @@
+/home/user/noise/101231: slots 300, pairs x comps x slots 40500
+zero-lag corr: mean -0.0006 (se 0.0005), median -0.0003, |corr| 95th pct 0.202
+max |corr| over +-2 s: mean 0.201
+# contrast, fake i.i.d. day (C1):
+/home/user/fake_iid: slots 300, pairs x comps x slots 40500
+zero-lag corr: mean +0.0005 (se 0.0004), median +0.0005, |corr| 95th pct 0.157
+max |corr| over +-2 s: mean 0.190
