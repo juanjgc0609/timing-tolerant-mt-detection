@@ -1091,3 +1091,17 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
 - **Cost first.** 6 events, timed, before the full run. The run is stopped and reported if the full run would take
   more than 3 h of CPU.
 - The PR will be merged with squash: the StationXML files are in the branch's history (§17.14).
+- **Cost (measured 2027-01-01, then stopped as the rule says).**
+  - Picker probabilities for the 550 events take 114 s.
+  - Arm D takes **~196 s per event** for the 6 readings, with 4 cores in the cloud. The full run would be about 30 h,
+    over the 3 h limit, so it was stopped after 3 events. Their output is kept in `diag/armd_lag_table_out.txt`, and
+    they are **not** a result.
+  - The 6-event dry run used too few events for any table (every station-phase had < 20 values, so T = N). It showed
+    only that the pipeline works and that the positive control separates: ratio ×9.2 [3.3, 18.3].
+- **Reduced design, proposed for review before any rerun.** It is written after seeing 3 events, which is declared.
+  - The full 550 still estimate the tables, split by halves as above.
+  - 120 scored events are drawn from the 550 with seed 20270107, balanced 60 per half. They are read with N, T-med and
+    T-mode, at ~100 s per event.
+  - Controls run on the first 30 of those 120.
+  - 4 parallel processes, about 1.2 h in total.
+  - The reading rule and controls are unchanged.

@@ -1,0 +1,4 @@
+picker probabilities: 114 s for 550 events
+0 {'id': '38638839', 'half': 0, 'N': 122.29, 'Tmed': 50.44, 'Tmode': 51.9, 'neg_shuffled': 19.47, 'pos_N_delayed': 7.91, 'pos_N030_delayed': 103.64, 'has_SLA_JRC2_CCC': True} 201.6 s/event
+1 {'id': '38638943', 'half': 1, 'N': 68.47, 'Tmed': 48.78, 'Tmode': 67.45, 'neg_shuffled': 33.07, 'pos_N_delayed': 7.04, 'pos_N030_delayed': 70.95, 'has_SLA_JRC2_CCC': True} 197.7 s/event
+2 {'id': '38639031', 'half': 0, 'N': 55.62, 'Tmed': 49.73, 'Tmode': 52.86, 'neg_shuffled': 72.95, 'pos_N_delayed': 6.04, 'pos_N030_delayed': 50.26, 'has_SLA_JRC2_CCC': True} 195.6 s/event
