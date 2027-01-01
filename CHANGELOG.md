@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- Comparators' TOW2 retune run on the laptop at afd4168 (output only): `results/tow2_retune/ledger_tow2fix.csv`
+  (60 trials each of PyOcto and GaMMA, with the corrected terms; not a registered ledger) and
+  `experiments/exploratory/ST-RETUNE/tow2_retune_read_out.txt`. Both controls reproduced the frozen a6 objectives
+  (PyOcto trial 57 0.281394, GaMMA trial 46 0.283805). Run 26 December 18:52-21:53 UTC (paused by hand after PyOcto
+  trial 40 to free the laptop for HARPA), resumed 27 December 08:30-12:29 UTC.
+
 ## 2026-12-26
 
 - Rule 44 (owner, 26 December 2026): two paths set aside are declared, nothing run. (1) Amendment 7b attempt 4,

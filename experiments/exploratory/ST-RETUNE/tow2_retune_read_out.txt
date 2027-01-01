@@ -1,0 +1,41 @@
+{
+ "phasenet+gamma": {
+  "corrected_best": 0.279152,
+  "corrected_recall_C": 0.347541,
+  "corrected_recall_T": 0.210762,
+  "corrected_trial": 14,
+  "gain_of_best": -0.004652999999999963,
+  "paired_mean": 0.004878000000000001,
+  "paired_median": 0.0,
+  "paired_trials": 60,
+  "paired_up_down_equal": [
+   23,
+   11,
+   26
+  ],
+  "reading": "not stronger",
+  "registered_best": 0.283805,
+  "registered_trial": 46,
+  "trials_ok": 60
+ },
+ "phasenet+pyocto": {
+  "corrected_best": 0.288988,
+  "corrected_recall_C": 0.367213,
+  "corrected_recall_T": 0.210762,
+  "corrected_trial": 31,
+  "gain_of_best": 0.007594000000000045,
+  "paired_mean": 0.010747499999999998,
+  "paired_median": 0.009534499999999994,
+  "paired_trials": 60,
+  "paired_up_down_equal": [
+   45,
+   12,
+   3
+  ],
+  "reading": "not stronger",
+  "registered_best": 0.281394,
+  "registered_trial": 57,
+  "trials_ok": 60
+ },
+ "proposal": "registered file stays; no HARPA retune"
+}
