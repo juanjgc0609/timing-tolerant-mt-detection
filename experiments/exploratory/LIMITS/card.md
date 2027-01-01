@@ -223,3 +223,108 @@ threshold. Otherwise the likely outcome is "mixed". This is declared now.
 4. The outcome "data limit" becomes: ≥ 80 % of the 80 events certified below by O4, and the Gaussian reading valid
    (`limits.statistic_validity`). Without that validity, the outcome is "no detector tested reaches them". The
    other outcomes are unchanged.
+
+### Amendment 1, note from the review (1 January 2027)
+
+The eligibility of O2, O3 and O4 (σ 1.0 and 1.5) under "(ii) ≤ 0.05" is **Monte Carlo noise**. A valid 95 % bound
+sits at 0.050 ± SE, so the rule without a tolerance decides it by coin toss. The tolerance is not changed here: that
+would change a criterion (rule 14). The conclusion does not depend on it, because O1-O3 have no power.
+
+## Amendment 2 (1 January 2027, before any data is read): E1' replaces E1 (needs the owner's OK)
+
+**Why E1 could not answer the question.** To prove that the data alone are too weak, E1 had to show, event by event,
+that even a perfect detector would miss it. But the noise is as large as the signal at that threshold, so that proof
+comes out by chance (about 5 %), except through a magnitude law whose scatter makes it almost useless (power ≈ 0
+for a scatter of 0.7-1.4, a hypothesis). E1's likely outcome was "mixed", with little information (review, addendum
+1, §3).
+
+**E1': detection curves with known truth.** It does not certify events one by one. It measures, on real noise, how
+much signal each detector needs.
+
+- **Injection** (written here; not the semisynthetic generator of `ttmt.synth`):
+  - x = noise + c · template, aligned at the template's catalogue origin and added sample by sample on all 21
+    channels.
+  - The template is the real recorded event window, band-passed like the data. c is set so that the whitened energy
+    of c · template in the event windows equals the target λ.
+  - The λ of each injection is known exactly (the template is known, and the noise is whitened with that day's AR
+    fit).
+- **Templates.**
+  - The source events of the Hi-net tune EGF set (`ss_hinet_2012_egf_v1`, already used data) with SNR_med ≥ 20 at
+    the 7 stations, so that the noise carried by the template is < 5 % in amplitude once scaled down (c ≪ 1).
+  - The expected number is about 7 sources; the list is written here before the run.
+  - None of the 80 gcal-half events is used as a template, and none from the v3 half.
+- **Noise.** The same-day noise windows of the 80 events' days (gcal half; the v3 half is not touched), with the
+  loud-stretch mask of GCAL §19.8. Windows used to set a threshold are not used for injection (split by window,
+  seed 20270105).
+- **λ grid.**
+  - Stage 1, locating: 3 dB steps from the oracle's λ₅₀ up to +45 dB, 10 injections per level.
+  - Stage 2, measuring: 13 levels in 1 dB steps, centred on each method's stage-1 λ₅₀, 40 injections per level,
+    spread over templates and noise windows.
+  - Only stage 2 enters the estimate. Stage 1 only places the grid.
+- **Methods, on the same injections.**
+  - Oracle: matched filter with the exact injected template, at known time and place. Its threshold is the
+    empirical 1 − α quantile of the same filter on noise-only windows, at α₁ and at the search level.
+  - (b): energy at known time and place, threshold at α₁ (as in E1).
+  - Arm D: P1's frozen configuration (operator, filter, lags) as it stands when its branch merges, at 30 false
+    detections per hour; a hit follows the registered rule.
+  - Secondary: GaMMA and PyOcto (E2 configurations) on the same injections.
+- **Measured quantities.**
+  - λ₅₀ per method: the λ at Pd = 0.5, from a probit fit in dB. 95 % CI by cluster bootstrap over templates
+    (1000 resamples).
+  - **Method gap** = 10·log₁₀(λ₅₀(arm D) / λ₅₀(oracle at α₁)) dB. It splits into:
+    - **search price** = λ₅₀(oracle, search level) / λ₅₀(oracle, α₁);
+    - **model and implementation** = λ₅₀(arm D) / λ₅₀(oracle, search level).
+    - The same split is made for GaMMA and PyOcto.
+  - **Data part, descriptive only:** the share of the 80 events whose O4-predicted λ lies below λ₅₀ of the oracle at
+    α₁ (and at the search level), conditional on the magnitude law. Its scatter σ is measured on the templates and on
+    the R1 development events; none of the 80 is used.
+- **Controls (rule 40), before any curve counts.**
+  - λ = 0: each method's false rate at its threshold must fall inside the binomial 95 % interval of its nominal
+    level. For arm D, the false rate per hour is checked with `stats.budget_check` on held-out noise.
+  - Largest λ of the stage-2 grid: Pd ≥ 0.95 for every method whose curve is reported.
+  - Oracle on real noise against theory: the empirical curve against Φ(√λ − z_α). The difference is reported in dB.
+    It is the T4 check on real noise, not a pass rule.
+  - Injection: linearity of the injected amplitude (recovered c / set c within 1 % on noise-free windows).
+- **Dependence on the injector (rule 24).**
+  - The unvalidated semisynthetic generator (V-3, V6: not validated at SNR ≤ 5 nor in Hi-net) is **not** used.
+    The injection is a plain sum of real noise and a scaled real recording.
+  - What is left to validate is whether a scaled recording looks like a real small event. Three checks, written now.
+  - **(R1) Spectrum.** Small events have higher corner frequencies than the M ≥ 2 templates. Check: the median
+    spectral ratio in 2-8 Hz of the 80 real events against the templates, each normalised to its own band energy.
+    Criterion: |ratio| ≤ 3 dB in every 1 Hz bin. If it fails, the curves are reported as valid "for events with the
+    templates' spectrum" and the failing bins are named.
+  - **(R2) Statistic.** The distribution of (b)'s statistic for the 80 real events against injections at each
+    event's O4-predicted λ. Descriptive: a KS distance and a QQ plot. No pass rule, because the O4 prediction is
+    itself uncertain.
+  - **(R3) Location.** The templates cover only the source locations of the tune set. The curves are reported as
+    valid for those locations, and the distance from each of the 80 events to its nearest template is given.
+- **Reading (rule 36).** The gap is a measured fact with its CI, not a gate. It is read as follows:
+  - the split says how much of the loss is the search (which no detector that does not know time and place can
+    avoid) and how much is the model and the implementation;
+  - the data part says, conditional on the magnitude law, how many of the 80 are below what even the oracle needs.
+  - No outcome abandons a line or changes P1.
+- **Precision (rule 30; `power_e1p.py`, seed 20270104, `power_e1p_out.txt`).** 95 % CI half-width of one method's
+  λ₅₀ with 13 levels × 40 injections:
+
+  | Templates | Spread of λ₅₀ between templates | CI half-width |
+  |:--|:--|:--|
+  | 7 | 0 dB | 0.25 dB |
+  | 7 | 2 dB | 1.25 dB |
+  | 7 | 4 dB | 2.58 dB |
+
+   | 14 | 2 dB | 1.08 dB |
+  | 7, with 80 injections per level | 2 dB | 1.30 dB |
+
+  The precision is set by the number of templates and by how much their λ₅₀ differ, not by the number of injections.
+  With about 7 templates, expect ±1-3 dB per λ₅₀. The gap combines two λ₅₀, and the oracle's one is nearly exact.
+- **Cost (rule 10).**
+  - Arm D: 13 × 40 = 520 injected windows per stage 2 and about 140 in stage 1, plus the noise windows for its
+    threshold.
+  - First, a smoke run of 3 levels × 5 injections measures the time per window. The full run is sent only with that
+    time written here.
+  - The oracle and (b) cost seconds. GaMMA and PyOcto cost minutes (E2).
+- **Data (rules 16 and 28).** Templates: tune partition (already used). Noise: gcal-half days (already read). The
+  magnitude law: templates plus the R1 development partition (spent). The v3 half, the reserved windows and the 80
+  events' own waveforms are not read, except for the R1 spectral check and the R2 comparison, which read the 80 (they
+  were already read by GCAL). A ledger row is added before the run.
+- **Dependencies (rule 21).** As in E1: #93 (mask, loader) and P1's arm-D branch.

@@ -1,0 +1,5 @@
+K  7 templates, R 40 per level, template sd 0.0 dB: median CI half-width 0.25 dB
+K  7 templates, R 40 per level, template sd 2.0 dB: median CI half-width 1.25 dB
+K  7 templates, R 40 per level, template sd 4.0 dB: median CI half-width 2.58 dB
+K 14 templates, R 40 per level, template sd 2.0 dB: median CI half-width 1.08 dB
+K  7 templates, R 80 per level, template sd 2.0 dB: median CI half-width 1.30 dB

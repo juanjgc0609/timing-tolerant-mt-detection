@@ -22,6 +22,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   `statistic_validity` (primary validity rule on the statistic) and a new `verdict`; noise-only control for (a) in
   `tests/test_limits.py`. Runner `run.py`: fake end-to-end check only, real mode locked until #93 and the arm-D
   branch merge.
+- LIMITS amendment 2 (written before any data is read; needs the owner's OK): E1' replaces E1. Detection curves
+  from real recorded events, scaled and injected into real same-day noise (not the semisynthetic generator). It gives
+  λ₅₀ for the oracle, (b), arm D and the comparators, and the method gap split into search price and model. The data
+  part, conditional on the magnitude law, is descriptive only. Realism checks R1-R3 (rule 24); precision in
+  `power_e1p.py`.
 
 ## 2026-12-26
 
