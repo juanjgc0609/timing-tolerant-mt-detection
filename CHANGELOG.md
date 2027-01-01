@@ -5,8 +5,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-01
 
-- CI: `tests/test_m7.py` (time-slide null, merged in #100) added to the test list of `.github/workflows/ci.yml`; it was
-  not run by any workflow.
+- CI: six test files that no workflow ran are added to `.github/workflows/ci.yml`: `test_m7` (merged in #100),
+  `test_adr0012`, `test_m2`, `test_m5`, `test_ray_operator`, `test_registry`. `tests/test_m5.py` used `np.trapezoid`,
+  absent from the pinned NumPy 1.26.4 (3 tests failed there); it now falls back to `np.trapz`. `src/ttmt/v2/m5.py`
+  never used it, so no recorded M5 result depended on it. New step `tools/check_ci_tests.py` fails when a
+  `tests/test_*.py` is not named in any workflow (it failed with 5 files before this change, passes after).
 
 ## 2026-12-26
 

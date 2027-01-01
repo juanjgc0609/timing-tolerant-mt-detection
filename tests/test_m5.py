@@ -5,6 +5,8 @@ import numpy as np
 
 from ttmt.v2.m5 import GaussBackground, TBackground, evalue_mix, prior_draws
 
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz   # numpy < 2 (the core lock pins 1.26.4)
+
 
 def _t_draw(rng, n, b, nu):
     """isotropic 3-D Student t: b * z / sqrt(chi2_nu / nu)."""
@@ -29,7 +31,7 @@ def test_t_density_integrates_to_one():
     f = TBackground(1.3, 2.5)
     r = np.linspace(0, 400, 400001)
     dens = 4 * np.pi * r ** 2 * np.exp(f.logpdf(np.stack([r, 0 * r, 0 * r], -1)))
-    assert abs(np.trapezoid(dens, r) - 1) < 2e-3
+    assert abs(_trapezoid(dens, r) - 1) < 2e-3
     assert abs(f.cdf_norm(400.0) - 1) < 1e-3
 
 
@@ -97,7 +99,7 @@ def test_radial_background_fits_peak_reads():
     assert 0.7 < tail < 1.4, tail
     r = np.exp(np.linspace(-8, 8, 400001))
     dens = 4 * np.pi * r ** 3 * np.exp(rb.logpdf(np.stack([r, 0 * r, 0 * r], -1)))      # d r = r d log r
-    assert abs(np.trapezoid(dens, np.log(r)) - 1) < 5e-3
+    assert abs(_trapezoid(dens, np.log(r)) - 1) < 5e-3
 
 
 def test_evalue_calibrated_with_radial_background_on_peak_reads():
@@ -141,7 +143,7 @@ def test_radial_background_flat_left_tail_has_full_support():
     assert abs(rb.logpdf(tiny)[0] - rb.logpdf(tiny)[1]) < 1e-6                 # constant density near v = 0
     r = np.exp(np.linspace(-14, 8, 400001))
     dens = 4 * np.pi * r ** 3 * np.exp(rb.logpdf(np.stack([r, 0 * r, 0 * r], -1)))
-    assert abs(np.trapezoid(dens, np.log(r)) - 1) < 5e-3
+    assert abs(_trapezoid(dens, np.log(r)) - 1) < 5e-3
     assert abs(rb.cdf_norm(np.array([1e6]))[0] - 1) < 1e-3
 
 
