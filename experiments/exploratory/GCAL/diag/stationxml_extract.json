@@ -1,0 +1,222 @@
+{
+ "CLC": {
+  "url": "https://scedc-pds.s3.amazonaws.com/FDSNstationXML/CI/CI_CLC.xml",
+  "sha256": "e887e9d7de3305818a413f660034a7b071f8a5563e17e0cf944c4f628f9ed3be",
+  "bytes": 15673013,
+  "fetched": "2027-01-01",
+  "HH_2019_07_25_to_08_09": [
+   {
+    "code": "HHE",
+    "lat": 35.81574,
+    "lon": -117.59751,
+    "elev": 775.0,
+    "azimuth": 90.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 627368612.8122232,
+    "start": "2012-04-13T17:28:00.000000Z"
+   },
+   {
+    "code": "HHN",
+    "lat": 35.81574,
+    "lon": -117.59751,
+    "elev": 775.0,
+    "azimuth": 0.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 627368612.8122232,
+    "start": "2012-04-13T17:28:00.000000Z"
+   },
+   {
+    "code": "HHZ",
+    "lat": 35.81574,
+    "lon": -117.59751,
+    "elev": 775.0,
+    "azimuth": 0.0,
+    "dip": -90.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 627368612.8122232,
+    "start": "2012-04-13T17:28:00.000000Z"
+   }
+  ]
+ },
+ "LRL": {
+  "url": "https://scedc-pds.s3.amazonaws.com/FDSNstationXML/CI/CI_LRL.xml",
+  "sha256": "84b2f9dac77e1850367700d0fc444569e4a02e0eab69408ac9171089fcb6ad66",
+  "bytes": 12185718,
+  "fetched": "2027-01-01",
+  "HH_2019_07_25_to_08_09": [
+   {
+    "code": "HHE",
+    "lat": 35.47954,
+    "lon": -117.68212,
+    "elev": 1340.0,
+    "azimuth": 90.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 629025258.410298,
+    "start": "2017-11-15T19:20:00.000000Z"
+   },
+   {
+    "code": "HHN",
+    "lat": 35.47954,
+    "lon": -117.68212,
+    "elev": 1340.0,
+    "azimuth": 0.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 630704898.6196713,
+    "start": "2017-11-15T19:20:00.000000Z"
+   },
+   {
+    "code": "HHZ",
+    "lat": 35.47954,
+    "lon": -117.68212,
+    "elev": 1340.0,
+    "azimuth": 0.0,
+    "dip": -90.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 628185438.3056114,
+    "start": "2017-11-15T19:20:00.000000Z"
+   }
+  ]
+ },
+ "SLA": {
+  "url": "https://scedc-pds.s3.amazonaws.com/FDSNstationXML/CI/CI_SLA.xml",
+  "sha256": "21b43059d0b92b686fd48f1c00e7c1e46ffa7c521d619e256f9699e757d64a92",
+  "bytes": 10192013,
+  "fetched": "2027-01-01",
+  "HH_2019_07_25_to_08_09": [
+   {
+    "code": "HHE",
+    "lat": 35.89095,
+    "lon": -117.28332,
+    "elev": 1174.0,
+    "azimuth": 90.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 622336408.7395977,
+    "start": "2012-08-15T18:00:00.000000Z"
+   },
+   {
+    "code": "HHN",
+    "lat": 35.89095,
+    "lon": -117.28332,
+    "elev": 1174.0,
+    "azimuth": 0.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 618990514.0689547,
+    "start": "2012-08-15T18:00:00.000000Z"
+   },
+   {
+    "code": "HHZ",
+    "lat": 35.89095,
+    "lon": -117.28332,
+    "elev": 1174.0,
+    "azimuth": 0.0,
+    "dip": -90.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 616481093.0659724,
+    "start": "2012-08-15T18:00:00.000000Z"
+   }
+  ]
+ },
+ "SRT": {
+  "url": "https://scedc-pds.s3.amazonaws.com/FDSNstationXML/CI/CI_SRT.xml",
+  "sha256": "8030b59d0bfe33fd2ce332651552260241b2fe8908c48275ee4bd47671447b80",
+  "bytes": 1183602,
+  "fetched": "2026-12-26",
+  "HH_2019_07_25_to_08_09": [
+   {
+    "code": "HHE",
+    "lat": 35.69235,
+    "lon": -117.75051,
+    "elev": 667.0,
+    "azimuth": 90.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 629865078.5149846,
+    "start": "2016-08-23T19:30:00.000000Z"
+   },
+   {
+    "code": "HHN",
+    "lat": 35.69235,
+    "lon": -117.75051,
+    "elev": 667.0,
+    "azimuth": 0.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 629865078.5149846,
+    "start": "2016-08-23T19:30:00.000000Z"
+   },
+   {
+    "code": "HHZ",
+    "lat": 35.69235,
+    "lon": -117.75051,
+    "elev": 667.0,
+    "azimuth": 0.0,
+    "dip": -90.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 629865078.5149846,
+    "start": "2016-08-23T19:30:00.000000Z"
+   }
+  ]
+ },
+ "TOW2": {
+  "url": "https://scedc-pds.s3.amazonaws.com/FDSNstationXML/CI/CI_TOW2.xml",
+  "sha256": "dc63cdd0bcaa5dce5e31efd283848a358a8acc852deaeda4b557f67c9981ad7d",
+  "bytes": 625981,
+  "fetched": "2026-12-26",
+  "HH_2019_07_25_to_08_09": [
+   {
+    "code": "HHE",
+    "lat": 35.80856,
+    "lon": -117.76488,
+    "elev": 685.0,
+    "azimuth": 90.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 626910814.5186613,
+    "start": "2014-10-08T18:00:00.000000Z"
+   },
+   {
+    "code": "HHN",
+    "lat": 35.80856,
+    "lon": -117.76488,
+    "elev": 685.0,
+    "azimuth": 0.0,
+    "dip": 0.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 626910814.5186613,
+    "start": "2014-10-08T18:00:00.000000Z"
+   },
+   {
+    "code": "HHZ",
+    "lat": 35.80856,
+    "lon": -117.76488,
+    "elev": 685.0,
+    "azimuth": 0.0,
+    "dip": -90.0,
+    "sample_rate": 100.0,
+    "sensor": "Velocity Sensor",
+    "sensitivity": 626838832.1559094,
+    "start": "2014-10-08T18:00:00.000000Z"
+   }
+  ]
+ }
+}

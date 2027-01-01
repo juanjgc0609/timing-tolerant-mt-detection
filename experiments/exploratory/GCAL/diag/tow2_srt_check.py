@@ -11,10 +11,22 @@ import p1_cal as P
 from obspy import read_inventory, UTCDateTime
 from ttmt import datasets as DS
 out = {"stationxml": {}}
+import hashlib, os, tempfile, urllib.request
+MAN = json.load(open("diag/stationxml_extract.json"))
+
+
+def _xml(s):
+    """StationXML is not kept in the repo (38 MB): fetched to a temp cache and checked against the recorded sha256."""
+    p = os.path.join(tempfile.gettempdir(), "ttmt_stationxml", f"CI_{s}.xml")
+    if not os.path.exists(p):
+        os.makedirs(os.path.dirname(p), exist_ok=True); urllib.request.urlretrieve(MAN[s]["url"], p)
+    if hashlib.sha256(open(p, "rb").read()).hexdigest() != MAN[s]["sha256"]:
+        raise SystemExit(f"{p}: sha256 differs from diag/stationxml_extract.json (SCEDC file changed?)")
+    return p
 centre = DS.RIDGECREST.frame()
 E, names, STA, model = P.load(a[0])
 for s in ("TOW2", "SRT"):
-    inv = read_inventory(f"diag/stationxml/CI_{s}.xml")
+    inv = read_inventory(_xml(s))
     chs = [c for n in inv for st in n for c in st if c.code.startswith("HH")
            and c.start_date <= UTCDateTime("2019-07-25") and (c.end_date is None or c.end_date >= UTCDateTime("2019-08-09"))]
     X, Y = DS.RIDGECREST.to_xy(chs[0].latitude, chs[0].longitude, centre)

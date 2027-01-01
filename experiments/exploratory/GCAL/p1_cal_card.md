@@ -158,7 +158,7 @@ off the peak even with the registered operator. Nothing in the frozen configurat
 
 ## 9. TOW2 and SRT: metadata and picks (rule 35; review of 9a7caa7; `diag/tow2_srt_check.py`, `diag/sp_ratio_by_station.py`)
 
-- **Metadata are right.** The SCEDC StationXML (`scedc-pds/FDSNstationXML/CI`, copies in `diag/stationxml/`) gives
+- **Metadata are right.** The SCEDC StationXML (`scedc-pds/FDSNstationXML/CI`, URL, sha256 and fields used in `diag/stationxml_extract.json`; the XML is not kept) gives
   for July-August 2019 the same coordinates as `stations.csv` and the set manifest: TOW2 35.80856, −117.76488; SRT
   35.69235, −117.75051. The frame x, y are equal to the manifest to the last digit. Orientation is standard (HHN az 0,
   HHE az 90, HHZ dip −90) and sensitivities are 6.27e8 and 6.30e8. No swap: TOW2 is 13 km north of SRT in both.
@@ -237,7 +237,7 @@ off the peak even with the registered operator. Nothing in the frozen configurat
 
 ## 9. TOW2 and SRT: metadata and picks (rule 35; review of 9a7caa7; `diag/tow2_srt_check.py`, `diag/sp_ratio_by_station.py`)
 
-- **Metadata are right.** The SCEDC StationXML (`scedc-pds/FDSNstationXML/CI`, copies in `diag/stationxml/`) gives
+- **Metadata are right.** The SCEDC StationXML (`scedc-pds/FDSNstationXML/CI`, URL, sha256 and fields used in `diag/stationxml_extract.json`; the XML is not kept) gives
   for July-August 2019 the same coordinates as `stations.csv` and the set manifest: TOW2 35.80856, −117.76488; SRT
   35.69235, −117.75051. The frame x, y are equal to the manifest to the last digit. Orientation is standard (HHN az 0,
   HHE az 90, HHZ dip −90) and sensitivities are 6.27e8 and 6.30e8. No swap: TOW2 is 13 km north of SRT in both.
@@ -1002,7 +1002,7 @@ per-station S lag, so that it waits on nothing else.
 ### 17.14 Are the large S lags at SLA and LRL wrong picks? (review of 2027-01-01; used data, descriptive)
 
 Script: `diag/slow_s_lag_check.py`, with its output and JSON. It uses the same 550 events and estimator as §17.12.
-The SCEDC StationXML files for SLA, LRL and CLC are in `diag/stationxml/`.
+The SCEDC StationXML files are not kept in the repo (38 MB). Their URL, sha256 and the fields used are in `diag/stationxml_extract.json`; `diag/tow2_srt_check.py` fetches and checks them.
 
 - **The picks are not wrong in the TOW2 sense (measured).**
   - The PhaseNet S pick sits within 0.06 s (SLA) and 0.15 s (LRL) of the analyst S, median.
@@ -1014,8 +1014,10 @@ The SCEDC StationXML files for SLA, LRL and CLC are in `diag/stationxml/`.
   - The broadband horizontal maximum comes 0.96 s after the analyst S at SLA (§9).
 - **Same instrument as stations with small lags (measured).** SLA, LRL and CLC are the same broadband HH velocity
   sensor, sensitivity ~6.2e8, 5-pole response with a long-period corner, standard orientation. CLC's lag is 0.07 s.
-- **Reading (hypothesis):** emergent arrivals at these two sites, from site or path scattering. The lag also grows
-  with distance at SLA (Spearman 0.50).
+- **Reading (hypothesis):** emergent arrivals at these two sites, from site or path scattering. *Corrected after
+  review (2027-01-01):* the first version cited SLA's growth of lag with distance (Spearman 0.50) as support. It is
+  not support: the correlation is higher at WRC2 (0.66), TOW2 (0.79) and WCS2 (0.45), which have small lags, so it is
+  a network-wide path effect and says nothing about SLA's site.
   - Closing test: compare the width of the energy envelope at SLA/LRL with CLC/MPM at matched distance, on the
     same events. Not run: it does not change any decision below.
 - **Effect on §17.13:**
