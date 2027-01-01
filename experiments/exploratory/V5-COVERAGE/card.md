@@ -189,3 +189,10 @@ criterio original todas fallan. Bst da Cerca con cobertura parcial. Las cinco pr
 el marco V6. Como la regla de elección premia la Pasa con menos eventos sin donante, se corren en ese orden (D+, Uinf,
 R8, U20, R5) y se para en la primera que dé Pasa, porque ninguna de las siguientes podría ganarle. Se informa cuántas
 corrieron.
+Precisiones de la revisión de 40d1d73 (escritas antes de leer el informe de D+):
+1. "Pasa con cobertura parcial" cuenta como Pasa para esta regla.
+2. Solo se para en una Pasa. Con Cerca, Falla o "no válido" se corre la siguiente variante.
+3. Antes de correr cada variante se comprueba que su recuento sin donante en el marco V6 es igual al del marco V4. Ya
+   está comprobado para las cinco (`count`): D+ 156 (0.086), Uinf 407 (0.225), R8 413 (0.228), U20 470 (0.260) y
+   R5 498 (0.275). Todas coinciden con sus informes del marco V4.
+El informe final da las dos lecturas: el marco V6 y el criterio original, con el que fallan todas las variantes.
