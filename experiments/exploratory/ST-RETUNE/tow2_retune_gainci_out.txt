@@ -1,0 +1,126 @@
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+phasenet+pyocto registered: objective 0.281394, expected 0.281394
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+PyOcto does not support multi-threading on Windows. Only one thread will be used for association. Set n_threads=1 to suppress this warning.
+phasenet+pyocto corrected: objective 0.288988, expected 0.288988
+{
+ "phasenet+pyocto": {
+  "reproduced": true,
+  "corrected_trial": 31,
+  "gain": 0.007593913107402761,
+  "lo95": -0.015039264600759066,
+  "hi95": 0.02399398085672253,
+  "negative_control_max_abs": 0.0,
+  "note": "descriptive; conditional on the chosen configuration (best of 60 not accounted for)"
+ }
+}
+phasenet+gamma registered: objective 0.283805, expected 0.283805
+phasenet+gamma corrected: objective 0.279152, expected 0.279152
+{
+ "phasenet+gamma": {
+  "reproduced": true,
+  "corrected_trial": 14,
+  "gain": -0.00465338528265824,
+  "lo95": -0.04270315653545855,
+  "hi95": 0.02068343838282213,
+  "negative_control_max_abs": 0.0,
+  "note": "descriptive; conditional on the chosen configuration (best of 60 not accounted for)"
+ }
+}

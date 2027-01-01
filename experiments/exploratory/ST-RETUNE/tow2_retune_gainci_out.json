@@ -1,0 +1,20 @@
+{
+ "phasenet+gamma": {
+  "corrected_trial": 14,
+  "gain": -0.00465338528265824,
+  "hi95": 0.02068343838282213,
+  "lo95": -0.04270315653545855,
+  "negative_control_max_abs": 0.0,
+  "note": "descriptive; conditional on the chosen configuration (best of 60 not accounted for)",
+  "reproduced": true
+ },
+ "phasenet+pyocto": {
+  "corrected_trial": 31,
+  "gain": 0.007593913107402761,
+  "hi95": 0.02399398085672253,
+  "lo95": -0.015039264600759066,
+  "negative_control_max_abs": 0.0,
+  "note": "descriptive; conditional on the chosen configuration (best of 60 not accounted for)",
+  "reproduced": true
+ }
+}
