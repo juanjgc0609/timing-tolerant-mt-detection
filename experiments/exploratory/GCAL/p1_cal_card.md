@@ -1139,21 +1139,31 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
   station is undefined, and `m0.whiten` fails with "Eigenvalues did not converge". It happened on 11 of 13 real
   Ridgecrest control events.
 - **Rule, written before any use.** It lives in `ArmDConfig.dead_guard`, off by default.
-  - A sample is dead if any component is non-finite or all three components are exactly 0 (100 Hz).
+  - A sample is dead if any of its components is dead there (100 Hz). A component is dead on non-finite samples and
+    on runs of ≥ 0.2 s of exact zeros (`DEAD_RUN_S`). Isolated zero counts stay live. *Revised after review
+    (2027-01-01):* the first draft needed all three components dead, so a station with one dead component counted as
+    live and its covariance was singular.
   - A station whose live fraction over the record is < 0.5 (`LIVE_MIN`) is **dropped** for the whole record. So is a
     station left with < 10 noise samples. Dropping means its whitening matrix is set to 0, which zeroes its data and
     its operator rows, and its picker evidence is set to 0. It is masked, not filled.
-  - A kept station with holes: the dead samples (non-finite → 0) stay in the record. Matched-filter samples within
-    0.5 s of a dead sample (`GAP_PAD_S`) are left out of its noise-covariance fit.
+  - A kept station with holes: its dead samples are set to the mean of its live samples before the front end, so the
+    hole makes no step. Its whitened data are set to 0 within 0.5 s of a dead sample (`GAP_PAD_S`), and those samples
+    are left out of its noise-covariance fit. *Revised after review:* the first draft left the zero-filled hole in
+    `Y`, where its edges could make false energy.
+  - If every station is dropped, arm D returns no detection, without computing anything.
   - With no dead sample the guard is not entered: the frozen code path runs unchanged.
   - `meta["dead_guard"]` lists the dropped stations and the live fractions. The key is absent when the guard is not
     used.
-- **Tests** (`tests/test_p1_arm_d_deadguard.py`), all 4 pass:
+- **Tests** (`tests/test_p1_arm_d_deadguard.py`), all 7 pass:
   - Frozen path: with no dead sample, guard on and off give identical detections. The default meta is unchanged.
     With a dead station and the guard off, arm D still raises.
   - Positive: one station all zeros, guard on: 3/3 sources hit, and the station is dropped.
   - Partial: a 10 s hole (kept) plus a station live on 40 % (dropped): 3/3.
   - Negative: noise only, no picks, one dead station: no detection.
+  - Review additions:
+    - Negative: a kept station with a DC offset, slow drift and a 10 s hole gives no detection.
+    - One dead component: the station is dropped, scores are finite, and 3/3 are still hit.
+    - Every station dead: no detection.
 - **Equivalence with the frozen arm D** (item 1): `diag/armd_default_equivalence.py`, comparing the old src with this
   branch's src. Result in §17.17.1.
 - **Affected P1 records** (item 3): `diag/p1_dead_station_count.py`. It is read-only, scores nothing, and counts

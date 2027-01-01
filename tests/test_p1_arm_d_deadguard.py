@@ -65,3 +65,27 @@ def test_dead_station_noise_only(world):
     raw = world["noise"].copy(); raw[0] = 0.0
     det = _run(world["arm_on"], raw, np.zeros_like(world["prob"]))
     assert len(det) == 0
+
+
+def test_hole_edges_negative(world):
+    """review 1: a kept station with a hole and a DC offset plus slow drift: no detection from the hole's edges."""
+    raw = world["noise"].copy(); n = raw.shape[-1]
+    raw[1] += 50.0 + 20.0 * np.sin(2 * np.pi * 0.05 * np.arange(n) / T.FS)[None]
+    raw[1, :, 1200:2200] = 0.0
+    det = _run(world["arm_on"], raw, np.zeros_like(world["prob"]))
+    assert det.meta["dead_guard"]["dropped"] == [] and len(det) == 0
+
+
+def test_single_dead_component(world):
+    """review 2: one component all zeros marks the station dead (no singular covariance, no inf); positive 3/3."""
+    raw = world["raw"].copy(); raw[3, 1] = 0.0
+    prob = world["prob"].copy(); prob[3] = 0.0
+    det = _run(world["arm_on"], raw, prob)
+    assert det.meta["dead_guard"]["dropped"] == [3]
+    assert np.all(np.isfinite(det.s)) and len(T._hits(det, world["src"])[1]) == 3
+
+
+def test_all_dropped(world):
+    """review 3: every station dead: no detection, no NaN."""
+    det = _run(world["arm_on"], np.zeros_like(world["raw"]), np.zeros_like(world["prob"]))
+    assert len(det) == 0 and len(det.meta["dead_guard"]["dropped"]) == len(world["STA"])

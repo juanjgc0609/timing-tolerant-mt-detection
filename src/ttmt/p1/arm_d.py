@@ -115,17 +115,25 @@ LIVE_MIN = 0.5        # DRAFT (dead-station guard, not adopted): a station live 
 GAP_PAD_S = 0.5       # DRAFT: matched-filter samples within 0.5 s of a dead sample are left out of the noise fit
 
 
+DEAD_RUN_S = 0.2      # DRAFT: a component is dead on runs of >= 0.2 s of exact zeros (or any non-finite sample)
+
+
 def live_mask(raw):
-    """(ns, n) True where a station has finite data with at least one non-zero component (100 Hz samples)."""
+    """(ns, n) True where every component of a station is live (100 Hz samples). A component is dead on non-finite
+    samples and on runs of >= DEAD_RUN_S of exact zeros (isolated zero counts of real data stay live)."""
+    from scipy.ndimage import binary_opening
     raw = np.asarray(raw, float)
-    return np.isfinite(raw).all(1) & (raw != 0).any(1)
+    bad = ~np.isfinite(raw)
+    z = (raw == 0) & ~bad
+    run = max(1, int(round(DEAD_RUN_S * FS_RAW)))
+    zr = binary_opening(z.reshape(-1, z.shape[-1]), structure=np.ones((1, run), bool)).reshape(z.shape)
+    return ~(bad | zr).any(1)
 
 
-def dead_guard(raw, n16, dt=KERNEL.dt):
+def dead_guard(live, n16, dt=KERNEL.dt):
     """DRAFT guard (p1_cal_card §17.17, needs the owner's amendment): from the 100 Hz live mask, the stations to drop
     (live fraction < LIVE_MIN) and the 16 Hz noise-fit mask of the kept ones (dead samples padded by GAP_PAD_S).
-    Returns (drop (ns,) bool, mask16 (ns, n16) bool, live_fraction (ns,))."""
-    live = live_mask(raw)
+    live: live_mask of the raw record. Returns (drop (ns,) bool, mask16 (ns, n16) bool, live_fraction (ns,))."""
     frac = live.mean(1)
     t16 = np.arange(n16) * dt
     j100 = np.minimum((t16 * FS_RAW).astype(int), live.shape[1] - 1)
@@ -300,19 +308,31 @@ class ArmD:
         if c.dead_guard and not live_mask(raw).all():                  # DRAFT: only records with dead samples
             if not c.m0:
                 raise ValueError("dead-station guard needs M0 whitening")
-            raw = np.nan_to_num(np.asarray(raw, float))
+            raw = np.array(raw, float)
+            lv = live_mask(raw)
+            for k in range(self.ns):                                   # dead samples at the live mean: no step
+                if lv[k].any():
+                    raw[k][:, ~lv[k]] = raw[k][:, lv[k]].mean(-1, keepdims=True)
+                else:
+                    raw[k] = 0.0
             MF = front_end(raw, self.kernel)
             n16 = MF.shape[-1]
-            drop, m16, frac = dead_guard(raw, n16)
+            drop, m16, frac = dead_guard(lv, n16)
             drop = drop | (m16[:, ::c.noise_step].sum(1) < 10)
             from ..v2.m0 import inv_sqrt
             L = np.tile(np.eye(3), (self.ns, 1, 1))
             keep = np.flatnonzero(~drop)
             if keep.size:
                 L[keep] = noise_covariance(MF[keep], mask=m16[keep], step=c.noise_step)
+            if not keep.size:                                          # nothing live: no detection
+                return Detections(np.zeros(0), np.zeros((0, 3)), np.zeros(0),
+                                  {"method": "arm_d", "atoms": [], "atoms_per_window": [], "window_scores": [],
+                                   "windows_at_kmax": 0, "dead_guard": {"dropped": np.flatnonzero(drop).tolist(),
+                                                                        "live_fraction": np.round(frac, 4).tolist()}})
             W = inv_sqrt(L)
             W[drop] = 0.0
             Y = np.einsum("ijk,ikt->ijt", W, MF)
+            Y *= m16[:, None, :]                                       # holes and their edges read as no data
             E = self.engine(None, W=W)
             q = onset_evidence(prob, dt_p, t0_p, t0, n16)
             q[drop] = 0.0
