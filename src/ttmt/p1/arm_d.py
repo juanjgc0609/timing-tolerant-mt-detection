@@ -159,6 +159,9 @@ def load_gcal(path, ns):
             raise ValueError(f"{path}: excluded rows {excl} must carry gain 0")
     fc = float(d["matched_fc"])
     lag = d.get("lag_s")
+    if lag is not None and d.get("lag_confirmed", True) is not True:
+        raise ValueError(f"{path}: lag_s {lag} is marked lag_confirmed={d.get('lag_confirmed')!r}: not a confirmed "
+                         "lag, refused (p1_cal_card §17.11)")
     if fc != 2.0 and lag is None:
         raise ValueError(f"{path}: matched_fc {fc} needs its own measured lag_s (the 0.25 s lag is the 2 Hz one)")
     return {"c4": c4, "p3": p3, "delays": dl, "matched_fc": fc, "lag_s": None if lag is None else float(lag),

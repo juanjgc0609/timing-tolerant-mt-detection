@@ -702,5 +702,6 @@
    "38940856"
   ]
  },
- "lag_s": 0.132
+ "lag_s": 0.132,
+ "lag_confirmed": false
 }

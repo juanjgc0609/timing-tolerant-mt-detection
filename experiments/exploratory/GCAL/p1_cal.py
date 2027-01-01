@@ -253,8 +253,9 @@ if __name__ == "__main__":
                "delay_exempt": [list(x) for x in EXEMPT],
                "calibration_events": {"source": "GCAL confirmation (card §18), D-3 gcal half", "dataset": "ridgecrest_2019",
                                       "scsn_id": [e["id"] for e in E]}}
-        if FC != 2.0:
+        if FC != 2.0:                  # §17.11 review: a network median, not a confirmed lag; arm D refuses it
             cal["lag_s"] = round(L45["lag_s"], 4)
+            cal["lag_confirmed"] = False
         Path(a.out).write_text(json.dumps(cal, indent=1))
         rep["file_sha256"] = hashlib.sha256(Path(a.out).read_bytes()).hexdigest()
         print(f"wrote {a.out} sha256 {rep['file_sha256']}")
