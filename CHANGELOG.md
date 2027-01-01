@@ -10,6 +10,9 @@ Dated record of changes to the project's process, code and documents. Results ar
   `experiments/exploratory/ST-RETUNE/tow2_retune_read_out.txt`. Both controls reproduced the frozen a6 objectives
   (PyOcto trial 57 0.281394, GaMMA trial 46 0.283805). Run 26 December 18:52-21:53 UTC (paused by hand after PyOcto
   trial 40 to free the laptop for HARPA), resumed 27 December 08:30-12:29 UTC.
+- TOW2 retune read by its card's rule (`ST-RETUNE/tow2_retune_card.md`, result section): PyOcto +0.0076, GaMMA
+  -0.0047 against the frozen a6 objectives -> neither is stronger (GAIN 0.01); registered terms stay, no amendment.
+  PyOcto's per-trial paired difference is systematic (mean +0.0107, 45 up / 12 down), descriptive only.
 
 ## 2026-12-26
 

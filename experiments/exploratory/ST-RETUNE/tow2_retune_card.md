@@ -36,3 +36,21 @@ same question with and without terms.
 Laptop CPU (the tuning partition lives there): PyOcto about 1 h (60 x ~1 min), GaMMA about 8 h (60 x ~8 min),
 resumable, low priority, alongside HARPA's GPU run, after the work that leads to P1. Nothing here runs in the cloud
 except `check`.
+
+## Result (run on the laptop at afd4168 / ba864ef, output 1a2f85f; read 1 January 2027 by the rule above, unchanged)
+Both positive controls reproduced the frozen a6 objectives with the registered file (PyOcto trial 57 0.281394,
+GaMMA trial 46 0.283805). 120 rows, all `ok`, partition b60d99b3d0bbbbfa, env `terms:ridgecrest:4f5d9b2a8c13`.
+Seeds and parameters equal the a6 list (three parameters differ only in the last printed digit, about 1e-16).
+The code stamp changes from afd4168 to ba864ef after PyOcto trial 40 (resumed run); the diff between the two is
+output files only, no code. `read` reproduces `tow2_retune_read_out.txt` exactly in the cloud from the ledger.
+- PyOcto: best corrected 0.288988 (trial 31; recall T 0.2108, C 0.3672) minus 0.281394 = +0.0076 -> NOT STRONGER
+  (-0.01 < gain < +0.01).
+- GaMMA: best corrected 0.279152 (trial 14; recall T 0.2108, C 0.3475) minus 0.283805 = -0.0047 -> NOT STRONGER.
+Consequence, as fixed before the run: the registered file of amendment 6 stays; no HARPA retune; no amendment; arm
+D keeps the registered terms.
+Descriptive, not part of the rule: PyOcto's paired per-trial difference is systematic, mean +0.0107, median
++0.0095, 45 trials up, 12 down, 3 equal; GaMMA's is not (mean +0.0049, median 0.0, 23 up, 11 down, 26 equal). So the
+corrected term helps PyOcto by about 0.01 per configuration, but its best configuration gains less than the
+threshold (measured fact). Whether a gain of this size matters for P1 is for the owner; the rule does not call it a
+stronger rival. Together with the re-score (`tow2_s_card.md`, -0.013 / -0.008 on the frozen configurations) there is
+no evidence that the registered term favours our model against these two rivals.
