@@ -57,6 +57,7 @@ no evidence that the registered term weakens these two rivals; whether it favour
 arm D (inference, not a measured fact; review of 6751de4).
 Added after the reading (review of 6751de4), descriptive only, not part of the rule: a paired block-bootstrap
 interval of each best-of-60 gain (`tow2_retune.py gainci`, seed 20270101, 2000 draws, same resampling as
-`tow2_s_term.py rescore`; positive control: both arms reproduce their objectives within 1e-6; negative control: the
-registered run against itself gives 0 in every draw). It is conditional on the configuration chosen and does not
-account for taking the best of 60. Laptop CPU, about 20 min (two runs per method). Figures: pending.
+`tow2_s_term.py rescore`; positive control: both arms reproduce their objectives within 1e-6; identity check, not a
+negative control (it gives 0 by construction): the registered run against itself gives 0 in every draw). It is
+conditional on the configuration chosen and does not include the choice of the best of 60, so it understates the
+uncertainty of the gain (review of afaabfb). Laptop CPU, about 20 min (two runs per method). Figures: pending.
