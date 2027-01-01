@@ -1181,5 +1181,5 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
 
 #### 17.17.1 Equivalence with the frozen arm D (measured)
 
-`diag/armd_default_equivalence.py <p1/operador-senal src> <this branch src>`: identical. Both give 12 detections
+`diag/armd_default_equivalence.py <p1/operador-senal src> <this branch src>`: identical, at 2cd1ea0 and again at 77c9fde. Both give 12 detections
 with the same times, positions and scores on the known-truth record (`diag/armd_default_equivalence.json`).
