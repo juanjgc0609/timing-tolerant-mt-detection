@@ -62,6 +62,33 @@ def loops(arm, Y, q, thr, iso):
 
 
 S3.scene, S3.loops = scene, loops
+
+CKPT = Path(__file__).resolve().parent / "ckpt"        # checkpoint per scene (container cuts of 26-27 Dec): a
+_job_ctrl0, _job_pair0 = S3.job_ctrl, S3.job_pair     # resumed run reuses finished scenes and repeats none
+
+
+def _cached(fn, args):
+    import pickle
+    CKPT.mkdir(exist_ok=True)
+    f = CKPT / ("_".join(str(a) for a in args) + ".pkl")
+    if f.exists():
+        return pickle.loads(f.read_bytes())
+    r = fn(args)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_bytes(pickle.dumps(r))
+    tmp.replace(f)
+    return r
+
+
+def job_ctrl_ck(args):
+    return _cached(_job_ctrl0, ("ctrl",) + tuple(args))
+
+
+def job_pair_ck(args):
+    return _cached(_job_pair0, ("pair",) + tuple(args))
+
+
+S3.job_ctrl, S3.job_pair = job_ctrl_ck, job_pair_ck
 S3.ARMS = tuple(os.environ["ARMS"].split(","))
 if len(_argv) > 1:
     S3.NCTRL = int(_argv[1])

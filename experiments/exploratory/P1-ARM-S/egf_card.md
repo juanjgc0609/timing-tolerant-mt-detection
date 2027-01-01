@@ -666,3 +666,10 @@ this redo.
   rule unchanged, and it also prints the D2b zone.
 - While runs are in progress, filtered copies of their outputs (`*_part.txt`) are committed and pushed every 30
   minutes. They are not cited.
+- **Second cut (27 December, about 04:40 UTC; resumed 1 January 2027, 16:10 UTC).** Nothing had reached the branch:
+  the 30-minute copies did not push. The runs restart from the beginning, and their partial outputs are not kept in
+  the repo. To stop this from happening again, runs are now checkpointed:
+  - `egf_d5.py` writes one record per scene and arm to `diag/ckpt/`, and a resumed run reuses them.
+  - The D6 wrapper `M6-SPLIT-PRECAL/run.py` caches each control and pair scene in `ckpt/`.
+  - The checkpoints are pushed every 20 minutes, with a log in `/mnt/project-files/brazo-s/sync.log`.
+  - Results do not change, because scenes, seeds and code paths are the same; only reuse is added.

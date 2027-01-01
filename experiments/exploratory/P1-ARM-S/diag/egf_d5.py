@@ -130,6 +130,12 @@ def main():
     from ttmt.p1.arm_d import travel_times  # every true event (sd DT), replacing PhaseNet on the same real scenes
     STA_xyz = np.asarray(STA, float)
 
+    def n_kind_keys():
+        return ("analyst", "model")
+
+    def n_kind_all():
+        return n_kind
+
     PH = Path(sys.argv[1]) / "phases"
     NO_TOW2S = "notow2s" in sys.argv
     n_kind = {"analyst": 0, "model": 0}
@@ -189,14 +195,38 @@ def main():
             print("no arm passed the known-truth check: real scenes not read")
             return
     rows = {a: [] for a in ok_arms}
-    for kind, info, parts, q0 in sc:
+    import pickle                       # checkpoint (cuts of 26-27 Dec and 27 Dec): one record per scene and arm,
+    ck = Path(__file__).resolve().parent / "ckpt" / ("d5_" + tag + ("_near" if "near" in sys.argv else "") + ".pkl")
+    ck.parent.mkdir(exist_ok=True)      # committed with the branch; a resumed run reuses it and reads no scene twice
+    done = {}
+    if ck.exists():
+        with open(ck, "rb") as fh:
+            while True:
+                try:
+                    j, a, row, nk = pickle.load(fh)
+                except EOFError:
+                    break
+                done[(j, a)] = (row, nk)
+        print(f"checkpoint {ck.name}: {len(done)} scene-arm records reused", flush=True)
+    for j, (kind, info, parts, q0) in enumerate(sc):
+        if all((j, a) in done for a in ok_arms):
+            for a in ok_arms:
+                row, nk = done[(j, a)]
+                rows[a].append(row)
+                for k in n_kind_keys():
+                    n_kind[k] += nk.get(k, 0)
+            continue
         noise = np.array([ES.RI.load_station(W, ES.DAY, s, q0, q0 + ES.LEN) for s in D.CODES])
         noise -= noise.mean(-1, keepdims=True)
         raw = noise + sum(ES.place(ES.egf(W, e, D.CODES), n, t - ES.PRE) for e, t in parts)
         en = float(np.sum(D.scaled(D.front(raw))[0] ** 2))
         for a in ok_arms:
+            before = dict(n_kind_all())
             g, s = test(raw, parts, arms[a])
             rows[a].append((kind, info, g, en))
+            nk = {k: n_kind_all()[k] - before[k] for k in before}
+            with open(ck, "ab") as fh:
+                pickle.dump((j, a, (kind, info, g, en), nk), fh)
             print(f"{a} {kind} {'' if info is None else f'ratio {info[1]:.4f}'}: gain {g:.1f}, own split {s}", flush=True)
     for a in ok_arms:
         d = T3.read(rows[a], f"{a} real development")
