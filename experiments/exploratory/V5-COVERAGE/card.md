@@ -181,3 +181,11 @@ comparen con la misma vara que V6:
   las que en el marco V4 quedaron Pasa o Cerca. Se informa cuántas corrieron.
 - Ventana de la confirmación única de la ganadora: Ridgecrest 2019-09-19 a 10-02 (14 días UTC, red CI, de desarrollo,
   no reservada según `data/reserved/reservation.json`). Su fila ya está en el libro de uso de datos como apartada y no leída.
+
+### Resultado de la cola en el marco V4 y orden en el marco V6 (escrito 2027-01-01 19:30 UTC, antes de leer nada del marco V6)
+Sobre la ventana V4 (ya usada), con el criterio corregido todas las variantes dan Pasa: D+ con cobertura completa
+(8.6 % sin donante), y Uinf, R8, U20 y R5 con cobertura parcial (22.5, 22.8, 26.0 y 27.5 % sin donante). Con el
+criterio original todas fallan. Bst da Cerca con cobertura parcial. Las cinco primeras cumplen la condición de correr en
+el marco V6. Como la regla de elección premia la Pasa con menos eventos sin donante, se corren en ese orden (D+, Uinf,
+R8, U20, R5) y se para en la primera que dé Pasa, porque ninguna de las siguientes podría ganarle. Se informa cuántas
+corrieron.
