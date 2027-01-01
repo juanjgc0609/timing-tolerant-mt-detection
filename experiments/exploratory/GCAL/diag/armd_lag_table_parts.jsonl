@@ -28,3 +28,33 @@
 {"id": "38698711", "i": 500, "half": 0, "stage": "A", "N": 15.510168180604014, "neg_shuffled": 24.58295408254468, "neg_perm": 20.589692129132803, "pos_N_delayed": 2.9996584070896564, "pos_N030_delayed": 15.939415695210846, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
 {"id": "38644295", "i": 56, "half": 1, "stage": "A", "N": 173.29268453989914, "neg_shuffled": 16.874615030828352, "neg_perm": 170.62704268757545, "pos_N_delayed": 7.542563227454944, "pos_N030_delayed": 135.55117818195885, "dead": [], "has_SLA_JRC2_CCC": true}
 {"id": "38665599", "i": 247, "half": 1, "stage": "A", "N": 176.17516488909206, "neg_shuffled": 41.27216836947622, "neg_perm": 154.0262729953638, "pos_N_delayed": 7.234218875841512, "pos_N030_delayed": 132.98507027639693, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38683399", "i": 370, "half": 1, "stage": "B", "Tmed": 106.376292524564, "Tmode": 114.16243738277252, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38649863", "i": 113, "half": 0, "stage": "B", "Tmed": 290.4632262144728, "Tmode": 579.6788891257729, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38689231", "i": 422, "half": 0, "stage": "B", "Tmed": 0.0, "Tmode": 0.0, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38694607", "i": 470, "half": 1, "stage": "B", "Tmed": 174.11742822499602, "Tmode": 0.0, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38694207", "i": 466, "half": 1, "stage": "B", "Tmed": 0.26627374827403777, "Tmode": 0.5571891339688044, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38670631", "i": 282, "half": 1, "stage": "B", "Tmed": 13.009414283288445, "Tmode": 38.345789356346124, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38655295", "i": 159, "half": 0, "stage": "B", "Tmed": 41.78203787333538, "Tmode": 53.22364852034794, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38670303", "i": 278, "half": 0, "stage": "B", "Tmed": 196.12599856469944, "Tmode": 287.9072324597467, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38649847", "i": 112, "half": 1, "stage": "B", "Tmed": 109.14548192290155, "Tmode": 137.46168287946426, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38695703", "i": 480, "half": 1, "stage": "B", "Tmed": 79.79891170300824, "Tmode": 97.10845792257716, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38644015", "i": 53, "half": 1, "stage": "B", "Tmed": 41.80876527673036, "Tmode": 68.0159609051854, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38678575", "i": 340, "half": 1, "stage": "B", "Tmed": 38.0524871932929, "Tmode": 53.89422174277881, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38668183", "i": 262, "half": 0, "stage": "B", "Tmed": 112.63566672520686, "Tmode": 124.34013490671006, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38670711", "i": 284, "half": 1, "stage": "B", "Tmed": 58.91302237445662, "Tmode": 118.26020810999628, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38665311", "i": 245, "half": 1, "stage": "B", "Tmed": 3.628797900653822, "Tmode": 5.310361834696375, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38648015", "i": 95, "half": 1, "stage": "B", "Tmed": 66.98904516017988, "Tmode": 130.29976347843268, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38654391", "i": 150, "half": 1, "stage": "B", "Tmed": 13.267932120394319, "Tmode": 27.653770879697355, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38685935", "i": 388, "half": 1, "stage": "B", "Tmed": 0.3537548755773981, "Tmode": 0.6871795612507975, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38664111", "i": 229, "half": 1, "stage": "B", "Tmed": 102.17681730572001, "Tmode": 116.95982344908055, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38646599", "i": 77, "half": 1, "stage": "B", "Tmed": 19.14275654643015, "Tmode": 0.0, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38692671", "i": 455, "half": 1, "stage": "B", "Tmed": 0.0, "Tmode": 0.0, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38641407", "i": 31, "half": 0, "stage": "B", "Tmed": 60.40774071153343, "Tmode": 74.89137481029631, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38702143", "i": 525, "half": 1, "stage": "B", "Tmed": 227.15226229116064, "Tmode": 145.52355384746818, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38671231", "i": 293, "half": 0, "stage": "B", "Tmed": 141.80058250784649, "Tmode": 283.53838527382425, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38660287", "i": 200, "half": 0, "stage": "B", "Tmed": 344.5517785373304, "Tmode": 576.6312848456265, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38662655", "i": 221, "half": 1, "stage": "B", "Tmed": 23.49989652060816, "Tmode": 31.097186475816454, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38685263", "i": 383, "half": 0, "stage": "B", "Tmed": 0.0, "Tmode": 0.0, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38698711", "i": 500, "half": 0, "stage": "B", "Tmed": 18.29866022155537, "Tmode": 24.067754591605972, "dead": ["CLC"], "has_SLA_JRC2_CCC": true}
+{"id": "38665599", "i": 247, "half": 1, "stage": "B", "Tmed": 121.72792379191193, "Tmode": 113.05140418931046, "dead": [], "has_SLA_JRC2_CCC": true}
+{"id": "38644295", "i": 56, "half": 1, "stage": "B", "Tmed": 185.51215186953797, "Tmode": 47.19238322279469, "dead": [], "has_SLA_JRC2_CCC": true}
