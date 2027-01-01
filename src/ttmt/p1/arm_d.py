@@ -67,6 +67,7 @@ class ArmDConfig:
     lag_ps: tuple = ()                    # (P, S) lag in s; () = lag_s for both (registered). Per network and phase
                                           # only if a P1 amendment adopts it (draft, GCAL p1_cal_card §12)
     lag_fc: float = 2.0                   # matched-filter Ricker (Hz) at which lag_ps was measured; must equal matched_fc
+    dead_guard: bool = False              # DRAFT (p1_cal_card §17.17): drop dead stations; off = frozen P1 path
     m0: bool = True
     operator: str = "straight"            # "straight" (registered) or "ray" (RAY1D, only if the card adopts it);
                                           # "gcal_c4t" only if ADR-0014 is adopted (draft, off)
@@ -108,6 +109,42 @@ def onset_evidence(prob, dt_p, t0_p, t0, nt, dt=KERNEL.dt):
         for b in range(2):
             q[i, b] = np.interp(tg, tp, prob[i, :, b], left=0.0, right=0.0)
     return q
+
+
+LIVE_MIN = 0.5        # DRAFT (dead-station guard, not adopted): a station live on < 50 % of the record is dropped
+GAP_PAD_S = 0.5       # DRAFT: matched-filter samples within 0.5 s of a dead sample are left out of the noise fit
+
+
+def live_mask(raw):
+    """(ns, n) True where a station has finite data with at least one non-zero component (100 Hz samples)."""
+    raw = np.asarray(raw, float)
+    return np.isfinite(raw).all(1) & (raw != 0).any(1)
+
+
+def dead_guard(raw, n16, dt=KERNEL.dt):
+    """DRAFT guard (p1_cal_card §17.17, needs the owner's amendment): from the 100 Hz live mask, the stations to drop
+    (live fraction < LIVE_MIN) and the 16 Hz noise-fit mask of the kept ones (dead samples padded by GAP_PAD_S).
+    Returns (drop (ns,) bool, mask16 (ns, n16) bool, live_fraction (ns,))."""
+    live = live_mask(raw)
+    frac = live.mean(1)
+    t16 = np.arange(n16) * dt
+    j100 = np.minimum((t16 * FS_RAW).astype(int), live.shape[1] - 1)
+    pad = int(round(GAP_PAD_S / dt))
+    dead16 = ~live[:, j100]
+    if pad:
+        from scipy.ndimage import binary_dilation
+        dead16 = binary_dilation(dead16, structure=np.ones((1, 2 * pad + 1), bool))
+    return frac < LIVE_MIN, ~dead16, frac
+
+
+def _whiten_ops_W(G, W):
+    """whiten_operators with the per-station matrices W given (rows of dropped stations are W = 0)."""
+    from ..radiation import basis, stack_Q
+    G = np.asarray(G, float)
+    N, R6, _ = G.shape
+    ns = R6 // 6
+    Gw = np.einsum("ijk,nbikm->nbijm", W, G.reshape(N, 2, ns, 3, 6)).reshape(N, R6, 6)
+    return Gw, stack_Q([basis(g) for g in Gw])
 
 
 def lattice(STA, cfg):
@@ -244,8 +281,11 @@ class ArmD:
         self.lag = np.empty((self.ns, 2))
         self.lag[:, 0], self.lag[:, 1] = lag_pair[0] / dt, lag_pair[1] / dt
 
-    def engine(self, L):
+    def engine(self, L, W=None):
         from ..radiation import basis, stack_Q
+        if W is not None:                                              # DRAFT dead-station guard only
+            Gs, Qs = _whiten_ops_W(self.G, W)
+            return OnsetEngine(self.XN, self.STA, self.tt, self.taus, self.terms, Gs, Qs, nt=self.nt, rounding="nearest")
         if L is None:
             Gs, Qs = self.G, stack_Q([basis(g) for g in self.G])
         else:
@@ -256,12 +296,34 @@ class ArmD:
         """raw (ns, 3, n) at 100 Hz starting at record time t0 (s); prob (ns, n_p, 2) picker P/S probabilities from
         t0_p every dt_p; detections with origin in [t0, t1) (t1 default: end of the record)."""
         c, dt = self.cfg, KERNEL.dt
-        MF = front_end(raw, self.kernel)
-        n16 = MF.shape[-1]
-        L = noise_covariance(MF, step=c.noise_step) if c.m0 else None
-        Y = whiten(MF, L) if c.m0 else MF / (np.median(np.abs(MF), axis=(1, 2)) / 0.6745)[:, None, None]
-        E = self.engine(L)
-        q = onset_evidence(prob, dt_p, t0_p, t0, n16)
+        guard = None
+        if c.dead_guard and not live_mask(raw).all():                  # DRAFT: only records with dead samples
+            if not c.m0:
+                raise ValueError("dead-station guard needs M0 whitening")
+            raw = np.nan_to_num(np.asarray(raw, float))
+            MF = front_end(raw, self.kernel)
+            n16 = MF.shape[-1]
+            drop, m16, frac = dead_guard(raw, n16)
+            drop = drop | (m16[:, ::c.noise_step].sum(1) < 10)
+            from ..v2.m0 import inv_sqrt
+            L = np.tile(np.eye(3), (self.ns, 1, 1))
+            keep = np.flatnonzero(~drop)
+            if keep.size:
+                L[keep] = noise_covariance(MF[keep], mask=m16[keep], step=c.noise_step)
+            W = inv_sqrt(L)
+            W[drop] = 0.0
+            Y = np.einsum("ijk,ikt->ijt", W, MF)
+            E = self.engine(None, W=W)
+            q = onset_evidence(prob, dt_p, t0_p, t0, n16)
+            q[drop] = 0.0
+            guard = {"dropped": np.flatnonzero(drop).tolist(), "live_fraction": np.round(frac, 4).tolist()}
+        else:
+            MF = front_end(raw, self.kernel)
+            n16 = MF.shape[-1]
+            L = noise_covariance(MF, step=c.noise_step) if c.m0 else None
+            Y = whiten(MF, L) if c.m0 else MF / (np.median(np.abs(MF), axis=(1, 2)) / 0.6745)[:, None, None]
+            E = self.engine(L)
+            q = onset_evidence(prob, dt_p, t0_p, t0, n16)
         t1 = t0 + n16 * dt if t1 is None else t1
         det_t, det_x, det_s, meta, per_window, win_scores = [], [], [], [], [], []
         start = t0
@@ -287,8 +349,9 @@ class ArmD:
         return Detections(np.array(det_t), np.array(det_x).reshape(-1, 3), np.array(det_s),
                           {"method": "arm_d", "atoms": meta, "atoms_per_window": per_window, "window_scores": win_scores,
                            "windows_at_kmax": int(sum(k >= c.kmax for k in per_window)),
+                           **({"dead_guard": guard} if guard is not None else {}),
                            "gcal_sha256": None if self.cal is None else self.cal["sha256"], "config": {k: v for k, v in c.__dict__.items()
-                                                                        if k != "extra"}})
+                                                                        if k != "extra" and not (k == "dead_guard" and not v)}})
 
 
 def run_tuning_record(rec, manifest_dir, reader, weights="original", terms=None, cfg=None, arm=None, log=None):

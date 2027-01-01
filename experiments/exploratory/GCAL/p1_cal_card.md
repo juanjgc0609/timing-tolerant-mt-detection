@@ -1132,3 +1132,44 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
     no signal, and the same data for every reading. Each event records which stations were dead.
   - **This is a P1 risk reported to the coordinator.** P1 records with a missing station would crash arm D. The fix
     is not made here: arm D is frozen.
+
+### 17.17 DRAFT guard for dead stations in arm D (branch p1/brazo-d-estacion-muerta; not adopted; needs the owner's amendment)
+
+- **Problem (measured, §17.16).** Arm D raises on a record with an all-zero station. The noise covariance of that
+  station is undefined, and `m0.whiten` fails with "Eigenvalues did not converge". It happened on 11 of 13 real
+  Ridgecrest control events.
+- **Rule, written before any use.** It lives in `ArmDConfig.dead_guard`, off by default.
+  - A sample is dead if any component is non-finite or all three components are exactly 0 (100 Hz).
+  - A station whose live fraction over the record is < 0.5 (`LIVE_MIN`) is **dropped** for the whole record. So is a
+    station left with < 10 noise samples. Dropping means its whitening matrix is set to 0, which zeroes its data and
+    its operator rows, and its picker evidence is set to 0. It is masked, not filled.
+  - A kept station with holes: the dead samples (non-finite → 0) stay in the record. Matched-filter samples within
+    0.5 s of a dead sample (`GAP_PAD_S`) are left out of its noise-covariance fit.
+  - With no dead sample the guard is not entered: the frozen code path runs unchanged.
+  - `meta["dead_guard"]` lists the dropped stations and the live fractions. The key is absent when the guard is not
+    used.
+- **Tests** (`tests/test_p1_arm_d_deadguard.py`), all 4 pass:
+  - Frozen path: with no dead sample, guard on and off give identical detections. The default meta is unchanged.
+    With a dead station and the guard off, arm D still raises.
+  - Positive: one station all zeros, guard on: 3/3 sources hit, and the station is dropped.
+  - Partial: a 10 s hole (kept) plus a station live on 40 % (dropped): 3/3.
+  - Negative: noise only, no picks, one dead station: no detection.
+- **Equivalence with the frozen arm D** (item 1): `diag/armd_default_equivalence.py`, comparing the old src with this
+  branch's src. Result in §17.17.1.
+- **Affected P1 records** (item 3): `diag/p1_dead_station_count.py`. It is read-only, scores nothing, and counts
+  dropped / gaps / clean per set. It runs on the laptop, where the frozen sets are; the cloud dry run on fake records
+  is correct.
+- **Comparators** (item 4, rule 26).
+  - PyOcto and GaMMA read only picks. A dead station gives PhaseNet zeros, so there are no picks and the station just
+    contributes nothing. It stays in their station tables, which is harmless.
+  - The guard's "drop" gives arm D the same treatment: no information from that station.
+  - Difference left: a hole's edges can make PhaseNet picks for the comparators (hypothesis; the laptop count can
+    check how many records have kept holes). In arm D, a hole is zeros.
+- **Owner's choices** (draft amendment `/mnt/project-files/gcal/enmienda-estacion-muerta-borrador.md`): adopt the
+  guard as written, change the 0.5 threshold, or exclude affected records from P1. The last one changes n and the
+  comparators' sample.
+
+#### 17.17.1 Equivalence with the frozen arm D (measured)
+
+`diag/armd_default_equivalence.py <p1/operador-senal src> <this branch src>`: identical. Both give 12 detections
+with the same times, positions and scores on the known-truth record (`diag/armd_default_equivalence.json`).
