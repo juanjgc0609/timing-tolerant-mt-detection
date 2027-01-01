@@ -10,6 +10,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   (lower bound), (c) arm D, (d) ρ², (e) tails, and the criterion. E2: GaMMA and PyOcto on the same events. Module
   `src/ttmt/limits.py` (whitening, λ̂, thresholds, tails, Wilson, verdict) and its known-truth controls in
   `tests/test_limits.py`. No data is read. The runner waits for #93 and `p1/operador-senal` (rule 21).
+- Appendix AC (`docs/proposal/Supplementary_Evidence_Appendix_AC.md`, result in review, rule 31): T1 known-signal
+  ceiling (Neyman-Pearson), T2 data/model/search decomposition (exact for a linear template, approximate for arm D),
+  T3 pick-based methods under the ceiling, T4 the Gaussian ceiling fails with non-Gaussian noise; classical results,
+  written with their assumptions. Numerical checks `experiments/exploratory/LIMITS/check_ac.py` (seed 20270101) and
+  `check_ac_out.txt`.
 
 ## 2026-12-26
 
