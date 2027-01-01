@@ -328,3 +328,44 @@ much signal each detector needs.
   events' own waveforms are not read, except for the R1 spectral check and the R2 comparison, which read the 80 (they
   were already read by GCAL). A ledger row is added before the run.
 - **Dependencies (rule 21).** As in E1: #93 (mask, loader) and P1's arm-D branch.
+
+### Amendment 2, fixes from its review (1 January 2027, before any data is read)
+
+- **D1, oracle at the search level.** The empirical 1 − 8.3·10⁻⁹ quantile would need more than 10⁸ noise windows,
+  so it is not measured. The search-level oracle threshold is **theoretical**: z² of the Gaussian, plus, as a
+  sensitivity, the tail extrapolated from the empirical noise distribution (a generalised-Pareto fit above its 0.99
+  quantile). Both are labelled as such. The **search price therefore rests on a model** (Gaussian, or the
+  extrapolated tail) and is reported with that label. The oracle at α₁ stays empirical.
+- **D2, the templates' own noise.** A recording is t = s_t + n_t.
+  - Injecting c·t adds c²‖n_t‖² that counts as "signal" in λ. The oracle knows that noise exactly, and arm D does
+    not, so the gap would be inflated.
+  - Fix 1: λ is corrected, λ = c²(‖W t‖² − E‖W n_t‖²), with E‖W n_t‖² measured on the template's own pre-event noise
+    (60 s before P, same AR whitening, same window lengths).
+  - Fix 2: the window is P − 0.5 … S + 2 s per station. Only channels where the template has SNR ≥ 5 in that
+    window are used, for the oracle and for λ alike. The other channels still receive the injection, since the
+    real data carry them, but add nothing to λ or to the oracle.
+  - Control: a **clean template** (the template's oracle-matched component, i.e. a synthetic pulse with the
+    template's spectrum and no noise) injected into the same noise. The oracle's λ₅₀ with the clean template and with
+    the corrected real template must agree within 1 dB. Otherwise the corrected-λ curves are labelled as affected
+    by template noise, and the clean-template gap is reported as primary.
+- **Bootstrap and per-template report.** The gap is computed template by template, as λ₅₀(arm D, template j) /
+  λ₅₀(oracle, template j), and its CI comes from a bootstrap over templates, paired, so each resample keeps the two
+  λ₅₀ of the same template together. λ₅₀ of every method is also reported for each template. With about 7 templates
+  the result is descriptive (rule 15: n given with every figure).
+- **Leakage (rule 16).** The GCAL card (#93) says that C4t's per-station gains and delays, and the Hi-net filter
+  (d10, n 49), were chosen on the **Hi-net tune set, whose 7 EGF sources are exactly these templates**. So:
+  - All 7 tune sources are labelled **"seen by the operator"**. Arm D's curve on them is optimistic, so the gap is
+    a lower bound.
+  - The primary templates are events **not** seen by C4t: R1 development-partition Hi-net events (spent data), with
+    template SNR ≥ 20 at ≥ 5 stations.
+  - Before the run, the exact list of events behind C4t's Hi-net gains, delays and d10 filter is taken from #93's
+    calibration inputs and written here. Any overlap with the primary templates is excluded.
+  - If fewer than 5 unseen templates qualify, the primary set is "seen" templates, and the result says so.
+- **Consequences of R2 and R3, written now.**
+  - **R2:** if the real (b) statistics of the 80 events contradict O4's predictions, the "data part" is reported as
+    **unreliable** and not summarised. "Contradict" means: the median of the real statistic lies outside the 10-90 %
+    band of the injections at the O4-predicted λ.
+  - **R3:** events more than 10 km from the nearest template are reported apart, and the curves are not applied to
+    them.
+  - R1 is unchanged.
+- GaMMA and PyOcto stay as written (a6 registered configurations).
