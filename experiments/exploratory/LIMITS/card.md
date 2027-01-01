@@ -344,10 +344,14 @@ much signal each detector needs.
   - Fix 2: the window is P − 0.5 … S + 2 s per station. Only channels where the template has SNR ≥ 5 in that
     window are used, for the oracle and for λ alike. The other channels still receive the injection, since the
     real data carry them, but add nothing to λ or to the oracle.
-  - Control: a **clean template** (the template's oracle-matched component, i.e. a synthetic pulse with the
-    template's spectrum and no noise) injected into the same noise. The oracle's λ₅₀ with the clean template and with
-    the corrected real template must agree within 1 dB. Otherwise the corrected-λ curves are labelled as affected
-    by template noise, and the clean-template gap is reported as primary.
+  - Control: a **clean template**. It is the template passed through a Wiener filter on each channel,
+    G(f) = max(0, 1 − P_n(f)/P_t(f)), with P_n taken from the same 60 s of pre-event noise and P_t from the template
+    window, using the same window and SNR mask. It keeps the real phase and has no free parameters (review,
+    addendum 3). The oracle's λ₅₀ with the clean template and with the corrected real template must agree within
+    1 dB. If they do not, the corrected-λ curves are labelled as affected by template noise, and the clean-template
+    gap becomes the primary one.
+  - The 60 s of pre-event noise must not contain another catalogued event. If it does, the nearest event-free
+    stretch of the same length is used instead, and this is recorded.
 - **Bootstrap and per-template report.** The gap is computed template by template, as λ₅₀(arm D, template j) /
   λ₅₀(oracle, template j), and its CI comes from a bootstrap over templates, paired, so each resample keeps the two
   λ₅₀ of the same template together. λ₅₀ of every method is also reported for each template. With about 7 templates
