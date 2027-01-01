@@ -103,7 +103,7 @@ could depend on (rule 14).
     Section 7 run within each validation fold, the folds then aggregated; with fewer than 5 folds the range across
     folds is reported as well. Among the candidates within one standard error of the best, the simplest is
     chosen, in this order: fewer free parameters, then less computation, then less dependence on local calibration
-    (the order is pending the owner's confirmation, Section 12).
+    (order approved by the owner, Section 12).
     This is not a cap on the gap: a candidate with a larger gap wins when its out-of-sample advantage exceeds that
     standard error.
 (c) *The gap is a diagnostic, not a criterion.* Every card reports the gap between fit and grouped validation, and
@@ -227,7 +227,7 @@ Items 2, 4 and 6 were approved together on the owner's decision card. No data of
 
 | # | Section | Change | Kind | Owner's approval (rule 14) |
 |:--|:--|:--|:--|:--|
-| 1 | 4.1 | Model selection: grouped out-of-sample criterion, one-standard-error rule towards the simplest (fewer free parameters, then less computation, then less dependence on local calibration), the train-test gap as a diagnostic only, selection optimism corrected by max-T; new choices only, not retroactive to HARPA a6 or EQNet2 | new analysis rule, fixed before P1 and before any R2 or R3 data | **approved** by the owner, 1 Jan 2027 22:48 UTC ("Para los puntos 3 y 4, sí, doy aprobación"; point 3 was this rule: the best out of sample wins, the simplest in a tie, the gap only as a diagnostic, "solo para lo nuevo"). **The simplicity order in 4.1 (b) is pending his confirmation.** |
+| 1 | 4.1 | Model selection: grouped out-of-sample criterion, one-standard-error rule towards the simplest (fewer free parameters, then less computation, then less dependence on local calibration), the train-test gap as a diagnostic only, selection optimism corrected by max-T; new choices only, not retroactive to HARPA a6 or EQNet2 | new analysis rule, fixed before P1 and before any R2 or R3 data | **approved** by the owner, 1 Jan 2027 22:48 UTC ("Para los puntos 3 y 4, sí, doy aprobación"; point 3 was this rule: the best out of sample wins, the simplest in a tie, the gap only as a diagnostic, "solo para lo nuevo"). The simplicity order in 4.1 (b) (fewer free parameters, then less computation, then less local calibration) **approved** by the owner, 1 Jan 2027 23:14 UTC ("Y lo que me has preguntado, sí, lo apruebo. Lo de los modelos cuando empatan."). |
 
 Proposal and its check against v0.3: `supervision/propuesta-seleccion-modelos-brecha-2027-01-01.md` (project files).
 No data of R2 or R3 has been read; no threshold changes.
