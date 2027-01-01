@@ -1162,4 +1162,4 @@ runs).**
 - The 4.5 Hz cell runs only once its reading lag is confirmed: today the file carries `lag_confirmed: false` and
   arm D refuses it.
 - The calibration file, the arm D wiring and the record of this decision are on branch `p1/operador-senal`
-  (`p1_cal_card.md` §17.19, commit 957d4dc).
+  (`p1_cal_card.md` §17.19).
