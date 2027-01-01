@@ -881,3 +881,32 @@ run still apply (events 3-4.5 s away remain; four attempts on the same targets, 
 decision of 26 December (signal check closed, 60 tuning trials) stands; this result removes the Hi-net
 weak-response risk recorded then for the 55 Hi-net targets away from catalogued events; for the other 56 of 111
 (half the set) the risk stays open, and P1 will have catalogued events nearby (review of bbe61b4, rule 22).
+
+EQNet2 under amendment 5, stage 2 (run on the laptop at 84c0352, ledger rows in 53b1009; read 1 January 2027).
+60 trials of `space.trials("eqnet2")` in `tuning_ledger_a5.csv` (trials 0-59 once each, all `ok`, code
+84c035270cc0, env `ttmt-gpu`, partition b60d99b3d0bbbbfa, 0.4-0.5 s per trial on stored stage-1 scores). Controls of
+the runbook: the negative (any other ledger refused) and the positive (seeds and parameters equal to
+`space.trials`, max difference 0) hold. sha256 of the checkpoint, of both `tune_eqnet2.json` and of the 20 score
+files are in `COMPARATORS/logs/eqnet2_a5.log` (no earlier hash existed for the score files; they are the baseline).
+Registered step (item 3): the best trial is frozen, `COMPARATORS/frozen/eqnet2_a5.json` (ledger sha256 48834812...).
+- Best: trial 5, objective 0.286143 (recall T 0.201794 of 223, recall C 0.370492 of 305); trial 15 ties at
+  0.286143 and `ledger.best` keeps the lower trial, as written. Median of the 60: 0.2601; range 0.139-0.286.
+- Boundary: `wf_threshold` 0.090 in [0.05, 0.7] and `wf_min_interevent` 1.81 s in [0.1, 5] s; neither is at an
+  edge. The objective is flat in the threshold (Spearman -0.01) and rises with the interval (Spearman +0.87; best
+  by tercile 0.239 / 0.281 / 0.286), with a plateau from about 1 s to 4.2 s (trials at 4.0-4.2 s give 0.278-0.281).
+  That an interval above 1 s scores best, when regime T holds events less than 1 s apart, is a measured fact; why
+  (merged pairs still hitting one target of the pair) is a hypothesis, checked by the per-regime numbers below.
+- Not in the ledger, descriptive (`COMPARATORS/eqnet2_a5_read.py`, written before it is run; laptop CPU, minutes):
+  bootstrap interval of the frozen trial, recall per network at the joint operating point and each network alone
+  (Ridgecrest carries the "competitor's test set" flag, item 4), and the optimism of taking the best of 60
+  (Efron's bootstrap estimate), with a positive control (all 60 objectives reproduced to 1e-6) and a negative one
+  (detections moved 150 s: recalls below 0.05). Figures: pending.
+Next to the other comparators. All four share the tuning partition, the objective, the seeds and the budget of
+60, so the tuning objectives are on one scale: GaMMA 0.2838 and PyOcto 0.2814 (a6, with terms), EQNet2 0.2861 (a5),
+HARPA 0.2129 (a6, with terms). They differ in one declared way: the station terms of amendment 6 correct picks on
+Ridgecrest and EQNet2 uses neither picks nor a 1-D model, so it has no a6 configuration (amendment 6, items 1-2;
+runbook note of 1 January 2027); without terms the others reached PyOcto 0.2589, GaMMA 0.2356 and HARPA 0.1881.
+Reading, descriptive: EQNet2 is level with the best comparators (0.0023 above GaMMA, inside the selection noise of
+a best-of-60; interval pending), not above them, and it is a strong rival without any correction. Under amendment 6,
+item 3, each comparator enters P1 with its higher configuration, so EQNet2 enters with this one; the
+intersection-union rule of ADR-0008 requires the model to beat each comparator, EQNet2 included.

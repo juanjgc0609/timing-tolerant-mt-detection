@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+
+## 2027-01-01
+
+- EQNet2 stage 2 read (ATLAS-0 card, amendment 5): 60 trials in `tuning_ledger_a5.csv` (53b1009), frozen
+  `COMPARATORS/frozen/eqnet2_a5.json`, trial 5, objective 0.2861 (T 0.2018, C 0.3705), no parameter at an edge.
+  Level with GaMMA a6 0.2838 and PyOcto a6 0.2814 (same partition, objective and budget; EQNet2 cannot use the
+  station terms). `COMPARATORS/eqnet2_a5_read.py` (interval, per network, best-of-60 optimism) to run on the laptop.
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
