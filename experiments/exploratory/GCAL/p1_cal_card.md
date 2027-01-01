@@ -935,3 +935,25 @@ The Hi-net reading (GCAL card §19.12-19.15) has C4t passing at 4.5 Hz, but P1 i
     - the S lag at 4.5 Hz, by network or by station, fixed on the 550 used events;
     - one confirmation of the file and the lag on 150 of the 409 unread events, with the seed declared then;
     - the Hi-net lag at 4.5 Hz on the laptop.
+
+### 17.12 S reading lag at 4.5 Hz per station (declared before running, 2026-01-01 16:10 UTC; used data only; nothing new is read)
+
+The owner has not chosen the filter yet (card of 2026-12-27). This prepares option 2 of §15.2, C4t at 4.5 Hz with a
+per-station S lag, so that it waits on nothing else.
+
+- **Data.** The same 550 confirm_ext events, picks and estimator as §15.1 (`diag/lag_s_45_shape.py`).
+  - TOW2 S is excluded, as in the calibration file.
+  - P keeps its confirmed network value, 0.125 s, which is the same at 2 and 4.5 Hz (§12.5, §15.1).
+- **Per-station value.** The median of the S reading − pick values at that station, with a bootstrap 95 % CI over
+  events (2000 resamples, seed 20270101) and its n. The fixed value is that median rounded to 0.01 s.
+- **Flag, written now.** A station is "not fixable" if n < 30, or its CI is wider than 0.30 s, or its median is
+  beyond ±1.0 s (outside the arm D search). Flagged stations are listed; what to do with them (leave their S out of
+  the operator, or use the network value) goes to the owner with the 4.5 Hz choice.
+- **Confirmation on new events (draft; it runs only if the owner chooses 4.5 Hz).**
+  - 150 of the 409 unread gcal-half events, seed declared then.
+  - A station passes if |new median − fixed| ≤ 0.05 s and its new 95 % CI lies inside fixed ± 0.10 s.
+  - The table passes if every non-flagged station passes, with one failure allowed for 10 or more stations. It also
+    needs the controls of §12.2: an onset shift of −0.05 s raises each station's lag by 0.05 ± 0.02 s, and a table
+    offset by 0.25 s fails.
+  - Its power is computed before running by subsampling 150 of the 550, and it is optimistic (§12.3 note).
+- This section fixes nothing for P1 by itself.
