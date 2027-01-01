@@ -157,3 +157,19 @@ mezcla real de subfranjas de registro:
    (0.41 s en la prueba de 3 eventos; p90 0.84 s). El informe da la fracción de bloques de analista con error mayor
    que la semiventana. Si en S pasa del 10 %, se da también una lectura con semiventana S de 2.5 s, valor fijado
    ahora.
+
+## Variantes en el marco de V6 (declarado 2027-01-01, antes de correrlas)
+Las corridas de variantes de arriba usan la SNR de etiqueta y los bloques del analista (marco V4). El dueño fijó una sola
+SNR, la de registro (2026-12-26 23:35Z), y V6 juzga con todas las estaciones y la regla A. Para que las variantes se
+comparen con la misma vara que V6:
+- Guion `v6frame.py`: reutiliza las etapas count/picks/report de `V6-GEN-CONFIRM/run.py` sin tocarlas (mismos
+  umbrales, controles, regla A y zonas), y solo cambia el radio, el tope de usos y el conjunto de donantes de la variante,
+  como en V5.
+- Datos: ventana V4 (Ridgecrest 08-08..08-22), ya usada. Sirve SOLO para elegir variante y nunca es evidencia.
+- Semilla 20261232 (la de selección de V5).
+- Orden: primero D+, la única con cobertura completa en el marco V4 (8.6 % sin donante). Después, cualquier otra variante
+  que en el marco V4 quede Pasa o Cerca. Bst queda fuera porque su regla de donante no es compatible con V6.
+- Regla de elección, escrita antes de correr: gana la variante con zona Pasa y menos eventos sin donante. Si ninguna
+  pasa, se informa y no se elige ninguna. La ganadora se confirma una sola vez en una ventana nueva, que se anota antes
+  en el libro de uso de datos, porque 09-05..09-18 ya la gastó V6.
+- Comprobación hecha: `count` para D+ da los mismos 156 eventos sin donante que el marco V4.
