@@ -137,6 +137,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 - GCAL `select2` (laptop, tune only, outputs 6151914): C4t frozen (score 0.3917 vs C4 0.2806; Hi-net +44.0 %
   [+4.2, +82.9], Ridgecrest +39.2 % [+9.4, +60.6] vs the best 1-D ray reading). Selection among 8 operators, not a
   confirmed result.
+- GCAL confirmation of C4t (card §15-§19; owner decisions with their words and dates in the card):
+  - Ridgecrest, n 550 new gcal-half events (cloud, 6b22a6a): C4t at 4.5 Hz vs the best 1-D ray at 4 Hz gives
+    +73.3 % [+56.1, +91.1], and the controls pass. It is a ratio of median margins, not a detection gain.
+  - Hi-net, 66 usable of 80 gcal-half events (laptop, 8ceede9; fallback procedure of §19.9):
+    - 2 Hz: +15.6 % [+1.8, +42.2], near.
+    - 4.5 Hz: +37.5 % [+21.5, +69.7], passes.
+    - The zone depends on the noise reference (§19.8, §19.13), and almost no event clears the threshold.
+    - Dropping one station at a time: 4.5 Hz holds; 2 Hz depends on ATKH, ONIH and YNZH (§19.15, exploratory).
+  - Owner, 2027-01-01: C4t enters P1 at 2 Hz as the primary cell and at 4.5 Hz as a descriptive cell. The
+    calibration file and arm D wiring are on branch `p1/operador-senal`.
 - P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
   7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
   (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound
