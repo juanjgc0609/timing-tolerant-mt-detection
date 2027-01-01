@@ -1025,3 +1025,29 @@ The SCEDC StationXML files are not kept in the repo (38 MB). Their URL, sha256 a
   - The four paths stand.
   - New point for path (a) and any 4.5 Hz table: **P** would also need per-station values at 4.5 Hz. The confirmed
     network P of 0.125 s misses SLA and LRL by 0.4-0.6 s.
+
+### 17.15 P1 risk at 2 Hz: per-station lags against the registered network lags (review of 2027-01-01; used data; arm D and the registered lag unchanged)
+
+Script: `diag/lag_2hz_station.py`, with its output and JSON. It uses the same 550 events and estimator as the
+confirmed lag, reads at 2 Hz and excludes TOW2 S.
+
+- **Measured.** 12 of 21 station-phases are outside ±0.05 s of the registered lag (P 0.125 / S 0.19):
+  - P: CCC, CLC, JRC2, SLA, SRT, TOW2;
+  - S: CCC, CLC, JRC2, SLA, SRT, WCS2.
+  - The largest are SLA (P +1.50, S +1.33 s) and JRC2 (S +0.69 s).
+- **Signal lost (proxy, measured).** The proxy is the 2 Hz amplitude at the reading time as a share of the amplitude
+  at each event's own peak, median over events and n-weighted. It is not arm D's whitened score.
+  - P: 0.83 reading at the registered lag, 0.80 at each station's own median.
+  - S: 0.68 at the registered lag, 0.69 at each station's own median.
+  - Even at SLA S: 0.65 registered vs 0.63 own.
+  - So a per-station table would **not** recover signal. The loss (~20-30 %) comes from the event-to-event scatter of
+    the peak, not from a station bias. The broad 2 Hz envelope makes a 1 s station offset cost about as much as the
+    scatter does.
+- **Power** of a per-station table confirmation at n 150 (subsampled, optimistic): **0.00**. JRC2 P and SLA P have
+  power 0.00.
+- **Reading for P1.**
+  - Recorded as a P1 risk (measured proxy, not arm D's score): the registered network lags leave about 17 % of the P
+    and 32 % of the S peak amplitude unread on Ridgecrest. A per-station table would not change this, on this proxy.
+  - No change proposed.
+  - Closing test, if the owner wants it: arm D's own score on the V4x known-truth records with per-station lags from
+    this table vs the network lags. This runs on generated records only and spends no new data.
