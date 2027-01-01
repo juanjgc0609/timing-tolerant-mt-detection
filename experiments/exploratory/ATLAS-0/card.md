@@ -899,14 +899,16 @@ Registered step (item 3): the best trial is frozen, `COMPARATORS/frozen/eqnet2_a
 - Not in the ledger, descriptive (`COMPARATORS/eqnet2_a5_read.py`, written before it is run; laptop CPU, minutes):
   bootstrap interval of the frozen trial, recall per network at the joint operating point and each network alone
   (Ridgecrest carries the "competitor's test set" flag, item 4), and the optimism of taking the best of 60
-  (Efron's bootstrap estimate), with a positive control (all 60 objectives reproduced to 1e-6) and a negative one
+  (Efron's bootstrap estimate; reported as a figure of EQNet2 only, never set against the uncorrected best-of-60 of
+  the rivals unless the same script is run on their a6 ledgers; review of 9f1c460), with a positive control (all 60 objectives reproduced to 1e-6) and a negative one
   (detections moved 150 s: recalls below 0.05). Figures: pending.
 Next to the other comparators. All four share the tuning partition, the objective, the seeds and the budget of
-60, so the tuning objectives are on one scale: GaMMA 0.2838 and PyOcto 0.2814 (a6, with terms), EQNet2 0.2861 (a5),
+60 (equal in trials, not in search: EQNet2 tunes 2 post-processing parameters on fixed scores of a pretrained
+network, the pick-based rivals 6-7 parameters of picker and associator), so the tuning objectives are on one scale: GaMMA 0.2838 and PyOcto 0.2814 (a6, with terms), EQNet2 0.2861 (a5),
 HARPA 0.2129 (a6, with terms). They differ in one declared way: the station terms of amendment 6 correct picks on
 Ridgecrest and EQNet2 uses neither picks nor a 1-D model, so it has no a6 configuration (amendment 6, items 1-2;
 runbook note of 1 January 2027); without terms the others reached PyOcto 0.2589, GaMMA 0.2356 and HARPA 0.1881.
-Reading, descriptive: EQNet2 is level with the best comparators (0.0023 above GaMMA, inside the selection noise of
-a best-of-60; interval pending), not above them, and it is a strong rival without any correction. Under amendment 6,
+Reading, descriptive: EQNet2 is level with the best comparators (0.0023 above GaMMA, presumably inside the selection noise
+of a best-of-60: a hypothesis until `eqnet2_a5_read.py` gives the interval), not above them, and it is a strong rival without any correction. Under amendment 6,
 item 3, each comparator enters P1 with its higher configuration, so EQNet2 enters with this one; the
 intersection-union rule of ADR-0008 requires the model to beat each comparator, EQNet2 included.
