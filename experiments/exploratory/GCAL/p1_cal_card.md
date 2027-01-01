@@ -1132,3 +1132,10 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
     no signal, and the same data for every reading. Each event records which stations were dead.
   - **This is a P1 risk reported to the coordinator.** P1 records with a missing station would crash arm D. The fix
     is not made here: arm D is frozen.
+- **How this test handles dead stations (review, 2027-01-01).**
+  - The frozen arm D crashes on 11 of the first 13 control events, all with a dead station, so this test cannot run
+    on them without a workaround.
+  - It does **not** use the draft guard of §17.17 (branch p1/brazo-d-estacion-muerta). It fills the dead station
+    with seeded white noise, as declared above: the same for every reading, with no picks and no signal.
+  - The result is also reported on the events with no dead station only.
+  - If the owner adopts the guard, the test can be repeated with it.
