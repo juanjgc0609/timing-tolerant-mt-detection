@@ -3,7 +3,7 @@
 BORRADOR, no registrado. 2 de noviembre de 2026. Las instrucciones están en español; el texto para pegar en OSF está en
 inglés, como el resto de los registros del repositorio (`preregistration/drafts/`). Este archivo no cambia ninguna
 regla: copia en los campos de OSF lo que ya fijan `docs/decisions/ADR-0008-single-beat-rule.md`,
-`docs/decisions/ADR-0004-external-anchor.md`, `docs/protocol/PHASE6_SAP.md` (v0.3, con la lectura de ADR-0013 en su §2) y los borradores
+`docs/decisions/ADR-0004-external-anchor.md`, `docs/protocol/PHASE6_SAP.md` (v0.4: la lectura de ADR-0013 en su §2 y la regla de selección de modelos en su §4.1) y los borradores
 `preregistration/drafts/taskR2_registration_DRAFT.md` y `taskR3_registration_DRAFT.md`. Si alguno de ellos cambia,
 este borrador se actualiza a partir de él, no al revés.
 
@@ -27,7 +27,7 @@ este borrador se actualiza a partir de él, no al revés.
    - el código congelado con su tag `reg/R2/freeze-1` o `reg/R3/freeze-1`.
    Cada hueco está marcado abajo como ⟨…⟩ con la fuente que lo llena. Ninguno se puede llenar con datos reservados.
 4. **Opcional, se puede hacer ya: registrar el plan de análisis.** Un registro "Open-Ended Registration" con
-   ADR-0008 y el SAP v0.3 adjuntos fija con fecha y DOI de un tercero que la regla de victoria existía antes de los
+   ADR-0008 y el SAP v0.4 adjuntos fija con fecha y DOI de un tercero que la regla de victoria existía antes de los
    resultados de desarrollo de G4. No obliga a ningún número y, si el SAP cambia, el cambio queda como enmienda
    visible. Mi recomendación es hacerlo, pero es decisión del autor. Texto propuesto en la sección 5.
 5. **Orden de anclaje (ADR-0004).** Para R2 y R3: commit del registro lleno → tag anotado y Release
@@ -67,7 +67,7 @@ este borrador se actualiza a partir de él, no al revés.
 | Title (R2) | Confirmatory test R2: overlapping-event detection on decimated real networks |
 | Title (R3) | Confirmatory test R3: overlapping-event detection with recorded events injected into unseen networks' noise |
 | Description (proyecto) | Doctoral research project (Universidad Icesi, director Uram Aníbal Sosa Aguirre) on detecting and locating earthquakes whose arrivals overlap within 0.1 to 1 s, where pick-and-associate methods lose events. Code, protocol, decision records and the sealed registration log are in the linked GitHub repository; confirmatory tests of phase 6 are preregistered here (ADR-0004). |
-| Description (R2/R3) | One paragraph: the "Question" of the registration (sección 3/4, campo Hypotheses, primera frase) plus "Analysis rule: ADR-0008; analysis plan: PHASE6_SAP v0.3; anchored by tag and Release reg/R⟨2/3⟩/registration-1 (commit ⟨hash⟩, SHA-256 ⟨hash⟩)." |
+| Description (R2/R3) | One paragraph: the "Question" of the registration (sección 3/4, campo Hypotheses, primera frase) plus "Analysis rule: ADR-0008; analysis plan: PHASE6_SAP v0.4; anchored by tag and Release reg/R⟨2/3⟩/registration-1 (commit ⟨hash⟩, SHA-256 ⟨hash⟩)." |
 | Contributors | Juan José Gordillo Córdoba (ORCID 0009-0005-4252-1263); Uram Aníbal Sosa Aguirre (director) si acepta figurar |
 | Affiliated institutions | Universidad Icesi (si OSF la lista; si no, en la descripción) |
 | License | CC BY 4.0 (texto y documentos). El código del repositorio enlazado es MIT; decirlo en la descripción. |
@@ -267,7 +267,7 @@ run.
 
 ### Other
 
-> Analysis rule: docs/decisions/ADR-0008-single-beat-rule.md. Analysis plan: docs/protocol/PHASE6_SAP.md v0.3 (subir la versión si el SAP cambia antes del anclaje),
+> Analysis rule: docs/decisions/ADR-0008-single-beat-rule.md. Analysis plan: docs/protocol/PHASE6_SAP.md v0.4 (subir la versión si el SAP cambia antes del anclaje),
 > Sections 3 to 10 part of this registration. Registration file ⟨ruta⟩, SHA-256 ⟨hash⟩, commit ⟨hash⟩, tag and GitHub
 > Release reg/R2/registration-1 (created_at ⟨UTC⟩), OpenTimestamps proof ⟨ruta .ots⟩. Freeze: reg/R2/freeze-1.
 > Deviations known before the result are logged before it is read. Verification: reimplementation by a separate AI
@@ -343,7 +343,7 @@ confirmatory tests (before development results)`. Campo único:
 
 > This registration fixes, before any phase-4 development result, the rule by which the confirmatory tests R2 and R3
 > will decide whether the model beats the comparators: docs/decisions/ADR-0008-single-beat-rule.md (accepted
-> 24 October 2026) and docs/protocol/PHASE6_SAP.md v0.3 (21 November 2026) and docs/decisions/ADR-0013-minimum-acceptable-gain.md, attached, at commit ⟨main commit of the day of submission⟩ of
+> 24 October 2026) and docs/protocol/PHASE6_SAP.md v0.4 (1 January 2027) and docs/decisions/ADR-0013-minimum-acceptable-gain.md, attached, at commit ⟨main commit of the day of submission⟩ of
 > https://github.com/juanjgc0609/timing-tolerant-mt-detection. In short: target regime T = arrival separation
 > [0.1, 1) s at the median station; hit rule LOC+T-V; endpoint recall at 30 false detections per hour, weighted to
 > real prevalence; H1 superiority in T (block sign-flip), then H2 non-inferiority by 0.05 in the complement (clustered
