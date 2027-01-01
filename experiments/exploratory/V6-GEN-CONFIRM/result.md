@@ -113,12 +113,14 @@ era baja.
   también este control, con la misma construcción: cuantil de la distribución de Ridgecrest con los mismos recuentos.
 
 ## Lectura del control positivo de Hi-net (pos_control_only.py en d2f93704, portátil, 2027-01-01)
-Salida: `out/pos_control_only_hinet.txt`. Es una transcripción; el archivo original tiene sha256 d35ef01c…ddc0eebd y se queda en el portátil.
+Salida: `out/pos_control_only_hinet.txt`, el archivo original del portátil (sha256 d35ef01c…ddc0eebd, commit b1382b7).
 - Las dos pruebas de la regla (quitar el 30 % de los picks y añadir N(0, 0.10 s)) salen ABOVE, así que la lectura es
   válida según la regla escrita.
 - Las 6 celdas y f_an_w quedan dentro del cuantil de la referencia de Ridgecrest igualada por bloques. La mayor es
   P ≤5, con n 18: |d_rate| 0.056 frente a 0.111. Veredicto: **compatible con el azar con este tamaño** (hecho medido
   contra la referencia de Ridgecrest).
+- Alcance: en 4 de las 6 celdas de d_rate (P 5-15, P >15, S 5-15 y S >15) el cuantil de referencia es ~0 y lo observado
+  es 0, así que "dentro" no aporta información. Lo que informa son P ≤5, S ≤5, los cocientes de sd y f_an_w.
 - Qué sostiene: el fallo del control positivo en la corrida única de Hi-net es coherente con un n pequeño, no con un fallo
   de implementación en Hi-net. Que la causa sea solo el n sigue siendo una hipótesis, porque la referencia es otra red.
 - Qué NO cambia: con la regla registrada (control fijo), la corrida de Hi-net sigue **no válida** y sus medidas siguen
