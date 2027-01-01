@@ -1,0 +1,27 @@
+V4 confirmation (corrected criterion), ridgecrest: 499 events with donor, 1312 left out
+positive control: PASSES; negative control: PASSES
+common blocks 5075; donor groups 109
+
+[inj vs real, common blocks; measure 1 reweighted to the real sub-band mix]
+phase band   n_real rate_real rate_inj_rw  gap [95% CI]           sd ratio [95% CI]
+P     <=5      125  0.560     0.682       +0.122 [+0.010, +0.232]   1.99 [1.27, 3.12]  (below 150: power at gap -0.05 = 0.79)
+      sub-bands 0-2: real 2 inj 149; 2-3: real 18 inj 69; 3-4: real 52 inj 73; 4-5: real 53 inj 58; real mass dropped by the reweighting 0/125 = 0.000
+P     5-15     695  0.960     0.933       -0.027 [-0.052, -0.003]   1.36 [1.10, 1.74]
+      sub-bands 5-7: real 121 inj 148; 7-10: real 218 inj 206; 10-15: real 356 inj 368; real mass dropped by the reweighting 0/695 = 0.000
+P     >15     2417  0.995     0.995       +0.000 [-0.005, +0.005]   1.59 [1.32, 1.95]
+      sub-bands 15-inf: real 2417 inj 2166; real mass dropped by the reweighting 0/2417 = 0.000
+S     <=5      155  0.710     0.783       +0.074 [-0.037, +0.175]   1.18 [0.63, 1.81]
+      sub-bands 0-2: real 0 inj 108; 2-3: real 42 inj 54; 3-4: real 75 inj 47; 4-5: real 38 inj 29; real mass dropped by the reweighting 0/155 = 0.000
+S     5-15     299  0.970     0.974       +0.004 [-0.020, +0.027]   1.14 [0.78, 1.55]
+      sub-bands 5-7: real 77 inj 68; 7-10: real 90 inj 83; 10-15: real 132 inj 155; real mass dropped by the reweighting 0/299 = 0.000
+S     >15     1384  0.926     0.926       +0.000 [-0.016, +0.016]   1.01 [0.77, 1.24]
+      sub-bands 15-inf: real 1384 inj 1278; real mass dropped by the reweighting 0/1384 = 0.000
+[descriptive] S cells without TOW2 (TOW2 S common blocks 119):
+  S <=5   n   155  gap +0.074 [-0.037, +0.175]  sd ratio 1.18 [0.63, 1.81]; TOW2 blocks removed: real 0, injected 0
+  S 5-15  n   298  gap +0.020 [-0.001, +0.042]  sd ratio 1.11 [0.79, 1.55]; TOW2 blocks removed: real 1, injected 6
+  S >15   n  1266  gap +0.002 [-0.008, +0.010]  sd ratio 1.02 [0.75, 1.24]; TOW2 blocks removed: real 118, injected 113
+f_an_w median: real 0.363, inj 0.381, diff +0.018 [-0.040, +0.064]
+measure 1 worst 1.22 x tol at ('P', '<=5'); measure 2 worst 1.00 x tol at ('P', '<=5'); measure 3 0.18 x tol
+real blocks lost (events without donor) / kept, by cell: P <=5 321/125; P 5-15 1590/695; P >15 8389/2417; S <=5 589/155; S 5-15 1142/299; S >15 5338/1384
+events without donor 0.724; <=5 real blocks lost P 0.720 S 0.792 -> COBERTURA PARCIAL
+zone (Ridgecrest only, corrected criterion): Cerca con cobertura parcial
