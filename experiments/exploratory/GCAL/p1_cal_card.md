@@ -1154,6 +1154,8 @@ error.
   - Power for a true ×1.05 is **0.08**, below 0.8.
   - So, as written before, the "no recovery" outcome of stage B is renamed **"inconclusive"**. The "recovers" outcome
     still needs a CI lower bound > 1.05.
+  - Review note: for "recovers" itself, with a CI lower bound > 1.05, the power for a true ×1.05 is about 0.025 and
+    MDE80 is about ×1.34 (se 0.089). This changes nothing decided.
 - **Descriptive only, not the rule.** The σ of log(neg_perm / N) is 0.233, which would give MDE80 ×1.08.
   - The declared σ comes from a control that moves every lag by a lot, so it is probably pessimistic.
   - The rule is kept as written, and this is reported beside it.
