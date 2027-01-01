@@ -1,0 +1,16 @@
+{
+ "rows": [],
+ "controls": [],
+ "summary": {
+  "n": 0,
+  "n_eligible": 2,
+  "dropped": [
+   "jma:smoke00000003",
+   "jma:smoke00000006"
+  ],
+  "frozen": "C4t",
+  "cand_fc": 2.0,
+  "ray_fc": 3.0,
+  "valid_n": false
+ }
+}

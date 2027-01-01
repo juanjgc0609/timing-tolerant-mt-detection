@@ -1,0 +1,17 @@
+# Output of: python diag/hinet_fallback.py confirm_ext_hinet.json confirm_ext_hinet_45.json
+# commit 8ceede9, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, <W>=C:/Users/juanj/ttmt/v3_hinet (isolated.json sha256 67f81c8e024585d948ceae12f6079cb57c9bf7a66ab2b12013c93b951ac57c46, windows.sha256 0fcb852cbbe7b388e5f61c9c4df11fa5625c4779ae2454dcbafe0fb0feb4e185), started 2026-12-27T04:09:55Z; HARPA a6 stopped between trials.
+{
+ "T1_2Hz": {
+  "level": 0.02,
+  "rejects": true,
+  "zone": "near",
+  "gain": 0.15563511288246779
+ },
+ "T2_4.5Hz": {
+  "level": 0.025,
+  "rejects": true,
+  "zone": "passes",
+  "gain": 0.37465000209081234
+ }
+}
+# exit 0, ended 2026-12-27T04:09:55Z
