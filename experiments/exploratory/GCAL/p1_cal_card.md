@@ -1179,14 +1179,58 @@ error.
   - Both CIs have a lower bound ≤ 1, which would be "no recovery". Stage A's power was 0.08 (§17.16.1), so that
     outcome is renamed "inconclusive", as declared.
 - **What the figures say (measured, not the rule).**
-  - No estimator of a per-station table beats the registered network lag on arm D's own score.
-  - The median table **lowers** the score by about 22 %, with the CI entirely below 1. It finds 9 events that N
-    misses and loses 1. That hit gain is descriptive and not the declared statistic.
+  - *Rewritten after review (2027-01-01):* the two readings point in opposite directions, and both are descriptive.
+    - Score, on events where N > 0: the median table **lowers** it by about 22 %, with the CI entirely below 1.
+    - Hits: the median table finds 9 events that N misses and loses 1. Hit share 0.88 vs 0.82, exact McNemar
+      p ≈ 0.02. That was not the declared statistic.
+  - So it is not right to say that no table beats the registered lag. What this test leaves open is which one weighs
+    more in P1's recall at its threshold.
   - The mode table is indistinguishable from N.
   - So the large per-station offsets of §17.15 (SLA, JRC2) do not translate into a score loss that a table recovers
     on this arm D. Hypothesis: arm D's refit of ±0.125 s and the broad 2 Hz pulse absorb much of it. This is not
     tested.
 - **For P1.**
-  - No amendment is indicated. The registered network lag stays.
+  - Whether to amend is the **owner's** decision, not this thread's. Until he decides, the registered network lag
+    stays.
+  - P1 risk, recorded as a hypothesis: a per-station median table lowers the score of detected events (×0.78) but
+    may raise recall (+9 / −1 hits at threshold −inf). Which effect dominates at P1's operating point is untested.
+    The closing test is §17.18.
   - The §17.15 risk stays recorded, with this measured result beside it.
   - The dead-station crash (§17.17) is a separate risk, with its own draft guard.
+
+### 17.18 Closing test: arm D recall at P1's operating point, network lag vs per-station median table (declared before running, 2027-01-01; used data; the registered lag is unchanged)
+
+- **Origin, declared.** This test exists because §17.16.2 showed T-med finding 9 events that N missed and losing 1.
+  It was designed after seeing those hits (review, rule 44).
+- **Events.** The 550 confirm_ext events minus every event arm D has already read: the 3 of the stopped run, the
+  120 of §17.16 and the 3 of this test's cost run. That leaves **424**, all read.
+- **Readings.**
+  - N: the registered lags (P 0.125, S 0.19).
+  - T-med: per-station medians from the other half (§17.16).
+  - Same arm D (frozen configuration, V4x, 2 Hz) and the same dead-station noise fill as §17.16.
+  - One core window [te − 5, te + 1) per event.
+- **Hits and false detections.**
+  - "hit" = the largest gate score within 0.5 s and 6 km of the catalogue origin.
+  - Every other atom in the core is a false detection (one hit per event, as P1's rule labels them).
+  - In the cost run, event-free pre-origin cores gave no atoms at all (PhaseNet makes no picks there, 3 events), so
+    they are not read.
+- **Operating point, as P1.**
+  - 30 false detections per hour of record: hours = n × 6 s; the threshold per reading is the (⌊30 h⌋ + 1)-th
+    highest false score.
+  - Recall = share of events whose hit score is above its reading's threshold.
+- **Statistic and rule (written now).**
+  - Paired N vs T-med with an exact two-sided McNemar test on the discordant events.
+  - "T-med raises arm D recall" if p < 0.05 with more T-only hits. "Lowers" if p < 0.05 with more N-only hits.
+    Otherwise "inconclusive".
+  - Also reported: recall of each reading, the discordant counts, and the events with no dead station.
+- **Power (rule 30)**, by simulating the exact McNemar at n 424:
+  - 0.99 if the §17.16.2 discordance holds (9:1 per 120);
+  - 0.72 at half that effect (gain of 3.3 points);
+  - about 0.38 for a gain of 2 points.
+  - An "inconclusive" therefore cannot exclude gains of 2-3 points.
+- **Controls (rule 40)**, on the first 20 events, read at N's threshold.
+  - Positive: waveforms delayed 0.30 s. Recall of N + 0.30 minus recall of N must be ≥ 0.25.
+  - Negative: the label-permuted table of §17.16 must be within ±2 events of N.
+- **Cost (measured in the cost run).** About 30 s per arm D window reading. Here that is ~65 s CPU per event, ~2.6 h
+  with 3 processes. Partial results are committed as the run goes.
+- The result goes to the owner together with §17.16.2. Whether to amend is his decision.
