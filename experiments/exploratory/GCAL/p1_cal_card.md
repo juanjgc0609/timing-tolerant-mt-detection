@@ -1147,7 +1147,7 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
     station left with < 10 noise samples. Dropping means its whitening matrix is set to 0, which zeroes its data and
     its operator rows, and its picker evidence is set to 0. It is masked, not filled.
   - A kept station with holes: its dead samples are set to the mean of its live samples before the front end, so the
-    hole makes no step. Its whitened data are set to 0 within 0.5 s of a dead sample (`GAP_PAD_S`), and those samples
+    hole makes no step. Its whitened data are set to 0 within 2 s of a dead sample (`GAP_PAD_S`; raised from 0.5 s after review, because the 0.5-6 Hz filtfilt transient after a step lasts ~2 s), and those samples
     are left out of its noise-covariance fit. *Revised after review:* the first draft left the zero-filled hole in
     `Y`, where its edges could make false energy.
   - If every station is dropped, arm D returns no detection, without computing anything.
@@ -1167,7 +1167,7 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
 - **Equivalence with the frozen arm D** (item 1): `diag/armd_default_equivalence.py`, comparing the old src with this
   branch's src. Result in §17.17.1.
 - **Affected P1 records** (item 3): `diag/p1_dead_station_count.py`. It is read-only, scores nothing, and counts
-  dropped / gaps / clean per set. It runs on the laptop, where the frozen sets are; the cloud dry run on fake records
+  dropped / gaps / clean per set, and separately records marked by zero runs and by non-finite values (review). It runs on the laptop, where the frozen sets are; the cloud dry run on fake records
   is correct.
 - **Comparators** (item 4, rule 26).
   - PyOcto and GaMMA read only picks. A dead station gives PhaseNet zeros, so there are no picks and the station just

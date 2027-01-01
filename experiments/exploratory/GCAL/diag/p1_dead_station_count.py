@@ -7,12 +7,12 @@ have a station that the DRAFT dead-station guard would drop (live < 50 % of the 
 import json, sys
 from collections import Counter
 import numpy as np
-from ttmt.p1.arm_d import LIVE_MIN, live_mask
+from ttmt.p1.arm_d import LIVE_MIN, dead_kinds, live_mask
 
 
 def classify(raw):
-    live = live_mask(raw); frac = live.mean(1)
-    return {"dropped": np.flatnonzero(frac < LIVE_MIN).tolist(),
+    live = live_mask(raw); frac = live.mean(1); zr, bad = dead_kinds(raw)
+    return {"by_zero_runs": np.flatnonzero(zr.any(1)).tolist(), "by_nonfinite": np.flatnonzero(bad.any(1)).tolist(),"dropped": np.flatnonzero(frac < LIVE_MIN).tolist(),
             "gaps_kept": np.flatnonzero((frac >= LIVE_MIN) & (frac < 1)).tolist(), "live_fraction": np.round(frac, 4).tolist()}
 
 
@@ -37,8 +37,13 @@ def fake():
 rows = []
 for name, sid, k, raw in (fake() if sys.argv[1:] == ["--fake"] else records(sys.argv[1:])):
     c = classify(raw); c.update(name=name, set_id=sid, k=k); rows.append(c)
-    print(name, sid, k, "dropped", c["dropped"], "gaps_kept", c["gaps_kept"])
+    print(name, sid, k, "dropped", c["dropped"], "gaps_kept", c["gaps_kept"], "zero runs", c["by_zero_runs"],
+          "non-finite", c["by_nonfinite"])
 tot = Counter((r["set_id"], "dropped" if r["dropped"] else "gaps" if r["gaps_kept"] else "clean") for r in rows)
+kind = Counter((r["set_id"], ("zero_runs" if r["by_zero_runs"] else "") + ("+" if r["by_zero_runs"] and r["by_nonfinite"]
+               else "") + ("nonfinite" if r["by_nonfinite"] else "") or "none") for r in rows)
+print("records by set and cause:", dict(kind))
 print("records by set and class:", dict(tot), "of", len(rows))
-json.dump({"records": rows, "summary": {f"{a}|{b}": n for (a, b), n in tot.items()}}, sys.stdout if False else
+json.dump({"records": rows, "summary": {f"{a}|{b}": n for (a, b), n in tot.items()},
+           "cause": {f"{a}|{b}": n for (a, b), n in kind.items()}}, sys.stdout if False else
           open("p1_dead_station_count.json", "w"), indent=1)

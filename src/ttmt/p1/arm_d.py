@@ -112,22 +112,30 @@ def onset_evidence(prob, dt_p, t0_p, t0, nt, dt=KERNEL.dt):
 
 
 LIVE_MIN = 0.5        # DRAFT (dead-station guard, not adopted): a station live on < 50 % of the record is dropped
-GAP_PAD_S = 0.5       # DRAFT: matched-filter samples within 0.5 s of a dead sample are left out of the noise fit
+GAP_PAD_S = 2.0       # DRAFT: matched-filter samples within 2 s of a dead sample are zeroed and left out of the noise fit
+                      # (the 0.5-6 Hz filtfilt transient after a step lasts ~2 s; review 2027-01-01)
 
 
 DEAD_RUN_S = 0.2      # DRAFT: a component is dead on runs of >= 0.2 s of exact zeros (or any non-finite sample)
 
 
-def live_mask(raw):
-    """(ns, n) True where every component of a station is live (100 Hz samples). A component is dead on non-finite
-    samples and on runs of >= DEAD_RUN_S of exact zeros (isolated zero counts of real data stay live)."""
+def dead_kinds(raw):
+    """(zero_run, nonfinite): (ns, n) bool, a station's sample dead by a >= DEAD_RUN_S run of exact zeros on some
+    component, or by a non-finite value on some component."""
     from scipy.ndimage import binary_opening
     raw = np.asarray(raw, float)
     bad = ~np.isfinite(raw)
     z = (raw == 0) & ~bad
     run = max(1, int(round(DEAD_RUN_S * FS_RAW)))
     zr = binary_opening(z.reshape(-1, z.shape[-1]), structure=np.ones((1, run), bool)).reshape(z.shape)
-    return ~(bad | zr).any(1)
+    return zr.any(1), bad.any(1)
+
+
+def live_mask(raw):
+    """(ns, n) True where every component of a station is live (100 Hz samples). A component is dead on non-finite
+    samples and on runs of >= DEAD_RUN_S of exact zeros (isolated zero counts of real data stay live)."""
+    zr, bad = dead_kinds(raw)
+    return ~(zr | bad)
 
 
 def dead_guard(live, n16, dt=KERNEL.dt):
