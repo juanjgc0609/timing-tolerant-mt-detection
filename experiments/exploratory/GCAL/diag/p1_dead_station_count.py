@@ -46,4 +46,4 @@ print("records by set and cause:", dict(kind))
 print("records by set and class:", dict(tot), "of", len(rows))
 json.dump({"records": rows, "summary": {f"{a}|{b}": n for (a, b), n in tot.items()},
            "cause": {f"{a}|{b}": n for (a, b), n in kind.items()}}, sys.stdout if False else
-          open("p1_dead_station_count.json", "w"), indent=1)
+          open("experiments/exploratory/GCAL/diag/p1_dead_station_count.json", "w"), indent=1)

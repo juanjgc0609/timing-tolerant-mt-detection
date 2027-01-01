@@ -1212,3 +1212,19 @@ with the same times, positions and scores on the known-truth record (`diag/armd_
     manifest has only their byte sha, which neither machine matches. Hypothesis: the truths come from the same build
     call as the .npz, whose fingerprints match (`sets.py:153`), so they are the same. This is not tested.
 - The count script now reads with `verify="fingerprint"`, as the comparators do.
+
+#### 17.17.3 Count on the P1 tuning records (laptop, at 6ec570a, read with fingerprint; measured)
+
+- All **50** P1 tuning records are clean: 30 from Ridgecrest and 20 from Hi-net.
+  - No station is dropped, none keeps a gap, no zero run and no non-finite value.
+  - The live fraction is 1.0 everywhere.
+  - Output: `diag/p1_dead_station_count.json`. The script now writes there; the laptop run wrote to the repository
+    root and the file was moved.
+- **Reading.** The dead-station crash does not touch any P1 record. Under the plan's criterion (§8.1) it is recorded
+  as a **limitation**, and no amendment is needed before P1.
+- **Why the guard is still worth adopting later** (recommendation for the owner; not needed for P1):
+  - Real continuous data have dead stations. 11 of the first 13 real Ridgecrest control events had one (§17.16).
+  - Any confirmatory run of arm D on real data after P1, and the reserved windows above all, would crash without it.
+  - Candidate timing: adopt it before the first real-data run of arm D, as its own amendment with this code, tests
+    and review.
+  - P1's number is untouched either way: with no dead sample the guard is not entered, which is verified identical.
