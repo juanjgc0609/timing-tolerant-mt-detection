@@ -120,3 +120,18 @@ brazos y la semilla 20261231.
   hasta que el dueño lo decida.
 - **Consecuencia para las variantes:** Mmag (prevista para el caso H1) no hace falta. Las variantes de cobertura
   siguen teniendo sentido: el 40 % de eventos sin donante no depende de H1 ni de H2.
+
+## Variantes en el marco de V6 (ventana V4, ya usada; solo elección)
+- D+ (semilla 20261232; picks, sesgo 1-D con 600 eventos e informe; `out/v6frame_D+_report.txt`, sha256 en
+  `out/v6frame_D+_sha256.txt`): **Pasa**, con el 8.6 % de eventos sin donante (cobertura completa). Los controles pasan y
+  el sesgo 1-D queda en +0.000 en P y −0.005 en S.
+  - Medida 1 (todas las estaciones): la peor es S ≤5, +0.021 [+0.000, +0.041] (0.21 × la tolerancia); P ≤5 −0.008.
+  - Medida 2: la peor es S ≤5, 0.63 [0.47, 0.83] (0.79 × la tolerancia); la versión con todas las estaciones, descriptiva,
+    da 1.12 ×.
+  - Medida 3: −0.005.
+- Regla de elección aplicada: D+ es la primera Pasa del orden declarado, así que se para ahí. Corrió 1 variante de las 5
+  posibles; Uinf se detuvo al empezar sus picks, sin ninguna salida.
+- Las dos lecturas: con el criterio original (marco V4, solo bloques del analista) fallan todas las variantes, D+ incluida
+  (P ≤5, 2.97 × la tolerancia). En los bloques del analista del marco V6, la brecha descriptiva de P ≤5 es −0.170.
+- Esto es elección sobre datos ya usados, no evidencia. La ganadora se confirma una sola vez en Ridgecrest 2019-09-19..10-02,
+  ventana apartada en el libro y no leída, si el dueño aprueba gastarla.

@@ -1,0 +1,7 @@
+9ad76cc231b580171689d29891e6bba25d4fc7b35b4ea82d983ac96c55a3d29a  /home/user/v5run/v6_D+/events.json
+feb09fb4f0da95f91abc2fb574d169e003230d7e92c41e5184ee522a51ef30ce  /home/user/v5run/v6_D+/isolated.json
+f9998e25c88f44f381e6ff097d84210986c60f1b5f67a39130a987a2c6996b44  /home/user/v5run/v6_D+/v6_picks_ridgecrest.json
+aaad4b95585d9e5befe52b5471c95ba39fa26a89c8808355ce79a863e4ea9869  /home/user/v5run/v6_D+/v6_picks_ridgecrest_refmodel.json
+6c594b3ba69737c7958d7d0f2846a6b1f9ced54812e5730b050d3d4580e569dd  /home/user/v5run/v6_D+/v6_snr_ridgecrest.json
+f9283bb1c5d54ef6528bfd32af1d582e6ef35cf8e096107a8d0ca9f875bd4c60  /home/user/v5run/v6_D+/v6_snr_ridgecrest_refmodel.json
+7ce94d26bb01403a99c988911a32a76409845b797716743ed29c3996052a5e58  experiments/exploratory/V5-COVERAGE/out/v6frame_D+_report.txt
