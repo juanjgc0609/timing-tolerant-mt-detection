@@ -1246,3 +1246,16 @@ error.
   - **T-mode is not read.** It was indistinguishable from N on both score (×0.96 [0.86, 1.08]) and hit share (0.83 vs
     0.82) in §17.16.2. This test exists because of T-med's hits, so reading T-mode would only add an unmotivated
     comparison (rule 28).
+
+### 17.19 Owner decision (2027-01-01 22:23 UTC, card): "Las dos celdas; preparar 4.5 Hz"
+
+- The card asked: "¿Con qué filtro entra el modelo de señal nuevo en el piloto P1?" The owner chose option A.
+  - C4t enters P1 at **2 Hz as the primary cell**, with the confirmed lags (P 0.125 / S 0.19).
+  - C4t at **4.5 Hz** is a **descriptive** cell.
+  - The 4.5 Hz path is prepared in parallel.
+- The 4.5 Hz cell still needs a confirmed reading lag: the calibration file `V4x45i` carries `lag_confirmed: false`,
+  and arm D refuses it.
+  - §17.13 lists paths (a)-(c) for it, and §17.14 adds that P would also need per-station values at 4.5 Hz.
+  - Choosing one of those paths is a separate decision for the owner (rule 14).
+  - Until then the descriptive cell cannot run.
+- Amendment 2 draft: updated to carry both cells.
