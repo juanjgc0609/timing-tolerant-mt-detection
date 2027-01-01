@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- LIMITS (owner's choice of 1 January 2027, "Paquete recomendado"): card `experiments/exploratory/LIMITS/card.md`
+  written before any run. E1 on the 80 gcal-half Hi-net events: (a) Gaussian oracle with λ̂, (b) realisable detector
+  (lower bound), (c) arm D, (d) ρ², (e) tails, and the criterion. E2: GaMMA and PyOcto on the same events. Module
+  `src/ttmt/limits.py` (whitening, λ̂, thresholds, tails, Wilson, verdict) and its known-truth controls in
+  `tests/test_limits.py`. No data is read. The runner waits for #93 and `p1/operador-senal` (rule 21).
+
 ## 2026-12-26
 
 - Arm S record (branch `registro/brazo-s`, development only, nothing enters P1): ARM-S-CAL

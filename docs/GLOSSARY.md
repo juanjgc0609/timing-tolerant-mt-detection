@@ -51,6 +51,8 @@ thread.]
 | **margin m** | S_mt of a target at its true position over the 0.999 quantile of S_mt on the event-masked noise block at the same position | FE-FIX card, step 3 |
 | **pair gain** (M6) | RSS of the best one-event fit minus RSS of the two-event joint fit of a near atom (whitened units) | `ttmt.v2.m6` (`gain = rss_one - rss_t`) |
 | **G-M6a score** | min(s, pair gain) for a tested atom (owner, 15 November 2026) | `M6A-REALNOISE/run.py` (`m6-min`) |
+| **λ̂ (whitened excess energy)** | network sum of squared AR-whitened, unit-variance samples in the event windows minus its noise expectation (the number of samples); unbiased for the whitened signal energy λ | `ttmt.limits.lambda_hat` (LIMITS card) |
+| **ρ²** (template fit) | squared cosine between the whitened signal and the operator's template; f_emp is its noise-biased estimate, ≈ ρ²·SNR/(1 + SNR) | LIMITS card (d) |
 
 ## Data partitions
 
