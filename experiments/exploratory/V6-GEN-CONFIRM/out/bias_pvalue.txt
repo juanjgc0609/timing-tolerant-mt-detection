@@ -1,0 +1,2 @@
+(b) 1-D bias control P: Ridgecrest blocks real 105 inj 245; at Hi-net counts (17, 44) P(|difference| > 0.03) = 0.198; P(|difference| >= observed Hi-net 0.045) = 0.166
+(b) 1-D bias control S: Ridgecrest blocks real 132 inj 204; at Hi-net counts (39, 52) P(|difference| > 0.03) = 0.065; P(|difference| >= observed Hi-net 0.019) = 0.451

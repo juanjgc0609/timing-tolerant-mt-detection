@@ -106,6 +106,8 @@ era baja.
   - los dos defectos, detectados el 100 % de las veces.
 - **Control del sesgo de la referencia 1-D.** Con los recuentos de Hi-net (P: 17 reales y 44 inyectados; S: 39 y 52),
   el control falla por azar con probabilidad 0.199 en P y 0.065 en S, medido en la corrida `--ref model` de Ridgecrest.
-  El +0.045 de Hi-net en P es, por tanto, compatible con el azar con este n. Es un hecho medido sobre Ridgecrest; para
-  Hi-net sigue siendo una hipótesis. Si el dueño elige el camino 3, el control dependiente de n tiene que cubrir
+  Esa es la probabilidad de que el control falle, no el p-valor de lo observado. El p-valor, medido con los mismos
+  recuentos sobre datos ya usados (`out/bias_pvalue.txt`, 20 000 extracciones), es P(|Δ| ≥ 0.045) = 0.166 en P, y
+  P(|Δ| ≥ 0.019) = 0.451 en S. Que el sesgo de Hi-net sea azar es compatible con esas cifras, pero sigue siendo una
+  hipótesis: la referencia es Ridgecrest, no Hi-net. Si el dueño elige el camino 3, el control dependiente de n tiene que cubrir
   también este control, con la misma construcción: cuantil de la distribución de Ridgecrest con los mismos recuentos.

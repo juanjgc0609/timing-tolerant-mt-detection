@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+OBS = {"P": 0.045, "S": 0.019}                  # Hi-net bias differences (report, 2026-12-27)
+
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("pco", HERE / "pos_control_only.py")
 PC = importlib.util.module_from_spec(spec); spec.loader.exec_module(PC)
@@ -20,6 +22,8 @@ PC = importlib.util.module_from_spec(spec); spec.loader.exec_module(PC)
 
 def main(a):
     W = Path(a.work)
+    if a.bias_only:
+        return bias(W, np.random.default_rng(20261237))
     cells, fan = PC.blocks(W, "ridgecrest")
     clean = lambda rows: [[r[0], r[1], None if not np.isfinite(r[2]) else r[2], r[3], None if not np.isfinite(r[4]) else r[4]] for r in rows]
     ref = dict(cells={c: clean(v) for c, v in cells.items()}, fan={k: list(v) for k, v in fan.items()})
@@ -44,7 +48,11 @@ def main(a):
     print(f"(a) stand-in, {a.trials} Ridgecrest subsamples sized as Hi-net: clean judged compatible "
           f"{np.mean(res['clean']):.2f}; defect caught: 30 % picks removed {np.mean(res['drop']):.2f}, "
           f"N(0, 0.10 s) residual jitter {np.mean(res['jitter']):.2f}")
-    # (b) bias control at Hi-net's counts
+    bias(W, rng)
+
+
+def bias(W, rng):
+    """(b) bias control at Hi-net's counts."""
     d = json.load(open(W / "v6_picks_ridgecrest.json")); rec = json.load(open(W / "v6_snr_ridgecrest.json"))["rec"]
     db = {(r["id"], r["sta"], r["ph"], r["arm"]): r["picked"] for r in json.load(open(W / "v6_picks_ridgecrest_refmodel.json"))["rows"]}
     for ph, nr, ni in (("P", 17, 44), ("S", 39, 52)):
@@ -60,11 +68,13 @@ def main(a):
         diffs = np.array([rng.choice(R_, nr, replace=False).mean() - rng.choice(I_, ni, replace=False).mean()
                           for _ in range(20000)])
         print(f"(b) 1-D bias control {ph}: Ridgecrest blocks real {len(R_)} inj {len(I_)}; at Hi-net counts "
-              f"({nr}, {ni}) P(|difference| > 0.03) = {np.mean(np.abs(diffs) > 0.03):.3f}")
+              f"({nr}, {ni}) P(|difference| > 0.03) = {np.mean(np.abs(diffs) > 0.03):.3f}; "
+              f"P(|difference| >= observed Hi-net {OBS[ph]:.3f}) = {np.mean(np.abs(diffs) >= OBS[ph] - 1e-12):.3f}")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", required=True); ap.add_argument("--trials", type=int, default=100)
     ap.add_argument("--draws", type=int, default=500)
+    ap.add_argument("--bias-only", action="store_true")
     main(ap.parse_args())
