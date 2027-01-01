@@ -27,6 +27,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   λ₅₀ for the oracle, (b), arm D and the comparators, and the method gap split into search price and model. The data
   part, conditional on the magnitude law, is descriptive only. Realism checks R1-R3 (rule 24); precision in
   `power_e1p.py`.
+- LIMITS: the owner approved amendment 2 on 1 January 2027, 23:11 UTC (decision card: "Sí, usar E1'").
 
 ## 2026-12-26
 
