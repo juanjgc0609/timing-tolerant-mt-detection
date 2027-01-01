@@ -29,6 +29,10 @@ out = {"n": n, "errors": [(r["id"], r["error"][:80]) for r in ERR], "hours": hou
        "no_dead_station": {"n": int(sum(not r["N"]["dead"] for r in R)),
                            "T_only": int(sum(t and not h for t, h, r in zip(hitT, hitN, R) if not r["N"]["dead"])),
                            "N_only": int(sum(h and not t for t, h, r in zip(hitT, hitN, R) if not r["N"]["dead"]))}}
+hitT_atN = np.array([r["Tmed"]["hit"] > TH["N"] for r in R])       # descriptive (review): T-med at N's threshold
+out["descriptive_Tmed_at_N_threshold"] = {"recall": float(hitT_atN.mean()), "T_only": int((hitT_atN & ~hitN).sum()),
+                                          "N_only": int((hitN & ~hitT_atN).sum()),
+                                          "threshold_difference_Tmed_minus_N": TH["Tmed"] - TH["N"]}
 out["reading"] = ("controls fail: no reading" if not ctrl else
                   "T-med raises arm D recall" if p < 0.05 and b > c else
                   "T-med lowers arm D recall" if p < 0.05 and c > b else "inconclusive")

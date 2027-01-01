@@ -1198,7 +1198,7 @@ error.
   - The §17.15 risk stays recorded, with this measured result beside it.
   - The dead-station crash (§17.17) is a separate risk, with its own draft guard.
 
-### 17.18 Closing test: arm D recall at P1's operating point, network lag vs per-station median table (declared before running, 2027-01-01; used data; the registered lag is unchanged)
+### 17.18 Closing test: arm D recall at an approximation of P1's operating point, network lag vs per-station median table (declared before running, 2027-01-01; used data; the registered lag is unchanged)
 
 - **Origin, declared.** This test exists because §17.16.2 showed T-med finding 9 events that N missed and losing 1.
   It was designed after seeing those hits (review, rule 44).
@@ -1234,3 +1234,15 @@ error.
 - **Cost (measured in the cost run).** About 30 s per arm D window reading. Here that is ~65 s CPU per event, ~2.6 h
   with 3 processes. Partial results are committed as the run goes.
 - The result goes to the owner together with §17.16.2. Whether to amend is his decision.
+- **Clarifications after review (2027-01-01 20:53 UTC), committed before the run.**
+  - **Not P1's operating point.** The false detections here come only from 6 s cores around catalogued events
+    (duplicates and coda), not from background noise. Figures are "recall at an approximation of the operating point",
+    never "P1 recall".
+  - **Thresholds.** Each reading uses its own threshold, but the controls use N's. Also reported, descriptively:
+    T-med vs N at N's threshold, and the threshold difference (T-med − N).
+  - **Power.** The 0.99 assumes the discordance seen at threshold −inf (§17.16.2). At the operating threshold the
+    discordance can be smaller, so the power can be lower than stated.
+  - An event with no atom near the origin stores hit = −inf (JSON `-Infinity`, read back as −inf), never None.
+  - **T-mode is not read.** It was indistinguishable from N on both score (×0.96 [0.86, 1.08]) and hit share (0.83 vs
+    0.82) in §17.16.2. This test exists because of T-med's hits, so reading T-mode would only add an unmotivated
+    comparison (rule 28).
