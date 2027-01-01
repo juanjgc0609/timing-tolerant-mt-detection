@@ -67,10 +67,10 @@ CKPT = Path(__file__).resolve().parent / "ckpt"        # checkpoint per scene (c
 _job_ctrl0, _job_pair0 = S3.job_ctrl, S3.job_pair     # resumed run reuses finished scenes and repeats none
 
 
-def _cached(fn, args):
+def _cached(fn, tag, args):
     import pickle
     CKPT.mkdir(exist_ok=True)
-    f = CKPT / ("_".join(str(a) for a in args) + ".pkl")
+    f = CKPT / ("_".join(str(a) for a in (tag,) + tuple(args)) + ".pkl")
     if f.exists():
         return pickle.loads(f.read_bytes())
     r = fn(args)
@@ -81,11 +81,11 @@ def _cached(fn, args):
 
 
 def job_ctrl_ck(args):
-    return _cached(_job_ctrl0, ("ctrl",) + tuple(args))
+    return _cached(_job_ctrl0, "ctrl", args)
 
 
 def job_pair_ck(args):
-    return _cached(_job_pair0, ("pair",) + tuple(args))
+    return _cached(_job_pair0, "pair", args)
 
 
 S3.job_ctrl, S3.job_pair = job_ctrl_ck, job_pair_ck
