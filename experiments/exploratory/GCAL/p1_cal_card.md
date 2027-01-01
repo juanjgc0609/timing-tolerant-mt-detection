@@ -1265,3 +1265,19 @@ with the same times, positions and scores on the known-truth record (`diag/armd_
   - float fields (npz arrays, `snr`, numeric meta) compared by their sums with rtol 1e-9.
   It would live next to the current `fingerprint`, with its test. The P1 runner would use it (amendment text for
   the owner).
+
+#### 17.17.5 Laptop against cloud, by content (measured)
+
+- Laptop digest `diag/synth_tune_digest_laptop.json` (dec9772) against the cloud one, with
+  `diag/synth_tune_digest_compare.py`. **All 68 fields are exact** in every file both sides hold: 11 Ridgecrest npz
+  files (every array's values hash equal) and 20 truth files (the exact fields, `snr` and every meta leaf).
+- The 20 truth files are **byte-identical** between laptop and cloud. Neither matches the manifest sha, as found in
+  §17.17.4.
+- The Hi-net npz files exist only on the laptop (11), so they were not compared. Their fingerprints matched the manifest
+  (laptop diagnostic, 2027-01-01).
+- The 10 Ridgecrest tune truths were rebuilt from their seeds with the generator at e79c024, and all match the stored
+  copy. Integer fields are exact, scoring floats agree within rtol 1e-12 and the rest within rtol 1e-9.
+  Script `/tmp`-free copy: `diag/truth_rebuild_all.py`, output `diag/truth_rebuild_all_out.txt`.
+- **Reading.** The laptop and the cloud hold the same content. Every method reads the same truth, so the checksum
+  failure is one of byte layout and rounding at the original build, not of content. The Hi-net truth rebuild needs
+  the Hi-net raw data, which is on the laptop only; it is optional, given the byte identity above.
