@@ -998,3 +998,28 @@ per-station S lag, so that it waits on nothing else.
   - (c) Use all 409 unread events instead of 150, with its power computed first.
   - (d) Stay at 2 Hz, where the lags are confirmed.
   - Widening the ±0.05 s tolerance is not offered: a lag error of ±0.06 s costs 54-60 % of the score (§13.x sensitivity).
+
+### 17.14 Are the large S lags at SLA and LRL wrong picks? (review of 2027-01-01; used data, descriptive)
+
+Script: `diag/slow_s_lag_check.py`, with its output and JSON. It uses the same 550 events and estimator as §17.12.
+The SCEDC StationXML files for SLA, LRL and CLC are in `diag/stationxml/`.
+
+- **The picks are not wrong in the TOW2 sense (measured).**
+  - The PhaseNet S pick sits within 0.06 s (SLA) and 0.15 s (LRL) of the analyst S, median.
+  - The analyst S-P over the 1-D prediction is 1.056 at SLA and 1.067 at LRL (§9). TOW2's was 0.43.
+  - So the S picks sit where the 1-D model puts them, not early.
+- **The lag is station-wide, not S-only (measured).** The P lag at 4.5 Hz is also large at these stations: 0.745 s
+  at SLA and 0.535 s at LRL, against 0.06-0.19 s at the other stations.
+  - At SLA the S lag is 1.33 s at 2 Hz too.
+  - The broadband horizontal maximum comes 0.96 s after the analyst S at SLA (§9).
+- **Same instrument as stations with small lags (measured).** SLA, LRL and CLC are the same broadband HH velocity
+  sensor, sensitivity ~6.2e8, 5-pole response with a long-period corner, standard orientation. CLC's lag is 0.07 s.
+- **Reading (hypothesis):** emergent arrivals at these two sites, from site or path scattering. The lag also grows
+  with distance at SLA (Spearman 0.50).
+  - Closing test: compare the width of the energy envelope at SLA/LRL with CLC/MPM at matched distance, on the
+    same events. Not run: it does not change any decision below.
+- **Effect on §17.13:**
+  - The lags are real, so removing wrong picks would not raise the power. Power is still 0.00 for the table.
+  - The four paths stand.
+  - New point for path (a) and any 4.5 Hz table: **P** would also need per-station values at 4.5 Hz. The confirmed
+    network P of 0.125 s misses SLA and LRL by 0.4-0.6 s.
