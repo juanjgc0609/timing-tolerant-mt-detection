@@ -31,6 +31,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2026-12-26
 
+- M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
+  `tests/test_m7.py`; card addendum 1 before any analysed read of real noise: decision rule unchanged, detector
+  unchanged (ADR-0012 does not apply to 2M), noise rebuilt in the cloud bit-identical to the 2M freeze, controls C1
+  (i.i.d. fake day, must hold), C2 (fake day with a common burst, must break), C3 (catalogue windows, power) and
+  diagnostic D1 (station-decoupled real noise); `run_ts.py --decouple`, coherent `fake`, printed verdict. Two rows in
+  `docs/DATA_USE_LEDGER.md`.
+- M7-TIMESLIDE result (run once in the cloud, 26-27 December 2026): the time-slide null HOLDS on 101231 by the card
+  rule (P(p <= 0.05) = 0.042 [0.036, 0.050], n 4,038); D1 and the 3141 contrast hold; C3 passes. Scope limited to the
+  correlation of E19 (constant, same sign, zero lag); spectral surrogate; size to bound the 1e-3 tail (about 37,000
+  windows), not run.
 - Arm S record (branch `registro/brazo-s`, development only, nothing enters P1): ARM-S-CAL
   (`experiments/exploratory/P1-ARM-S/cal_card.md`; simulation stage A, clean known-truth checks, pulse-mismatch
   robustness, real R0 pulse mismatch: 2 Hz kernel misfit 0.83) and ARM-S-EGF (`egf_card.md`; real-EGF smoke,
