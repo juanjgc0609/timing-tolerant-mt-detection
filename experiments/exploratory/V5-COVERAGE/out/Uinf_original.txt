@@ -1,0 +1,41 @@
+V4-GEN-FIX ridgecrest: 1404 events with donor, 407 left out, 20235 blocks per arm; 178 donor groups
+left out: {'no donor': 407}
+real blocks of left-out events, by cell: {'S 5-15 no donor': 293, 'P >15 no donor': 3042, 'S >15 no donor': 1956, 'S <=5 no donor': 126, 'P 5-15 no donor': 397, 'P <=5 no donor': 72}
+label / target SNR_med: median 1.0000, min 0.1331, max 1.0206; scale max 0.250; at the 0.25 cap (target not reached) 206; noise windows used twice 0
+
+[pos vs real]
+phase band   n   rate_real rate_arm  d_rate [95% CI]        sd_real  sd_arm  ratio [95% CI]
+P     <=5    374  0.642     0.639    -0.003                      0.054   0.051   0.96 
+P     5-15  1888  0.966     0.966    +0.000                      0.032   0.031   0.99 
+P     >15   7764  0.995     0.995    +0.000                      0.011   0.011   1.00 
+S     <=5    618  0.785     0.783    -0.002                      0.110   0.108   0.98 
+S     5-15  1148  0.967     0.968    +0.001                      0.087   0.087   1.00 
+S     >15   4766  0.939     0.938    -0.000                      0.088   0.088   1.00 
+f_an_w median: real 0.432, pos 0.436, diff +0.004 
+
+[neg vs real]
+phase band   n   rate_real rate_arm  d_rate [95% CI]        sd_real  sd_arm  ratio [95% CI]
+P     <=5    374  0.642     0.307    -0.334                      0.054   0.325   6.07 
+P     5-15  1888  0.966     0.940    -0.026                      0.032   0.323   10.13 
+P     >15   7434  0.995     0.991    -0.004                      0.011   0.314   29.38 
+S     <=5    618  0.785     0.515    -0.269                      0.110   0.345   3.13 
+S     5-15  1148  0.967     0.952    -0.015                      0.087   0.368   4.21 
+S     >15   4766  0.939     0.948    +0.009                      0.088   0.366   4.14 
+f_an_w median: real 0.432, neg 0.405, diff -0.027 
+
+[inj vs real]
+phase band   n   rate_real rate_arm  d_rate [95% CI]        sd_real  sd_arm  ratio [95% CI]
+P     <=5    374  0.642     0.305    -0.337 [-0.398, -0.277]     0.054   0.070   1.31 [1.05, 1.72]
+P     5-15  1888  0.966     0.940    -0.026 [-0.041, -0.013]     0.032   0.034   1.06 [0.94, 1.19]
+P     >15   7434  0.995     0.995    -0.000 [-0.003, +0.003]     0.011   0.016   1.53 [1.29, 1.82]
+S     <=5    618  0.785     0.514    -0.271 [-0.339, -0.207]     0.110   0.099   0.90 [0.69, 1.15]
+S     5-15  1148  0.967     0.950    -0.017 [-0.041, +0.005]     0.087   0.090   1.03 [0.85, 1.24]
+S     >15   4766  0.939     0.945    +0.006 [-0.015, +0.026]     0.088   0.094   1.06 [0.83, 1.33]
+f_an_w median: real 0.432, inj 0.416, diff -0.016 [-0.079, +0.047]
+
+positive control: PASSES; negative control: PASSES
+measure 1 (pick rate): worst 3.37 x tol at ('P', '<=5')
+measure 2 (sd ratio):  worst 0.77 x tol at ('P', '>15')
+measure 3 (f_an_w):    0.16 x tol
+events without donor 0.225; <=5 real blocks lost P 0.161 S 0.169 -> COBERTURA PARCIAL
+zone (Ridgecrest only): Falla con cobertura parcial; <=5 cells n {('P', '<=5'): 374, ('S', '<=5'): 618} (card minimum 150)
