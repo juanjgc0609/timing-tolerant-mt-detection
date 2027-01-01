@@ -1,0 +1,66 @@
+positive control: 60 trials reproduce their ledger objectives within 1e-6
+{
+ "frozen_trial": 5,
+ "interval95": {
+  "objective": [
+   0.23688416210782293,
+   0.3293110330765065
+  ],
+  "recall_C": [
+   0.3016326072310802,
+   0.43050847457627117
+  ],
+  "recall_T": [
+   0.1497458360372053,
+   0.2520034188034188
+  ]
+ },
+ "n_C": 305,
+ "n_T": 223,
+ "negative_control": {
+  "ok": true,
+  "recall_C": 0.0,
+  "recall_T": 0.0
+ },
+ "objective": 0.28614276262589133,
+ "params": {
+  "wf_min_interevent": 1.810720321354591,
+  "wf_threshold": 0.09002586898368209
+ },
+ "per_network": {
+  "ss_hinet_2012_egf_v1": {
+   "n_C": 116,
+   "n_T": 58,
+   "own_op": {
+    "hours": 1.6666666666666663,
+    "objective": 0.11206896551724138,
+    "recall_C": 0.15517241379310345,
+    "recall_T": 0.06896551724137931
+   },
+   "recall_C_joint_op": 0.13793103448275862,
+   "recall_T_joint_op": 0.06896551724137931
+  },
+  "ss_ridgecrest_2019_egf_v1": {
+   "n_C": 189,
+   "n_T": 165,
+   "own_op": {
+    "hours": 2.500000000000001,
+    "objective": 0.36498316498316496,
+    "recall_C": 0.48148148148148145,
+    "recall_T": 0.24848484848484848
+   },
+   "recall_C_joint_op": 0.5132275132275133,
+   "recall_T_joint_op": 0.24848484848484848
+  }
+ },
+ "recall_C": 0.3704918032786885,
+ "recall_T": 0.20179372197309417,
+ "selection": {
+  "draws": 500,
+  "frozen_rank_1_share": 0.298,
+  "frozen_rank_median": 2.0,
+  "objective_minus_optimism": 0.280814749590189,
+  "optimism_mean": 0.005328013035702339,
+  "optimism_q95": 0.04065159982745814
+ }
+}
