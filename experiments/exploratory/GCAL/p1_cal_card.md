@@ -1220,11 +1220,14 @@ with the same times, positions and scores on the known-truth record (`diag/armd_
   - The live fraction is 1.0 everywhere.
   - Output: `diag/p1_dead_station_count.json`. The script now writes there; the laptop run wrote to the repository
     root and the file was moved.
+- **Scope (review).** The tuning records are semi-synthetic. They are built on noise blocks that already passed the
+  gap eligibility, so they come out clean almost by construction. The count shows that P1 never enters the guard;
+  it says nothing about real continuous data.
 - **Reading.** The dead-station crash does not touch any P1 record. Under the plan's criterion (§8.1) it is recorded
   as a **limitation**, and no amendment is needed before P1.
 - **Why the guard is still worth adopting later** (recommendation for the owner; not needed for P1):
   - Real continuous data have dead stations. 11 of the first 13 real Ridgecrest control events had one (§17.16).
   - Any confirmatory run of arm D on real data after P1, and the reserved windows above all, would crash without it.
-  - Candidate timing: adopt it before the first real-data run of arm D, as its own amendment with this code, tests
-    and review.
+  - Timing: its own amendment, left as a draft, to be taken to the owner after P1. It must be adopted before the first
+    real-data run of arm D, and always before the reserved windows.
   - P1's number is untouched either way: with no dead sample the guard is not entered, which is verified identical.
