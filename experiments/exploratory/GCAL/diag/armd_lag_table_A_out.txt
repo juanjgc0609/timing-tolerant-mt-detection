@@ -1,25 +1,32 @@
 stage A: 30 events to score (0 parts done)
-ERROR {'id': '38694607', 'i': 470, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-0 38694607 0 s/event wall
-ERROR {'id': '38683399', 'i': 370, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-1 38683399 0 s/event wall
-ERROR {'id': '38689231', 'i': 422, 'half': 0, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-2 38689231 0 s/event wall
-ERROR {'id': '38694207', 'i': 466, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-3 38694207 0 s/event wall
-ERROR {'id': '38695703', 'i': 480, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-4 38695703 1 s/event wall
-ERROR {'id': '38678575', 'i': 340, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-5 38678575 1 s/event wall
-ERROR {'id': '38685935', 'i': 388, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-6 38685935 3 s/event wall
-ERROR {'id': '38692671', 'i': 455, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-7 38692671 4 s/event wall
-ERROR {'id': '38702143', 'i': 525, 'half': 1, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-8 38702143 3 s/event wall
-ERROR {'id': '38685263', 'i': 383, 'half': 0, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-9 38685263 4 s/event wall
-ERROR {'id': '38698711', 'i': 500, 'half': 0, 'stage': 'A', 'error': "LinAlgError('Eigenvalues did not converge')"}
-10 38698711 4 s/event wall
-11 38671231 17 s/event wall
-12 38644295 16 s/event wall
+0 38649863 171 s/event wall
+1 38683399 92 s/event wall
+2 38689231 112 s/event wall
+3 38694607 91 s/event wall
+4 38694207 105 s/event wall
+5 38670631 89 s/event wall
+6 38655295 99 s/event wall
+7 38670303 88 s/event wall
+8 38695703 96 s/event wall
+9 38649847 87 s/event wall
+10 38678575 92 s/event wall
+11 38644015 86 s/event wall
+12 38668183 90 s/event wall
+13 38670711 85 s/event wall
+14 38665311 88 s/event wall
+15 38648015 84 s/event wall
+16 38654391 87 s/event wall
+17 38685935 83 s/event wall
+18 38664111 86 s/event wall
+19 38646599 82 s/event wall
+20 38641407 87 s/event wall
+21 38692671 83 s/event wall
+22 38702143 88 s/event wall
+23 38671231 85 s/event wall
+24 38660287 89 s/event wall
+25 38662655 86 s/event wall
+26 38685263 89 s/event wall
+27 38698711 87 s/event wall
+28 38644295 89 s/event wall
+29 38665599 87 s/event wall
+stage done

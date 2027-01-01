@@ -1139,3 +1139,21 @@ confirmed lag, reads at 2 Hz and excludes TOW2 S.
     with seeded white noise, as declared above: the same for every reading, with no picks and no signal.
   - The result is also reported on the events with no dead station only.
   - If the owner adopts the guard, the test can be repeated with it.
+
+#### 17.16.1 Stage A result: controls and power (committed before stage B is read)
+
+Source: `diag/armd_lag_table_A.json`, from 30 control events. 19 of them have no dead station, and none raised an
+error.
+
+- **Controls pass.**
+  - Positive: ×11.9 [5.9, 18.0], n 24.
+  - Negative, shuffled offsets: ×0.60 [0.45, 0.75]. It passes, almost by construction.
+  - Negative, permuted labels: ×1.004, inside [1/1.05, 1.05], with CI [0.95, 1.15].
+- **Power by the declared rule.**
+  - σ of log(neg_shuffled / N) = 0.774, so se(n 120) = 0.089 and MDE80 = ×1.28.
+  - Power for a true ×1.05 is **0.08**, below 0.8.
+  - So, as written before, the "no recovery" outcome of stage B is renamed **"inconclusive"**. The "recovers" outcome
+    still needs a CI lower bound > 1.05.
+- **Descriptive only, not the rule.** The σ of log(neg_perm / N) is 0.233, which would give MDE80 ×1.08.
+  - The declared σ comes from a control that moves every lag by a lot, so it is probably pessimistic.
+  - The rule is kept as written, and this is reported beside it.
