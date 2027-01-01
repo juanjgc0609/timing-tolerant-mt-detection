@@ -1,0 +1,4 @@
+reference written: 795 events, cells P 5-15 1043, P <=5 196, P >15 4089, S 5-15 649, S <=5 327, S >15 2400
+(a) stand-in, 100 Ridgecrest subsamples sized as Hi-net: clean judged compatible 0.99; defect caught: 30 % picks removed 1.00, N(0, 0.10 s) residual jitter 1.00
+(b) 1-D bias control P: Ridgecrest blocks real 105 inj 245; at Hi-net counts (17, 44) P(|difference| > 0.03) = 0.199
+(b) 1-D bias control S: Ridgecrest blocks real 132 inj 204; at Hi-net counts (39, 52) P(|difference| > 0.03) = 0.065

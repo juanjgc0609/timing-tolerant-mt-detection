@@ -91,3 +91,21 @@ por cada n:
 **Recomendación:** el camino 1 ahora, porque es barato y no lee las medidas. Si da "compatible", el camino 3 como
 cambio de criterio que decide el dueño. El camino 2 solo si el dueño quiere más precisión en ≤ 5, donde con n 59 ya
 era baja.
+
+### Arreglos de la revisión de 2680a83 (2027-01-01; Hi-net sigue sin leer)
+- **La referencia iguala los bloques por celda.** En cada celda que se juzga, la referencia toma eventos de Ridgecrest
+  en orden aleatorio y suma sus bloques de esa celda hasta llegar al mismo n que Hi-net. Así se conserva la
+  agrupación por evento. |Δf_an_w| se compara con el mismo número de eventos. Cada estadístico se compara con su
+  cuantil 1 − 0.01/k (Bonferroni, error de familia ≈ 1 %). La referencia está en `out/pos_ref_ridgecrest.json`: solo
+  los brazos real y pos de Ridgecrest, que son datos ya usados.
+- **Control de la regla (regla 40).** Sobre el propio brazo pos del objetivo se inyectan dos defectos: quitar el 30 %
+  de los picks pos y sumar N(0, 0.10 s) a los residuos pos. Cada uno tiene que salir ABOVE; si no, el veredicto queda
+  nulo. En el sustituto de Ridgecrest (`out/pos_control_ref.txt`, 100 sub-muestras del tamaño de Hi-net: 72 eventos,
+  unos 14 bloques por evento):
+  - sin defecto, compatible el 99 % de las veces;
+  - los dos defectos, detectados el 100 % de las veces.
+- **Control del sesgo de la referencia 1-D.** Con los recuentos de Hi-net (P: 17 reales y 44 inyectados; S: 39 y 52),
+  el control falla por azar con probabilidad 0.199 en P y 0.065 en S, medido en la corrida `--ref model` de Ridgecrest.
+  El +0.045 de Hi-net en P es, por tanto, compatible con el azar con este n. Es un hecho medido sobre Ridgecrest; para
+  Hi-net sigue siendo una hipótesis. Si el dueño elige el camino 3, el control dependiente de n tiene que cubrir
+  también este control, con la misma construcción: cuantil de la distribución de Ridgecrest con los mismos recuentos.
