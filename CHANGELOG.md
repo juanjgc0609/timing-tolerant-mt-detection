@@ -13,6 +13,8 @@ Dated record of changes to the project's process, code and documents. Results ar
 - TOW2 retune read by its card's rule (`ST-RETUNE/tow2_retune_card.md`, result section): PyOcto +0.0076, GaMMA
   -0.0047 against the frozen a6 objectives -> neither is stronger (GAIN 0.01); registered terms stay, no amendment.
   PyOcto's per-trial paired difference is systematic (mean +0.0107, 45 up / 12 down), descriptive only.
+- `tow2_retune.py gainci`: descriptive bootstrap interval of the best-of-60 gain, with positive and negative
+  controls (review of 6751de4); to run on the laptop.
 
 ## 2026-12-26
 

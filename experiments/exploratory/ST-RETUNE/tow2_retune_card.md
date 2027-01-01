@@ -53,4 +53,10 @@ Descriptive, not part of the rule: PyOcto's paired per-trial difference is syste
 corrected term helps PyOcto by about 0.01 per configuration, but its best configuration gains less than the
 threshold (measured fact). Whether a gain of this size matters for P1 is for the owner; the rule does not call it a
 stronger rival. Together with the re-score (`tow2_s_card.md`, -0.013 / -0.008 on the frozen configurations) there is
-no evidence that the registered term favours our model against these two rivals.
+no evidence that the registered term weakens these two rivals; whether it favours our model was not measured in
+arm D (inference, not a measured fact; review of 6751de4).
+Added after the reading (review of 6751de4), descriptive only, not part of the rule: a paired block-bootstrap
+interval of each best-of-60 gain (`tow2_retune.py gainci`, seed 20270101, 2000 draws, same resampling as
+`tow2_s_term.py rescore`; positive control: both arms reproduce their objectives within 1e-6; negative control: the
+registered run against itself gives 0 in every draw). It is conditional on the configuration chosen and does not
+account for taking the best of 60. Laptop CPU, about 20 min (two runs per method). Figures: pending.
