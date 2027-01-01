@@ -936,7 +936,7 @@ The Hi-net reading (GCAL card §19.12-19.15) has C4t passing at 4.5 Hz, but P1 i
     - one confirmation of the file and the lag on 150 of the 409 unread events, with the seed declared then;
     - the Hi-net lag at 4.5 Hz on the laptop.
 
-### 17.12 S reading lag at 4.5 Hz per station (declared before running, 2026-01-01 16:10 UTC; used data only; nothing new is read)
+### 17.12 S reading lag at 4.5 Hz per station (declared before running, 2027-01-01 16:10 UTC; used data only; nothing new is read)
 
 The owner has not chosen the filter yet (card of 2026-12-27). This prepares option 2 of §15.2, C4t at 4.5 Hz with a
 per-station S lag, so that it waits on nothing else.

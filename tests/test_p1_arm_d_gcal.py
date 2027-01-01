@@ -312,7 +312,7 @@ def test_v4x_negative_b_mirrored_geometry_loses_the_sources(v4x):
 
 def test_unconfirmed_lag_is_refused(tmp_path):
     """p1_cal_card §17.11 review: a file whose lag_s is a network median not yet confirmed (lag_confirmed false) is
-    refused; the same file with lag_confirmed true, or with no flag (registered files), loads."""
+    refused, and so is one with no flag at fc != 2 Hz; only lag_confirmed true loads."""
     ns = 3
     d = json.loads(Path(_file(tmp_path, ns, fc=4.5, lag=0.132)).read_text())
     bad = tmp_path / "bad.json"; bad.write_text(json.dumps(dict(d, lag_confirmed=False)))
@@ -320,6 +320,7 @@ def test_unconfirmed_lag_is_refused(tmp_path):
         load_gcal(str(bad), ns)
     ok = tmp_path / "ok.json"; ok.write_text(json.dumps(dict(d, lag_confirmed=True)))
     assert load_gcal(str(ok), ns)["lag_s"] == 0.132
-    assert load_gcal(_file(tmp_path, ns, fc=4.5, lag=0.132, name="plain.json"), ns)["lag_s"] == 0.132
+    with pytest.raises(ValueError, match="lag_confirmed"):      # no flag at fc != 2 Hz: refused (review 01-01)
+        load_gcal(_file(tmp_path, ns, fc=4.5, lag=0.132, name="plain.json"), ns)
     with pytest.raises(ValueError, match="lag_confirmed"):
         load_gcal(str(Path(__file__).resolve().parents[1] / "experiments/exploratory/GCAL/diag/s45/V4x45i.cal.json"), 11)
