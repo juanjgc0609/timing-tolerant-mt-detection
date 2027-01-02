@@ -28,6 +28,16 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-01
 
+- `ttmt.synth.sets.SetReader(verify="content")`: reads a set against a content reference stored beside its manifest
+  (`<set id>.content_ref.json.gz`, written by `tools/synth_content_reference.py`). Truths are compared element by
+  element: integers and text exactly, scoring floats (t, xyz, mag, arr_t, arr_t_obs, t0, t1, kmec) within rtol 1e-12,
+  and snr and meta within 1e-9. Arrays are compared per station and component by Σx, Σ|x|, Σx² and Σi·x, within 1e-9
+  of the row scale. Reason: the manifest's byte sha256 pins the original machine's rounding and zip dates, and no
+  machine reproduces it although the content agrees (p1_cal_card 17.17.4-17.17.5). `fingerprint` does not check
+  truths. References written for the tune partitions of `ss_ridgecrest_2019_egf_v1` (cloud) and `ss_hinet_2012_egf_v1` (laptop, 4c4cd96).
+  Tests in `tests/test_synth.py`: it passes on the stored copy, and the byte check fails there; it catches a changed
+  scoring float, a permutation, an integer, a meta float and a new key; it tolerates last-bit rounding; it catches an
+  array reversed in time, which `fingerprint` misses; it treats NaN as equal to NaN; and it refuses a missing reference. The four sums detect corruption and reordering; they are not a cryptographic proof.
 - DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of
   the D-3 Ridgecrest sequence, metadata only; rule before the run, one declared addendum (positive control), rows in
   `docs/DATA_USE_LEDGER.md`. No cell flagged; power limited (see card). Nothing enters P1.

@@ -204,3 +204,94 @@ def test_target_mag():
     assert np.isclose(inject._target_mag(fk_src, 0.001, vel), 0.0)
     assert np.isnan(inject._target_mag(fk_src, 0.001, cnt))
     assert inject._target_mag(types.SimpleNamespace(kind="egf", mag=1.3), 0.9, cnt) == 1.3
+
+
+def _content_set(tmp_path, monkeypatch):
+    """a one-realisation set on disk with its manifest and content reference"""
+    import gzip
+    from ttmt.atlas.schema import Truth
+    root = tmp_path / "work" / "x"
+    root.mkdir(parents=True)
+    monkeypatch.setattr(sets, "set_root", lambda set_id: root)
+    rng = np.random.default_rng(0)
+    noise = rng.normal(size=(2, 3, 200)).astype(np.float32)
+    sig = np.zeros_like(noise); sig[0, 2, 50:60] = 5.0
+    np.savez_compressed(root / "noise.npz", noise=noise)
+    np.savez_compressed(root / "sig.npz", sig=sig)
+    t = Truth(np.array(["a", "b"]), [1.25, 2.5], np.ones((2, 3)), [1.0, 2.0], np.full((2, 2, 2), 3.0),
+              np.array([[4.0, 0.5], [2.0, 1.0]]), 0.0, 10.0, pair=[0, 0], kmec=[0.1, np.nan],
+              meta={"stations": ["p", "q"], "max_cc": [0.3, 0.7]})
+    (root / "truth.json").write_text(json.dumps(sets.truth_to_dict(t)))
+    man = {"pre_anchor": False, "realisations": [{"label": "L", "partition": "tune", "noise": "noise.npz",
+                                                  "sig": "sig.npz", "truth": "truth.json", "variants": []}],
+           "files": {"noise.npz": {"sha256": "0", "fingerprint": sets.fingerprint(noise)},
+                     "sig.npz": {"sha256": "0", "fingerprint": sets.fingerprint(sig)},
+                     "truth.json": {"sha256": "0"}}}
+    mp = tmp_path / "x.json"
+    mp.write_text(json.dumps(man))
+    ref = {"files": {"noise.npz": {"array": sets.array_summary(noise)}, "sig.npz": {"array": sets.array_summary(sig)},
+                     "truth.json": {"truth": json.loads((root / "truth.json").read_text())}}}
+    sets.content_ref_path(mp).write_bytes(gzip.compress(json.dumps(ref).encode()))
+    return root, mp, noise
+
+
+def test_content_check_passes_and_sha256_fails(tmp_path, monkeypatch):
+    root, mp, noise = _content_set(tmp_path, monkeypatch)
+    r = sets.SetReader("x", "tune", verify="content", manifest=mp)
+    assert np.allclose(r.data("L")[0, 2, 55], noise[0, 2, 55] + 5.0) and r.truth("L").t[1] == 2.5
+    with pytest.raises(OSError, match="checksum"):                    # the byte check fails on these files
+        sets.SetReader("x", "tune", manifest=mp).truth("L")
+    with pytest.raises(ValueError):
+        sets.SetReader("x", "tune", verify="contents", manifest=mp)
+
+
+def _rewrite_truth(root, f):
+    d = json.loads((root / "truth.json").read_text()); f(d); (root / "truth.json").write_text(json.dumps(d))
+
+
+@pytest.mark.parametrize("change", [
+    lambda d: d["t"].__setitem__(1, d["t"][1] * (1 + 1e-10)),        # a scoring float beyond rtol 1e-12
+    lambda d: d["snr"].__setitem__(0, d["snr"][0][::-1]),             # a permutation, sums unchanged
+    lambda d: d["pair"].__setitem__(1, 1),                            # an integer field
+    lambda d: d["meta"].__setitem__("max_cc", [0.3, 0.7 * (1 + 1e-8)]),  # a meta float beyond rtol 1e-9
+    lambda d: d["meta"].__setitem__("extra", 1),                      # a new key
+])
+def test_content_check_catches_truth_changes(tmp_path, monkeypatch, change):
+    root, mp, _ = _content_set(tmp_path, monkeypatch)
+    _rewrite_truth(root, change)
+    with pytest.raises(OSError, match="content mismatch"):
+        sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L")
+
+
+def test_content_check_tolerates_last_bit_rounding(tmp_path, monkeypatch):
+    root, mp, _ = _content_set(tmp_path, monkeypatch)
+    _rewrite_truth(root, lambda d: (d["t"].__setitem__(1, d["t"][1] * (1 + 1e-15)),
+                                    d["meta"].__setitem__("max_cc", [0.3, 0.7 * (1 + 1e-13)])))
+    assert sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L").t[1] > 2.49
+
+
+def test_content_check_catches_array_permutation_and_missing_reference(tmp_path, monkeypatch):
+    root, mp, noise = _content_set(tmp_path, monkeypatch)
+    np.savez_compressed(root / "noise.npz", noise=noise[..., ::-1].copy())    # same energy, reversed in time
+    r = sets.SetReader("x", "tune", verify="content", manifest=mp)
+    with pytest.raises(OSError, match="content mismatch"):
+        r.data("L")
+    assert sets.SetReader("x", "tune", verify="fingerprint", manifest=mp).data("L").shape == noise.shape
+    sets.content_ref_path(mp).unlink()
+    with pytest.raises(OSError, match="no content reference"):
+        sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L")
+
+
+def test_content_check_nan_equals_nan(tmp_path, monkeypatch):
+    root, mp, _ = _content_set(tmp_path, monkeypatch)
+    for f in (root / "truth.json", ):
+        d = json.loads(f.read_text()); d["snr"][0][1] = float("nan"); d["meta"]["max_cc"][0] = float("nan")
+        f.write_text(json.dumps(d))                                    # json writes the NaN literal
+    import gzip
+    ref = json.loads(gzip.decompress(sets.content_ref_path(mp).read_bytes()))
+    ref["files"]["truth.json"]["truth"] = json.loads((root / "truth.json").read_text())
+    sets.content_ref_path(mp).write_bytes(gzip.compress(json.dumps(ref).encode()))
+    assert np.isnan(sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L").snr[0, 1])
+    _rewrite_truth(root, lambda d: d["snr"][0].__setitem__(1, 1.0))    # NaN against a number still fails
+    with pytest.raises(OSError, match="content mismatch"):
+        sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L")
