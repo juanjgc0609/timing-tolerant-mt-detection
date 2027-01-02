@@ -5,7 +5,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-02
 
-- Arm D of P1, signal operator and reading lag (branch `p1/operador-senal`; ADR-0014 and amendment 2 still drafts,
+- P1 card amendment 2 (`experiments/exploratory/P1/card.md`) and ADR-0014 (`docs/decisions/ADR-0014-calibrated-signal-operator.md`),
+  approved by the owner before any P1 run: reading lag per network and phase (2026-12-26), C4t at 2 Hz with file V4x
+  as the primary, read on Ridgecrest only (2027-01-02 03:16 UTC), and the rest of the amendment (03:18 UTC): six
+  arm-D cells with one primary, SNR <= 5 band descriptive, V4x delays instead of a6 terms in the C4t cell, content
+  reading, one Hi-net record in the smoke run. Code in PR #109 and `p1/lectura-contenido`.
+- Arm D of P1, signal operator and reading lag (PR #109; ADR-0014 and amendment 2 approved by the owner 2027-01-02, entry above;
   owner decisions recorded in `experiments/exploratory/GCAL/p1_cal_card.md`):
   - `ArmDConfig.lag_ps` (reading lag per phase, Ridgecrest P 0.125 s / S 0.19 s, owner 2026-12-26 "Uno por red y
     fase") and `lag_fc` (off by default). Defaults give identical detections to main
