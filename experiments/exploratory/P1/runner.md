@@ -83,3 +83,15 @@ isolated events, injected methods) and one real arm D record:
   number changed in the 6th decimal and nothing else is read; control 5 reports the gain of duplicates of
   pair-midpoint detections; frozen `ArmDConfig` fields cannot be overridden; a stored result with another key stops;
   a method that read another probability file for a record stops the report.
+
+## Target counts and power (rule 30; `count_power.py`, run once in the cloud on 2 January 2027 at 507b611)
+
+Counted from the truth of the rebuilt tuning partition (hash `b60d99b3d0bbbbfa`; no method run, no detection or
+probability read; output `count_power_out.json`, sha256 `086640d8…c9ea2`, run by the comparators thread):
+n_T 223, n_C 305, iso 129 in all, as the ledgers say. Ridgecrest: n_T 165, n_C 189 (30 records, 30 blocks, 2.5 h).
+Hi-net: n_T 58, n_C 116 (20 records, 20 blocks: fewer than 30, so intervals read on Hi-net alone are indicative).
+
+Power with the card's approximation (one-sided 0.025, 80 %, design effect 1; planning numbers, not measurements):
+smallest detectable true gain 0.084 / 0.103 / 0.119 for the two networks together and 0.098 / 0.120 / 0.138 for
+Ridgecrest alone, at a discordant fraction of 0.2 / 0.3 / 0.4. P(estimate >= 0.05 | true 0.10) is 0.91 with both
+networks and 0.88 with Ridgecrest alone at 0.3. Other design effects are in the output.
