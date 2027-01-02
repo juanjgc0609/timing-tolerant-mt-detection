@@ -1,7 +1,8 @@
 # Per-network reading of the four frozen comparators (2 January 2027; descriptive)
 
 Script `per_network.py` (written before the run, 159cb7b), run on the laptop at 8f601db with the stored PhaseNet
-probabilities (manifest `prob_manifest_laptop.json`, PR #110), output dfe51de (`per_network_out.{json,txt}`).
+probabilities (manifest `prob_manifest_laptop.json`, PR #110), output dfe51de (`per_network_out.{json,txt}`). "Light-mode" in that commit means only resource limits (at most one
+core, Idle priority, no GPU), not a change of data, configuration or code; exit code 0.
 Tuning partition only (b60d99b3d0bbbbfa), already used; nothing on the read partition. Controls: each total
 reproduces its frozen objective within 1e-6 (PyOcto |diff| 1.9e-7; all four reproduced) and detections moved 150 s
 give recalls below 0.05 for all four. Intervals: stratified block bootstrap, seed 20270104, 2000 draws.
