@@ -1,0 +1,12 @@
+{
+ "phasenet+gamma_a6": {
+  "frozen": 0.283805,
+  "objective_here": 0.28872307579210466,
+  "reproduced": false
+ },
+ "phasenet+pyocto_a6": {
+  "frozen": 0.281394,
+  "objective_here": 0.2846724987135191,
+  "reproduced": false
+ }
+}
