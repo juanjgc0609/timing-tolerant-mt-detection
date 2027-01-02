@@ -3,6 +3,12 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of
+  the D-3 Ridgecrest sequence, metadata only; rule before the run, one declared addendum (positive control), rows in
+  `docs/DATA_USE_LEDGER.md`. No cell flagged; power limited (see card). Nothing enters P1.
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
