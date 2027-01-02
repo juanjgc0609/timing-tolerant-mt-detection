@@ -1,0 +1,173 @@
+{
+ "device_of_files": "not recorded, probably GPU",
+ "environment_now": {
+  "numpy": "2.5.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "seisbench": "0.12.6",
+  "torch": "2.13.0+cu130"
+ },
+ "files": {
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_000_PhaseNet_instance.npz": {
+   "bytes": 1537928,
+   "sha256": "e96a08ffb356da57faea64ddd668735fdcd55e46309c8ecfb6cfdeaa87b5dbc1"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_000_PhaseNet_original.npz": {
+   "bytes": 1542109,
+   "sha256": "d66ca9aba1f1e4da8a6efa9eb6b7ef6f1bfa954735d206e805f7240e04c6f4f0"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_001_PhaseNet_instance.npz": {
+   "bytes": 1537199,
+   "sha256": "9c343388b04194ae337603f307cc97ae07a2df8e4a3fb2d8be7f24fdb57c6022"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_001_PhaseNet_original.npz": {
+   "bytes": 1539215,
+   "sha256": "7c33a837c1e657b42949453b84c3ce59dde3dc0be8893b38bc02a30d9a8ca910"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_002_PhaseNet_instance.npz": {
+   "bytes": 1542345,
+   "sha256": "43a7779bf22477ea954d9f21af941a1aee82724737918a106db9c29415cfabb4"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_002_PhaseNet_original.npz": {
+   "bytes": 1545504,
+   "sha256": "e41cda846f7ea7e82530da6b6cc2c54f9ee3b054ba4a92b687003db0f156c388"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_003_PhaseNet_instance.npz": {
+   "bytes": 1534135,
+   "sha256": "92ab669f89fe61d123a51e423786c3b4aa007f53968edd0e1f01d4dfdef2f367"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_003_PhaseNet_original.npz": {
+   "bytes": 1540190,
+   "sha256": "40ffd208e73dfc0ccc5e404f7e537eaa0671958ac969ad2bf1971b88d2014816"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_004_PhaseNet_instance.npz": {
+   "bytes": 1540221,
+   "sha256": "0ff89f620fcdacb477346fc3439505de369960e1de0884942aa6bb246826a680"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_004_PhaseNet_original.npz": {
+   "bytes": 1540956,
+   "sha256": "e11f1a9b851bab06b78479a3f4bfd494d00fb13fa0463d55f31770a56bfc97b7"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_005_PhaseNet_instance.npz": {
+   "bytes": 1541054,
+   "sha256": "93b40f1b6773f56894813abf61660f57d97f318c584b27b0f7403794799ab058"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_005_PhaseNet_original.npz": {
+   "bytes": 1542202,
+   "sha256": "4a6fe7a01011df961c541028ef0b57480cc7af447fba5405bc9055bd62e01d55"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_006_PhaseNet_instance.npz": {
+   "bytes": 1536970,
+   "sha256": "cb98a696d5fc8441fd7257e9a4d81476c62d052299cada7185faca84fb20b1fe"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_006_PhaseNet_original.npz": {
+   "bytes": 1540390,
+   "sha256": "7a0cdd393b0f22ad630b07b7cc36e18a27fc0e5a2bc76bc9cb541766b2329bfd"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_007_PhaseNet_instance.npz": {
+   "bytes": 1537477,
+   "sha256": "28a6fff7ed2ad99aa3724261908feeb66659f8b9c82319bfd08e32b316fd83a8"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_007_PhaseNet_original.npz": {
+   "bytes": 1540827,
+   "sha256": "b0ae6145205f65c2409c9758e159c18359b8c0af1d9ebf292c46b65e31bd9d9c"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_008_PhaseNet_instance.npz": {
+   "bytes": 1538890,
+   "sha256": "747abd5a375c320c9e63a8c9dcf3a509b39cf217e76b7c928071107e425f272f"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_008_PhaseNet_original.npz": {
+   "bytes": 1541753,
+   "sha256": "4c5bba93286b81ad2ba1c816cb949fda814ef77b2401c88d919afe4a0f6738dd"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_009_PhaseNet_instance.npz": {
+   "bytes": 1537836,
+   "sha256": "03160f683fbf5e0cc4ddd6b12e6135ff6daf4f63da40b26b24c7d55c3469ad15"
+  },
+  "ss_hinet_2012_egf_v1/prob_ss_hinet_2012_egf_v1_00000.0_009_PhaseNet_original.npz": {
+   "bytes": 1538965,
+   "sha256": "c3477656a1bce989035cd00efc513b12c6ced03e86a9c5266d193dfb1406a329"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_000_PhaseNet_instance.npz": {
+   "bytes": 2428684,
+   "sha256": "0e5c0332bb26a189dac09557a3dc80d944caef844dc47b31b6314f2a94a17b94"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_000_PhaseNet_original.npz": {
+   "bytes": 2438111,
+   "sha256": "9c11fc29cd94e47252ff92337b6f65d004d8040d46fdcb91cd730fa61c93ffef"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_001_PhaseNet_instance.npz": {
+   "bytes": 2429426,
+   "sha256": "a2c68725312d40cbafe5f917d8015db1f11a1ea9c056bfb70ed68afe911e2cc7"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_001_PhaseNet_original.npz": {
+   "bytes": 2440557,
+   "sha256": "045d293115534eb8ab66ad50a6f2098faa50ae11ff395001a3b8fbbaae9bb778"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_002_PhaseNet_instance.npz": {
+   "bytes": 2431269,
+   "sha256": "5e95151d50fb94161129b0e2dedf6a7fffaebc8e781d7ace56ca5a4cf1829311"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_002_PhaseNet_original.npz": {
+   "bytes": 2440265,
+   "sha256": "05ae48f870068acde0afeae47fabfb7e82121bf663e5db0e3490900cbcc7d065"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_003_PhaseNet_instance.npz": {
+   "bytes": 2432894,
+   "sha256": "bf0f01b9bc3cfc86b80c99d3f42d6d39ad9f4a542b105cac0ab860b75271f35f"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_003_PhaseNet_original.npz": {
+   "bytes": 2437701,
+   "sha256": "e18861ff64b179bbe1c86822e12f064ef9fff9ee3eccd10bc18d933c55c554c4"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_004_PhaseNet_instance.npz": {
+   "bytes": 2432298,
+   "sha256": "7d5d30ee4ef65c80e23c113651642c3fb4cd20018417cecbbe62f08c35d99cbb"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_004_PhaseNet_original.npz": {
+   "bytes": 2440470,
+   "sha256": "946b59419ed8c765e6479e077ff6f1add930071b094d3fd80cfc59e34279992e"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_005_PhaseNet_instance.npz": {
+   "bytes": 2429866,
+   "sha256": "f52ac031876e7dd9ac944ebeb49d6d5797afcbbf3dca3051d73b5bdf2668c805"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_005_PhaseNet_original.npz": {
+   "bytes": 2439040,
+   "sha256": "fe1493dd12954409c4575d7572da1aed546db52f5e1312329b32777f78571033"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_006_PhaseNet_instance.npz": {
+   "bytes": 2429101,
+   "sha256": "64d244b95f9a45859b9da50335fcc0b0760e0b847b32f49f987c7af5051c1f12"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_006_PhaseNet_original.npz": {
+   "bytes": 2438065,
+   "sha256": "9579993d6f19a2f40f670923414b8f6847c10503f687e5903085d6e3f97c9634"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_007_PhaseNet_instance.npz": {
+   "bytes": 2431197,
+   "sha256": "1484c87716a357bf18a378c2d93932a01e40ec147de67d2d0fa9fe18a29cbf39"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_007_PhaseNet_original.npz": {
+   "bytes": 2438530,
+   "sha256": "6634e4ff2467fca2f051745f0fcc925db29b7e7432b9e901feb1118cadb5a172"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_008_PhaseNet_instance.npz": {
+   "bytes": 2428870,
+   "sha256": "bdc1ce991b5ad4324b861568c9db690109959fa9877f58b4344df58a6d5270a4"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_008_PhaseNet_original.npz": {
+   "bytes": 2435823,
+   "sha256": "730222c039b5578474862670021683d7cf72e68dd16d9eb02a66b2a95586f45a"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_009_PhaseNet_instance.npz": {
+   "bytes": 2428022,
+   "sha256": "728b69a09b7b8896d338b1044cd7f9babec975b50d68b0caa1aedc65fee5566b"
+  },
+  "ss_ridgecrest_2019_egf_v1/prob_ss_ridgecrest_2019_egf_v1_02100.0_009_PhaseNet_original.npz": {
+   "bytes": 2437280,
+   "sha256": "a7fa2d354cd7187a1ff9665ee68f636c2b4a9c7676d1438cddf1dad90d29ba5c"
+  }
+ },
+ "n_files": 40
+}
