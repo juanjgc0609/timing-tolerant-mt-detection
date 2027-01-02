@@ -60,4 +60,8 @@ interval of each best-of-60 gain (`tow2_retune.py gainci`, seed 20270101, 2000 d
 `tow2_s_term.py rescore`; positive control: both arms reproduce their objectives within 1e-6; identity check, not a
 negative control (it gives 0 by construction): the registered run against itself gives 0 in every draw). It is
 conditional on the configuration chosen and does not include the choice of the best of 60, so it understates the
-uncertainty of the gain (review of afaabfb). Laptop CPU, about 20 min (two runs per method). Figures: pending.
+uncertainty of the gain (review of afaabfb). Laptop CPU, about 20 min (two runs per method). Figures (run on the laptop at afaabfb,
+output 0a4eedb, `tow2_retune_gainci_out.{json,txt}`): both arms reproduced their objectives (positive control) and the
+identity check gave 0.0 in every draw. PyOcto +0.0076 [-0.015, +0.024], GaMMA -0.0047 [-0.043, +0.021]: neither
+change is distinguishable from zero, in line with the reading above; and these intervals understate the
+uncertainty, since the best-of-60 choice is not in them.
