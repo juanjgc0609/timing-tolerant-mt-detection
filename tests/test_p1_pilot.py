@@ -386,3 +386,17 @@ def test_subset_of_v4x_spans_the_same_operator(tmp_path):
         assert np.allclose(r, r[0], rtol=1e-9), k
         assert np.allclose(Gs[~nz], 0.0, atol=1e-9 * np.abs(ref).max()), k
         assert np.allclose(cut["delays"], full["delays"][v]), k
+
+
+def test_count_power_counts_the_fake_world(world):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cp", os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "experiments/exploratory/P1/count_power.py"))
+    cp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cp)
+    c = cp.counts(world["records"])
+    assert c["all"]["T"] == 18 * 8 and c["all"]["C"] == 18 * 4 == c["all"]["iso"]
+    assert c["ridgecrest_2019"]["T"] == 12 * 8 and c["hinet_2012/k6"]["T"] == 3 * 8 and c["hinet_2012"]["records"] == 6
+    row = next(r for r in cp.power(223) if r["p_d"] == 0.3 and r["deff"] == 1.0)
+    assert abs(row["se"] - 0.0367) < 1e-3 and abs(row["P(est>=0.05|0.10)"] - 0.91) < 0.01   # the card's numbers
+    assert abs(next(r for r in cp.power(223) if r["p_d"] == 0.3 and r["deff"] == 1.0)["P(est>0.02|0.05)"] - 0.79) < 0.01
