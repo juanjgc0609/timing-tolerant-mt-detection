@@ -199,6 +199,8 @@ El informe final da las dos lecturas: el marco V6 y el criterio original, con el
 
 
 ## Confirmación única de D+ (escrita 2027-01-01 23:20 UTC, antes de bajar ningún dato; corre solo si el dueño dice que sí)
+**Aprobación del dueño:** eligió "Sí, gastar 09-19..10-02 en D+" en la tarjeta "¿Confirmamos la variante D+ del simulador
+con una ventana nueva de Ridgecrest?", el 2027-01-01 a las 23:12:01 UTC. Queda anotado antes de leer ningún resultado.
 - Datos: Ridgecrest 2019-09-19 a 10-02 (14 días UTC, red CI), apartados en el libro y no leídos. Catálogo, selección y
   descarga con `tools/data/ridgecrest_isolated.py --day0 2019-09-19 --ndays 14`, con los mismos filtros que V4 y V6
   (aislados ±30 s y 30 km, SNR_med ≥ 8, las 11 estaciones), en la carpeta /home/user/v7work. La cuenta de objetivos y de
