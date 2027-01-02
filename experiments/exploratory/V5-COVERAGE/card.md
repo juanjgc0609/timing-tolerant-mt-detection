@@ -217,11 +217,12 @@ El informe final da las dos lecturas: el marco V6 y el criterio original, con el
   negativo para D+, y el resultado V6 (72 % de cobertura) sigue siendo el que vale. Se informan también los avisos de la
   elección: el IC de la medida 2 en S ≤5 y la brecha descriptiva de P ≤5 en los bloques del analista.
 
-### Recuento de la confirmación de D+ (2027-01-02 ~02:10 UTC, antes de PhaseNet; la regla no cambia)
-`out/dplus_confirm_count.txt`: de 825 objetivos aislados, 202 quedan sin donante (0.245), y hay 1,656 bloques ≤5 con
-donante. **Hallazgo:** en la ventana V4, D+ tenía solo el 8.6 % sin donante porque los objetivos de esa misma ventana
-podían donarse entre sí (la revisión de cc46e4d lo señaló). En la confirmación, la regla escrita impide que un objetivo
-de la ventana nueva sea donante, así que la cobertura vuelve a un nivel parecido al de V6 (28 %). Por eso la ventaja de
-cobertura de D+ en la elección era en buena parte de la propia ventana (hecho medido). Potencia: con 1,656 bloques ≤5,
-el EE de la medida 1 es ≈ 0.014 y P(Pasa | brecha 0) ≈ 1. El corte de uso de las 23:20-02:00 UTC no leyó nada: se
-cortó antes de PhaseNet.
+### Recuento de la confirmación de D+ (2027-01-02 ~02:15 UTC, antes de PhaseNet; la regla no cambia)
+`out/dplus_confirm_count.txt` (guion `dplus_confirm.py`, que aplica el conjunto de donantes de D+): de 825 objetivos
+aislados, 80 quedan sin donante (0.097). Bloques ≤5 con donante: los de ese archivo. Ningún objetivo de la ventana nueva
+está en el conjunto de donantes: el guion lo comprueba con un assert.
+**Corrección (regla 19):** el commit 40b0d2b decía 202 sin donante (0.245) y sacaba de ahí un "hallazgo". Era un error
+mío: ese recuento se hizo con `V6-GEN-CONFIRM/run.py count` sin el conjunto de donantes de D+, es decir, con el conjunto
+base. El hallazgo queda retirado. La cobertura de D+ en la ventana nueva (90 %) es parecida a la de la ventana V4 (91 %).
+Potencia: con este n, el EE de la medida 1 en las celdas ≤5 es ≈ 0.012-0.014 y P(Pasa | brecha 0) ≈ 1. El corte de uso
+de las 23:20-02:00 UTC llegó antes de PhaseNet, así que no se leyó nada.
