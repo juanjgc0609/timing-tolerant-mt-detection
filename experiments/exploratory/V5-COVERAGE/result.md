@@ -145,3 +145,21 @@ brazos y la semilla 20261231.
   `... picks --variant D+ --ref model --limit 600` y `... report --variant D+`.
 - Esto es elección sobre datos ya usados, no evidencia. La ganadora se confirma una sola vez en Ridgecrest 2019-09-19..10-02,
   ventana apartada en el libro y no leída, si el dueño aprueba gastarla.
+
+## Confirmación única de D+ (Ridgecrest 2019-09-19..10-02, semilla 20261234, 2027-01-02 03:16 UTC)
+Aprobada por el dueño el 2027-01-01 a las 23:12:01 UTC. Regla fijada en 0053bdc, sin cambios. Salida:
+`out/dplus_confirm_report.txt`, sha256 en `out/dplus_confirm_sha256.txt`. Corrida una sola vez. Un corte de uso llegó
+antes de PhaseNet y no leyó nada; la corrida se reanudó desde el recuento.
+- **Pasa.** 745 objetivos con donante; 80 de 825 quedan sin donante (9.7 %), así que la cobertura es completa según la
+  regla (frente al 28 % sin donante de V6 base). Pasan los controles positivo y negativo y la comprobación de llegadas
+  1-D. Sesgo 1-D: −0.006 en P y +0.000 en S, dentro de 0.03.
+- Medida 1 (todas las estaciones, SNR de registro): la peor es P ≤5, −0.022 [−0.047, +0.002] (0.22 × la tolerancia).
+  S ≤5 da +0.003.
+- Medida 2 (bloques del analista): la peor es P ≤5, 1.66 [1.21, 2.63] (0.83 × la tolerancia). Su IC pasa de 2, así que
+  el cumplimiento es por la estimación puntual, no por el intervalo. La versión con todas las estaciones, descriptiva,
+  da 0.91 ×.
+- Medida 3: +0.017 [−0.017, +0.052].
+- Avisos que siguen en pie: en los bloques del analista, la brecha descriptiva de P ≤5 es −0.208 y la de S ≤5 −0.125.
+  Con el criterio original (solo bloques del analista) D+ fallaría, igual que todas las variantes en la elección.
+- Qué sostiene: con todas las estaciones y la SNR de registro, el generador D+ reproduce en Ridgecrest las tasas de pick
+  reales en todas las franjas, cubriendo el 90 % de los eventos. No dice nada de Hi-net, que sigue pendiente (camino A).
