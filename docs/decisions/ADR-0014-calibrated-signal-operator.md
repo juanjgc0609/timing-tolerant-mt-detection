@@ -1,10 +1,7 @@
 # ADR-0014: calibrated signal operator for arm D (C4t)
 
-Status: **ADOPTED by the owner, 2027-01-02 03:16 UTC (card: "Sí, y primaria solo en Ridgecrest"): C4t at 2 Hz, file V4x, primary read on Ridgecrest only. To be committed as docs/decisions/ADR-0014 with amendment 2.** Previous status: draft, updated 2027-01-02 with Hi-net (2 Hz near, 4.5 Hz pass). Adoption is the owner's explicit decision (P1 amendment 2, part H).** Earlier status line, kept for the record: Hi-net is not measured yet,
-so the zone is "near" (card §6), and the ADR is not proposed. It is proposed only if the GCAL
-confirmation reads "pass" (card `experiments/exploratory/GCAL/card.md` §6, owner-approved stricter zone of
-2026-12-25), or if the owner chooses to adopt after a "near" reading. The bracketed fields are filled from
-`confirm_out.txt` and `select_out.txt` only.
+Status: **adopted by the owner, 2 January 2027, 03:16 UTC**, before any run of any P1 arm. It enters P1 through
+card amendment 2 (`experiments/exploratory/P1/card.md`), approved the same day.
 
 ## Context
 
@@ -35,31 +32,37 @@ tune fit and the P1 calibration attempt put the law at grid edges and nearly mut
 p1_cal_card §7.1). So part of the +73 % may come from down-weighting station-phases that the ray reads badly
 (§10 quantifies it). The ADR does not claim a better physical model.
 
-## Decision (to fill)
+## Decision
 
-1. Arm D's operator becomes C4t (if Hi-net passes or the owner adopts after "near"): `ray_operator(..., free_surface=True)` times per-(station, phase) row factors
-   [gains c (ridge 0.1) | attenuation law (a, b_P, b_S, r) | both], from `ttmt.gcal`. All factors are scalars per
-   (station, phase), so they commute with the M0 per-station 3x3 whitening of ADR-0012's general form: the operator
-   is built unweighted, then whitened exactly like today.
-2. **Calibration data for P1 (rule 16).** P1 evaluates the tune partition, whose targets are reinjections of the
-   tune EGF sources. The operator used in P1 is therefore **not** calibrated on those sources. It is calibrated on
-   the GCAL confirmation events (catalogued events of the development records in egf and tune blocks, injected sources
-   excluded, `split_sources`), with the same front end and read. Their parameters are frozen in a JSON file
-   (`experiments/exploratory/GCAL/p1_calibration.json`, with its sha256) committed before P1's first run.
-   [Alternative if the confirmation set is too small: k-fold by source, each fold's targets read with the operator
-   calibrated without them; costs k engine runs.]
-3. Comparators (rule 26): they do not use a radiation operator; their station terms (amendment 6) stay as they are.
-   The calibration events are not a tuning budget for arm D's other parameters.
-4. Frozen: `ArmDConfig.operator` gains the value "gcal" and a path to the calibration file; every other field is
-   unchanged. Because `ArmDConfig` is frozen, this goes with the P1 card amendment (draft beside this one).
+1. Arm D's operator in the P1 primary cell is **C4t**: `ray_operator(..., free_surface=True)` times per-(phase,
+   station) gains c4 and the 4-parameter attenuation law a(x) = (a, b_P, b_S, r), plus per-station P and S delays
+   in the node travel times (`ttmt.p1.arm_d`, `operator="gcal_c4t"`). The factors are scalars per (station, phase),
+   so they commute with the M0 per-station whitening of ADR-0012: the operator is built unweighted, then whitened.
+2. **Calibration file (rule 16): V4x**, `experiments/exploratory/GCAL/diag/s176/V4x.cal.json`, sha256
+   `13c4394902da25ec84afdcac19b4e04b048027916779e1ddc8d3a9a0aae0181c`, 2 Hz (LEGACY matched filter), lags P 0.125 s /
+   S 0.19 s. Calibrated on the 550 GCAL confirmation events of the gcal half of D-3 Ridgecrest (not P1 targets,
+   `not_p1_targets: true`), TOW2 S excluded. Confirmed once on 150 new events: +55.5 % [+29.4, +100.3] over the best
+   1-D ray (p1_cal_card §17.10).
+3. **Scope: Ridgecrest only.** No Hi-net file exists. The primary cell is read on the Ridgecrest records; the Hi-net
+   records are read in the straight-ray and 1-D-ray cells, descriptive. A Hi-net file is prepared in parallel as a
+   descriptive cell and needs its own confirmation on new events.
+4. Station terms: the C4t cell uses V4x's delays, with the onset terms at zero (arm D refuses both). Comparators keep
+   their a6 terms (rule 26).
+5. The 4.5 Hz variant (passes in both networks, +73.3 % and +37.5 %) is a descriptive cell only after its lags are
+   confirmed (`lag_confirmed`); arm D refuses it today.
 
 ## Consequences
 
-- Arm D gets the operator measured best on new events; the subspace keeps 6 dimensions (noise threshold unchanged).
+- Arm D gets the operator measured best on new events in Ridgecrest; the subspace keeps 6 dimensions (noise
+  threshold unchanged). The primary rests on one network (rule 35 limitation, stated in P1).
 - Risk: the subspace concentrates on 1-2 stations (top-station share ~0.5 vs ~0.3 in the diagnosis): more exposure to
   single-station transients. Reported next to the endpoint (P1 control 6 is descriptive).
 - The calibration is per network: a new network needs its own calibration events before the operator is used there.
 
 ## Approval
 
-Pending. Owner's words and date go here (rule 20).
+Owner, 2 January 2027, 03:16 UTC, card "¿Adoptas el operador C4t a 2 Hz para la celda principal de P1?":
+"Sí, y primaria solo en Ridgecrest". Evidence shown on the card: V4x +55.5 % [+29, +100] on 150 new events;
+165 Ridgecrest targets, planning detectable difference 9.8-13.8 points; Hi-net at 2 Hz near, +15.6 % [+1.8, +42.2].
+Earlier decisions: "Uno por red y fase" (2026-12-26), "2 Hz" (2026-12-26), "Las dos celdas; preparar 4.5 Hz"
+(2027-01-01).
