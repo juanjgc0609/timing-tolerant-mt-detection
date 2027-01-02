@@ -1,7 +1,7 @@
 {
- "card": "experiments/exploratory/P1/card.md, amendment 2 (draft /mnt/project-files/gcal/enmienda-2-P1-borrador.md, parts A, C, G, H)",
- "owner_decision": "2027-01-02 03:16 UTC, card '¿Adoptas el operador C4t a 2 Hz para la celda principal de P1?': 'Sí, y primaria solo en Ridgecrest'",
- "note": "Part C: six arm D cells at 2 Hz. Primary D-c4t-L (C4t, V4x, lags P 0.125 / S 0.19 s), read on the Ridgecrest records only (part G option 1). C4t cells have no Hi-net configuration (no Hi-net calibration file) and use V4x's station delays with zero onset terms; the other cells read both networks with the a6 terms at Ridgecrest and none at Hi-net. Hi-net lag per network and phase = (0.25, 0.25) s, the registered value. Not here: the C4t 4.5 Hz cell (lags not confirmed; arm D refuses it) and a Hi-net C4t cell (option 3, prepared in parallel). Valid only once the owner approves the amendment text and this file is committed before P-1.",
+ "card": "experiments/exploratory/P1/card.md, amendment 2 (parts A, C, G, H), approved by the owner on 2 January 2027",
+ "owner_decision": "2027-01-02 03:16 UTC, card '¿Adoptas el operador C4t a 2 Hz para la celda principal de P1?': 'Sí, y primaria solo en Ridgecrest'; 03:18 UTC, card '¿Apruebas el resto de la enmienda 2 de P1?': 'Aprobar el resto de la enmienda'",
+ "note": "Part C: six arm D cells at 2 Hz. Primary D-c4t-L (C4t, V4x, lags P 0.125 / S 0.19 s), read on the Ridgecrest records only (part G option 1). C4t cells have no Hi-net configuration (no Hi-net calibration file) and use V4x's station delays with zero onset terms; the other cells read both networks with the a6 terms at Ridgecrest and none at Hi-net. Hi-net lag per network and phase = (0.25, 0.25) s, the registered value. Not here: the C4t 4.5 Hz cell (lags not confirmed; arm D refuses it) and a Hi-net C4t cell (option 3, prepared in parallel). Committed before P-1.",
  "cells": [
   {
    "name": "D-c4t-L",

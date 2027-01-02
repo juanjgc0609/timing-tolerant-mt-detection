@@ -17,7 +17,9 @@ How the runner reads it:
   n_T 165). Every cell is also compared with that comparator on those same records, so the six are comparable; cells
   that also read Hi-net get a per-network table (descriptive; Hi-net has 20 blocks, indicative intervals).
 - Best of the cells that pass control 4: `froc.paired_max_describe` (maximum recomputed in every replicate; optimism
-  = mean over replicates of the maximum minus the replicate value of the point-best cell). Never the primary.
+  = mean over replicates of the maximum minus the replicate value of the point-best cell; reported with Δ_T minus
+  the optimism, the interval of the point-best cell alone and, labelled as biased upward, the interval of the
+  maximum). Never the primary.
 - Paired contrasts declared in the cells file: operator at a fixed lag and lag at a fixed operator.
 - Controls 4 and 7 per cell; 1 and 5 once (5 on the primary). The smoke verdict is the primary's controls 1, 4, 5.
 - SNR band (part D): Δ_T and Δ_C of every cell within SNR <= 5 and > 5, labelled "generator not validated at

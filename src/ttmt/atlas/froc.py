@@ -310,10 +310,10 @@ def paired_describe(pool, a, b, masks, budget=BUDGETS[0], n_boot=2000, seed=None
 
 
 def paired_max_describe(pool, methods, b, mask, budget=BUDGETS[0], n_boot=2000, seed=None, cluster=None):
-    """descriptive best of several methods against b on mask: point = max over methods of recall(m) - recall(b), with
-    the interval of the maximum recomputed in every replicate (all operating points re-derived from the same blocks),
-    and the optimism of choosing the best = mean over replicates of (max_m d_m - d_{m*}), m* the point argmax. No
-    test. seed None: the anchored stream ("bootstrap", 4)."""
+    """descriptive best of several methods against b on mask: point = max over methods of recall(m) - recall(b); the
+    interval of the maximum recomputed in every replicate (all operating points re-derived from the same blocks;
+    biased upward, labelled as such), the interval of the point-best method m* alone, and the optimism of choosing
+    the best = mean over replicates of (max_m d_m - d_{m*}), with diff - optimism. No test. seed None: the anchored stream ("bootstrap", 4)."""
     rng = _gen(seed, "bootstrap", 4)
     draw = _resampler(pool, cluster)
     gb = hits(pool, b, budget)
@@ -325,8 +325,13 @@ def paired_max_describe(pool, methods, b, mask, budget=BUDGETS[0], n_boot=2000, 
         rb = recall(pool, hits(pool, b, budget, mu), mask, mu)
         d = {m: recall(pool, hits(pool, m, budget, mu), mask, mu) - rb for m in methods}
         mx[i], sel[i] = max(d.values()), d[star]
-    return dict(best=star, diff=pt[star], lo=float(np.nanquantile(mx, 0.025)), hi=float(np.nanquantile(mx, 0.975)),
-                optimism=float(np.nanmean(mx - sel)), per_method=pt, n=int(mask.sum()), n_boot=int(n_boot))
+    opt = float(np.nanmean(mx - sel))
+    return dict(best=star, diff=pt[star], optimism=opt, diff_minus_optimism=pt[star] - opt,
+                max_lo=float(np.nanquantile(mx, 0.025)), max_hi=float(np.nanquantile(mx, 0.975)),
+                best_lo=float(np.nanquantile(sel, 0.025)), best_hi=float(np.nanquantile(sel, 0.975)),
+                note="max_lo/max_hi: interval of the maximum over the methods (biased upward); "
+                     "best_lo/best_hi: interval of the point-best method alone",
+                per_method=pt, n=int(mask.sum()), n_boot=int(n_boot))
 
 
 def _pairwise(pool, a, b, mask, budget, margin, signs):

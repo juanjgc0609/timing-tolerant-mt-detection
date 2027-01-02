@@ -156,8 +156,10 @@ def summary(rep):
                      f"(n {c4['n_iso']}): {'passes' if c4['passes'] else 'FAILS'}")
     if "best_of_cells" in rep and "diff" in rep["best_of_cells"]:
         b = rep["best_of_cells"]
-        lines.append(f"best of cells (descriptive): {b['best']} dT {b['diff']:+.4f} [{b['lo']:+.4f}, {b['hi']:+.4f}], "
-                     f"optimism {b['optimism']:+.4f}")
+        lines.append(f"best of cells (descriptive): {b['best']} dT {b['diff']:+.4f} [{b['best_lo']:+.4f}, "
+                     f"{b['best_hi']:+.4f}]; optimism {b['optimism']:+.4f}, "
+                     f"dT - optimism {b['diff_minus_optimism']:+.4f}; "
+                     f"interval of the maximum (biased up) [{b['max_lo']:+.4f}, {b['max_hi']:+.4f}]")
     c5 = rep["control5"]
     lines.append(f"control 5 (duplicator): p {c5['p']:.4g}: {'passes' if c5['passes'] else 'FAILS'}")
     lines.append(f"control 6 (descriptive): {rep['control6']}")
