@@ -907,9 +907,10 @@ Registered step (item 3): the best trial is frozen, `COMPARATORS/frozen/eqnet2_a
   0.370 [0.302, 0.431] (n 223 / 305). Per network at the joint operating point: Ridgecrest T 0.248 (n 165), C 0.513
   (n 189); Hi-net T 0.069 (n 58), C 0.138 (n 116). Each network alone: Ridgecrest objective 0.365, Hi-net 0.112.
   EQNet2's score comes mostly from Ridgecrest, the authors' own test case (flag of item 4), and is lower on Hi-net;
-  no method has station terms on Hi-net, so this is not read as a trait of EQNet2 until the rivals' per-network
-  figures, from their frozen detections at the same operating point, stand next to it (`per_network.py`, branch
-  comparadores/desglose-por-red, on the laptop with the stored probabilities). The Ridgecrest tuning records are
+  no method has station terms on Hi-net, and the rivals' per-network figures (`COMPARATORS/PER_NETWORK.md`, branch
+  comparadores/desglose-por-red, laptop run dfe51de, all four frozen totals reproduced) show it is not a trait of
+  EQNet2: on Hi-net every method finds 4 of 58 T targets (0.069) and 0.10-0.14 of C; on Ridgecrest EQNet2 (T 0.248,
+  C 0.513), GaMMA (0.291, 0.476) and PyOcto (0.267, 0.497) are close, with overlapping intervals. The Ridgecrest tuning records are
   built from the hour 2019-07-04 19:00-20:00 UTC (`data/README.md`), inside the authors' test window of 4-10 July
   2019: the same data EQNet2 was evaluated on by its authors, not merely the same sequence.
   Training or test only: by arXiv 2610.17404, Section 2.4, the EQNet2-v0 weights are trained on the NCEDC subset of
