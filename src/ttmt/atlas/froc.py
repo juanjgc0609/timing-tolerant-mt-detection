@@ -313,7 +313,8 @@ def paired_max_describe(pool, methods, b, mask, budget=BUDGETS[0], n_boot=2000, 
     """descriptive best of several methods against b on mask: point = max over methods of recall(m) - recall(b); the
     interval of the maximum recomputed in every replicate (all operating points re-derived from the same blocks;
     biased upward, labelled as such), the interval of the point-best method m* alone, and the optimism of choosing
-    the best = mean over replicates of (max_m d_m - d_{m*}), with diff - optimism. No test. seed None: the anchored stream ("bootstrap", 4)."""
+    the best = mean over replicates of (max_m d_m - d_{m*}), with diff - optimism. No test. seed None: the anchored
+    stream ("bootstrap", 4)."""
     rng = _gen(seed, "bootstrap", 4)
     draw = _resampler(pool, cluster)
     gb = hits(pool, b, budget)
