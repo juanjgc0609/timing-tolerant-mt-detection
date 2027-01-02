@@ -32,7 +32,6 @@ from scipy import stats
 from ttmt.atlas import cells as C
 from ttmt.atlas.schema import Detections
 from ttmt.p1 import pilot as P
-from ttmt.synth import inject as INJ
 from ttmt.synth.sets import SetReader
 
 P_D = (0.2, 0.3, 0.4)
@@ -42,13 +41,8 @@ SNR_CUT = 5.0
 
 
 def record_snr(reader, raw, truth, subsets):
-    """(m,) network SNR_rec of every event of one record (nan where no station has a value)."""
-    x = reader.data(raw["label"])
-    fs = float(reader.man["fs"])
-    per = np.full(truth.arr_t.shape[:2], np.nan)
-    for e in range(truth.n_events):
-        per[e] = INJ.card_snr(x, x, fs, truth.arr_t[e, :, 0], truth.t0)
-    return C.network_snr(per, [s if s is not None else np.arange(per.shape[1]) for s in subsets])
+    """(m,) network SNR_rec of every event of one record (``pilot.record_snr``, the runner's single definition)."""
+    return P.record_snr(reader.data(raw["label"]), float(reader.man["fs"]), truth, subsets)
 
 
 def table(records, dataset):

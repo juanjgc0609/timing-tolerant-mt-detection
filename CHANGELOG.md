@@ -5,6 +5,10 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-02
 
+- P1 card amendment 4 (owner 2 January 2027 19:29 UTC): primary Δ_T on SNR_rec > 5 (part D; `record_snr`, n_T 102),
+  best comparator on the same events, source-clustered interval (`cr2_ik_diff`, `jackknife_diff`, `source_interval`)
+  with its coverage check on known truth: the jackknife with t(G - 1) fails (0.907), CR2 with Imbens-Kolesar df
+  passes (>= 0.940); replacing the jackknife waits for the owner.
 - P1 corrections before P-1 (auditor council A2-A4, B7, B9; no criterion changes; card section "Corrections before
   P-1"): P-2 needs the passing P-1 report (`check_smoke_report`), the four comparators fixed with their sha256 in
   `cells_enmienda2.json` (`check_comparators`), the data-use rows say what arm D already used of the tuning partition,

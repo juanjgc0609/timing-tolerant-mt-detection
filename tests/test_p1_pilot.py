@@ -151,7 +151,7 @@ class _Reader:
         return self.by[label]
 
 
-def _run(world, kind, cells, tmp, frozen_tweak=0.0, smoke=False, calls=None):
+def _run(world, kind, cells, tmp, frozen_tweak=0.0, smoke=False, calls=None, **kw):
     recs = world["records"]
     fp = _frozen(tmp, recs, tweak=frozen_tweak)
     store = P.Store(os.path.join(tmp, "out"))
@@ -160,7 +160,7 @@ def _run(world, kind, cells, tmp, frozen_tweak=0.0, smoke=False, calls=None):
     run_recs = sm if smoke else recs
     dets.update(P.run_arm(cells, run_recs, lambda sid: _Reader(recs), store, world["root"], "test",
                           log=lambda m: None, run_record=_arm_runner(kind, calls)))
-    return P.score(cells, recs, run_recs, dets, frozen, list(frozen), smoke, sm, n_boot=200, seed=1)
+    return P.score(cells, recs, run_recs, dets, frozen, list(frozen), smoke, sm, n_boot=200, seed=1, **kw)
 
 
 def test_smoke_selection_is_the_first_five_k8_by_name(world):
@@ -538,3 +538,59 @@ def test_full_run_needs_a_passing_smoke_report(tmp_path):
     json.dump({"run_meta": dict(meta, run="full"), "control1_passes": True, "smoke_passes": True}, open(p, "w"))
     with pytest.raises(RuntimeError, match="not a smoke"):
         P.check_smoke_report(p, full)
+
+
+def _coverage(sd, by_event=False, n=1000, seed=20270102, gain=0.6, fn="cr2"):
+    """known truth for amendment 4: paired hits with a common difficulty per event, a difficulty per EGF source and a
+    gain that varies by source (both sd on the logit scale); sizes of the 11 Ridgecrest sources with SNR_rec > 5
+    (count_amend4_out.json). The truth is the population Δ over sources."""
+    from scipy.special import expit
+    sizes = [29, 17, 12, 11, 8, 5, 5, 5, 4, 3, 3]
+    rng = np.random.default_rng(seed)
+    g0 = np.random.default_rng(0)
+    uu, vv = g0.normal(0, sd, 400000), g0.normal(0, sd, 400000)
+    true = float((expit(-0.5 + gain + vv + uu) - expit(-0.5 + uu)).mean())
+    src = np.repeat(np.arange(len(sizes)), sizes)
+    ok = 0
+    for _ in range(n):
+        u, v = rng.normal(0, sd, len(sizes))[src], rng.normal(0, sd, len(sizes))[src]
+        z = rng.random(len(src))
+        a, b = z < expit(-0.5 + gain + v + u), z < expit(-0.5 + u)
+        f = P.cr2_ik_diff if fn == "cr2" else P.jackknife_diff
+        r = f(a, b, np.ones(len(src)), np.arange(len(src)) if by_event else src)
+        ok += r["lo"] <= true <= r["hi"]
+    return ok / n
+
+
+def test_source_interval_covers_at_the_declared_rate():
+    # amendment 4: >= 0.93 at nominal 0.95 over 1,000 simulated pilots, every source heterogeneity
+    for seed in (20270102, 91):
+        for sd in (0.0, 0.5, 1.0, 1.5):
+            assert _coverage(sd, seed=seed) >= 0.93, (seed, sd)
+    assert _coverage(1.0, by_event=True) < 0.90                     # negative: ignoring the sources under-covers
+    assert _coverage(1.0, fn="jackknife") < 0.93                    # the jackknife with t(G - 1) falls short (recorded)
+
+
+def test_jackknife_diff_basic():
+    r = P.jackknife_diff([1, 1, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1], ["a", "a", "b", "b"])
+    assert r["diff"] == 0.5 and r["G"] == 2 and set(r["loo"]) == {"a", "b"}
+    assert r["loo"] == {"a": 0.0, "b": 1.0} and r["se"] > 0
+    assert np.isnan(P.jackknife_diff([1], [0], [1], ["a"])["se"])
+
+
+def test_endpoint_without_the_low_snr_band_and_source_interval(world, tmp_path):
+    recs = world["records"]
+    snr = {r.name: np.where(np.arange(r.truth.n_events) % 3 == 0, 2.0, 20.0) for _a, _m, r in recs}
+    src = {r.name: [f"s{e % 4}" for e in range(r.truth.n_events)] for _a, _m, r in recs}
+    full = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path))
+    rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path), snr_rec=snr, sources=src)
+    ee = rep["endpoint_events"]
+    assert ee["n_T"] < ee["n_T_all"] == full["endpoint_events"]["n_T"]             # the band is out of the endpoint
+    assert rep["cells"]["D-a"]["delta_T"]["n"] == ee["n_T"]
+    assert rep["recalls"]["D-a"]["n_T"] == ee["n_T"]                                # best chosen on the same events
+    si = rep["primary_delta_T_by_source"]
+    assert si["G"] == 4 and si["n"] == ee["n_T"] and si["lo"] <= si["diff"] <= si["hi"]
+    assert si["diff"] > 0 and "jackknife" in si
+    assert rep["reading_interval"].startswith("source-clustered")
+    assert full["reading_interval"].startswith("block bootstrap")
+    assert rep["snr_bands"]["definition"].startswith("SNR_rec")

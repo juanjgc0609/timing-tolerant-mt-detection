@@ -151,7 +151,11 @@ def main(argv=None):
         return readers[sid]
     dets.update(P.run_arm(cells, records + P.select(all_records, extra), reader_of, store, str(REPO), code,
                           weights=a.weights, log=log))
-    rep = P.score(cells, all_records, records, dets, frozen, eligible, a.run == "smoke", smoke, n_boot=a.n_boot)
+    prec = P.of_datasets(records, sorted(P.primary(cells)["datasets"]))
+    snr_rec = P.records_snr_rec(prec, reader_of)              # amendment 2 parts D-E: the endpoint's events
+    sources = P.records_sources(prec, reader_of)              # amendment 4: the interval's unit
+    rep = P.score(cells, all_records, records, dets, frozen, eligible, a.run == "smoke", smoke, n_boot=a.n_boot,
+                  snr_rec=snr_rec, sources=sources)
     rep["run_meta"] = meta
     rep["timings"] = P.timings(store, list(frozen) + [c["name"] for c in cells["cells"]],
                                [r.name for _a, _m, r in all_records])

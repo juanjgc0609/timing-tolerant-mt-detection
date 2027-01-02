@@ -536,3 +536,34 @@ amendment 4, which the owner decides.
   P(estimate > 0.02, "director's minimum met") ≈ 0.32; with a true gain of 0.05, P(estimate ≤ 0.02) ≈ 0.24. P-4
   writes these probabilities next to the zone.
 - **Erratum.** The validity conditions call the duplicator control "control 4"; it is control 5.
+
+## Amendment 4: the SNR band outside the primary Δ_T, and the EGF source as the interval's unit (2 January 2027, before any run of any P1 arm)
+
+Full text and counts: `/mnt/project-files/p1/enmienda-4-P1-borrador.md`; counts `count_amend4.py` at 30a6292, output
+`count_amend4_out.json` (cloud, no method run). The primary's Ridgecrest T targets are 165, from 57 distinct events
+(each reinjected in the k = 4, 6 and 8 records) of 12 EGF sources.
+
+1. **SNR band (part D applied, no owner choice).** The primary Δ_T, the zones and the validity conditions are read
+   on the events with SNR_rec > 5 (part E definition; n_T 102 of 165, 63 in the band). The best comparator is chosen
+   on the same events (amendment 3: the same paired base). All events are reported as descriptive, and the band
+   apart, labelled "generator not validated at SNR ≤ 5". Runner: `pilot.record_snr`, `records_snr_rec`, `score(...,
+   snr_rec=)`.
+2. **Interval (owner, 2 January 2027 19:29 UTC, card "¿El intervalo agrupado por fuente EGF decide una zona de P1, o
+   solo se describe?", option "Que decida (agrupado por fuente)").** The interval that decides the "real effect
+   below the minimum" zone treats the EGF source as the unit. The block interval and each source's
+   leave-one-out Δ_T are reported next to it.
+3. **Coverage check (declared in the amendment before it was run: ≥ 0.93 at nominal 0.95 over 1,000 simulated
+   pilots with known truth).** Simulation: the 11 source sizes with SNR_rec > 5, paired hits with a common difficulty
+   per event, a difficulty and a gain per source with sd 0, 0.5, 1.0, 1.5 on the logit scale (`tests/test_p1_pilot.py`,
+   `_coverage`). Results:
+   - the jackknife with t(G − 1), the method named in the amendment: 0.942 / 0.917 / 0.907 / 0.926. **It fails** at
+     sd 0.5 and 1.0;
+   - CR2 (bias-reduced cluster-robust) standard error with Imbens-Kolesár degrees of freedom under an estimated
+     intra-source correlation: 0.950 / 0.940 / 0.948 / 0.954 (seed 20270102) and 0.941 / 0.945 / 0.965 / 0.960 (seed
+     91, a second check after it was chosen). It passes;
+   - negative control, events as the unit (sources ignored): 0.936 / 0.768 / 0.636 / 0.567.
+   Two variants were tried (rule 28). By the amendment's own rule the jackknife cannot decide. **Pending owner
+   approval:** the CR2 interval with Imbens-Kolesár df decides the zone, in place of the jackknife (which is reported).
+   Until the owner approves, the source interval is descriptive and the block interval decides, as registered.
+4. **Sensitivities, descriptive:** the TOW2 S term at 0 in the pick-based rivals; Δ_T against GaMMA a6 at the joint
+   operating point; P-2 without the smoke records (amendment text, points 6, 8, 10).

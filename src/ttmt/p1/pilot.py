@@ -513,9 +513,9 @@ def masks(pool):
     return {"T": T, "C": Cm, "iso": pool.ev_regime == "iso"}
 
 
-def recalls(pool, method, budget=TU.BUDGET):
+def recalls(pool, method, budget=TU.BUDGET, mk=None):
     got = F.hits(pool, method, budget)
-    mk = masks(pool)
+    mk = masks(pool) if mk is None else mk
     rT, rC = F.recall(pool, got, mk["T"]), F.recall(pool, got, mk["C"])
     return dict(objective=(rT + rC) / 2, recall_T=rT, recall_C=rC,
                 recall_iso=F.recall(pool, got, mk["iso"]) if mk["iso"].any() else float("nan"),
@@ -647,12 +647,121 @@ def event_snr(records):
                            for _a, _m, r in records])
 
 
-def snr_bands(pool, records, methods, best, n_boot, seed):
-    """descriptive Δ_T and Δ_C of each method against best within SNR_lab <= 5 and > 5 (part D: the low band counts
-    toward no zone, labelled "generator not validated at SNR <= 5")."""
-    snr = event_snr(records)
+def record_snr(data, fs, truth, subsets):
+    """(m,) SNR_rec (amendment 2 part E) of every event of one record: per station ``inject.card_snr(x, x, ...)`` on
+    the record the arms read (x = signal plus noise from the truth's t0; P window [tP, tP + 2] s over the noise window
+    [tP - 5, tP - 0.5] s), network value = median over the event's subset stations (``atlas.cells.network_snr``)."""
+    from ..atlas import cells as C
+    from ..synth import inject as INJ
+    per = np.full(truth.arr_t.shape[:2], np.nan)
+    for e in range(truth.n_events):
+        per[e] = INJ.card_snr(data, data, fs, truth.arr_t[e, :, 0], truth.t0)
+    return C.network_snr(per, [s if s is not None else np.arange(per.shape[1]) for s in subsets])
+
+
+def records_snr_rec(records, reader_of):
+    """{record name: (m,) SNR_rec} of the given records, read through the same SetReader as the arms."""
+    out = {}
+    for raw, _m, r in records:
+        rd = reader_of(raw["set_id"])
+        out[r.name] = record_snr(rd.data(raw["label"]), float(rd.man["fs"]), r.truth, r.subsets)
+    return out
+
+
+def pool_values(index, by_record):
+    """per pool event (build_pool's index order) the value of by_record[record][event]."""
+    return np.array([by_record[n][e] for n, e in index], float)
+
+
+def records_sources(records, reader_of):
+    """{record: [EGF source of each event or None]} from the set's own truth (``truth.meta["targets"]``; the pilot's
+    Truth carries no meta). Stops if a target has no source."""
+    out = {}
+    for raw, _m, r in records:
+        tm = reader_of(raw["set_id"]).truth(raw["label"]).meta.get("targets", [])
+        src = [str(tm[e]["source"]) if e < len(tm) else None for e in range(r.truth.n_events)]
+        if any(src[e] is None for e in np.flatnonzero(r.truth.target)):
+            raise RuntimeError(f"{r.name}: a target has no EGF source")
+        out[r.name] = src
+    return out
+
+
+def jackknife_diff(hit_a, hit_b, weight, cluster):
+    """amendment 4 (owner 2027-01-02 19:29 UTC): Δ = weighted recall of a minus b over the given events, its
+    leave-one-cluster-out jackknife standard error and the interval Δ ± t(0.975, G − 1) se, G = number of clusters.
+    hit_a, hit_b bool (n,), weight (n,), cluster (n,) labels. The operating point stays that of the full pool."""
+    hit_a, hit_b, w = np.asarray(hit_a, float), np.asarray(hit_b, float), np.asarray(weight, float)
+    cl = np.asarray(cluster, object)
+    d = float((w * (hit_a - hit_b)).sum() / w.sum())
+    labs = sorted(set(cl.tolist()), key=str)
+    g = len(labs)
+    if g < 2:
+        return {"diff": d, "se": float("nan"), "lo": float("nan"), "hi": float("nan"), "G": g, "loo": {}}
+    loo = {}
+    for c in labs:
+        k = cl != c
+        loo[str(c)] = float((w[k] * (hit_a[k] - hit_b[k])).sum() / w[k].sum())
+    v = np.array(list(loo.values()))
+    se = float(np.sqrt((g - 1) / g * ((v - v.mean()) ** 2).sum()))
+    from scipy import stats
+    tc = float(stats.t.ppf(0.975, g - 1))
+    return {"diff": d, "se": se, "lo": d - tc * se, "hi": d + tc * se, "G": g, "t_crit": tc,
+            "n": int(len(w)), "loo": loo}
+
+
+def cr2_ik_diff(hit_a, hit_b, weight, cluster):
+    """Δ = weighted recall of a minus b with the bias-reduced cluster-robust standard error (CR2; for this
+    intercept-only estimate each cluster's score is divided by sqrt(1 - h_g), h_g its weight share) and the
+    Imbens-Kolesár degrees of freedom under an intra-cluster-correlation working model whose rho is estimated by
+    moments (clipped to [0, 1]); interval Δ ± t(0.975, df) se. Chosen after the jackknife with t(G - 1) fell short of
+    the declared coverage (card, amendment 4, coverage check)."""
+    from scipy import stats
+    a, b, w = np.asarray(hit_a, float), np.asarray(hit_b, float), np.asarray(weight, float)
+    cl = np.asarray(cluster, object)
+    W = w.sum()
+    d = a - b
+    D = float((w * d).sum() / W)
+    e = d - D
+    labs = sorted(set(cl.tolist()), key=str)
+    g = len(labs)
+    if g < 2:
+        return {"diff": D, "se": float("nan"), "lo": float("nan"), "hi": float("nan"), "G": g}
+    idx = [cl == c for c in labs]
+    sg = np.array([(w[k] * e[k]).sum() for k in idx])
+    hg = np.array([w[k].sum() / W for k in idx])
+    se = float(np.sqrt(((sg ** 2) / (1 - hg)).sum()) / W)
+    w2g = np.array([(w[k] ** 2).sum() for k in idx])
+    Wg = np.array([w[k].sum() for k in idx])
+    s2 = float((w ** 2 * e ** 2).sum() / (w ** 2).sum()) if (w ** 2).sum() > 0 else 0.0
+    den = float(((Wg ** 2 - w2g) * s2).sum())
+    rho = float(np.clip(((sg ** 2).sum() - (w ** 2 * e ** 2).sum()) / den, 0, 1)) if den > 0 else 0.0
+    lam = w2g + rho * (Wg ** 2 - w2g)
+    df = float(lam.sum() ** 2 / (lam ** 2).sum())
+    tc = float(stats.t.ppf(0.975, df))
+    return {"diff": D, "se": se, "lo": D - tc * se, "hi": D + tc * se, "G": g, "df": df, "rho": rho, "t_crit": tc,
+            "n": int(len(w))}
+
+
+def source_interval(pool, index, a, b, mask, sources, budget=TU.BUDGET):
+    """the source-clustered Δ of a minus b over the events of mask (amendment 4), from the pool's hits."""
+    ga, gb = F.hits(pool, a, budget), F.hits(pool, b, budget)
+    sel = np.flatnonzero(mask)
+    src = [sources[index[j][0]][index[j][1]] for j in sel]
+    out = cr2_ik_diff(ga[sel], gb[sel], pool.ev_weight[sel], src)
+    out["method"] = "CR2 + Imbens-Kolesar df (amendment 4 coverage check)"
+    out["jackknife"] = jackknife_diff(ga[sel], gb[sel], pool.ev_weight[sel], src)     # reported, does not decide
+    return out
+
+
+def snr_bands(pool, records, methods, best, n_boot, seed, snr=None):
+    """descriptive Δ_T and Δ_C of each method against best within SNR <= 5 and > 5 (part D: the low band counts
+    toward no zone, labelled "generator not validated at SNR <= 5"). snr: SNR_rec per pool event (part E); None:
+    SNR_lab from the truth (stated)."""
+    lab = snr is None
+    snr = event_snr(records) if lab else snr
     mk = masks(pool)
-    out = {"definition": "SNR_lab (network median of the truth's per-station SNR)", "label_low":
+    out = {"definition": ("SNR_lab (network median of the truth's per-station SNR)" if lab else
+                          "SNR_rec (record SNR, amendment 2 part E)"), "label_low":
            "generator not validated at SNR <= 5", "n_nan": int(np.isnan(snr).sum())}
     for name, sel in (("snr<=5", snr <= SNR_BAND), ("snr>5", snr > SNR_BAND)):
         m2 = {"T": mk["T"] & sel, "C": mk["C"] & sel}
@@ -678,7 +787,7 @@ def timings(store, methods, names):
 
 
 def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_records, n_boot=N_BOOT, seed=BOOT_SEED,
-          kmax=None):
+          kmax=None, snr_rec=None, sources=None):
     """the report of a run. Control 1 on all_records (the 50: the frozen numbers are those of the whole partition);
     if it fails nothing else is read. Then, on records (the 5 smoke records for P-1, the 50 for P-2):
     - the best comparator and the primary's endpoint on the primary's datasets (its records only);
@@ -686,7 +795,11 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
       cover more datasets, per dataset (descriptive);
     - the best of the cells that pass control 4, with the bootstrap maximum and its optimism; declared contrasts;
     - controls 4 and 7 per cell (4 on smoke_records), 5 and 6 once, the primary's validity and zone, the primary's
-      stage-loss table. smoke: P-1 (controls 1, 4 and 5 of the primary decide; no zone is read)."""
+      stage-loss table. smoke: P-1 (controls 1, 4 and 5 of the primary decide; no zone is read).
+    snr_rec: {record: (m,) SNR_rec}. Given, the endpoint, the zones and the validity conditions are read on the events
+    with SNR_rec > 5 (amendment 2 part D: the SNR <= 5 band counts toward no zone); all events are descriptive.
+    sources: {record: [EGF source per event]}. Given, the primary's Δ_T gets the source-clustered interval
+    (amendment 4), which decides the "real effect below the minimum" zone; the block interval is reported next to it."""
     kmax = frozen_kmax() if kmax is None else kmax
     p = primary(cells)["name"]
     pds = sorted(primary(cells)["datasets"])
@@ -703,12 +816,29 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
     comps = list(frozen)
     arms = [c["name"] for c in cells["cells"]]
     pool, index = build_pool(prec, {m: dets[m] for m in comps + arms})
-    rows = {m: recalls(pool, m) for m in comps + arms}
+    mk_all = masks(pool)
+    mk = dict(mk_all)
+    snr_pool = None
+    if snr_rec is not None:
+        snr_pool = pool_values(index, snr_rec)
+        keep = snr_pool > SNR_BAND                       # nan (no measurable SNR) counts as low
+        mk = {k: v & keep for k, v in mk_all.items()}
+        rep["endpoint_events"] = {"rule": "SNR_rec > 5 (amendment 2 part D)", "n_T": int(mk["T"].sum()),
+                                  "n_C": int(mk["C"].sum()), "n_T_all": int(mk_all["T"].sum()),
+                                  "n_C_all": int(mk_all["C"].sum())}
+    else:
+        rep["endpoint_events"] = {"rule": "all events (no SNR_rec given: not valid for P1, part D)",
+                                  "n_T": int(mk["T"].sum()), "n_C": int(mk["C"].sum())}
+    rows = {m: recalls(pool, m, mk=mk) for m in comps + arms}      # the endpoint's events (amendment 3: same base)
     rep["recalls"] = rows
+    if snr_rec is not None:
+        rep["recalls_all_snr"] = {m: recalls(pool, m) for m in comps + arms}
     best = best_comparator(rows, eligible, {m: frozen[m].get("objective") for m in comps
                                             if frozen[m].get("objective") is not None})
     rep["best_comparator"], rep["eligible_for_best"] = best, sorted(eligible)
-    mk = masks(pool)
+    if snr_rec is not None:
+        rep["cells_all_snr"] = {a: F.paired_describe(pool, a, best, {"T": mk_all["T"], "C": mk_all["C"]},
+                                                     n_boot=n_boot, seed=seed) for a in arms}
     rep["cells"] = {}
     for a in arms:
         pd_ = F.paired_describe(pool, a, best, {"T": mk["T"], "C": mk["C"]}, n_boot=n_boot, seed=seed)
@@ -734,7 +864,10 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
             "note": "Δ_T of the primary against the comparator with the highest recall in T in each replicate "
                     "(point: against the point-best); descriptive, the registered reading keeps the best fixed",
             "diff": -mx["diff"], "lo": -mx["max_hi"], "hi": -mx["max_lo"], "point_best": mx["best"]}
-    rep["snr_bands"] = snr_bands(pool, prec, arms, best, n_boot, seed)
+    if sources is not None:
+        rep["primary_delta_T_by_source"] = source_interval(pool, index, p, best, mk["T"], sources)
+        rep["primary_delta_C_by_source"] = source_interval(pool, index, p, best, mk["C"], sources)
+    rep["snr_bands"] = snr_bands(pool, prec, arms, best, n_boot, seed, snr=snr_pool)
     c4 = {a: control4(smoke_records, dets, a, best) for a in arms}
     rep["control4"] = c4
     ok = [a for a in arms if c4[a]["passes"]]
@@ -761,6 +894,9 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
         rep["reading"] = "a validity condition fails: nothing is read; the failure is reported first"
     else:
         dT = rep["cells"][p]["delta_T"]
-        rep["reading"] = zone(dT["diff"], dT["lo"])
+        lo = rep["primary_delta_T_by_source"]["lo"] if sources is not None else dT["lo"]
+        rep["reading"] = zone(dT["diff"], lo)
+        rep["reading_interval"] = ("source-clustered CR2 with Imbens-Kolesar df (amendment 4)" if sources is not None
+                                   else "block bootstrap (no sources given: not valid for P1, amendment 4)")
     rep["ledger_row"] = LEDGER_ROW
     return rep
