@@ -481,7 +481,7 @@ the highest observed recall of four biases the best's recall up and Δ_T down (c
 stronger rival may differ from 0.3. P-2 reports the measured discordance.
 
 Appendix, received 2 January 2027 17:10 UTC (joint operating point of both networks; intervals conditional on the
-frozen configuration; pending review). n: Ridgecrest T 165, C 189; Hi-net T 58, C 116.
+frozen configuration; reviewed at 6173ec4, `supervision/revision-desglose-por-red-6173ec4.md`). n: Ridgecrest T 165, C 189; Hi-net T 58, C 116.
 
 | Comparator | RC recall_T | RC recall_C | HN recall_T | HN recall_C |
 |:--|:--|:--|:--|:--|
