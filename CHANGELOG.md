@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-02
+
+- P1 card amendment 2 (`experiments/exploratory/P1/card.md`) and ADR-0014 (`docs/decisions/ADR-0014-calibrated-signal-operator.md`),
+  approved by the owner before any P1 run: reading lag per network and phase (2026-12-26), C4t at 2 Hz with file V4x
+  as the primary, read on Ridgecrest only (2027-01-02 03:16 UTC), and the rest of the amendment (03:18 UTC): six
+  arm-D cells with one primary, SNR <= 5 band descriptive, V4x delays instead of a6 terms in the C4t cell, content
+  reading, one Hi-net record in the smoke run. Code in PR #109 and `p1/lectura-contenido`.
+
 ## 2027-01-01
 
 - DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of

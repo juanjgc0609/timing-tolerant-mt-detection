@@ -186,3 +186,264 @@ Rules: 14, 15, 19, 20, 26, 28, 36, 40, 43.
 
 Owner's approval of this text: 26 December 2026, 11:25 UTC, decision card in the project thread "¿Apruebas las dos
 enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (this amendment and ADR-0011 amendment 1).
+
+## Amendment 2: reading lag per network and phase, and the arm D operator (approved by the owner, 2 January 2027, before any run of any P1 arm)
+
+Status: draft, updated 2027-01-02 04:00 UTC (final text, in review). Already approved by the owner:
+- **part A**, the lag per network and phase ("Uno por red y fase", 2026-12-26);
+- **part E**, the single SNR definition (2026-12-26 23:35 UTC);
+- **part F**, the filter ("Las dos celdas; preparar 4.5 Hz", 2027-01-01);
+- **part H and part G option 1**, the adoption of ADR-0014 with the primary read on Ridgecrest only ("Sí, y primaria
+  solo en Ridgecrest", 2027-01-02 03:16 UTC; last section).
+Still to approve: the rest of the card changes (parts C, D and G; the Controls section). PR #109 and
+`p1/lectura-contenido` must be merged before P-1. Nothing changes in `main` until the owner approves this text
+(rules 14, 20).
+It supersedes `enmienda-P1-operador-borrador.md` for the operator part.
+
+### Why it is a new version of the card's arm-D configuration
+
+The P1 card says: "the values of `ArmDConfig` ... as merged are frozen, except `operator` ... Changing one is a new
+card." Part A changes `lag_s`, which is not the operator. So this amendment is declared as **P1 card version 2 of
+the arm-D configuration**: it states each changed field, why, the evidence and the owner's approval. It is written
+before any P1 number exists (no P1 arm has run), so no result could have informed it.
+
+### Part A. Reading lag per network and phase (owner, 2026-12-26 11:53 Bogotá: "Uno por red y fase")
+
+- New fields: `ArmDConfig.lag_ps = (P, S)` and `lag_fc` (the filter frequency at which the lags were measured; arm D
+  refuses any other frequency). Values per network:
+  - Hi-net: (0.25, 0.25) s, as registered (R1, measured from PhaseNet onsets: 0.272 / 0.244 s).
+  - Ridgecrest: (0.125, 0.19) s, with the 2 Hz filter.
+- Evidence (GCAL `p1_cal_card.md`):
+  - fixed on 550 confirmation events that are not P1 targets (§11.1);
+  - confirmed once on 150 new events: P 0.119 s [0.115, 0.140], S 0.211 s [0.168, 0.233]; passes the §12.2 rule;
+    controls pass (§12.5). **S passes with little margin:** the upper end of its CI (0.233 s) is 0.007 s from the
+    limit (0.24 s).
+  - Arm D known-truth controls repeated with these lags (`tests/test_p1_arm_d.py`, every test in both worlds,
+    commit b1f28e0): 14/14 pass. In the Ridgecrest-lag world the lowest true hit scores 216, against at most 4.5 for
+    picks without waveforms. In the registered 0.25 s world: 241, against 4.3, as before.
+  - Lag sensitivity (`GCAL/diag/armd_lag_sensitivity.py`, `.json`): the Ridgecrest-lag record read at the true
+    lags, and at ±0.06 s from them. All three reads hit 3/3, so it passes. The lowest true hit drops from 216 to 86
+    (−0.06 s) and 99 (+0.06 s). The detection score depends strongly on the lag, which is why it is set per network.
+  - Default equivalence (`GCAL/diag/armd_default_equivalence.py`, `.json`): with `lag_ps=()` the arm-D known-truth
+    record gives identical output to `main` at c5f4f9d (12 detections, times, positions and scores equal).
+- **If part B adopts a filter other than 2 Hz (C4t uses 4.5 Hz), these lags do not apply.** The lag must be
+  re-measured at that frequency, for both networks, with the same §11-§12 method on non-P1 events, before the card
+  is final. The code enforces this with `lag_fc`. At 4.5 Hz the Ridgecrest S lag cannot be confirmed with the
+  §12.2 rule (power ≈ 0.01: station medians spread from 0.07 to 1.26 s; p1_cal_card §15.1). So the recommended
+  pairing is C4t at 2 Hz with these confirmed lags. On the same 550 events that costs about 5 points of margin:
+  +68.3 % against +73.3 % (§15.2).
+
+### Risk
+
+A lag error of ±0.06 s lowers the score of true hits by 54-60 % (216 → 99 / 86 in the sensitivity control).
+The per-network lag therefore matters more than the filter's gain in margin, so the recommended pairing uses the
+filter whose lags are confirmed (2 Hz).
+
+### Part B. Operator (ADR-0014 adopted by the owner, 2027-01-02 03:16 UTC)
+
+As in `enmienda-P1-operador-borrador.md`: `operator="gcal_c4t"`, `matched_fc` 2.0 (owner, "2 Hz").
+
+**Frozen calibration file: V4x.** Path `experiments/exploratory/GCAL/diag/s176/V4x.cal.json` (branch
+`p1/operador-senal`, commit 6f4a7a4), sha256 `13c4394902da25ec84afdcac19b4e04b048027916779e1ddc8d3a9a0aae0181c`.
+- Contents: 11 Ridgecrest stations; TOW2 S excluded (wrong analyst S picks, p1_cal_card §9); SRT S delay exempt from
+  the 1.0 s bound up to a cap of 1.5 s (real slow S, delay 1.03 s, §17.7).
+- Calibration events: GCAL confirmation events, not P1 targets (`not_p1_targets: true`, rule 16).
+- How it was chosen (p1_cal_card §17.6-17.10):
+  - the original rule was kept, with no relaxation;
+  - 26 attempts are recorded;
+  - three variants passed on already-used data (V4x, V2i, V5);
+  - the owner chose "Las tres, con corrección Holm" (card tap, 2026-12-26 18:02 Bogotá);
+  - one confirmation on 150 new events, seed 20261232: all three pass, V4x +55.5 % [+29.4, +100.3];
+  - V4x was taken by the order declared before reading.
+- Caveat: the attenuation law sits at grid edges (bP 1.6, r 16). The fit is empirical; it is not a physical
+  attenuation estimate.
+- Hi-net: no calibration file exists. P1 does not start with mixed operators (Hi-net records with another
+  operator) unless the owner decides so after the Hi-net confirmation (GCAL card §16-19).
+
+### Controls before P-1 (rules 39-40)
+
+- Known-truth tests in CI: `tests/test_p1_arm_d.py`, and `tests/test_p1_arm_d_gcal.py` including
+  `test_lag_per_phase` (equivalence with 0.25/0.25, refusals, known-truth positive with lags 0.125 / 0.19), and
+  the V4x tests (`test_v4x_*`, made and read with V4x, lags 0.125 / 0.19). Results:
+  - positive: 3/3 sources hit;
+  - noise only, picker silent: no score at a hit's level;
+  - (a2) noise with the picks kept: top 5.4 against a lowest hit of 73.9;
+  - (b) mirrored geometry: 0/3 hit.
+  All four are in tests/ (they run in CI once the branch has a PR; passed locally at 192a3c2, 175 s).
+- Default equivalence: with `lag_ps=()` the arm-D record output is byte-identical to `main`.
+- P1 card controls 1-7 (and 8-9 if part B is adopted), read before the endpoint.
+
+### Code
+
+Branch `p1/operador-senal`, PR #109 (reviewed; squash merge): `src/ttmt/p1/arm_d.py` (`lag_ps`, `lag_fc`, off by
+default; `load_gcal(path, ns, codes)` for station subsets). The runner chooses `lag_ps` by the record's dataset from a table written in the card, not in code.
+
+Owner decision on the filter (2026-12-26 12:45 Bogotá, card): "2 Hz". C4t enters P1 with the 2 Hz LEGACY
+filter and the confirmed lags of part A; the Hi-net confirmation tests that pairing (GCAL card §19.2). Evidence for the P1 file V4x in Ridgecrest:
++55.5 % [+29.4, +100.3] on 150 new events (p1_cal_card §17.10). The confirm_ext row at 2 Hz, +68.3 % [+57.4, +90.7]
+(n 550), measures the tune-fitted C4t, not V4x.
+
+Owner approval of this text: see the status line and the last section.
+
+### Part C. Every reasonable arm D configuration, with no selection bias (owner rule 44, 2026-12-26 13:44 Bogotá)
+
+Source: /mnt/project-files/supervision/p1-multiconfiguracion-y-auditoria-regla-44-2026-12-26.md, part 1. DRAFT for
+review; the owner decides adoption.
+
+- **Six arm D cells, all at 2 Hz** (the only filter whose lags are confirmed):
+
+  | Cell | Operator | Lag |
+  |:--|:--|:--|
+  | D-rec | straight ray (registered) | 0.25 s |
+  | D-rec-L | straight ray | per network and phase |
+  | D-ray | 1-D ray | 0.25 s |
+  | D-ray-L | 1-D ray | per network and phase |
+  | D-c4t | C4t | 0.25 s |
+  | D-c4t-L | C4t | per network and phase |
+
+  A C4t cell runs only if its calibration file passes its rule (p1_cal_card §17.4). Otherwise it is reported as "not
+  run", with the reason.
+- **One primary, declared before P-1:** D-c4t-L (ADR-0014 adopted, 2027-01-02), read on the Ridgecrest records
+  only (part G option 1); the Hi-net records are read in the other cells, descriptive. ADR-0011 /
+  ADR-0013 zones and the validity conditions are read on the primary only.
+- **Five descriptive cells**, each with Δ_T, Δ_C, n_T, paired counts and CI, at the same operating point, hit rule and
+  frozen comparators. All of them are reported (rule 28).
+- **Best of six**, reported with the bootstrap maximum over the cells, recomputed in every replicate, and its
+  measured optimism. It never replaces the primary.
+- **Paired contrasts** (descriptive): operator at a fixed lag, and lag at a fixed operator.
+- **Also descriptive, on the same records:**
+  - the primary on the generator's fk sets (the control V-3 asks for: same records without the template defect);
+  - D-split (M6), labelled "M6 not validated" unless EST2 passes.
+- **Controls per cell in the smoke run:** controls 4 and 7 for every cell; controls 1 and 5 once. A cell that fails
+  control 4 is reported as failed, with its known-truth diagnosis (rule 39), and is left out of the best of six.
+- **Cost:** the P-1 smoke with the 6 cells on 5 records measures t_rec per cell. From timings only, and before any Δ_T
+  is seen, it is decided whether P-2 runs all six in full or the primary in full and the rest on a declared
+  subsample.
+- **Not done:** choosing the operator or the lag by looking at P1, or re-running the primary with another cell.
+
+### Part D. Generator validity at low SNR (from the generator validation thread, 2026-12-26; plan v2.24 risks)
+
+- **Measured.** With the record SNR (signal plus noise), the generator fails for SNR ≤ 5. The injected pick rate is
+  below the real one by 0.215 for P and 0.233 for S.
+- **Condition (draft):** while this stays open, no P1 figure in the SNR ≤ 5 band rests on the generator. In P1, that
+  band is reported descriptively, labelled "generator not validated at SNR ≤ 5". It counts toward no zone of
+  ADR-0011 / ADR-0013.
+- **Definition of the band (rule 27):** the band by label is not the same as by record. Resolved by part E (the
+  record SNR, owner 2026-12-26 23:35 UTC).
+- Point 8 of the six-cell design (part C) refers here.
+- **Current state (2027-01-02, generator thread):** the single confirmation of variant D+ on Ridgecrest
+  2019-09-19..10-02 **passed** (0ddeea2; review `supervision/revision-v5-coverage-a4a8e04.md`, addendum). It holds
+  only for Ridgecrest, with the record SNR and all stations; with the analyst's picks at SNR ≤ 5 the generator is
+  still far off (−0.21 in P). Hi-net in V6 stays "not valid".
+- **The condition above stays for P1, in both networks.** D+ is a generator variant that is off in the frozen sets.
+  P1 reads the frozen tuning partition, built without D+, so the D+ result does not validate the records P1 reads.
+  (The review's addendum suggests lifting the condition for Ridgecrest; this text keeps it, for that reason, and
+  flags it to the review.)
+- **Band definition:** settled by part E (owner, 2026-12-26 23:35 UTC: one SNR definition, the record SNR).
+
+### Part E. SNR definition in P1 readings (owner approval 2026-12-26 23:35 UTC, generator thread, #95 330c4d6)
+
+- There is one SNR definition, SNR_rec (record SNR). SNR_lab is used only to read the frozen sets.
+- Every P1 reading by SNR band says which definition it uses and, where possible, also gives the band recomputed
+  with SNR_rec.
+- Affected:
+  - the SNR_med cells;
+  - the FE-FIX population (snr_med ≥ 5);
+  - the generator's snr_range (3, 60).
+  The list is in V4-GEN-FIX/card.md, "Cambio de criterio declarado".
+- The GCAL usability rule (§12, snr_med ≥ 5) uses the Ridgecrest catalogue snr_med and the V-3 list's SNR_med. In
+  P1 it is a calibration-event filter, not a reading by SNR band.
+
+### Part F. Owner decision on the filter (2027-01-01 22:23 UTC, card "¿Con qué filtro entra el modelo de señal nuevo en el piloto P1?")
+
+Owner's choice: "Las dos celdas; preparar 4.5 Hz".
+- **Primary:** C4t at 2 Hz, with file V4x and lags P 0.125 s / S 0.19 s.
+- **Descriptive cell:** C4t at 4.5 Hz. It runs only once its reading lag is confirmed. Today its file carries
+  `lag_confirmed: false` and arm D refuses it. The paths to confirm it are in p1_cal_card §17.13-17.14, and choosing
+  one is a separate owner decision.
+- **The 4.5 Hz cell stays outside the best-of-six of part C.** It has another filter and an unconfirmed lag, so it is
+  reported apart, with its own label. The best-of-six stays six.
+- **Resolved:** the dead-station guard is not needed for P1. All 50 tuning records are clean (p1_cal_card
+  §17.17.3). The guard becomes its own amendment, before any real continuous data and before the reserved windows.
+- **Still open, not blocking:** the per-station lag risk at 2 Hz (§17.16-17.18). The recall test is running
+  (about 230 of 424 events) and has not been read; its result goes to the owner as its own decision.
+
+### Part G. Reading, station subsets, station terms and Hi-net (2027-01-02, before any P1 run)
+
+- **Reading mode.** P1 reads the tuning sets with `SetReader(set_id, "tune", verify="content")` (branch
+  `p1/lectura-contenido`, reviewed). The byte sha256 of the manifests is not reproducible on any machine, although
+  the content agrees. Laptop and cloud agree on 68/68 fields, and the Ridgecrest truths were rebuilt from their
+  seeds (p1_cal_card §17.17.4-17.17.5). The Hi-net content reference is written on the laptop before P-1.
+- **Station subsets.** Records use k = 4, 6 or 8 of the 11 stations. Arm D takes V4x's rows for the record's
+  stations, in the record's order, without renormalising the gains (`load_gcal(path, ns, codes)`, PR #109, with a
+  test). TOW2 S stays excluded when TOW2 is in the record.
+- **Station terms (change to the P1 card, declared).** The card says "the same station terms as the comparators
+  (amendment 6 item 1)". The C4t cell uses V4x's own station delays instead, with the onset terms at zero, because
+  arm D refuses both at once (no double count). Cells without C4t keep the a6 terms: Ridgecrest `ST-RETUNE/terms_ridgecrest_2019.json`
+  (a6 env `terms:ridgecrest:1ba1719e07a6`), Hi-net zero, as for the comparators.
+- **Picker weights.** "original", as the a6 comparators.
+- **Smoke run P-1 includes one Hi-net record (path check only).** Procedure step 3: the smoke run also reads one
+  Hi-net record, the first in `run_name` order with the largest k of the Hi-net set (k = 6; the Hi-net subsets are
+  k = 4 and 6). It is a descriptive check of arm D's path: units, station subset, lag and terms. It is reported
+  apart (detections, hits at the operating point set on the five registered records, control 7) and enters no
+  control and no zone. Controls 1, 4 and 5 are read on the five registered records, as before. This record is one
+  of the 50 tuning records of P-2 and is seen before P-2, so any later change of arm D, the cells or the runner
+  that rests on what it shows must be declared as such, with the reason, before P-2. Runner option
+  `--smoke-hinet`, off unless this card includes it.
+- **Owner decision needed: Hi-net records in the C4t cell.** No Hi-net calibration file exists. Part B says that P1
+  does not mix operators unless the owner decides. Options:
+  1. **Primary cell read on the Ridgecrest records only.** The Hi-net records are read in the straight and 1-D ray
+     cells, descriptive. The primary n_T is then the Ridgecrest part of T, and its power is lower: to be computed and
+     written before P-1.
+  2. **Mixed cell, declared.** The Hi-net records use the straight ray with lag 0.25 s inside the "C4t" cell; the
+     cell is labelled mixed.
+  3. **A Hi-net calibration file**, built on Hi-net events that are not P1 targets and confirmed once on new events
+     (gcal half of the Hi-net extension 2012-09-17..10-01, allocated to GCAL, not downloaded). It delays P1 by the
+     download and two laptop runs.
+  Rule 44: options 1 and 3 can both go ahead, with 1 for P1 now and 3 prepared in parallel as a descriptive cell.
+  Option 2 confounds the operator with the network and is not recommended.
+  - With option 1, the primary rests on **one network**. Rule 35 asks for more than one region or network for any
+    final result. P1 is a pilot on the tuning partition, so this is acceptable, but it is written as a limitation.
+  - Counts from the partition's truth (`experiments/exploratory/P1/count_power_out.json`, branch
+    `p1/programa-piloto` 0cc59c4, no method run): Ridgecrest n_T 165, n_C 189, 30 records; Hi-net n_T 58, n_C 116,
+    20 records (indicative intervals only); total 223 / 305.
+  - Planning power with the card's rule (one-sided 0.025, power 80 %, deff 1; discordance 0.2 / 0.3 / 0.4), minimum
+    detectable paired difference: **Ridgecrest only 9.8 / 12.0 / 13.8 points; both networks 8.4 / 10.3 / 11.9
+    points**. Option 1 costs about 1.4-1.9 points of detectable difference. These are planning figures.
+
+### Part H. Adoption of ADR-0014 (owner decision, explicit; rule 36)
+
+Part C says the primary is D-c4t-L only if ADR-0014 is adopted after Hi-net. Hi-net did not pass at 2 Hz, so the
+adoption is not automatic. Evidence for C4t at 2 Hz against the best 1-D ray:
+- Ridgecrest, the P1 file V4x: **+55.5 % [+29.4, +100.3] on 150 new events** (p1_cal_card §17.10,
+  `confirm_calfile_out.txt`). V4x was calibrated on the 550 confirm_ext events, so those 550 are not evidence for it.
+- Ridgecrest, the tune-fitted C4t at 2 Hz: +68.3 % [+57.4, +90.7], n 550 (descriptive row of confirm_ext, GCAL card
+  §18, `confirm_ext_out.txt`; events new for that operator).
+- Hi-net: **near**, +15.6 % [+1.8, +42.2], n 66. It depends on the noise reference and on three stations.
+- At 4.5 Hz C4t passes in both networks (+73.3 % and +37.5 %), but its lags are not confirmed.
+- C4t is empirical: gains and law fitted, law at grid edges. The gain is a ratio of margins, not a detection gain.
+Options:
+1. **Adopt ADR-0014:** the primary is D-c4t-L (C4t at 2 Hz, V4x, lags 0.125 / 0.19), with Hi-net per part G.
+2. **Do not adopt:** the primary is D-rec-L (the registered straight ray, lag per network and phase), and C4t goes
+   in as a descriptive cell of part C.
+Either way, all six cells are run and reported (part C).
+
+
+### Owner decision (2027-01-02 03:16 UTC, card "¿Adoptas el operador C4t a 2 Hz para la celda principal de P1?")
+
+Owner's choice: **"Sí, y primaria solo en Ridgecrest"**.
+- Part H: **ADR-0014 adopted.** The primary is D-c4t-L: C4t at 2 Hz, file V4x, lags P 0.125 s / S 0.19 s.
+- Part G, option 1: the primary cell is read on the **Ridgecrest records only** (n_T 165, n_C 189; planning MDE
+  9.8-13.8 points). The Hi-net records are read in the straight-ray and 1-D-ray cells, descriptive. A Hi-net
+  calibration file (option 3) is prepared in parallel as a descriptive cell. The primary resting on one network is
+  recorded as a limitation (rule 35).
+- The card asked about the operator and the Hi-net reading. Whether this tap also approves the rest of the amendment
+  text (parts A, C-G) is recorded separately, if the owner is asked.
+
+### Owner approval of the rest (2027-01-02 03:18 UTC, card "¿Apruebas el resto de la enmienda 2 de P1?")
+
+Owner's choice: **"Aprobar el resto de la enmienda"**. That covers parts C, D and G and the Controls section: the six
+arm-D cells with one primary; the SNR ≤ 5 band descriptive only; V4x's own delays instead of the a6 terms in the C4t
+cell; the content reading; and one Hi-net record in the smoke run. With the earlier approvals (A, E, F, H and G
+option 1), the whole amendment is approved. It enters `main` by commit to `experiments/exploratory/P1/card.md`,
+together with ADR-0014, with the owner's words and dates.
