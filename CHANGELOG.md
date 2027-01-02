@@ -3,6 +3,16 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-02
+
+- Probability manifest (rule 29, coordinator 2 January 2027; owner to confirm): `COMPARATORS/prob_manifest.py` writes
+  the sha256 and size of every stored `prob_*.npz` of the tuning directory, the environment and the device as stated
+  ("not recorded, probably GPU" for the set of 30 October 2026). P1 and every comparator read that one set. Reason:
+  PhaseNet recomputed in another environment changes the picks (9 of 20 tuning realisations) and moves PyOcto a6
+  and GaMMA a6 by 3.3e-3 and 4.9e-3 (measured on branch comparadores/desglose-por-red, `RULE29_PROBABILITIES.md`).
+  The laptop's manifest (`COMPARATORS/prob_manifest_laptop.json`, 40 files, sha256 f4ee1cad...) fixes the set of
+  files only; that these are the files that gave the frozen numbers is shown by P1's control 1.
+
 ## 2027-01-01
 
 - DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of
