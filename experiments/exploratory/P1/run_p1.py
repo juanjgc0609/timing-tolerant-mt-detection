@@ -33,6 +33,9 @@ def lower_priority():
     if os.name == "nt":
         import ctypes
         k = ctypes.windll.kernel32
+        k.GetCurrentProcess.restype = ctypes.c_void_p              # a HANDLE, not an int
+        k.GetPriorityClass.argtypes = [ctypes.c_void_p]
+        k.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
         ok = k.SetPriorityClass(k.GetCurrentProcess(), 0x4000)
         return "BelowNormal" if ok and k.GetPriorityClass(k.GetCurrentProcess()) == 0x4000 else "not set"
     return f"nice {os.nice(10)}"
