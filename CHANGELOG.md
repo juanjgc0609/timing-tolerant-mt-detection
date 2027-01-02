@@ -10,6 +10,21 @@ Dated record of changes to the project's process, code and documents. Results ar
   as the primary, read on Ridgecrest only (2027-01-02 03:16 UTC), and the rest of the amendment (03:18 UTC): six
   arm-D cells with one primary, SNR <= 5 band descriptive, V4x delays instead of a6 terms in the C4t cell, content
   reading, one Hi-net record in the smoke run. Code in PR #109 and `p1/lectura-contenido`.
+- Arm D of P1, signal operator and reading lag (PR #109; ADR-0014 and amendment 2 approved by the owner 2027-01-02, entry above;
+  owner decisions recorded in `experiments/exploratory/GCAL/p1_cal_card.md`):
+  - `ArmDConfig.lag_ps` (reading lag per phase, Ridgecrest P 0.125 s / S 0.19 s, owner 2026-12-26 "Uno por red y
+    fase") and `lag_fc` (off by default). Defaults give identical detections to main
+    (`diag/armd_default_equivalence.json`).
+  - P1 calibration file V4x (2 Hz, sha256 13c43949…0181c), built by `p1_cal.py` and confirmed once on 150 new events
+    (§17.10). `load_gcal` refuses a file for a filter other than 2 Hz unless it carries `lag_confirmed: true`, so the
+    4.5 Hz file V4x45i is refused until its lags are confirmed (owner 2027-01-01: "Las dos celdas; preparar 4.5 Hz").
+  - Station subsets: `ArmD(..., codes=...)` and `load_gcal(path, ns, codes)` take the file's rows for the record's
+    stations, in its order, without renormalising the gains; `run_tuning_record` passes the codes.
+  - Known-truth tests in `tests/test_p1_arm_d_gcal.py` (added to CI).
+  - Diagnostics on data already used (descriptive): lag per station at 2 Hz and 4.5 Hz (§17.12-17.15); closing test
+    of a per-station lag table with arm D's own score (§17.16, inconclusive); recall test §17.18 (running, not read).
+  - StationXML extracts in `diag/stationxml_extract.json`. The full XML files were removed from the tree but remain in
+    the branch history, so this branch is merged with "Squash and merge".
 
 ## 2027-01-01
 
@@ -147,6 +162,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   `confirm` (new catalogued events, never read blocks). Cloud code check of the Ridgecrest half of `select`
   (`select_cloud_ridgecrest_out.txt`): C4 +28.1 % [+2.2, +47.8] over the 1-D ray on 61 tune targets, C1-C3 within
   ±10 %; no candidate is chosen until both sets run. Not used by the model unless an ADR adopts it.
+- Arm D of P1: GCAL operator option, OFF by default and not adopted (draft ADR-0014): `operator="gcal_c4t"` with a
+  frozen calibration file (`load_gcal`, must declare `not_p1_targets`), C4t = diag(c4 a(x)) G_ray_fs plus station
+  delays in the node travel times, `matched_fc` for the matched filter / deflation kernel (2.0 = LEGACY object).
+  Defaults give identical detections to main on the arm-D known-truth record
+  (`experiments/exploratory/GCAL/diag/armd_default_equivalence.json`); tests `tests/test_p1_arm_d_gcal.py`.
 - GCAL Hi-net reading (card §16.1, declared before any Hi-net download is read): `confirm_ext --set hinet` on the
   V-3 isolated list (gcal half), each method with its filter chosen on Hi-net tune; shared core `_ext_measure`
   (Ridgecrest smoke identical before/after); unit test `test_hinet_sample_and_window`; laptop smoke script.

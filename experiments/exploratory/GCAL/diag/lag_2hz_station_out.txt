@@ -1,0 +1,25 @@
+CCC   P lag +0.176 [+0.168, +0.185] n 238 kept reg 0.74 own 0.85  OUT
+CCC   S lag +0.085 [+0.057, +0.197] n 144 kept reg 0.69 own 0.66  OUT
+CLC   P lag -0.005 [-0.015, +0.009] n 282 kept reg 0.73 own 0.83  OUT
+CLC   S lag +0.035 [+0.020, +0.047] n 222 kept reg 0.64 own 0.83  OUT
+JRC2  P lag +0.352 [+0.155, +0.660] n 463 kept reg 0.81 own 0.39  OUT
+JRC2  S lag +0.690 [+0.635, +0.725] n 306 kept reg 0.58 own 0.49  OUT
+LRL   P lag +0.112 [+0.095, +0.128] n 243 kept reg 0.81 own 0.81
+LRL   S lag +0.230 [+0.197, +0.257] n 147 kept reg 0.72 own 0.72
+MPM   P lag +0.155 [+0.152, +0.162] n 406 kept reg 0.95 own 0.99
+MPM   S lag +0.203 [+0.172, +0.239] n 272 kept reg 0.67 own 0.66
+SLA   P lag +1.495 [+1.112, +1.625] n 117 kept reg 0.71 own 0.73  OUT
+SLA   S lag +1.325 [+1.287, +1.362] n  97 kept reg 0.65 own 0.63  OUT
+SRT   P lag -0.005 [-0.015, +0.008] n 406 kept reg 0.75 own 0.73  OUT
+SRT   S lag +0.089 [+0.064, +0.128] n 160 kept reg 0.70 own 0.70  OUT
+TOW2  P lag -0.013 [-0.023, +0.003] n 403 kept reg 0.78 own 0.80  OUT
+WBM   P lag +0.128 [+0.122, +0.138] n 271 kept reg 0.93 own 0.94
+WBM   S lag +0.227 [+0.215, +0.240] n 231 kept reg 0.72 own 0.83
+WCS2  P lag +0.111 [+0.092, +0.130] n 242 kept reg 0.79 own 0.78
+WCS2  S lag +0.082 [+0.055, +0.110] n 285 kept reg 0.71 own 0.72  OUT
+WRC2  P lag +0.125 [+0.120, +0.130] n 441 kept reg 1.00 own 1.00
+WRC2  S lag +0.190 [+0.178, +0.213] n 386 kept reg 0.71 own 0.71
+P out of tolerance: ['CCC:P', 'CLC:P', 'JRC2:P', 'SLA:P', 'SRT:P', 'TOW2:P'] | kept (n-weighted) registered 0.833 own 0.799
+S out of tolerance: ['CCC:S', 'CLC:S', 'JRC2:S', 'SLA:S', 'SRT:S', 'WCS2:S'] | kept (n-weighted) registered 0.678 own 0.692
+power at n 150 (subsampled, optimistic): table (<= 2 failures of 21 ) 0.0
+{'CCC:P': np.float64(0.995), 'CCC:S': np.float64(0.125), 'CLC:P': np.float64(0.495), 'CLC:S': np.float64(0.999), 'JRC2:P': np.float64(0.0), 'JRC2:S': np.float64(0.135), 'LRL:P': np.float64(0.783), 'LRL:S': np.float64(0.584), 'MPM:P': np.float64(1.0), 'MPM:S': np.float64(0.465), 'SLA:P': np.float64(0.0), 'SLA:S': np.float64(0.276), 'SRT:P': np.float64(0.382), 'SRT:S': np.float64(0.838), 'TOW2:P': np.float64(0.481), 'WBM:P': np.float64(1.0), 'WBM:S': np.float64(0.978), 'WCS2:P': np.float64(0.955), 'WCS2:S': np.float64(0.981), 'WRC2:P': np.float64(1.0), 'WRC2:S': np.float64(0.998)}

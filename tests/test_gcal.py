@@ -185,3 +185,16 @@ def test_hinet_tune_band_match():
     x = np.sin(2 * np.pi * 4.0 * t)
     y = R.hinet_match_tune(x[None])[0]
     assert np.argmax(np.correlate(y[1000:-1000], x[1000:-1000], "full")) == 6999        # zero lag
+
+
+def test_excluded_rows():
+    """p1_cal_card §16: rows of an excluded (station, phase) in the 6 ns operator order (P block, then S block)."""
+    import pytest
+    from ttmt.gcal import excluded_rows
+    names = ["A", "B", "C"]
+    assert excluded_rows(names, [("B", "S")]) == [12, 13, 14]
+    assert excluded_rows(names, [("A", "P"), ("C", "S")]) == [0, 1, 2, 15, 16, 17]
+    assert excluded_rows(names, []) == []
+    for bad in ([("D", "S")], [("A", "X")]):
+        with pytest.raises(ValueError):
+            excluded_rows(names, bad)

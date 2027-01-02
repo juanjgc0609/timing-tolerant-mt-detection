@@ -1,0 +1,2 @@
+stations without data: 227 station-events in 223 events (rows set to 0 in v and G)
+calibration events: 550 (GCAL confirmation, Ridgecrest gcal half); halves A 279, B 271
