@@ -5,6 +5,9 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-02
 
+- LIMITS runners (`experiments/exploratory/LIMITS/run_e1p.py`, `run_e2.py`): E1' curves and E2 comparators on the
+  80 gcal-half Hi-net events, written before any real read; fake runs pass in the cloud; card section "Runners"
+  declares arm D's Hi-net cells, slice, cost (~36 s per run, ~1,400 runs) and the rule-26 reproduction step.
 - P1 card amendment 2 (`experiments/exploratory/P1/card.md`) and ADR-0014 (`docs/decisions/ADR-0014-calibrated-signal-operator.md`),
   approved by the owner before any P1 run: reading lag per network and phase (2026-12-26), C4t at 2 Hz with file V4x
   as the primary, read on Ridgecrest only (2027-01-02 03:16 UTC), and the rest of the amendment (03:18 UTC): six

@@ -380,3 +380,15 @@ Card: "¿Cambiamos E1 por E1' (curvas con sismos reales inyectados en ruido real
 E1' replaces E1. Amendment 1 (O1-O4) stays as the record of why. The data part (O4) is descriptive. E2 is unchanged.
 Nothing runs before #93 and P1's arm-D branch are merged (rule 21) and the smoke run's time per window is written
 here.
+
+## Runners (2 January 2027, written before any real data is read): `run_e1p.py` and `run_e2.py`
+
+Both runners read only already-read Hi-net windows (the gcal half and their same-day noise). Nothing runs on real data until the independent review approves them and the laptop has a free slot. Their real-data modes need the P1 operator (#109, now in main). The differences from the card text, declared here:
+
+- **Arm D on Hi-net.** P1 amendment 2 (owner, 2 January 2027) keeps C4t on Ridgecrest only, because Hi-net has no C4t calibration file. So arm D on Hi-net runs in P1's Hi-net cells: the straight operator is primary and the 1-D ray operator is secondary. The 0.25 s Hi-net lag was measured on the R1 record (2012-09-02), which is the same record the templates come from. This is reported as a limitation, not as leakage into the operator, since neither straight nor ray is fitted to it.
+- **Arm D on a slice.** M0 runs on [origin − 12 s, origin + 45 s] and not on the whole 150 s window, to keep the cost down. The noise windows are cut into slices of the same length, and the 30 per hour operating point is set on those slices (`stats.operating_point`).
+- **An empty noise set.** If arm D gives no score at all on the noise windows, its threshold is −∞ (any detection counts), and the report says so. In the fake run this is what happened, so the fake tests the plumbing only and not the operating point.
+- **Stage 2.** Stage 2 runs arm D only on its own ±6 dB grid around its stage-1 λ₅₀.
+- **Cost, measured.** One arm D run takes about 36 s on cloud CPU (fake run: 22 runs in 818 s). The planned stage 1 plus stage 2 is about 1,400 arm D runs: about 14 h in the cloud, less on the laptop. The oracle and the energy detector are negligible in comparison. E2 is 2 × 80 event windows plus the noise windows per comparator.
+- **E2, rule 26.** `run_e2.py reproduce` must reproduce each frozen a6 objective within 1e-6 on the registered tuning partition, with the same control as `ST-RETUNE/tow2_retune.py`. Until that is done, `real` refuses to run. Hi-net is run without station terms, as registered.
+- **Fake runs (cloud, no real data).** `run_e1p.py fake`: "FAKE END-TO-END OK" (3 templates, 1 seen; oracle hit rate 0.2/0.4/0.8 at 0/3/6 dB; clean versus corrected λ within 20 %). `run_e2.py fake` (with a stub associator): "FAKE E2 PLUMBING OK" (3/3 hits, 0 false).
