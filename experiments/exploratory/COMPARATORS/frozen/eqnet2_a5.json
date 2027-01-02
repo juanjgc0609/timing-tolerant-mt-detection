@@ -1,0 +1,19 @@
+{
+ "code": "84c035270cc0",
+ "env": "ttmt-gpu",
+ "frozen_utc": "2027-01-01T22:58:27Z",
+ "ledger_sha256": "4883481253e7a1bde9fbc5553e8e3f90c1813f3ea40303b9185f330a8ba4f440",
+ "method": "eqnet2",
+ "objective": 0.286143,
+ "params": {
+  "wf_min_interevent": 1.810720321354591,
+  "wf_threshold": 0.09002586898368209
+ },
+ "partition": "b60d99b3d0bbbbfa",
+ "recall_C": 0.370492,
+ "recall_T": 0.201794,
+ "seed": 2554576011,
+ "trial": 5,
+ "trials_in_ledger": 60,
+ "trials_ok": 60
+}

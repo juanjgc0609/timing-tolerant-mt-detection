@@ -1,0 +1,104 @@
+== EQNet2 stage 2, a) baseline hashes 2027-01-01T22:55:22Z head 84c0352
+1547df1b83961729c9ee35796fbcc3514d6f74c99fc789c4b591f58256d255a1 *eqnet2/eqnet_base_noprompt_v0.pth
+058fc6f7495fa014e1097221ea051cd82cb78685c6573103c954c4e7d97f7fd8 *tune/ss_hinet_2012_egf_v1/tune_eqnet2.json
+2264161827e5e3dc8b415412626c4d73e9b1b7faaff1a4d51907a1db16507c2c *tune/ss_ridgecrest_2019_egf_v1/tune_eqnet2.json
+55642509585e77840e161e5b56697c7043812c08bd5e4e125affe4672b53260e *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_000.npz
+4359cae175f8acc0c91c79bda4405b3da44e85295e657cc124f86cb8867feb80 *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_001.npz
+e088d871d23db393b1e0667a95ad0e523a01f4c30d49140f24192a83c991edaf *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_002.npz
+81e0650ac20356c81453f671aa7e29b11b25db75d760e2fedf0d267445d420c4 *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_003.npz
+62c73e906b2686cd87bd29920c36e53e7d13c17b54c4d4de311d48f8b171a6cb *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_004.npz
+8088b7c25e12ab980259655d7cb4ccae82def1a000914eb2c794af995525b4c2 *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_005.npz
+03b28aa60f7b36d31184ea0e655fdce885f93c3214f0320508615c5ca093e5f6 *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_006.npz
+8c77e6ad4f97b70a2e425675649fdec68d37b0208982d6fd7cef87a1a292086b *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_007.npz
+f1894290047d5412503fb1e00ded3b37c91b8ce2668c12c39ffb3b92f8178a2f *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_008.npz
+848e852275ddf593ac16c1aa8fc6054a505bf927d4b52cb8e599c6ba2d35df00 *tune/ss_hinet_2012_egf_v1/eqnet2_ss_hinet_2012_egf_v1_00000.0_009.npz
+4f1aeea7f79b2374f255b15be180b1b99ab4c513a3ed590afc1012f4a0c2432d *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_000.npz
+8be50d8c77f3004aee6b038119c90df1e662a36a8ad543b4ee5a7447dbdb11b2 *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_001.npz
+1d5b5782a40e21b6db7509430b01151df738d30a5b116692b15292ce6821928c *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_002.npz
+8c3ef8f447c7d343d98c6c4602448eaa08909d5cf01f4487a4762a36ce28fa10 *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_003.npz
+cf8b9f6fe59aac2c4dc8bd23273b71793aa82ac1818b85d22cfe04cb7be6bbd6 *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_004.npz
+febde6285a1242b34959377d278cb9b8545295d0c5c1762fbd2d2ed32b911a1d *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_005.npz
+c7e168ae33393cbd3a79b515dabf9339c45ebccee090f27b18384e499dc0d181 *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_006.npz
+6e2fbcd6e520c6ef705b37206fa008592ca4b4acb416a01d5c1105860db1474c *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_007.npz
+e302493e325d30f7daa77240b036584fc29a009f6e10a3bf933be6a26312c1e2 *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_008.npz
+8cdc64b5531a27a8b7ed3be09842a4363685fec702c81d5067be128bb24a0e42 *tune/ss_ridgecrest_2019_egf_v1/eqnet2_ss_ridgecrest_2019_egf_v1_02100.0_009.npz
+eqnet2 rows in tuning_ledger_a5.csv: 0
+== b) negative control 2027-01-01T22:55:27Z
+Traceback (most recent call last):
+  File "C:\Users\juanj\ttmt\wt-eq2\experiments\exploratory\COMPARATORS\eqnet2_stage1.py", line 156, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\juanj\ttmt\wt-eq2\experiments\exploratory\COMPARATORS\eqnet2_stage1.py", line 145, in main
+    TU.run("eqnet2", EQ.runner(), load_records(a.manifests), ledger=a.ledger, n_trials=a.trials, env=a.env)
+  File "C:\Users\juanj\ttmt\wt-eq2\src\ttmt\associate\tune.py", line 123, in run
+    L.require_ledger(method, ledger, "run", terms)
+  File "C:\Users\juanj\ttmt\wt-eq2\src\ttmt\associate\ledger.py", line 62, in require_ledger
+    require_a4(method, path, action)
+  File "C:\Users\juanj\ttmt\wt-eq2\src\ttmt\associate\ledger.py", line 44, in require_a4
+    raise ValueError(f"{action} {method}: comparators added after registration 1 (proposed amendment 5) use only "
+ValueError: run eqnet2: comparators added after registration 1 (proposed amendment 5) use only --ledger C:\Users\juanj\ttmt\wt-eq2\experiments\exploratory\ATLAS-0\tuning_ledger_a5.csv, not C:/Users/juanj/ttmt/neg.csv
+exit 1; neg.csv exists: no
+== c) 3 trials start 2027-01-01T22:55:34Z
+eqnet2 trial 0: ok objective 0.23852826582371536 (0.5 s)
+eqnet2 trial 1: ok objective 0.2634565904579872 (0.37 s)
+eqnet2 trial 2: ok objective 0.13905756083216936 (0.37 s)
+== c) exit 0 2027-01-01T22:55:37Z
+== d) 60 trials start 2027-01-01T22:56:06Z (foreground: trials of step c took 0.4-0.5 s each)
+eqnet2 trial 3: ok objective 0.2600088215834742 (0.48 s)
+eqnet2 trial 4: ok objective 0.1572594280673381 (0.31 s)
+eqnet2 trial 5: ok objective 0.28614276262589133 (0.38 s)
+eqnet2 trial 6: ok objective 0.2149746379475116 (0.34 s)
+eqnet2 trial 7: ok objective 0.27121958391531276 (0.35 s)
+eqnet2 trial 8: ok objective 0.2746673527898258 (0.36 s)
+eqnet2 trial 9: ok objective 0.2716533117694626 (0.33 s)
+eqnet2 trial 10: ok objective 0.2252444313754319 (0.31 s)
+eqnet2 trial 11: ok objective 0.2749320002940528 (0.32 s)
+eqnet2 trial 12: ok objective 0.27105050356538996 (0.31 s)
+eqnet2 trial 13: ok objective 0.20108799529515547 (0.28 s)
+eqnet2 trial 14: ok objective 0.23852826582371536 (0.34 s)
+eqnet2 trial 15: ok objective 0.28614276262589133 (0.4 s)
+eqnet2 trial 16: ok objective 0.2650959347202823 (0.27 s)
+eqnet2 trial 17: ok objective 0.274498272439903 (0.31 s)
+eqnet2 trial 18: ok objective 0.219458942880247 (0.29 s)
+eqnet2 trial 19: ok objective 0.27657134455634785 (0.34 s)
+eqnet2 trial 20: ok objective 0.2777769609644931 (0.32 s)
+eqnet2 trial 21: ok objective 0.27105050356538996 (0.33 s)
+eqnet2 trial 22: ok objective 0.2270528559876498 (0.31 s)
+eqnet2 trial 23: ok objective 0.24180695434830551 (0.31 s)
+eqnet2 trial 24: ok objective 0.24853341174740867 (0.32 s)
+eqnet2 trial 25: ok objective 0.27596853635227525 (0.34 s)
+eqnet2 trial 26: ok objective 0.2776078806145703 (0.33 s)
+eqnet2 trial 27: ok objective 0.2568992134088069 (0.31 s)
+eqnet2 trial 28: ok objective 0.21005660516062635 (0.31 s)
+eqnet2 trial 29: ok objective 0.15234139528045285 (0.33 s)
+eqnet2 trial 30: ok objective 0.21109314121884876 (0.32 s)
+eqnet2 trial 31: ok objective 0.17218260677791664 (0.32 s)
+eqnet2 trial 32: ok objective 0.2743291920899802 (0.44 s)
+eqnet2 trial 33: ok objective 0.2716533117694626 (0.39 s)
+eqnet2 trial 34: ok objective 0.1852973608762773 (0.33 s)
+eqnet2 trial 35: ok objective 0.2033301477615232 (0.26 s)
+eqnet2 trial 36: ok objective 0.2567301330588841 (0.28 s)
+eqnet2 trial 37: ok objective 0.24896713960155847 (0.31 s)
+eqnet2 trial 38: ok objective 0.2632875101080644 (0.4 s)
+eqnet2 trial 39: ok objective 0.2716533117694626 (0.37 s)
+eqnet2 trial 40: ok objective 0.22213482320076453 (0.38 s)
+eqnet2 trial 41: ok objective 0.2233404396089098 (0.36 s)
+eqnet2 trial 42: ok objective 0.2810556494890833 (0.4 s)
+eqnet2 trial 43: ok objective 0.17468940674851136 (0.37 s)
+eqnet2 trial 44: ok objective 0.24077041829008308 (0.31 s)
+eqnet2 trial 45: ok objective 0.25164301992207605 (0.31 s)
+eqnet2 trial 46: ok objective 0.274498272439903 (0.35 s)
+eqnet2 trial 47: ok objective 0.2270528559876498 (0.29 s)
+eqnet2 trial 48: ok objective 0.27001396750716755 (0.32 s)
+eqnet2 trial 49: ok objective 0.2534514445342939 (0.34 s)
+eqnet2 trial 50: ok objective 0.26777181504079983 (0.35 s)
+eqnet2 trial 51: ok objective 0.2779460413144159 (0.35 s)
+eqnet2 trial 52: ok objective 0.274498272439903 (0.35 s)
+eqnet2 trial 53: ok objective 0.2794163052267882 (0.35 s)
+eqnet2 trial 54: ok objective 0.2649268543703595 (0.28 s)
+eqnet2 trial 55: ok objective 0.18469455267220464 (0.28 s)
+eqnet2 trial 56: ok objective 0.2667352789825774 (0.3 s)
+eqnet2 trial 57: ok objective 0.28139381018892895 (0.33 s)
+eqnet2 trial 58: ok objective 0.22420789531720942 (0.32 s)
+eqnet2 trial 59: ok objective 0.260177901933397 (0.34 s)
+== d) exit 0 2027-01-01T22:56:28Z

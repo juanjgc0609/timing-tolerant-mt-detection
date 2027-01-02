@@ -28,6 +28,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-01
 
+- EQNet2 stage 2 read (ATLAS-0 card, amendment 5): 60 trials in `tuning_ledger_a5.csv` (53b1009), frozen
+  `COMPARATORS/frozen/eqnet2_a5.json`, trial 5, objective 0.2861 (T 0.2018, C 0.3705), no parameter at an edge.
+  Level with GaMMA a6 0.2838 and PyOcto a6 0.2814 (same partition, objective and budget; EQNet2 cannot use the
+  station terms). `COMPARATORS/eqnet2_a5_read.py` run on the laptop (51be1c4): objective [0.237, 0.329];
+  Ridgecrest 0.365 alone (competitor's test set), Hi-net 0.112; optimism of the best of 60 0.005.
+
 - ATLAS-0 HARPA with station terms (amendment 6): the 60 trials of `phasenet+harpa` appended to
   `experiments/exploratory/ATLAS-0/tuning_ledger_a6.csv` (59 ok, trial 2 an error; rows 0-2 from the smoke at
   a10e0af, 3-59 at 0d49579), the repeat of trial 0 at 0d49579 in `ATLAS-0/harpa_a6_trial0_repeat.csv` (same objective
