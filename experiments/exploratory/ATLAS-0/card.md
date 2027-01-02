@@ -907,6 +907,11 @@ Registered step (item 3): the best trial is frozen, `COMPARATORS/frozen/eqnet2_a
   0.370 [0.302, 0.431] (n 223 / 305). Per network at the joint operating point: Ridgecrest T 0.248 (n 165), C 0.513
   (n 189); Hi-net T 0.069 (n 58), C 0.138 (n 116). Each network alone: Ridgecrest objective 0.365, Hi-net 0.112.
   EQNet2's score comes mostly from Ridgecrest, the authors' own test case (flag of item 4), and it is weak on Hi-net.
+  Training or test only: by arXiv 2610.17404, Section 2.4, the EQNet2-v0 weights are trained on the NCEDC subset of
+  CEED through 2022 (northern California), and Ridgecrest, 4-10 July 2019 (SCSN, southern California), is their
+  continuous test case (Section 3.2): test only, on that source. Caveat of item 4 (a): the introduction names CEED
+  without the subset, so the absence of SCEDC data from training rests on Section 2.4 alone; and the design was
+  tuned while its authors looked at Ridgecrest, which can favour EQNet2 there without any data in training.
   Selection, EQNet2's figure only: optimism 0.0053 (95th percentile 0.041), objective minus optimism 0.2808; trial 5
   ranks first in 30 % of draws (median rank 2).
 Next to the other comparators. All four share the tuning partition, the objective, the seeds and the budget of
