@@ -3,6 +3,14 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-01
+
+- CI: six test files that no workflow ran are added to `.github/workflows/ci.yml`: `test_m7` (merged in #100),
+  `test_adr0012`, `test_m2`, `test_m5`, `test_ray_operator`, `test_registry`. `tests/test_m5.py` used `np.trapezoid`,
+  absent from the pinned NumPy 1.26.4 (3 tests failed there); it now falls back to `np.trapz`. `src/ttmt/v2/m5.py`
+  never used it, so no recorded M5 result depended on it. New step `tools/check_ci_tests.py` fails when a
+  `tests/test_*.py` is not named in any workflow (it failed with 5 files before this change, passes after).
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
