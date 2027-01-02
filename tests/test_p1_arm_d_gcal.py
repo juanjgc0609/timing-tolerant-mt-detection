@@ -324,3 +324,29 @@ def test_unconfirmed_lag_is_refused(tmp_path):
         load_gcal(_file(tmp_path, ns, fc=4.5, lag=0.132, name="plain.json"), ns)
     with pytest.raises(ValueError, match="lag_confirmed"):
         load_gcal(str(Path(__file__).resolve().parents[1] / "experiments/exploratory/GCAL/diag/s45/V4x45i.cal.json"), 11)
+
+
+def test_station_subset_of_the_file(net, tmp_path):
+    """a record's subset takes the file's rows for its stations, in the record's order (P block then S block)"""
+    STA, model = net
+    nf = 6
+    c4 = np.repeat(np.arange(1.0, 2 * nf + 1), 3)                     # distinct gain per (phase, station)
+    d = np.arange(2.0 * nf).reshape(nf, 2) / 100
+    f = _file(tmp_path, nf, c4=c4, delays=d)
+    codes = ["S3", "S0", "S5"]
+    cal = load_gcal(f, 3, codes)
+    assert cal["stations"] == codes
+    assert np.array_equal(cal["c4"], np.repeat([4.0, 1.0, 6.0, 10.0, 7.0, 12.0], 3))
+    assert np.array_equal(cal["delays"], d[[3, 0, 5]])
+    arm = ArmD(STA[[3, 0, 5]], model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=f), codes=codes)
+    assert arm.G.shape[1] == 18
+    full = ArmD(STA, model, cfg=ArmDConfig(**CFG, operator="gcal_c4t", gcal_file=f))
+    assert np.array_equal(full.cal["c4"], c4)                          # no codes: the whole file, as before
+    with pytest.raises(ValueError):                                   # a station the file does not hold
+        load_gcal(f, 2, ["S0", "X9"])
+    with pytest.raises(ValueError):                                   # a subset without its codes
+        load_gcal(f, 3)
+    ex = _file(tmp_path, nf, c4=np.where(np.arange(6 * nf) // 3 == nf + 4, 0.0, 1.0), excluded=[["S4", "S"]],
+               name="ex.json")
+    assert load_gcal(ex, 2, ["S4", "S1"])["excluded"] == [("S4", "S")]
+    assert load_gcal(ex, 2, ["S2", "S1"])["excluded"] == []

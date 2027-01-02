@@ -13,6 +13,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   - P1 calibration file V4x (2 Hz, sha256 13c43949…0181c), built by `p1_cal.py` and confirmed once on 150 new events
     (§17.10). `load_gcal` refuses a file for a filter other than 2 Hz unless it carries `lag_confirmed: true`, so the
     4.5 Hz file V4x45i is refused until its lags are confirmed (owner 2027-01-01: "Las dos celdas; preparar 4.5 Hz").
+  - Station subsets: `ArmD(..., codes=...)` and `load_gcal(path, ns, codes)` take the file's rows for the record's
+    stations, in its order, without renormalising the gains; `run_tuning_record` passes the codes.
   - Known-truth tests in `tests/test_p1_arm_d_gcal.py` (added to CI).
   - Diagnostics on data already used (descriptive): lag per station at 2 Hz and 4.5 Hz (§17.12-17.15); closing test
     of a per-station lag table with arm D's own score (§17.16, inconclusive); recall test §17.18 (running, not read).

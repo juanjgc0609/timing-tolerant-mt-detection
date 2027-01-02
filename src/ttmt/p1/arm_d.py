@@ -134,9 +134,25 @@ def travel_times(XN, STA, model, dx=0.25):
     return out
 
 
-def load_gcal(path, ns):
+def subset_gcal(c4, delays, stations, codes):
+    """rows of a calibration for the stations ``codes`` (a record's subset, in the record's order): c4 (6 ns,) in
+    the layout P block then S block, 3 components per station, and delays (ns, 2). Gains are taken as they are, not
+    renormalised; the attenuation law a(x) is normalised over the record's stations when the operator is built,
+    a per-node scalar that leaves the operator's span unchanged. Stops on a station the file does not hold."""
+    stations = list(stations)
+    miss = [c for c in codes if c not in stations]
+    if miss:
+        raise ValueError(f"stations {miss} are not in the calibration file ({stations})")
+    nf, j = len(stations), [stations.index(c) for c in codes]
+    rows = [3 * nf * ph + 3 * i + c for ph in (0, 1) for i in j for c in range(3)]
+    return np.asarray(c4, float)[rows], np.asarray(delays, float)[j]
+
+
+def load_gcal(path, ns, codes=None):
     """frozen GCAL calibration (JSON): c4 (6 ns,) row gains, p3 (a, bP, bS, r) attenuation law, delays (ns, 2) P and
-    S station delays in s, matched_fc, and the provenance fields. Stops on a wrong shape or a missing field."""
+    S station delays in s, matched_fc, and the provenance fields. Stops on a wrong shape or a missing field. codes:
+    the arm's station codes in order; when given, the file's rows for those stations are taken (``subset_gcal``) and
+    the checks run on the file as written."""
     import hashlib
     import json
     raw = open(path, "rb").read()
@@ -147,9 +163,10 @@ def load_gcal(path, ns):
     if d["not_p1_targets"] is not True:
         raise ValueError(f"{path}: calibration events must be declared as not P1 targets (rule 16)")
     c4, p3, dl = np.asarray(d["c4"], float), tuple(float(v) for v in d["p3"]), np.asarray(d["delays"], float)
-    if c4.shape != (6 * ns,) or len(p3) != 4 or dl.shape != (ns, 2) or not np.all(np.isfinite(c4)):
-        raise ValueError(f"{path}: shapes c4 {c4.shape}, p3 {len(p3)}, delays {dl.shape} for {ns} stations")
-    c3 = c4.reshape(2 * ns, 3)
+    nf = len(d["stations"])
+    if c4.shape != (6 * nf,) or len(p3) != 4 or dl.shape != (nf, 2) or not np.all(np.isfinite(c4)):
+        raise ValueError(f"{path}: shapes c4 {c4.shape}, p3 {len(p3)}, delays {dl.shape} for {nf} stations")
+    c3 = c4.reshape(2 * nf, 3)
     if np.max(np.abs(c3 - c3[:, :1])) > 1e-12 * max(np.max(np.abs(c4)), 1e-300):
         raise ValueError(f"{path}: gains differ between the 3 components of a (phase, station): not a C4t file")
     excl = [tuple(x) for x in d.get("excluded", [])]
@@ -157,6 +174,15 @@ def load_gcal(path, ns):
         from ..gcal import excluded_rows
         if np.any(c4[excluded_rows(d["stations"], excl)] != 0):
             raise ValueError(f"{path}: excluded rows {excl} must carry gain 0")
+    stations = list(d["stations"])
+    if codes is not None:
+        codes = list(codes)
+        if len(codes) != ns:
+            raise ValueError(f"{len(codes)} codes for {ns} stations")
+        c4s, dl = subset_gcal(c4, dl, stations, codes)
+        c4, excl, stations = c4s, [e for e in excl if e[0] in codes], codes
+    elif len(stations) != ns:
+        raise ValueError(f"{path}: {len(stations)} stations in the file for {ns} in the arm; pass codes")
     fc = float(d["matched_fc"])
     lag = d.get("lag_s")
     if lag is not None and float(d["matched_fc"]) != 2.0 and d.get("lag_confirmed") is not True:
@@ -165,7 +191,7 @@ def load_gcal(path, ns):
     if fc != 2.0 and lag is None:
         raise ValueError(f"{path}: matched_fc {fc} needs its own measured lag_s (the 0.25 s lag is the 2 Hz one)")
     return {"c4": c4, "p3": p3, "delays": dl, "matched_fc": fc, "lag_s": None if lag is None else float(lag),
-            "stations": list(d["stations"]), "excluded": excl, "sha256": hashlib.sha256(raw).hexdigest()}
+            "stations": stations, "excluded": excl, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def gcal_operator(x, STA, model, tt_x, cal):
@@ -197,7 +223,7 @@ def gate_score(a):
 class ArmD:
     """arm D for one station set and one 1-D model; ``run`` takes one record."""
 
-    def __init__(self, STA, model, terms=None, cfg=None):
+    def __init__(self, STA, model, terms=None, cfg=None, codes=None):
         self.cfg = cfg or ArmDConfig()
         self.STA = np.asarray(STA, float)
         self.ns = len(self.STA)
@@ -207,7 +233,7 @@ class ArmD:
         self.tt = travel_times(self.XN, self.STA, model)
         self.cal = None
         if self.cfg.operator == "gcal_c4t":
-            self.cal = load_gcal(self.cfg.gcal_file, self.ns)
+            self.cal = load_gcal(self.cfg.gcal_file, self.ns, codes)
             if terms is not None and np.any(np.asarray(terms, float) != 0):
                 raise ValueError("gcal_c4t carries its own station delays: onset terms must be zero (no double count)")
             if self.cal["matched_fc"] != float(self.cfg.matched_fc):
@@ -314,7 +340,7 @@ def run_tuning_record(rec, manifest_dir, reader, weights="original", terms=None,
     STA = np.asarray(rec["stations"]["xyz"], float)[sub]
     model = pred_model(rec["dataset"])
     if arm is None:
-        arm = ArmD(STA, model, terms, cfg)
+        arm = ArmD(STA, model, terms, cfg, codes=codes)
     elif not np.array_equal(arm.STA, STA):
         raise ValueError("the prebuilt arm has other stations")
     truth = reader.truth(rec["label"])
