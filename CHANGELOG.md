@@ -9,7 +9,8 @@ Dated record of changes to the project's process, code and documents. Results ar
 - EQNet2 stage 2 read (ATLAS-0 card, amendment 5): 60 trials in `tuning_ledger_a5.csv` (53b1009), frozen
   `COMPARATORS/frozen/eqnet2_a5.json`, trial 5, objective 0.2861 (T 0.2018, C 0.3705), no parameter at an edge.
   Level with GaMMA a6 0.2838 and PyOcto a6 0.2814 (same partition, objective and budget; EQNet2 cannot use the
-  station terms). `COMPARATORS/eqnet2_a5_read.py` (interval, per network, best-of-60 optimism) to run on the laptop.
+  station terms). `COMPARATORS/eqnet2_a5_read.py` run on the laptop (51be1c4): objective [0.237, 0.329];
+  Ridgecrest 0.365 alone (competitor's test set), Hi-net 0.112; optimism of the best of 60 0.005.
 
 ## 2026-12-26
 

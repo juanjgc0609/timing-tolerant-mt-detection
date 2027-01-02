@@ -901,14 +901,22 @@ Registered step (item 3): the best trial is frozen, `COMPARATORS/frozen/eqnet2_a
   (Ridgecrest carries the "competitor's test set" flag, item 4), and the optimism of taking the best of 60
   (Efron's bootstrap estimate; reported as a figure of EQNet2 only, never set against the uncorrected best-of-60 of
   the rivals unless the same script is run on their a6 ledgers; review of 9f1c460), with a positive control (all 60 objectives reproduced to 1e-6) and a negative one
-  (detections moved 150 s: recalls below 0.05). Figures: pending.
+  (detections moved 150 s: recalls below 0.05). Figures (run on the laptop at eb802f9, output 51be1c4,
+  `COMPARATORS/eqnet2_a5_read_out.{json,txt}`): the 60 objectives reproduce to 1e-6 and the shifted detections give
+  recall T and C 0.0. Frozen trial 5: objective 0.2861 [0.237, 0.329], recall T 0.202 [0.150, 0.252], recall C
+  0.370 [0.302, 0.431] (n 223 / 305). Per network at the joint operating point: Ridgecrest T 0.248 (n 165), C 0.513
+  (n 189); Hi-net T 0.069 (n 58), C 0.138 (n 116). Each network alone: Ridgecrest objective 0.365, Hi-net 0.112.
+  EQNet2's score comes mostly from Ridgecrest, the authors' own test case (flag of item 4), and it is weak on Hi-net.
+  Selection, EQNet2's figure only: optimism 0.0053 (95th percentile 0.041), objective minus optimism 0.2808; trial 5
+  ranks first in 30 % of draws (median rank 2).
 Next to the other comparators. All four share the tuning partition, the objective, the seeds and the budget of
 60 (equal in trials, not in search: EQNet2 tunes 2 post-processing parameters on fixed scores of a pretrained
 network, the pick-based rivals 6-7 parameters of picker and associator), so the tuning objectives are on one scale: GaMMA 0.2838 and PyOcto 0.2814 (a6, with terms), EQNet2 0.2861 (a5),
 HARPA 0.2129 (a6, with terms). They differ in one declared way: the station terms of amendment 6 correct picks on
 Ridgecrest and EQNet2 uses neither picks nor a 1-D model, so it has no a6 configuration (amendment 6, items 1-2;
 runbook note of 1 January 2027); without terms the others reached PyOcto 0.2589, GaMMA 0.2356 and HARPA 0.1881.
-Reading, descriptive: EQNet2 is level with the best comparators (0.0023 above GaMMA, presumably inside the selection noise
-of a best-of-60: a hypothesis until `eqnet2_a5_read.py` gives the interval), not above them, and it is a strong rival without any correction. Under amendment 6,
+Reading, descriptive: EQNet2 is level with the best comparators (0.0023 above GaMMA, against an interval of its own
+objective of [0.237, 0.329]: the difference is far inside it; the rivals' per-network figures are not computed
+here, so whether EQNet2's lead on Ridgecrest and weakness on Hi-net differ from theirs is not known), not above them, and it is a strong rival without any correction. Under amendment 6,
 item 3, each comparator enters P1 with its higher configuration, so EQNet2 enters with this one; the
 intersection-union rule of ADR-0008 requires the model to beat each comparator, EQNet2 included.
