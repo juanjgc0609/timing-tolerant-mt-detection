@@ -178,6 +178,38 @@ def smoke_names(records, n=5, k=8):
     return names[:n]
 
 
+def hinet_check_name(records, dataset="hinet_2012"):
+    """the Hi-net record added to the smoke run as a descriptive path check (proposed with amendment 2, review of
+    3d6abd6): the first in run_name order among the records of the largest k of that dataset (7 stations -> k = 6)."""
+    rs = [r[2] for r in records if r[0]["dataset"] == dataset]
+    if not rs:
+        raise ValueError(f"no {dataset} records")
+    kmax = max(int(r.k) for r in rs)
+    return sorted(r.name for r in rs if int(r.k) == kmax)[0]
+
+
+def describe_record(records, dets, methods, name, thr_of, kmax=6):
+    """descriptive reading of one record (the Hi-net path check): per method its detections, the targets it hits at
+    the operating point thr_of[method] (set on the run's records, not on this one), and for arm cells the control-7
+    count. Reads no zone and enters no control."""
+    rec = select(records, [name])
+    out = {}
+    for m in methods:
+        d = dets[m][name]
+        pool, _ = build_pool(rec, {m: {name: d}})
+        s, lab, _b = pool.runs[m]
+        got = np.zeros(len(pool.ev_cell), bool)
+        sel = (s >= thr_of[m]) & (lab >= 0)
+        got[lab[sel]] = True
+        mk = masks(pool)
+        out[m] = {"detections": len(d), "threshold": thr_of[m],
+                  **{f"hits_{k}": int((got & v).sum()) for k, v in mk.items()},
+                  **{f"n_{k}": int(v.sum()) for k, v in mk.items()}}
+        if "window_scores" in d.meta:
+            out[m]["control7"] = control7({m: {name: d}}, m, thr_of[m], kmax)[name]
+    return out
+
+
 def select(records, names):
     have = {r[2].name: r for r in records}
     miss = [x for x in names if x not in have]

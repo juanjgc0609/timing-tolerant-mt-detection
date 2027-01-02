@@ -260,6 +260,10 @@ def test_probability_files_checked_against_the_registered_manifest(world, tmp_pa
         P.check_prob_manifest(world["records"], mp)
 
 
+def test_hinet_check_record_is_the_first_of_the_largest_k(world):
+    assert P.hinet_check_name(world["records"]) == "h0__k6"
+
+
 def test_frozen_fields_cannot_be_overridden(tmp_path):
     with pytest.raises(ValueError, match="frozen ArmDConfig"):
         _cells(str(tmp_path), overrides={"kmax": 4})

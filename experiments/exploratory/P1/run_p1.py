@@ -43,6 +43,8 @@ def main(argv=None):
     ap.add_argument("--weights", default="original")
     ap.add_argument("--n-boot", type=int, default=P.N_BOOT)
     ap.add_argument("--allow-dirty", action="store_true")
+    ap.add_argument("--smoke-hinet", action="store_true",
+                    help="smoke run: add the Hi-net path check record (descriptive; only if the card adds it)")
     ap.add_argument("--prob-manifest", help="registered picker-probability set (COMPARATORS/prob_manifest_laptop.json)")
     ap.add_argument("--no-prob-manifest", action="store_true", help="skip that check (report not valid for P1)")
     a = ap.parse_args(argv)
@@ -88,13 +90,15 @@ def main(argv=None):
         sys.exit("--prob-manifest is required (every method reads the one registered probability set)")
     smoke = P.select(all_records, P.smoke_names(all_records))
     records = smoke if a.run == "smoke" else all_records
+    extra = [P.hinet_check_name(all_records)] if a.run == "smoke" and a.smoke_hinet else []
     read = cells.get("datasets_read")                  # optional: the endpoint is read on these datasets only
     if read:
         records = [r for r in records if r[0]["dataset"] in read]
         if not records:
             sys.exit(f"no records of {read} among the run's records")
     meta = {"run": a.run, "code": code, "cells": a.cells, "cells_sha256": cells["sha256"], "partition": part,
-            "records": [r.name for _a, _m, r in records], "frozen": a.frozen, "eligible": eligible, "terms": terms,
+            "records": [r.name for _a, _m, r in records],
+            "hinet_check": extra, "frozen": a.frozen, "eligible": eligible, "terms": terms,
             "verify": a.verify, "weights": a.weights, "allow_dirty": a.allow_dirty,
             "prob_manifest": a.prob_manifest, "prob_manifest_sha256": P._sha(P.repo_path(a.prob_manifest, str(REPO)))
             if a.prob_manifest else None}
@@ -112,9 +116,15 @@ def main(argv=None):
         if sid not in readers:
             readers[sid] = SETS.SetReader(sid, "tune", verify=a.verify)
         return readers[sid]
-    dets.update(P.run_arm(cells, records, reader_of, store, str(REPO), code, weights=a.weights, log=log))
+    dets.update(P.run_arm(cells, records + P.select(all_records, extra), reader_of, store, str(REPO), code,
+                          weights=a.weights, log=log))
     rep = P.score(cells, all_records, records, dets, frozen, eligible, a.run == "smoke", smoke, n_boot=a.n_boot)
     rep["run_meta"] = meta
+    if extra and rep.get("control1_passes"):
+        pool, _ = P.build_pool(records, {m: dets[m] for m in list(frozen) + [c["name"] for c in cells["cells"]]})
+        thr = {m: P.threshold(pool, m) for m in pool.runs}
+        rep["hinet_check"] = {"record": extra[0], "note": "descriptive path check; no zone, no control",
+                              "methods": P.describe_record(all_records, dets, list(thr), extra[0], thr)}
     rep["prob_sha256"] = P.same_probabilities(store, list(frozen) + [c["name"] for c in cells["cells"]],
                                               [r.name for _a, _m, r in all_records])
     out = os.path.join(a.out, f"report_{a.run}.json")

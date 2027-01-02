@@ -32,7 +32,8 @@ cut reuses what is stored. A stored result with another key stops the run; it is
   operating point on those records.
 - **Control 5** uses `froc.gate`'s duplicator control on the primary cell and the best comparator.
 - **Control 6** (descriptive) counts detections at or above each method's operating point that lie more than 10 s from
-  every catalogued origin of their record.
+  every catalogued origin of their record. "Catalogued" means every event of the record's truth: the injected events
+  (targets) and the catalogued events of the noise record (neutral).
 - **Control 7** (descriptive) counts, per record, windows with kmax atoms whose lowest gate score is at or above the
   primary's operating point.
 - **Stage-loss table (P-3)** of the primary: each missed target is put in proposal (no detection within LOC+T),
@@ -57,8 +58,12 @@ cut reuses what is stored. A stored result with another key stops the run; it is
 
 ## Known limits
 
-- The five smoke records are all Ridgecrest (Hi-net has no k = 8 subset: 7 stations). The Hi-net path of arm D is
-  first read in P-2. Its known-truth tests are synthetic only.
+- The five smoke records are all Ridgecrest (Hi-net has no k = 8 subset: 7 stations give k = 4 and 6). The Hi-net path
+  of arm D would first be read in P-2. The review of 3d6abd6 recommends adding one Hi-net record to the smoke run as a
+  descriptive path check (the first record with k = 6 in run_name order), declared in the card before P-1.
+  `run_p1.py --smoke-hinet` does it: that record is run by every arm cell and reported apart (detections, hits at the
+  operating point set on the five records, control 7), entering no control and no zone. It is used only if the card's
+  amendment adds it (owner).
 - The runner assumes one station subset per record, as `run_tuning_record` does.
 - A calibration file (`gcal_file`) is cut to each record's stations (`pilot.subset_gcal`: rows of c4 and delays
   taken in the record's order, nothing renormalised); the derived file is written under `out/derived/` with the
