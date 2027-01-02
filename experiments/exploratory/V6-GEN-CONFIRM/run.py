@@ -15,6 +15,7 @@ reference = analyst pick else 1-D arrival, record SNR in both arms), with:
   Hi-net (laptop): --net hinet --work C:/Users/juanj/ttmt/v3_hinet (donors = the same folder).
 """
 import argparse
+import sys
 import functools
 import importlib.util
 import json
@@ -193,6 +194,7 @@ def stage_report(a):
     # bias of the 1-D reference (card): analyst-referenced minus 1-D-referenced rate, analyst blocks <= 5, per arm
     fb = W / f"v6_picks_{a.net}_refmodel.json"
     bias_ok = None
+    bvals = {}
     if fb.exists():
         db = {(r["id"], r["sta"], r["ph"], r["arm"]): r["picked"] for r in json.load(open(fb))["rows"]}
         diffs = []
@@ -205,6 +207,8 @@ def stage_report(a):
                 snr = e["snr_inj"][k] if r["arm"] == "inj" else e["snr_real"][k]
                 if e["an_real"][k][j] and e["an_inj"][k][j] and snr <= 5 and (r["id"], r["sta"], ph, r["arm"]) in db:
                     dd[r["arm"]].append(int(r["picked"]) - int(db[(r["id"], r["sta"], ph, r["arm"])]))
+                    bvals.setdefault(ph, {"real": [], "inj": []})[r["arm"]].append(
+                        (r["id"], int(r["picked"]) - int(db[(r["id"], r["sta"], ph, r["arm"])])))
             df = np.mean(dd["real"] or [np.nan]) - np.mean(dd["inj"] or [np.nan])
             diffs.append(df)
             L.append(f"1-D reference bias {ph}: real {np.mean(dd['real'] or [np.nan]):+.3f} (n {len(dd['real'])}), "
@@ -212,6 +216,20 @@ def stage_report(a):
         bias_ok = all(np.isfinite(x) and abs(x) <= 0.03 for x in diffs)
     else:
         L.append("1-D reference bias: refmodel run missing (card requires it)")
+    if getattr(a, "controls", "registered") == "internal":
+        # Hi-net path A + A' (card, 2027-01-01): n-dependent controls with the reference from Hi-net itself; they
+        # replace the fixed positive and 1-D bias controls; negative control and 1-D arrival check unchanged
+        sys.path.insert(0, str(Path(__file__).resolve().parent)); import controls_internal as CI
+        rng_c = np.random.default_rng(20261235)
+        pos_ok, lp, _ = CI.positive(V3, T, rng_c)
+        L.append("internal controls (Hi-net, path A + A'):"); L.extend(lp)
+        if fb.exists():
+            bias_ok, lb = CI.bias(bvals, rng_c)
+            L.extend(lb)
+            if bias_ok is None:
+                bias_ok = False
+        L.append(f"internal positive control {'PASSES' if pos_ok else 'FAILS or NOT VALID'}; "
+                 f"internal 1-D bias control {'PASSES' if bias_ok else 'FAILS or NOT VALID'}")
     G = R.groups(events)
     rng = np.random.default_rng(V3.SEED_BOOT)
     sels = [np.concatenate([G[i] for i in rng.integers(0, len(G), len(G))]) for _ in range(200 if a.quick else V3.NBOOT)]
@@ -278,6 +296,8 @@ if __name__ == "__main__":
     ap.add_argument("--donors", default=None, help="Ridgecrest: folder of the D-3 donors (v3 half); Hi-net: unused")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--ref", choices=["analyst", "model"], default="analyst")
+    ap.add_argument("--controls", choices=["registered", "internal"], default="registered",
+                    help="internal: Hi-net path A + A' (card 2027-01-01), n-dependent controls from Hi-net itself")
     ap.add_argument("--quick", action="store_true", help="fewer bootstrap draws (harness check only)")
     a = ap.parse_args()
     {"count": stage_count, "picks": stage_picks, "report": stage_report}[a.stage](a)
