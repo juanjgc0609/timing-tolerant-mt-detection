@@ -280,3 +280,18 @@ def test_content_check_catches_array_permutation_and_missing_reference(tmp_path,
     sets.content_ref_path(mp).unlink()
     with pytest.raises(OSError, match="no content reference"):
         sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L")
+
+
+def test_content_check_nan_equals_nan(tmp_path, monkeypatch):
+    root, mp, _ = _content_set(tmp_path, monkeypatch)
+    for f in (root / "truth.json", ):
+        d = json.loads(f.read_text()); d["snr"][0][1] = float("nan"); d["meta"]["max_cc"][0] = float("nan")
+        f.write_text(json.dumps(d))                                    # json writes the NaN literal
+    import gzip
+    ref = json.loads(gzip.decompress(sets.content_ref_path(mp).read_bytes()))
+    ref["files"]["truth.json"]["truth"] = json.loads((root / "truth.json").read_text())
+    sets.content_ref_path(mp).write_bytes(gzip.compress(json.dumps(ref).encode()))
+    assert np.isnan(sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L").snr[0, 1])
+    _rewrite_truth(root, lambda d: d["snr"][0].__setitem__(1, 1.0))    # NaN against a number still fails
+    with pytest.raises(OSError, match="content mismatch"):
+        sets.SetReader("x", "tune", verify="content", manifest=mp).truth("L")

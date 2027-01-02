@@ -14,7 +14,7 @@ Dated record of changes to the project's process, code and documents. Results ar
   truths. Reference written for `ss_ridgecrest_2019_egf_v1` (tune); Hi-net's tune reference needs its npz (laptop).
   Tests in `tests/test_synth.py`: it passes on the stored copy, and the byte check fails there; it catches a changed
   scoring float, a permutation, an integer, a meta float and a new key; it tolerates last-bit rounding; it catches an
-  array reversed in time, which `fingerprint` misses; and it refuses a missing reference.
+  array reversed in time, which `fingerprint` misses; it treats NaN as equal to NaN; and it refuses a missing reference. The four sums detect corruption and reordering; they are not a cryptographic proof.
 
 ## 2026-12-26
 

@@ -180,7 +180,8 @@ def build(set_id, rec, sources, per_block, anchor="ATLAS-0", inj_cfg=None, atoms
 # pins the rounding of the machine that first built a set (json floats written with repr, npz zip dates), which no
 # other machine reproduces although the content agrees. The content check compares against a reference stored beside
 # the manifest (<set id>.content_ref.json.gz, tools/synth_content_reference.py): every truth value element by element,
-# and per station and component three sums of every array, so a permutation is caught too.
+# and per station and component four sums of every array (Σx, Σ|x|, Σx², Σi·x), so a permutation is caught too. The
+# sums detect corruption and reordering; they are not a cryptographic proof that the arrays are identical.
 TRUTH_EXACT = ("id", "target", "pair")                                       # integers, booleans, text: equal
 TRUTH_SCORE = ("t", "xyz", "mag", "arr_t", "arr_t_obs", "t0", "t1", "kmec")  # floats that score: rtol 1e-12
 RTOL_SCORE, RTOL_REST, RTOL_ARRAY = 1e-12, 1e-9, 1e-9
@@ -231,6 +232,8 @@ def truth_mismatch(d, ref):
                 bad.append((path, "length differs")); return
             for j, (u, v) in enumerate(zip(x, y)):
                 walk(u, v, rtol, f"{path}[{j}]")
+        elif isinstance(x, float) and isinstance(y, float) and x != x and y != y:
+            return                                                       # NaN (a json NaN literal) equals NaN
         elif rtol is not None and isinstance(y, float) and isinstance(x, (int, float)) and not isinstance(x, bool):
             if not abs(x - y) <= rtol * max(abs(x), abs(y)):
                 bad.append((path, f"{x!r} vs {y!r}"))
