@@ -51,7 +51,9 @@ cut reuses what is stored. A stored result with another key stops the run; it is
   `prob_*.npz` file the method read; the report lists them per record and the run stops if two methods read different
   files for one record. PhaseNet probabilities recomputed in another environment moved frozen PyOcto a6 by 3.3e-3
   (comparators thread, 2 January 2027, cause under test), so P1 and every comparator read the one stored set of the
-  laptop, computed once.
+  laptop, computed once. The command also checks every `prob_*.npz` against the registered manifest
+  (`--prob-manifest experiments/exploratory/COMPARATORS/prob_manifest_laptop.json`, sha256 and size per file) and
+  refuses to run without it unless `--no-prob-manifest` (then the report is not valid for P1).
 
 ## Known limits
 

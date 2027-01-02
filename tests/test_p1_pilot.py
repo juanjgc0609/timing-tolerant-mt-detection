@@ -239,6 +239,27 @@ def test_every_method_reads_the_same_probability_files(world, tmp_path):
         P.same_probabilities(store, ["fake+weak_a6", "D-a"], names)
 
 
+def test_probability_files_checked_against_the_registered_manifest(world, tmp_path):
+    import hashlib
+    files = {}
+    for raw, mdir, _r in world["records"]:
+        p = os.path.join(mdir, raw["prob"]["original"])
+        files[f"{os.path.basename(mdir)}/{raw['prob']['original']}"] = {
+            "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest(), "bytes": os.path.getsize(p)}
+    mp = os.path.join(str(tmp_path), "pm.json")
+    json.dump({"files": files}, open(mp, "w"))
+    assert P.check_prob_manifest(world["records"], mp) == 9                # 6 + 3 realisations
+    k = next(iter(files))
+    files[k]["sha256"] = "0" * 64
+    json.dump({"files": files}, open(mp, "w"))
+    with pytest.raises(RuntimeError, match="differs"):
+        P.check_prob_manifest(world["records"], mp)
+    del files[k]
+    json.dump({"files": files}, open(mp, "w"))
+    with pytest.raises(RuntimeError, match="not in the registered"):
+        P.check_prob_manifest(world["records"], mp)
+
+
 def test_frozen_fields_cannot_be_overridden(tmp_path):
     with pytest.raises(ValueError, match="frozen ArmDConfig"):
         _cells(str(tmp_path), overrides={"kmax": 4})

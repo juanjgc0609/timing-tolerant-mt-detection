@@ -43,6 +43,8 @@ def main(argv=None):
     ap.add_argument("--weights", default="original")
     ap.add_argument("--n-boot", type=int, default=P.N_BOOT)
     ap.add_argument("--allow-dirty", action="store_true")
+    ap.add_argument("--prob-manifest", help="registered picker-probability set (COMPARATORS/prob_manifest_laptop.json)")
+    ap.add_argument("--no-prob-manifest", action="store_true", help="skip that check (report not valid for P1)")
     a = ap.parse_args(argv)
 
     os.makedirs(a.out, exist_ok=True)
@@ -77,6 +79,13 @@ def main(argv=None):
     part = TU.partition_hash([r for _a, _m, r in all_records])
     if part != P.PARTITION:
         sys.exit(f"partition {part} is not the card's {P.PARTITION}")
+    if a.prob_manifest:
+        n = P.check_prob_manifest(all_records, P.repo_path(a.prob_manifest, str(REPO)),
+                                  tuple({a.weights} | {json.load(open(f))["params"].get("pk_weights", "original")
+                                                       for f in a.frozen}))
+        print(f"{n} probability files match {a.prob_manifest}")
+    elif not a.no_prob_manifest:
+        sys.exit("--prob-manifest is required (every method reads the one registered probability set)")
     smoke = P.select(all_records, P.smoke_names(all_records))
     records = smoke if a.run == "smoke" else all_records
     read = cells.get("datasets_read")                  # optional: the endpoint is read on these datasets only
@@ -86,7 +95,9 @@ def main(argv=None):
             sys.exit(f"no records of {read} among the run's records")
     meta = {"run": a.run, "code": code, "cells": a.cells, "cells_sha256": cells["sha256"], "partition": part,
             "records": [r.name for _a, _m, r in records], "frozen": a.frozen, "eligible": eligible, "terms": terms,
-            "verify": a.verify, "weights": a.weights, "allow_dirty": a.allow_dirty}
+            "verify": a.verify, "weights": a.weights, "allow_dirty": a.allow_dirty,
+            "prob_manifest": a.prob_manifest, "prob_manifest_sha256": P._sha(P.repo_path(a.prob_manifest, str(REPO)))
+            if a.prob_manifest else None}
     json.dump(meta, open(os.path.join(a.out, f"run_{a.run}.json"), "w"), indent=1)
     log(f"P1 {a.run}: code {code}, cells {cells['sha256'][:12]}, {len(records)} records, partition {part}")
     store = P.Store(a.out)

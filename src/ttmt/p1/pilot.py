@@ -42,7 +42,8 @@ LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | read by our arms 
 def load_cells(path):
     """the cells file: {"cells": [{"name", "primary": bool, "datasets": {dataset: {"overrides": {...}, "terms":
     path | null}}}], "datasets_read": optional list (the endpoint is read on the records of these datasets only;
-    control 1 always on all records), ...}. Exactly one primary; names unique; only OVERRIDABLE fields overridden. Paths inside are
+    control 1 always on all records), ...}. Exactly one primary; names unique; only OVERRIDABLE fields
+    overridden. Paths inside are
     relative to the repository root (the file's parents until a .git) or absolute."""
     raw = open(path, "rb").read()
     d = json.loads(raw)
@@ -328,6 +329,27 @@ def same_probabilities(store, methods, names):
             if out.setdefault(n, sha) != sha:
                 raise RuntimeError(f"{m} read other picker probabilities for {n}: {sha} vs {out[n]}")
     return out
+
+
+def check_prob_manifest(records, manifest_path, weights=("original",)):
+    """every picker-probability file the records point to (for the given weights) has the sha256 and size of the
+    registered set (COMPARATORS/prob_manifest.py: files "<set dir>/<file>" -> {sha256, bytes}). Returns the number of
+    files checked; stops on a missing or different file."""
+    man = json.load(open(manifest_path))["files"]
+    seen = set()
+    for raw, mdir, _r in records:
+        for w in weights:
+            name = raw["prob"][w]
+            key = f"{os.path.basename(os.path.normpath(mdir))}/{name}"
+            if key in seen:
+                continue
+            seen.add(key)
+            if key not in man:
+                raise RuntimeError(f"{key} is not in the registered probability manifest {manifest_path}")
+            p = os.path.join(mdir, name)
+            if os.path.getsize(p) != man[key]["bytes"] or _sha(p) != man[key]["sha256"]:
+                raise RuntimeError(f"{key} differs from the registered probability manifest {manifest_path}")
+    return len(seen)
 
 
 # ------------------------------------------------------------------------------------------------------ scoring
