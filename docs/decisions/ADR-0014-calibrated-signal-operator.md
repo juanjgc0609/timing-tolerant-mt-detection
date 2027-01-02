@@ -41,7 +41,8 @@ p1_cal_card §7.1). So part of the +73 % may come from down-weighting station-ph
 2. **Calibration file (rule 16): V4x**, `experiments/exploratory/GCAL/diag/s176/V4x.cal.json`, sha256
    `13c4394902da25ec84afdcac19b4e04b048027916779e1ddc8d3a9a0aae0181c`, 2 Hz (LEGACY matched filter), lags P 0.125 s /
    S 0.19 s. Calibrated on the 550 GCAL confirmation events of the gcal half of D-3 Ridgecrest (not P1 targets,
-   `not_p1_targets: true`), TOW2 S excluded. Confirmed once on 150 new events: +55.5 % [+29.4, +100.3] over the best
+   `not_p1_targets: true`), TOW2 S excluded; the SRT S delay (1.03 s, real slow S) is exempt from the 1.0 s
+   delay bound, up to a cap of 1.5 s (p1_cal_card §17.7). Confirmed once on 150 new events: +55.5 % [+29.4, +100.3] over the best
    1-D ray (p1_cal_card §17.10).
 3. **Scope: Ridgecrest only.** No Hi-net file exists. The primary cell is read on the Ridgecrest records; the Hi-net
    records are read in the straight-ray and 1-D-ray cells, descriptive. A Hi-net file is prepared in parallel as a

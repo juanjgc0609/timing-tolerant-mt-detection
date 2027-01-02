@@ -189,15 +189,9 @@ enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (this a
 
 ## Amendment 2: reading lag per network and phase, and the arm D operator (approved by the owner, 2 January 2027, before any run of any P1 arm)
 
-Status: draft, updated 2027-01-02 04:00 UTC (final text, in review). Already approved by the owner:
-- **part A**, the lag per network and phase ("Uno por red y fase", 2026-12-26);
-- **part E**, the single SNR definition (2026-12-26 23:35 UTC);
-- **part F**, the filter ("Las dos celdas; preparar 4.5 Hz", 2027-01-01);
-- **part H and part G option 1**, the adoption of ADR-0014 with the primary read on Ridgecrest only ("Sí, y primaria
-  solo en Ridgecrest", 2027-01-02 03:16 UTC; last section).
-Still to approve: the rest of the card changes (parts C, D and G; the Controls section). PR #109 and
-`p1/lectura-contenido` must be merged before P-1. Nothing changes in `main` until the owner approves this text
-(rules 14, 20).
+Status: **approved by the owner in full, 2 January 2027** (parts A, E, F earlier; H and G option 1 at 03:16 UTC;
+the rest at 03:18 UTC; see the last two sections). P-1 waits for PR #109 (arm D code) and `p1/lectura-contenido`
+(content reading) to be in `main`.
 It supersedes `enmienda-P1-operador-borrador.md` for the operator part.
 
 ### Why it is a new version of the card's arm-D configuration
@@ -287,8 +281,8 @@ Owner approval of this text: see the status line and the last section.
 
 ### Part C. Every reasonable arm D configuration, with no selection bias (owner rule 44, 2026-12-26 13:44 Bogotá)
 
-Source: /mnt/project-files/supervision/p1-multiconfiguracion-y-auditoria-regla-44-2026-12-26.md, part 1. DRAFT for
-review; the owner decides adoption.
+Source: /mnt/project-files/supervision/p1-multiconfiguracion-y-auditoria-regla-44-2026-12-26.md, part 1. Approved by the owner
+(2027-01-02 03:18 UTC).
 
 - **Six arm D cells, all at 2 Hz** (the only filter whose lags are confirmed):
 
@@ -325,7 +319,7 @@ review; the owner decides adoption.
 
 - **Measured.** With the record SNR (signal plus noise), the generator fails for SNR ≤ 5. The injected pick rate is
   below the real one by 0.215 for P and 0.233 for S.
-- **Condition (draft):** while this stays open, no P1 figure in the SNR ≤ 5 band rests on the generator. In P1, that
+- **Condition:** while this stays open, no P1 figure in the SNR ≤ 5 band rests on the generator. In P1, that
   band is reported descriptively, labelled "generator not validated at SNR ≤ 5". It counts toward no zone of
   ADR-0011 / ADR-0013.
 - **Definition of the band (rule 27):** the band by label is not the same as by record. Resolved by part E (the
@@ -437,8 +431,8 @@ Owner's choice: **"Sí, y primaria solo en Ridgecrest"**.
   9.8-13.8 points). The Hi-net records are read in the straight-ray and 1-D-ray cells, descriptive. A Hi-net
   calibration file (option 3) is prepared in parallel as a descriptive cell. The primary resting on one network is
   recorded as a limitation (rule 35).
-- The card asked about the operator and the Hi-net reading. Whether this tap also approves the rest of the amendment
-  text (parts A, C-G) is recorded separately, if the owner is asked.
+- This card asked about the operator and the Hi-net reading only. The rest of the amendment was approved by the
+  owner's separate card at 03:18 UTC (next section).
 
 ### Owner approval of the rest (2027-01-02 03:18 UTC, card "¿Apruebas el resto de la enmienda 2 de P1?")
 
