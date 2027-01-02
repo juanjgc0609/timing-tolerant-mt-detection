@@ -1,0 +1,12 @@
+CCC   S lag +0.207 s [+0.175, +0.243] n 145
+CLC   S lag +0.072 s [+0.056, +0.085] n 222
+JRC2  S lag +0.348 s [+0.290, +0.385] n 309
+LRL   S lag +0.592 s [+0.467, +0.682] n 147
+MPM   S lag +0.178 s [+0.166, +0.191] n 274
+SLA   S lag +1.257 s [+1.162, +1.325] n 97  NOT FIXABLE
+SRT   S lag +0.110 s [+0.089, +0.122] n 160
+WBM   S lag +0.265 s [+0.225, +0.295] n 231
+WCS2  S lag +0.170 s [+0.130, +0.263] n 287
+WRC2  S lag +0.372 s [+0.348, +0.408] n 390
+flagged: ['SLA']
+power of the draft rule at n 150 (subsampled, optimistic): table 0.0 {'CCC': np.float64(0.392), 'CLC': np.float64(1.0), 'JRC2': np.float64(0.124), 'LRL': np.float64(0.001), 'MPM': np.float64(0.991), 'SRT': np.float64(0.987), 'WBM': np.float64(0.394), 'WCS2': np.float64(0.172), 'WRC2': np.float64(0.895)}
