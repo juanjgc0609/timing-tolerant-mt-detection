@@ -28,6 +28,12 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-01
 
+- ATLAS-0 HARPA with station terms (amendment 6): the 60 trials of `phasenet+harpa` appended to
+  `experiments/exploratory/ATLAS-0/tuning_ledger_a6.csv` (59 ok, trial 2 an error; rows 0-2 from the smoke at
+  a10e0af, 3-59 at 0d49579), the repeat of trial 0 at 0d49579 in `ATLAS-0/harpa_a6_trial0_repeat.csv` (same objective
+  within 1e-6), the frozen best `COMPARATORS/frozen/phasenet+harpa_a6.json` (trial 49, 0.2129), and the run's
+  interruptions, pauses and concurrent load declared in the ATLAS-0 card. The choice between a5 and a6 is not made here.
+
 - `ttmt.synth.sets.SetReader(verify="content")`: reads a set against a content reference stored beside its manifest
   (`<set id>.content_ref.json.gz`, written by `tools/synth_content_reference.py`). Truths are compared element by
   element: integers and text exactly, scoring floats (t, xyz, mag, arr_t, arr_t_obs, t0, t1, kmec) within rtol 1e-12,

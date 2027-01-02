@@ -1,0 +1,23 @@
+{
+ "code": "0d495793cc0e",
+ "env": "ttmt-gpu terms:ridgecrest:1ba1719e07a6",
+ "frozen_utc": "2027-01-01T22:50:19Z",
+ "ledger_sha256": "71e5fa7a7d67ee6fa88ddfd85e5be00c1008a4308191f245d8ef1268711f4f0e",
+ "method": "phasenet+harpa",
+ "objective": 0.212902,
+ "params": {
+  "as_dbscan_eps": 5.573550946158929,
+  "as_max_time_residual": 0.7744686621942105,
+  "as_min_picks": 3,
+  "pk_peak_distance": 0.37710891630560656,
+  "pk_threshold": 0.3146237101457939,
+  "pk_weights": "original"
+ },
+ "partition": "b60d99b3d0bbbbfa",
+ "recall_C": 0.268852,
+ "recall_T": 0.156951,
+ "seed": 223292062,
+ "trial": 49,
+ "trials_in_ledger": 60,
+ "trials_ok": 59
+}
