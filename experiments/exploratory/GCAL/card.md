@@ -669,3 +669,497 @@ Los tramos se concatenan, así que un origen cerca del final de un tramo lee alg
 (otro evento y otra hora). Sigue siendo ruido y vale como referencia. La magnitud depende de la referencia de ruido
 (+73 % y +99 %), pero el signo y la zona no. Ante el dueño se dan las dos cifras, y la que cuenta es la registrada
 (revisión 6513040660, a y b).
+
+## 19. Filtro de Hi-net para la confirmación (propuesta, 2026-12-26; antes de leer ningún evento nuevo de Hi-net)
+
+**Qué pasó.** d10 en el tune de Hi-net (609200d, n 49):
+- C4t frente a C4t a 2 Hz da +24 % a +40 % de 2.5 a 6 Hz, con una meseta de 3.5 a 6 Hz: +39.4 % [+18.8, +83.3] a
+  3.5 Hz, +34.9 % [+11.0, +86.8] a 4.5 Hz y +39.6 % [+14.0, +87.4] a 6 Hz. Los intervalos se solapan casi del todo.
+- El rayo tiene su máximo en 3.0 Hz (+4.5 % frente a 2 Hz).
+- La regla de 16.1 (paso 3) dice que, si un máximo cae en el borde (6 Hz), se para y se declara. **Se para.** La
+  regla no se cambia en silencio (regla 14).
+
+**Propuesta (necesita el visto bueno del dueño):**
+- **C4t a 4.5 Hz y el rayo a 3.0 Hz.** 4.5 Hz es el valor ya confirmado en Ridgecrest y está dentro de la meseta: con
+  n 49, ningún punto de 3.5 a 6 Hz se distingue de otro. Usarlo en las dos redes evita elegir con ruido un filtro por
+  red. El rayo queda en su máximo interior, así que "cada uno con su mejor filtro" se cumple para el rival.
+- **Fila secundaria declarada:** C4t a 2 Hz frente al mejor rayo. Es la combinación que P1 usaría si el dueño la
+  elige, porque su lag está confirmado (p1_cal_card §15.2). Se informa, no decide.
+- **Alternativas:**
+  - El fc más bajo dentro de la incertidumbre del máximo (3.5 Hz). Es defendible, pero obliga a un filtro distinto
+    por red.
+  - Ampliar la rejilla por encima de 6 Hz. No: la banda del front end y la del tune de Hi-net (2-8 Hz) acaban cerca
+    de ahí.
+
+### 19.1 Corrección tras la revisión (incoherencia entre la primaria de Hi-net y el filtro de P1)
+
+La primaria de Hi-net debe probar el filtro con el que el modelo entraría en P1. La tarjeta del dueño junta las dos
+cosas. Lo que ya está medido en cada filtro:
+- **2 Hz.** Ridgecrest: +68.3 % [+57.4, +90.7] (n 550). Es una fila declarada de confirm_ext, no la primaria; en tune
+  daba +8 %. Hi-net tune: +47 % frente al mejor rayo (3 Hz), descriptivo, cociente de medianas de d10, n 49. Lag
+  confirmado en las dos redes.
+- **4.5 Hz.** Ridgecrest: +73.3 % [+56.1, +91.1], primaria confirmada. Hi-net tune: +99 %, descriptivo. El lag de S
+  a este filtro no se puede confirmar con la regla actual (p1_cal_card §15.1).
+- **Potencia en Hi-net** (sección 16; sd 0.49, potencia 0.80): el efecto detectable es +28 % con n 30 y +20 % con
+  n 57. Con dos coprimarias y Holm (α 0.025 cada una) sube a unos +31 % y +22 %. Los dos efectos de tune pasan ese
+  umbral si n ≥ 30. El n elegible de Hi-net aún no se conoce.
+- **Riesgo para P1:** un error de ±0.06 s en el lag baja la puntuación de los aciertos verdaderos entre un 54 % y un
+  60 % (diag/armd_lag_sensitivity, en la rama p1/operador-senal).
+
+### 19.2 Decisión del dueño (2026-12-26 12:45 Bogotá, tarjeta): "2 Hz"
+
+- El modelo nuevo (C4t) entra a P1 con el filtro de 2 Hz (LEGACY) y los lags confirmados: Hi-net 0.25 s, Ridgecrest
+  P 0.125 s y S 0.19 s.
+- **La primaria de Hi-net es C4t a 2 Hz frente al mejor rayo 1-D, que va a 3.0 Hz (su máximo interior en tune).** Se
+  fija aquí antes de leer ningún evento nuevo de Hi-net. La parada del borde (sección 19) queda resuelta así: el
+  filtro de C4t ya no se elige con d10.
+- Órdenes del portátil, que sustituyen los `<cand>` y `<ray>` de 16.1:
+  - `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`
+  - `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc 2.0 --ray-fc 3.0
+    --out confirm_ext_hinet.json > confirm_ext_hinet_out.txt`
+- La regla de paso (sección 6) no cambia. La zona final no mezcla filtros: para el operador que usa P1 (C4t a
+  2 Hz), la evidencia de Ridgecrest es la fila de 2 Hz, +68.3 % [+57.4, +90.7] (n 550), declarada antes de correr, y
+  la de Hi-net es su primaria a 2 Hz. La primaria registrada de Ridgecrest a 4.5 Hz (+73.3 %) se informa aparte, como
+  resultado de ese filtro (revisión de 09b4d16).
+
+### 19.3 Second declared test in Hi-net: C4t at 4.5 Hz (owner 2026-12-26 13:44 Bogotá: "todos los posibles caminos")
+
+Written before any new Hi-net event is read.
+- **Family of two tests, Holm-corrected.**
+  - T1 (primary, owner's choice): C4t at 2 Hz against the best 1-D ray at 3.0 Hz.
+  - T2 (declared second test): C4t at 4.5 Hz against the same ray at 3.0 Hz. 4.5 Hz is the filter confirmed in
+    Ridgecrest, and it lies on the Hi-net tune plateau (3.5-6 Hz).
+- **Holm, one-sided.** p = bootstrap share ≤ 0 (`p_one_sided`; this field is new and changes no other value). The
+  smaller p is tested at 0.0125 and the other at 0.025. A test "passes" only if its Holm step rejects AND its point
+  estimate is ≥ +20 % (section 6, unchanged). Without Holm rejection it is "near" or "fails" as in section 6.
+- **P1 does not change because of T2.** C4t enters P1 at 2 Hz (§19.2). If T2 passes and T1 does not, that goes to
+  the owner as a new decision.
+- Power (n from the Hi-net eligible count, written in §16 before reading): it is recomputed at α 0.0125 when the
+  n arrives.
+- Third laptop order (after the second, same branch and data):
+  `python run.py confirm_ext --set hinet --work C:/Users/juanj/ttmt/v3_hinet --n 150 --cand-fc 4.5 --ray-fc 3.0
+  --out confirm_ext_hinet_45.json > confirm_ext_hinet_45_out.txt`.
+  It reuses the same events (same seed), so it reads no extra data.
+
+### 19.4 Hi-net: fixed sequence instead of Holm (coordinator 2026-12-26 21:54 UTC, before any new Hi-net event is read; replaces the Holm rule of 19.3)
+
+- T1 (C4t at 2 Hz vs the best 1-D ray at 3.0 Hz) is tested exactly as the owner approved (§19.2): two-sided 95 % CI,
+  section 6 rule, α unchanged.
+- T2 (C4t at 4.5 Hz vs the same ray) is tested at the same α **only if T1 passes**. Otherwise T2 is descriptive.
+  The fixed sequence keeps the family-wise error at α and leaves T1 untouched.
+- `p_one_sided` stays in the outputs as information only. The third laptop order of 19.3 is unchanged.
+
+### 19.5 Smoke unit stop (543121a): first probe and the second one
+
+- First probe (9badb42, tune label 0, event 6): units are consistent.
+  - Window ratio as run.py 1.38; both banded 1.42; both unbanded 1.41.
+  - The tune noise loses only 3 % to the 2-8 Hz band, so the tune arrays are already in that band (§16.2 holds).
+  - The noise has no zeros; the signal array is 51 % zeros (no injected wave there), as expected.
+  - So the 0.00516 of event 3 is not a unit or band mismatch in general. Its cause is not known yet.
+- Second probe (`diag/hinet_unit_probe2.py`, read-only):
+  - It rebuilds the smoke's windows with the smoke's own code. For every window it prints the stage's ratio, the
+    raw and banded pre-origin std per station, the zero fraction, and the tune noise std on the same samples.
+  - Dry run in the cloud with the fakes passes (`HN_PROBE_FAKE=1`).
+  - The control (0.1 to 10) is not touched.
+
+### 19.6 Smoke unit stop: cause found and fixed (probe 2, 264aaeb)
+
+- **Cause (measured).** The tune noise block is not stationary. At ATKH, the noise on the samples of smoke window
+  3 (t 104-129 s) has std 65 nm/s; on those of window 6 (142-167 s) it has 26 862 nm/s, about 400× more, and the
+  same holds at every station. The old reference was the std of the whole 300 s block (1565 nm/s), so it was set by
+  the loud stretch. A window from the quiet stretch then gave 0.005. The units were right (probe 1). The check
+  compared a quiet window with a loud reference.
+- **Fix: `noise_floor`.** It is the quiet floor of the data: per trace, the 5th percentile of 2-s RMS, then the
+  median over traces. It is used for the tune reference and for each file, on the whole 90-s read window.
+  - The limits stay 0.1-10.
+  - A unit error still moves the floor by its full factor, so a ×1e9 error still stops the run.
+  - An energy burst does not move it: ×400 on half the data changes the floor by < 2×.
+  - These are checked in `diag/smoke_hinet_cloud_dryrun.py`. Its fake tune noise now has a ×400 half, and it passes.
+- **Effect on other readings (checked in code).** The weights (`station_sd`, median |x|) and the noise peak vectors
+  (catalogued events masked) are robust already, and both methods share them. So the filter choice (d10) and the
+  statistic are not affected by this defect.
+  - Hypothesis: an uncatalogued loud stretch would inflate the null's tail for both methods alike. The stage now
+    prints the share of unmasked 2-s windows above 10× the floor (descriptive) to measure it.
+- **New smoke order** (laptop, between HARPA trials, at this commit):
+  `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`
+- **If the tune noise has many loud stretches (declared before the real confirmation).** The stage prints the
+  share of unmasked 2-s windows above 10× the floor. These are probably uncatalogued events.
+  - **The primary is read as registered whatever the share.** The noise reference is shared by both methods. A
+    loud stretch raises the null's tail for the candidate and for the ray. **Hypothesis:** that makes the test
+    conservative, not biased towards C4t. It holds only if both operators score alike on those stretches, and the
+    masked sensitivity below is the test that settles it.
+  - **If the share is > 5 %, a sensitivity is reported beside the primary**, labelled descriptive. It is the same
+    statistic with those windows (and ±2 s around them) added to the catalogue mask in the noise reference.
+    - If it agrees in zone with the primary, the primary stands as is.
+    - If it changes the zone, the result goes to the owner with both readings and is not used for P1 until he
+      decides (rules 14 and 36).
+  - Neither the 0.1-10 unit limits nor the pass rule change.
+
+### 19.7 Third smoke (8cf262c): unit check passes; two problems, and what is done (declared before the next smoke)
+
+- **Loud stretches: 41 % of the unmasked 2-s windows are above 10× the floor.** The §19.6 sensitivity is therefore
+  triggered (> 5 %).
+  - Code: `loud_keep` masks, per station, every 2-s window whose RMS on any component exceeds 10× the floor, ±2 s.
+    The noise peak vectors of every filter are recomputed with that mask, and the statistic, controls and
+    descriptive rows are re-read into `<out>_loudmask.json`. It runs whenever the share is > `LOUD_SHARE` (0.05).
+  - Controls in the cloud dry run: the quiet half is kept (> 95 %) and the ×400 half is masked (< 5 % kept).
+- **Is the tune noise a usable reference?** With 41 % loud, that is an open question. Rule 44 options:
+  - (a) the registered reference (catalogue mask), which stays the primary;
+  - (b) (a) plus the loud mask, the sensitivity above;
+  - (c) a same-date reference from the pre-origin stretches of the new windows themselves, as Ridgecrest §18.1
+    did. This one is not coded yet; it will be written and reviewed before the real run if (a) and (b) disagree in
+    zone.
+  The primary stays (a), as registered.
+- **0 of 2 usable.** Both were dropped by the section 12 rule (≥ 6 automatic picks and snr_med ≥ 5), so the smoke
+  never reached the statistic. Changes, with the bar unchanged:
+  - The stage now prints and stores why each event is dropped: picks, snr_med, stations.
+  - The smoke reads every tune label, with each label's events offset by 400 s so window names differ, up to 40
+    windows (`SMOKE_NMAX`), so enough targets reach the statistic and the controls.
+  - Hypothesis, to be measured by this smoke: weak injected targets (SNR 3-60) fail the rule. Real V-3 events are
+    preselected with snr_med ≥ 5, so they should pass more often. The drop reasons will show whether the picker or
+    the SNR is the cause.
+- **New smoke order** (laptop, between HARPA trials, at this commit):
+  `SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py > diag/smoke_confirm_ext_hinet_tune_out.txt`.
+  The cloud dry run (two fake labels, 40 windows, sensitivity path) passes.
+
+### 19.8 Per-station loud mask and the same-date reference, both fixed before the real run (coordinator 22:57 UTC)
+
+- **Per-station floor.** `loud_keep` now uses each station's own quiet floor: the 5th percentile of its 2-s RMS,
+  median over its components. A station that is noisier everywhere is therefore not masked whole. The stage prints
+  the masked share per station.
+  - Control in the dry run: a station 100× noisier everywhere keeps > 90 % of its samples.
+- **Third reference (c), same-date noise, always read (descriptive).** `same_date_state` builds it as Ridgecrest
+  §18.1 did:
+  - the pre-origin stretch [t − 30, t − 1] s of every sampled window;
+  - each filter's front end, with the tune sd weights;
+  - 2 s trimmed at each edge, then concatenated;
+  - 10 000 origins drawn with default_rng(20261230).
+  Operators, weights, controls and the S_mt of the events do not change. Output: `<out>_samedate.json`.
+- **Reading criterion, written before any result:**
+  - The primary (a) is the registered result and gives the zone.
+  - (b) loud-masked (when > 5 %) and (c) same-date are reported beside it with their intervals.
+  - If (b) and (c) agree in zone with (a), the result is presented as robust to the noise reference.
+  - If either changes the zone, the result is presented as dependent on the reference. It goes to the owner with all
+    three figures and is not used for P1 until he decides (rules 14, 26, 36).
+- Cloud dry run: the three readings, per-station mask and same-date controls all pass. The smoke order of §19.7
+  is unchanged; at this commit the smoke also runs (c).
+- **What (c) masks (precision after review of 2d090ff).** No catalogue mask is applied inside the pre-origin
+  stretches. The only protection is the V-3 isolation rule of the sampled events, as in Ridgecrest §18.1. A more
+  distant event, or the coda of an earlier one, can be in them, the same for both methods. The stage prints the share
+  of (c)'s samples in loud stretches (> 10× the station floor), so the report gives that fraction next to the (c)
+  figures.
+
+### 16.3 Hi-net sample size and power, written before any gcal-half waveform is read (2026-12-26 23:20 UTC)
+
+- **Source.** The realism thread reported n eligible from the V-3 isolated list:
+  - its literal line: "candidates 221; isolated with SNR_med >= 8.0 on >= 5 stations: 173 (gcal 80, v3 93)";
+  - isolated.json sha256 67f81c8e…c57c46; windows.sha256 0fcb852c…4fe185.
+- **Sample.** `hinet_sample` takes min(150, eligible), so the run reads every gcal-half event that also passes this
+  card's own rule (≥ 6 JMA picks at the 7 stations and snr_med ≥ 5). The n is at most 80.
+- **Smallest detectable gain.** Paired log-ratio, one-sided α 0.025 (T1 of the fixed sequence §19.4), power 0.80,
+  n 80:
+
+  | Margin sd | Smallest gain at power 0.80 | Power at +20 % | Power at +30 % |
+  |:--|:--|:--|:--|
+  | 0.49 (Ridgecrest 550) | +16.6 % | 0.91 | 1.00 |
+  | 0.62 (Ridgecrest tune) | +21.4 % | 0.75 | 0.97 |
+
+- **Power of "pasa" is not the power of "ventaja demostrada".** "Pasa" also needs the point estimate ≥ +20 %.
+  - At a true +30 %, P(estimate ≥ +20 %) is 0.93 (sd 0.49) and 0.87 (sd 0.62).
+  - At a true +20 %, it is about 0.5.
+- **Missing data.** NIED answered "Fail to request some data. Skipped." 8 times; each request was retried after 30 s and succeeded (realism thread: 675 of 675 windows complete, #95 count.txt, completeness.txt sha256 72922f89…). Windows with
+  missing stations are handled as in Ridgecrest §12: the usability rule drops them, they are not replaced, and the
+  run prints and records the reasons (`dropped_why`). If fewer than 15 events remain, the zone is "invalid" (§16).
+- **Reading.** This row stands as written. If the real n is smaller, the report gives the power at that n.
+
+### 19.9 Hi-net: fallback procedure (owner, 2026-12-26 18:35 Bogotá; replaces the fixed sequence of 19.4; written before any gcal-half Hi-net event is read)
+
+- **Owner's words** (project chat, 2026-12-26 23:35 UTC): "Sí, prueba 2 primero y si no pasa 4 o 5. Dos primero."
+  - "4 o 5" is read as the 4.5 Hz filter already declared (§19.3). No new filter is added.
+    CONFIRMED by the owner on 2026-12-27 03:26 UTC (2026-12-26 22:26 Bogotá), through his personal agent with his
+    Allow: "4 o 5" meant the 4.5 Hz filter already declared, not 4 Hz or 5 Hz. It is recorded in
+    supervision/revision-gcal-013af77-lag-confirm.md. The real reading stays fixed at 8ceede9.
+  - Under the fixed sequence of 19.4, a T2 run after a failed T1 would not count, so 19.4 does not fit these words.
+- **Procedure: fallback (Wiens 2003).** The family-wise one-sided error stays at 0.025.
+  - T1, C4t at 2 Hz vs the best 1-D ray at 3 Hz: level 0.020. It rejects if its bootstrap lower 2 % bound is > 0.
+  - T2, C4t at 4.5 Hz vs the same ray: level 0.025 if T1 rejected, else 0.005. It rejects if the lower 2.5 % or
+    0.5 % bound is > 0.
+  - Each test's zone follows §6: it passes only if it rejects and the point gain is ≥ +20 % and both controls pass and
+    n ≥ 15. "Near" if one of the first two holds; "fails" otherwise; "invalid" if a control fails or n < 15.
+- **Declared change.** T1 is tested at 0.020 instead of the 0.025 approved in §19.2. This is the cost of also being
+  able to confirm 4.5 Hz when 2 Hz fails.
+- **Power at n 80** (paired log-ratio, power 0.80; smallest gain detectable, then power at +20 % and +30 %):
+
+  | Test (level) | sd 0.49 | sd 0.62 |
+  |:--|:--|:--|
+  | T1 (0.020) | +17.2 %; 0.90 / 1.00 | +22.2 %; 0.72 / 0.96 |
+  | T2 after a T1 pass (0.025) | +16.6 %; 0.91 / 1.00 | +21.4 %; 0.75 / 0.97 |
+  | T2 after a T1 fail (0.005) | +20.6 %; 0.77 / 0.99 | +26.7 %; 0.52 / 0.89 |
+
+  These are powers of "ventaja demostrada" (the bound > 0). "Pasa" also needs an estimate ≥ +20 %; see §16.3.
+- **What a T2-only pass would mean.** The owner chose 2 Hz for P1 (§19.2). If only 4.5 Hz passes, the P1 filter goes
+  back to the owner with these figures. At 4.5 Hz the S lag is not fixed: it is station-dependent and was not
+  confirmed (p1_cal_card §15).
+- **Code.**
+  - `_boot` now also stores the lower bounds at 0.005, 0.02 and 0.025. This is an addition: no field changes.
+  - `diag/hinet_fallback.py` applies the rule to the two registered outputs. Its self-test has positive and negative
+    cases, including the cost of the split and the invalid zone, and it passes.
+- **Laptop orders, unchanged** apart from the reading: the 2 Hz and 4.5 Hz runs of §19.2-19.3, then
+  `python diag/hinet_fallback.py confirm_ext_hinet.json confirm_ext_hinet_45.json`.
+
+### 19.10 Smoke attempt 4 stop (195395e): cause found, fixed, reproduced in the cloud
+
+- **What was read.** Only the fake tune windows. The smoke builds isolated.json, win/*.npz and windows.sha256 in a
+  fresh temporary folder from the Hi-net **tune** arrays (`SetReader(HN_SET, "tune")`, `work=tempfile.mkdtemp()`).
+  `C:/Users/juanj/ttmt/v3_hinet` is never opened. The 24 "gcal-half" events are fake ids (`jma:smoke…`) that pass the
+  split rule. No real gcal-half Hi-net window has been read.
+- **Cause (reproduced).**
+  - The tune set has close pairs (by design). Two fake events 0.3 s apart round to the same window name, so the
+    second file overwrote the first.
+  - The first event then read a window whose start time was 0.3 s off, and the start-time check stopped the run, as
+    it should.
+  - The 400 s offset per label also let labels share clock times.
+  - The cloud dry run had events 5 s apart, so it never met this case. With 0.3 s pairs it reproduces the stop
+    exactly.
+- **Fix (smoke only).**
+  - Each fake event gets its own clock time, 400 s apart, and keeps the fractional second of its tune time. The
+    waveform is still cut at its tune time.
+  - The fake files carry the stations in HN_STATIONS order, as the fetch tool does.
+  - The start-time check is unchanged.
+- **New guard in the stage, which also protects the real run.** A window name listed twice in windows.sha256 stops
+  the run. Dry-run negative: a duplicated line stops it.
+- **Cloud dry run with 0.3 s pairs:** 40 windows read through all three readings, and every control passes.
+
+### 19.11 Smoke attempt 5 (7201281) read, and what it says about the real run (written before any real window is read)
+
+- **Smoke result.**
+  - Exit 0. Only fake tune windows were read; `v3_hinet` was not opened.
+  - Both controls pass: +633.9 % and −76.7 %.
+  - Unit check on 96 files: median 1.04, range [0.854, 5.83], inside [0.1, 10].
+  - 3 of 24 events usable (+85.2 %, n 3, descriptive only).
+- **Why 21 of 24 were dropped (hypothesis, with the evidence for it).**
+  - Every drop is below the §12 bar on snr_med (18 of 21 have snr_med < 5) and/or on picks (< 6).
+  - The fake events are Hi-net tune targets. That set is built across low SNR (SNR_lab 3-60) and includes close
+    pairs. Some drops have a high snr_med and only 1-4 picks (29.2 with 1 pick, 17.3 with 4), which fits a partner
+    event confusing the picker.
+  - The 80 real gcal-half events were selected by the V-3 rule "SNR_med ≥ 8 on ≥ 5 stations" and are isolated
+    (±30 s), so the expected drop rate is lower.
+  - That this smoke figure says little about the real n is a hypothesis. It is not measured, and it is not measured
+    before the run, because counting usable events reads the real windows.
+- **What stands if the real usable n is low (fixed now, rules 14 and 15).**
+  - The §12 rule is not changed.
+  - If n < 15, the zone is "invalid" and it is reported as such, with the reasons per event (`dropped_why`).
+  - If 15 ≤ n < 80, the report gives the power at that n with the §16.3 formula.
+- **The 5.83 ratio.** It is inside the limits; the stage did not print which file gave it. From this commit the stage
+  prints the files with the lowest and highest ratio (print only; no computation changes; dry run passes). The tune
+  noise is not stationary (§19.6). A fake window cut where the tune record holds another event or its coda is the
+  likely source (hypothesis).
+- **Estimate of the usable n without reading new windows (review suggestion, 2026-12-27 03:17 UTC).**
+  - SNR: V-3 measured SNR_med with the same `card_snr`, at the JMA catalogue onsets, and kept only events with ≥ 8
+    on ≥ 5 stations. The §12 bar is 5, at the automatic onsets. So the SNR part should drop few of the 80 events
+    (hypothesis: the onsets differ).
+  - Picks: the ≥ 6 automatic picks cannot be counted without the waveforms. The catalogue part (≥ 6 JMA picks, and
+    snr_med ≥ 5 from isolated.json) is what `hinet_sample` applies first, and the run's first line prints it
+    ("sample: k of N eligible") before any statistic.
+  - So the only unknown is the automatic-pick count. If n < 15, the zone is "invalid", as fixed above.
+
+### 19.12 Hi-net real reading (da22cd4, run once on the laptop at 8ceede9): read with the registered rule
+
+**Run.** Sample 80 of 80 eligible gcal-half events. 66 usable; 14 dropped by the §12 rule, all of them on snr_med
+(3.5-4.6 at the automatic onsets; picks 8-11). The §19.11 hypothesis that "the SNR part drops few" was wrong for
+these 14: V-3 measured ≥ 8 at the JMA onsets with the same `card_snr`. A measured fact; its cause is not studied.
+n 66 ≥ 15.
+
+**Registered statistics (primary, noise reference (a)), fallback §19.9:**
+
+| Test | Gain [95 % CI] | Improved | Lower bound at its level | Controls + / − | Zone |
+|:--|:--|:--|:--|:--|:--|
+| T1, C4t 2 Hz vs best 1-D ray 3 Hz (level 0.020) | +15.6 % [+1.8, +42.2] | 55 % | +1.4 % > 0 → rejects | +934 % / −76 % pass | **near** (gain < +20 %) |
+| T2, C4t 4.5 Hz vs best 1-D ray 3 Hz (level 0.025, because T1 rejected) | +37.5 % [+21.5, +69.7] | 77 % | +21.5 % > 0 → rejects | +1032 % / −74 % pass | **passes** |
+
+- The gains in `hinet_fallback_out.txt` (0.1556 and 0.3747) are exactly these primary figures.
+- The +13.5 % and +30.7 % quoted in the laptop summary are the **same-date reference (c), descriptive**. The decision
+  uses the primary (a), as registered in §19.8.
+
+**Joint verdict, section 6 (pass needs both sets).** Each set is read at its declared pairing (§17.4, §19.2-19.9).
+- **C4t at 4.5 Hz: passes in both sets.**
+  - Ridgecrest: +73.3 % [+56.1, +91.1] vs the ray at 4 Hz, n 550.
+  - Hi-net: +37.5 % [+21.5, +69.7] vs the ray at 3 Hz, n 66.
+- **C4t at 2 Hz: near.**
+  - Ridgecrest: +68.3 % [+57.4, +90.7], the declared 2 Hz row.
+  - Hi-net: +15.6 %, CI above 0 but below the +20 % goal.
+
+**Noise-reference sensitivities (§19.6, §19.8, criterion written before reading).**
+
+| Reading | 2 Hz | 4.5 Hz |
+|:--|:--|:--|
+| (a) registered | +15.6 % [+1.8, +42.2], near | +37.5 % [+21.5, +69.7], passes |
+| (b) loud stretches masked (41 % loud > 5 %, so run) | −4.2 % [−20.6, +9.8]: T1 does not reject → **fails** | +24.3 % [+2.1, +47.0]; T2 then at 0.005, lower −4.8 % → **near** |
+| (c) same date (15 % of its samples loud) | +13.5 % [+2.1, +36.6]; lower 2 % bound +1.2 % → near (same) | +30.7 % [+15.6, +58.3] → passes (same) |
+
+- (c) agrees with (a). (b) changes the zone for both filters.
+- So, under the §19.8 rule: **the Hi-net result depends on the noise reference.** It goes to the owner with all three
+  figures. It is not used for P1 until he decides.
+- Why masking the loud stretches removes most of the 2 Hz gain is not known. One hypothesis: unmasked loud tune
+  stretches raise the ray's q0.999 more than the candidate's. A diagnosis on the stored rows can test it, in the
+  cloud and descriptive only.
+
+**Other checks.**
+- Unit check: 80 files, median 1.34, range [0.396, 4.32], inside [0.1, 10].
+  - Lowest file: jma:2012091602294928.
+  - Highest file: jma:2012090506184397.
+- Top-station share (median): ray 0.34; candidate 0.50 at 2 Hz and 0.49 at 4.5 Hz.
+  - No leave-one-station-out test was registered. If one is run, it is exploratory.
+  - The same pattern was seen in Ridgecrest (0.29 → 0.50).
+
+**For P1 (owner's earlier choice: 2 Hz).** Possible paths, rule 44:
+1. Keep 2 Hz as the primary. The Ridgecrest calibration file V4x and its lags are confirmed. The operator evidence is
+   "near" in Hi-net and depends on the noise reference.
+2. Move to 4.5 Hz. It passes the registered rule in both sets, but three things are missing:
+   - the S reading lag at 4.5 Hz, which is station-dependent and not fixed (p1_cal_card §15);
+   - a calibration file fitted at 4.5 Hz and confirmed on new events (V4x is a 2 Hz file);
+   - the Hi-net lag at 4.5 Hz.
+3. Run both as P1 cells: 2 Hz primary as approved, 4.5 Hz descriptive (amendment 2, part C). This adds no delay.
+
+### 19.13 Why the loud-stretch mask (b) changes the zone: descriptive diagnosis on the stored rows (cloud, no new data, verdict unchanged)
+
+Script `diag/hinet_loudmask_diag.py`, output `diag/hinet_loudmask_diag_out.txt`.
+
+- **Is the mask applied as written (rule 39)?** Measured facts:
+  - (a), (b) and (c) have the same 66 usable events, with the same ids, so the usable n does not change.
+  - The mask touches only the noise reference: the event windows are not changed.
+  - One keep mask, from the 2 Hz pre-filtered noise, is applied to every operator and filter. Ray and candidate are
+    treated the same.
+  - Share masked per station: ATKH 0.55, INWH 0.46, NAZH 0.41, ONIH 0.48, THTH 0.49, TSTH 0.31, YNZH 0.43. No
+    station is masked whole.
+- **What the mask does to the margins (measured).**
+  - The masked reference is much quieter. Median margins rise about 3-4×: 2 Hz candidate ×3.08, ray ×3.79, ray_d ×3.83.
+  - The ray gains more than the candidate. So in (a) the loud stretches raised the ray's noise quantile more than the
+    candidate's. The candidate's advantage in (a) partly comes from that.
+  - Reference (c), same date (real pre-origin noise of these days, 15 % loud), moves both much less (×1.26 vs ×1.30)
+    and keeps the zones of (a).
+- **What "loud" means here.**
+  - 41 % of the tune noise is above 10× the 5th-percentile floor. That is regimes of the non-stationary tune block
+    (§19.6), not rare outliers.
+  - So (b) measures the margin against the quietest tune noise. That is a different question from "against typical
+    noise", and neither (a) nor (b) is the operating noise of a real detector.
+  - That (c) is the closest to operating noise is a hypothesis.
+- **Detection-like share (margin ≥ 1, descriptive; it changes with the reference).**
+
+  | Reading | 2 Hz candidate | 4.5 Hz candidate | Ray |
+  |:--|:--|:--|:--|
+  | (a) | 0.02 | 0.03 | 0.00 |
+  | (b) | 0.89 | 0.95 | 0.76 |
+  | (c) | 0.05 | 0.06 | 0.14 |
+
+  The sign of the difference changes between references. That is a further reason not to read any of these as a
+  detection gain.
+- **The top station.** The candidate's top-station share is 0.50 (ray 0.34). The stored rows have one margin per
+  event, so a leave-one-station-out reading needs the laptop. It would be exploratory, because it was not registered.
+- **Verdict.** Unchanged (§19.12): it depends on the noise reference and goes to the owner.
+
+### 19.14 What the Hi-net "pass" is and is not; the drop-one-station reading, declared before it runs
+
+**First, next to every "pasa" (review of 25c8d7c).**
+- With the registered reference (a), almost no Hi-net event clears the noise threshold: candidate 0.02-0.03 of
+  events, ray 0.00.
+- With the same-date reference (c), the ray clears it in more events than the candidate: 0.14 vs 0.05-0.06.
+- The +37.5 % is a ratio of median margins, not a detection gain.
+
+**What this means for P1 (hypotheses, each with the test that would close it).**
+- H1, the threshold. With either signal model, arm D would see almost no isolated Hi-net event of this size at the
+  q0.999 of this noise. P1 uses arm D's own score and threshold, not this margin.
+  - Test: the P1 tuning records already define arm D's operating point. Their positive control (3/3 hits) is
+    synthetic, so the test is arm D's hit rate on these 66 real events. That reading needs its own card.
+- H2, the noise reference. The tune noise block is louder than typical operating noise: 41 % of it is above 10× the
+  floor.
+  - Test: margins against the same-date noise are 1.2-1.3× those of (a) and still < 1. So the noise explains part,
+    not all.
+- H3, the signal model. Both models fit Hi-net poorly. FE-FIX already measured an uncapped Hi-net margin of about
+  0.002 at the true position.
+  - Test: the f_g fit measure on these 66 events (RAY1D/FE-FIX tools), with no new data.
+- None of these changes the registered verdict. They decide whether P1 can say anything in Hi-net with arm D.
+
+**Diagnosis 1, the noise reference (§19.13).** It was run before its reading was written. It stays descriptive, and
+it is reported as such (rule 14).
+
+**Diagnosis 2, drop one station (EXPLORATORY: not registered; laptop, Hi-net windows; declared now, before it
+runs).**
+- What runs: the registered statistic, reference (a) only, with one station's rows zeroed in every operator
+  (candidate and ray alike). Each of the 7 stations, at 2 Hz and 4.5 Hz, vs the best 1-D ray at 3 Hz. Same 80-event
+  sample, the same usable rule and seed. Script `diag/hinet_drop_one.py`.
+- Code:
+  - `run._drop` / `DROP_STATION` (default None: the code path is unchanged) and `primary_only`.
+  - Controls in `diag/drop_one_selftest.py`: dropping the only signal station cuts the margin (0.70 → 0.38), and
+    dropping a station with no signal changes it < 10 % (0.70 → 0.72). The first threshold (0.5×) did not allow for
+    the CAP6 cap, which bounds a single station; it was set at 0.75× before any real data.
+  - The cloud dry run of the driver passes.
+- **Reading, written now:**
+  - If, for every dropped station, the 4.5 Hz gain stays ≥ +20 % and its 95 % lower bound > 0, the gain does not
+    rest on one station.
+  - If dropping one station takes it below +20 % or the bound to ≤ 0, the gain depends on that station. That station
+    is named, and its metadata and data are checked (rule 35) before anything else.
+  - The same reading applies to 2 Hz against its own figure (+15.6 %).
+  - None of this changes the registered verdict.
+- Laptop order: 14 runs of reference (a) only, about 1-2 min each, between HARPA trials:
+  `python diag/hinet_drop_one.py C:/Users/juanj/ttmt/v3_hinet > diag/hinet_drop_one_out.txt 2>&1`.
+
+### 19.15 Drop-one-station reading (830e1f0, exploratory), read with the criterion of §19.14
+
+- **Metric.** Each line marked "PRIMARY" in `diag/hinet_drop_one_out.txt` is the registered statistic with
+  reference (a) only. The run used `primary_only=True`, so neither (b) nor (c) was computed. Same 66 usable events,
+  and the controls pass in all 14 rows.
+- **Figures** (gain [95 % CI], C4t vs the best 1-D ray at 3 Hz; the registered figure is in the first row):
+
+  | Station dropped | 2 Hz | 4.5 Hz |
+  |:--|:--|:--|
+  | none (registered) | +15.6 % [+1.8, +42.2] | +37.5 % [+21.5, +69.7] |
+  | ATKH | +3.5 % [−10.4, +23.1] | +22.5 % [+5.9, +43.9] |
+  | INWH | +28.7 % [+7.9, +54.2] | +45.6 % [+19.5, +74.3] |
+  | NAZH | +43.6 % [+26.2, +66.3] | +76.1 % [+56.3, +109.4] |
+  | ONIH | +9.5 % [−7.7, +25.5] | +32.0 % [+11.8, +51.4] |
+  | THTH | +21.0 % [+2.6, +41.5] | +43.5 % [+21.5, +67.6] |
+  | TSTH | +12.9 % [+2.2, +30.9] | +36.1 % [+22.1, +59.3] |
+  | YNZH | +7.9 % [−10.4, +34.1] | +27.1 % [+9.9, +59.0] |
+
+- **Reading, with the criterion written before.**
+  - **4.5 Hz: the gain does not rest on one station.** With any station dropped it stays ≥ +20 % (lowest +22.5 %,
+    without ATKH) and its lower bound stays > 0.
+  - **2 Hz: the gain depends on single stations.** Dropping ATKH, ONIH or YNZH takes the lower bound to ≤ 0, and
+    dropping ATKH takes the gain to +3.5 %.
+  - Under the criterion, the named stations get a metadata and data check (rule 35). ATKH is the largest effect.
+- **NAZH (dropping it raises both filters a lot).**
+  - Measured: NAZH is the quietest station in the Hi-net tune noise, with std about 640-840 nm/s against 850-16 600
+    at the others (`diag/hinet_unit_probe_out.txt`). It therefore gets the largest whitening weight in both methods.
+  - Hypothesis: through that weight, NAZH favours the ray, perhaps through a mismatch of the candidate's gain or
+    delay at NAZH from its Hi-net tune calibration.
+  - Test that would close it: print the candidate's NAZH gain, delay and per-station contribution next to the ray's,
+    on the laptop and without new events.
+  - NAZH is not removed (no registered reason).
+- **ATKH**, whose drop hurts the candidate most, is the noisiest tune station (std 9 700-16 600 nm/s). That the
+  candidate's per-station gains up-weight it where the ray cannot is a hypothesis, closed by the same per-station
+  print.
+- None of this changes the registered verdict.
+- **Precision (review of 1d5d96e).** The "top-station share" line in the drop-one output is computed without
+  dropping the station (`run.py` line 794: `GC.top_station_share(basis(Gr|Gv))` uses the operator before `_drop`).
+  Those 14 share lines are therefore the same as the registered ones and say nothing about the dropped station.
+- **Check of ATKH, ONIH and YNZH (rule 35, as declared).**
+  - From the cloud, measured:
+    - They are the three noisiest tune stations after the ATKH outlier: tune noise std ATKH 9 700-16 600, YNZH
+      4 600-5 600, ONIH 850-1 420 nm/s (`diag/hinet_unit_probe_out.txt`).
+    - None of them is masked whole (loud share 0.55 / 0.48 / 0.43).
+    - They are in the unit check range of all 80 files.
+  - Their metadata (SAC headers: coordinates, orientation, LSB/sensitivity) can be checked only on the laptop. That
+    check is a read-only print with no new events, and it is pending.
+
+### 19.16 Owner decision on the filter for P1 (2027-01-01 22:23 UTC, card)
+
+- Card "¿Con qué filtro entra el modelo de señal nuevo en el piloto P1?" (decision
+  `cmsg_01EKwH6WHaTfTUVR3YLubAhAYUUs1k52FRM1Kps5buEqMg`, GCAL thread). The owner chose option A, **"Las dos celdas;
+  preparar 4.5 Hz"**.
+- C4t enters P1 at **2 Hz as the primary cell**. **4.5 Hz** is a **descriptive** cell, and the 4.5 Hz path is
+  prepared in parallel.
+- The 4.5 Hz cell runs only once its reading lag is confirmed: today the file carries `lag_confirmed: false` and
+  arm D refuses it.
+- The calibration file, the arm D wiring and the record of this decision are on branch `p1/operador-senal`
+  (`p1_cal_card.md` §17.19).

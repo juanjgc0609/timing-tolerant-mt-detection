@@ -1,0 +1,10 @@
+C1 scene 0: seeds-only lattice fit relative RSS 4.46e-06 (RSS 1.29e+04); gain of seed 0 -55.84645170564545
+C1 scene 1: seeds-only lattice fit relative RSS 4.42e-06 (RSS 1.33e+04); gain of seed 0 -98.62367552939031
+C1 scene 2: seeds-only lattice fit relative RSS 4.90e-06 (RSS 1.27e+04); gain of seed 0 -65.18434856784916
+C1 scene 3: seeds-only lattice fit relative RSS 6.23e-06 (RSS 1.27e+04); gain of seed 0 -71.81601818196577
+C1 scene 4: seeds-only lattice fit relative RSS 5.48e-06 (RSS 1.24e+04); gain of seed 0 -68.90066251802091
+C3 scene 0: seeds-only lattice fit relative RSS 3.54e-06 (RSS 3.58e+04); gain of seed 0 -329.1950548437562
+C3 scene 1: seeds-only lattice fit relative RSS 1.69e-06 (RSS 9.51e+03); gain of seed 0 -40.83887473756113
+C3 scene 2: seeds-only lattice fit relative RSS 7.18e-04 (RSS 4.59e+06); gain of seed 0 -86011.4839036931
+C3 scene 3: seeds-only lattice fit relative RSS 1.38e-02 (RSS 1.14e+08); gain of seed 0 67023134.657253444
+C3 scene 4: seeds-only lattice fit relative RSS 2.66e-06 (RSS 1.99e+04); gain of seed 0 -215.81604740807416

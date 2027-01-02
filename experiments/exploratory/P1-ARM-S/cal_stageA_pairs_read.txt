@@ -1,0 +1,8 @@
+Descriptive (exploration seeds 990-999; thresholds read off cal_stageA_out.txt, i.e. after seeing it).
+thr for <= 0.05 per block = max(p95 C1, p95 C3) of the largest gain per scene: A0 144.9, A2 -430.4
+A0 thr    23.8: pair recall 0.10/0.25/0.50/1.00 s = 0.80 / 0.75 / 0.80 / 0.95; pooled 66/80
+A0 thr   144.9: pair recall 0.10/0.25/0.50/1.00 s = 0.80 / 0.75 / 0.80 / 0.90; pooled 65/80
+A0 hit when forced to split: 66/80
+A2 thr    23.8: pair recall 0.10/0.25/0.50/1.00 s = 0.60 / 0.70 / 0.75 / 0.85; pooled 58/80
+A2 thr  -430.4: pair recall 0.10/0.25/0.50/1.00 s = 0.80 / 0.75 / 0.80 / 0.90; pooled 65/80
+A2 hit when forced to split: 66/80

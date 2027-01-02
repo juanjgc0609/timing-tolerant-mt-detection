@@ -1,0 +1,142 @@
+SCSN origins that day (all phase files): 418
+day 2019-07-29: usable cal sources 43; quiet complete windows 159
+draws skipped with both signal energies 0: 0
+pairs per stratum: [0.3, 1.01): 8, [0.1, 0.3): 7, [0.03, 0.1): 8, [0.0, 0.03): 3
+scenes left out for lack of neighbours: 4; nulls usable 36
+syn C1 : G 134.3, energy 4.726e+06
+syn C1 : G 89.7, energy 2.936e+05
+syn C1 : G 600.4, energy 5.74e+06
+syn C1 : G 200.7, energy 3.14e+08
+syn C1 : G 190.6, energy 2.312e+05
+syn C1 : G 101.1, energy 4.961e+05
+syn C1 : G 333.7, energy 7.059e+06
+syn C1 : G 111.1, energy 2.564e+05
+syn C1 : G 180.2, energy 3.042e+06
+syn C1 : G 178.0, energy 1.206e+06
+syn C1 : G 453.9, energy 8.499e+08
+syn C1 : G 549.2, energy 1.531e+05
+syn C1 : G 109.8, energy 5.976e+05
+syn C1 : G 116.6, energy 6.409e+05
+syn C1 : G 668.0, energy 3.251e+05
+syn C1 : G 88.8, energy 4.522e+05
+syn C1 : G 136.7, energy 1.769e+05
+syn C1 : G 540.0, energy 3.588e+05
+syn C1 : G 46.9, energy 9.588e+04
+syn C1 : G 110.7, energy 4.321e+05
+syn C1 : G 263.3, energy 5.232e+05
+syn C1 : G 178.4, energy 8.056e+06
+syn C1 : G 112.2, energy 4.061e+05
+syn C1 : G 126.0, energy 6.272e+05
+syn C1 : G 131.8, energy 1.366e+06
+syn C1 : G 106.4, energy 2.477e+07
+syn C1 : G 174.6, energy 1.641e+05
+syn C1 : G 284.5, energy 3.52e+06
+syn C1 : G 194.9, energy 8.515e+05
+syn C1 : G 122.1, energy 1.344e+08
+syn C1 : G 161.6, energy 1.934e+05
+syn C1 : G 398.5, energy 8.739e+05
+syn C1 : G 305.4, energy 1.765e+07
+syn C1 : G 132.6, energy 2.952e+05
+syn C1 : G 91.0, energy 3.659e+06
+syn C1 : G 158.0, energy 3.182e+05
+syn pair ratio 0.5570: G 405365.8, energy 2.943e+07
+syn pair ratio 0.8208: G 195891.6, energy 6.251e+05
+syn pair ratio 0.4989: G 119697.8, energy 3.864e+05
+syn pair ratio 0.4168: G 1159936.8, energy 6.069e+06
+syn pair ratio 0.4132: G 8620.5, energy 4.023e+05
+syn pair ratio 0.3712: G 24367471.7, energy 1.093e+08
+syn pair ratio 0.6843: G 162478.0, energy 4.21e+05
+syn pair ratio 0.4297: G 1204099.3, energy 2.778e+06
+syn pair ratio 0.1281: G 3028389.6, energy 7.784e+06
+syn pair ratio 0.2503: G 641495.2, energy 4.444e+06
+syn pair ratio 0.2348: G 587301.8, energy 6.092e+06
+syn pair ratio 0.1401: G 52356250.8, energy 4.159e+08
+syn pair ratio 0.1740: G 9451999.0, energy 4.428e+07
+syn pair ratio 0.1993: G 135170.8, energy 4.515e+05
+syn pair ratio 0.2733: G 300835.5, energy 1.304e+06
+syn pair ratio 0.0769: G 76873.9, energy 2.341e+06
+syn pair ratio 0.0751: G 11633228.6, energy 4.539e+07
+syn pair ratio 0.0769: G 118330.5, energy 2.825e+06
+syn pair ratio 0.0679: G 265547.6, energy 3.783e+06
+syn pair ratio 0.0679: G 280875.9, energy 3.158e+06
+syn pair ratio 0.0574: G 562077.4, energy 2.416e+07
+syn pair ratio 0.0972: G 811183.7, energy 8.253e+06
+syn pair ratio 0.0972: G 87711.4, energy 7.84e+05
+syn pair ratio 0.0016: G 1160526.7, energy 7.312e+08
+syn pair ratio 0.0001: G 55443.8, energy 2.158e+08
+syn pair ratio 0.0001: G 834345.0, energy 4.651e+08
+syn: null energy median 6.124e+05; thresholds (p95) low-SNR 567.0 (n 18), high-SNR 475.9 (n 18)
+syn: ratio stratum [0.3, 1]: detected 8/8
+syn: ratio stratum [0.1, 0.3]: detected 7/7
+syn: ratio stratum [0.03, 0.1]: detected 8/8
+syn: ratio stratum [0.0, 0.03]: detected 3/3
+minimum detectable energy ratio with exact templates: 0.03 (smallest stratum lower edge with >= 75 % detected)
+synthetic control: PASS
+real C1 : G 25018.0, energy 4.73e+06
+real C1 : G 3559.9, energy 2.966e+05
+real C1 : G 810634.0, energy 5.75e+06
+real C1 : G 32838729.7, energy 3.139e+08
+real C1 : G 2611.7, energy 2.334e+05
+real C1 : G 12468.2, energy 4.955e+05
+real C1 : G 1875386.5, energy 7.065e+06
+real C1 : G 7186.1, energy 2.58e+05
+real C1 : G 80560.7, energy 3.054e+06
+real C1 : G 41378.1, energy 1.207e+06
+real C1 : G 20710305.7, energy 8.5e+08
+real C1 : G 3382.2, energy 1.534e+05
+real C1 : G 11529.4, energy 5.991e+05
+real C1 : G 8273.3, energy 6.416e+05
+real C1 : G 7295.1, energy 3.289e+05
+real C1 : G 7292.2, energy 4.559e+05
+real C1 : G 5199.7, energy 1.79e+05
+real C1 : G 2474.5, energy 3.611e+05
+real C1 : G 2332.0, energy 9.691e+04
+real C1 : G 13718.1, energy 4.352e+05
+real C1 : G 13131.3, energy 5.123e+05
+real C1 : G 112246.5, energy 8.071e+06
+real C1 : G 24788.5, energy 4.08e+05
+real C1 : G 3545.6, energy 6.224e+05
+real C1 : G 24272.8, energy 1.368e+06
+real C1 : G 708515.1, energy 2.481e+07
+real C1 : G 5257.2, energy 1.651e+05
+real C1 : G 167301.3, energy 3.519e+06
+real C1 : G 11073.1, energy 8.546e+05
+real C1 : G 59177.6, energy 1.345e+08
+real C1 : G 7598.3, energy 1.94e+05
+real C1 : G 21508.3, energy 8.759e+05
+real C1 : G 964485.1, energy 1.765e+07
+real C1 : G 14252.6, energy 2.964e+05
+real C1 : G 43330.2, energy 3.66e+06
+real C1 : G 3076.6, energy 3.142e+05
+real pair ratio 0.5570: G 67553.6, energy 2.927e+07
+real pair ratio 0.8208: G 17311.7, energy 7.034e+05
+real pair ratio 0.4989: G 16001.8, energy 3.317e+05
+real pair ratio 0.4168: G 110634.1, energy 4.704e+06
+real pair ratio 0.4132: G 1787.2, energy 3.973e+05
+real pair ratio 0.3712: G 7485582.0, energy 1.042e+08
+real pair ratio 0.6843: G 24098.9, energy 5.879e+05
+real pair ratio 0.4297: G 32695.0, energy 2.828e+06
+real pair ratio 0.1281: G 716415.7, energy 7.968e+06
+real pair ratio 0.2503: G 429408.1, energy 4.289e+06
+real pair ratio 0.2348: G 218036.5, energy 5.982e+06
+real pair ratio 0.1401: G 8230732.6, energy 4.019e+08
+real pair ratio 0.1740: G 3769932.8, energy 4.249e+07
+real pair ratio 0.1993: G 33961.4, energy 4.863e+05
+real pair ratio 0.2733: G 159390.8, energy 1.41e+06
+real pair ratio 0.0769: G 155908.5, energy 2.291e+06
+real pair ratio 0.0751: G 302887.3, energy 4.716e+07
+real pair ratio 0.0769: G 305973.3, energy 2.922e+06
+real pair ratio 0.0679: G 131914.9, energy 3.69e+06
+real pair ratio 0.0679: G 134482.1, energy 3.152e+06
+real pair ratio 0.0574: G 680384.1, energy 2.435e+07
+real pair ratio 0.0972: G 220300.6, energy 7.612e+06
+real pair ratio 0.0972: G 41302.0, energy 7.758e+05
+real pair ratio 0.0016: G 11794835.4, energy 7.297e+08
+real pair ratio 0.0001: G 6432425.4, energy 2.16e+08
+real pair ratio 0.0001: G 14227866.1, energy 4.647e+08
+real: null energy median 6.108e+05; thresholds (p95) low-SNR 15833.0 (n 18), high-SNR 22529569.3 (n 18)
+real: ratio stratum [0.3, 1]: detected 2/8
+real: ratio stratum [0.1, 0.3]: detected 1/7
+real: ratio stratum [0.03, 0.1]: detected 0/8
+real: ratio stratum [0.0, 0.03]: detected 0/3
+rule: 0.25 detected in [0.3, 1] -> fails

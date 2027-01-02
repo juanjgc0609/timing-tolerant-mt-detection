@@ -1,0 +1,11 @@
+P1-ARM-S control 3; seed 20261207; 20 near pairs per separation; thr 23.8, near_km 10.0
+dtau 0.10 s: split 1.00, pair recall 0.60 (pass >= 0.55: PASSES); median gain 1383.2
+dtau 0.25 s: split 0.95, pair recall 0.80 (pass >= 0.70: PASSES); median gain 1375.0
+dtau 0.50 s: split 1.00, pair recall 0.95 (pass >= 0.90: PASSES); median gain 1453.0
+dtau 1.00 s: split 1.00, pair recall 1.00 (pass >= 0.90: PASSES); median gain 2127.9
+CONTROL 3, generator part (pair recall): PASSES
+false splits C1 (seeded at the truth): 14/200 scenes, 95 % CP upper bound 0.115 (pass <= 0.10: FAILS; M6-CAL step 3 fresh 6/200)
+false splits C3 (seeded at the truth): 27/200 scenes, 95 % CP upper bound 0.190 (pass <= 0.10: FAILS; M6-CAL step 3 fresh 10/200)
+false splits C1s (seeded at the truth): 14/200 scenes, 95 % CP upper bound 0.115 (pass <= 0.10: FAILS; M6-CAL step 3 fresh none)
+FALSE-SPLIT CRITERION: FAILS
+554 s

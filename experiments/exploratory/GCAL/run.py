@@ -173,10 +173,24 @@ def _egf_cal(rd, STA, model, sd, w):
     return cal
 
 
+DROP_STATION = [None]          # card 19.14 (exploratory): index of a station whose rows are zeroed in every operator
+
+
+def _drop(Gw):
+    i = DROP_STATION[0]
+    if i is None:
+        return Gw
+    assert Gw.shape[0] % 6 == 0, Gw.shape
+    G2 = np.array(Gw, float, copy=True).reshape(2, Gw.shape[0] // 6, 3, -1)
+    G2[:, i] = 0.0
+    return G2.reshape(Gw.shape)
+
+
 def _margins(ops, Vs, o_t, tt, Vn, o_n):
     R1 = ray1d()
     out = {}
     for k, Gw in ops.items():
+        Gw = _drop(Gw)
         Q = basis(Gw)
         sn = max(float(np.quantile(R1._smt(Vn, o_n, tt, Q, True), QNOISE)), 1e-300)
         out[k] = float(R1._smt(Vs, o_t, tt, Q, True)[0]) / sn
@@ -209,7 +223,8 @@ def _boot(rows, keys, unit, seed, base=None):
         out[k] = {"base": list(b), "gain": pts[k], "ci95": np.quantile(bs[k], [0.025, 0.975]).tolist(),
                   "median": float(np.median([r[k] for r in rows])),
                   "share_improved": float(np.mean([r[k] > r[bb] for r in rows])),
-                  "p_one_sided": float(np.mean(np.asarray(bs[k]) <= 0.0))}          # card 19.3 (Holm), report only
+                  "p_one_sided": float(np.mean(np.asarray(bs[k]) <= 0.0)),         # card 19.3 (Holm), report only
+                  "lower": {f"{al:g}": float(np.quantile(bs[k], al)) for al in (0.005, 0.02, 0.025)}}  # card 19.9
     return out
 
 
@@ -745,7 +760,7 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
     Sc, Sr, S2 = S[a.cand_fc], S[a.ray_fc], S[2.0]
     names = list(range(len(STA)))
     crng = np.random.default_rng(SEED_CTRL)
-    rows, ctrl, dropped = [], [], []
+    rows, ctrl, dropped, why = [], [], [], []
     o_t = np.array([WIN[0] * 16.0])
 
     def ops_at(st, x, tt):
@@ -761,7 +776,10 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
         tp = np.where(np.isfinite(arr[:, 0]), arr[:, 0], te + tt[0])
         snr = np.where(have, INJ.card_snr(seg, seg, 100.0, tp, a0), np.nan)
         if not (np.isfinite(arr).sum() >= 6 and np.nanmedian(snr) >= SNR_MIN):
-            dropped.append(uid); continue
+            dropped.append(uid)
+            why.append({ukey: uid, "n_picks": int(np.isfinite(arr).sum()), "snr_med": float(np.nanmedian(snr)),
+                        "n_sta": int(have.sum())})                    # card 19.7: reason, for the record
+            continue
         p16 = N.pre16(seg)
         R = {fc: st["mf"](p16) / st["sd"][:, None, None] for fc, st in S.items()}
         V = {fc: N.peak_vectors(R[fc]) for fc in S}
@@ -811,7 +829,10 @@ def _ext_measure(a, var, S, STA, model, items, ukey, n_elig, label):
                                    if ttr_r is not None else None),
                          "cand": _margins({"k": Gv}, m[a.cand_fc], oc, ttv, Sc["Vn"], Sc["o_n"])["k"]})
     print(f"usable {len(rows)}; dropped by the section 12 usability rule {len(dropped)} (not replaced)")
-    summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "frozen": var, "cand_fc": a.cand_fc,
+    for w_ in why:
+        print(f"  dropped {w_[ukey]}: picks {w_['n_picks']} (need 6), snr_med {w_['snr_med']:.2f} (need {SNR_MIN}), "
+              f"stations {w_['n_sta']}")
+    summ = {"n": len(rows), "n_eligible": n_elig, "dropped": dropped, "dropped_why": why, "frozen": var, "cand_fc": a.cand_fc,
             "ray_fc": a.ray_fc}
     bases = (("ray", "ray_d", "ray_dx") if var == "FILE" else ("ray", "ray_d") if var in ("C4t", "C5")
              else ("ray",))        # variants read with delays (_variant)
@@ -1018,6 +1039,65 @@ def hinet_sample(isolated, exclude_epochs=(), seed=SEED_EXT, n=N_EXT):
     return out, len(elig)
 
 
+def noise_floor(x16, win=32, q=5.0):
+    """card 19.6: the quiet floor of (ns, 3, n) 16 Hz data: per trace the q-th percentile of the RMS in
+    non-overlapping win-sample (2 s) windows, median over traces. Unlike the plain std it is not set by event
+    energy in the block (the Hi-net tune noise holds quiet stretches ~65 nm/s and coda ~27 um/s at ATKH), and a unit
+    error (factors 1e3-1e9) still moves it by the same factor."""
+    x = np.asarray(x16, float)
+    k = x.shape[-1] // win
+    r = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1))
+    return float(np.median(np.percentile(r, q, axis=-1)))
+
+
+LOUD_SHARE, LOUD_X, LOUD_PAD = 0.05, 10.0, 1             # card 19.6: share, factor over the floor, pad (2 s windows)
+
+
+def loud_keep(x16, keep, floor=None, win=32, names=None):
+    """card 19.6-19.8: keep (ns, 1, n) with every 2 s window whose RMS on any component of a station exceeds LOUD_X x
+    THAT STATION's quiet floor masked as well (5th percentile of its 2 s RMS, median over its components), padded by
+    LOUD_PAD windows (2 s) on each side, without wrap-around. `floor` is ignored (kept for the call signature); the
+    masked share per station is printed when names are given."""
+    x = np.asarray(x16, float)
+    k = x.shape[-1] // win
+    rr = np.sqrt((x[..., : k * win].reshape(x.shape[:-1] + (k, win)) ** 2).mean(-1))          # (ns, 3, k)
+    fl = np.median(np.percentile(rr, 5.0, axis=-1), axis=1)                                   # (ns,)
+    loud = (rr > LOUD_X * fl[:, None, None]).any(1)                                           # (ns, k)
+    for _ in range(LOUD_PAD):
+        nb = np.zeros_like(loud)
+        nb[:, 1:] |= loud[:, :-1]; nb[:, :-1] |= loud[:, 1:]          # neighbours, no wrap-around
+        loud = loud | nb
+    m = np.repeat(loud, win, -1)
+    m = np.concatenate([m, np.repeat(loud[:, -1:], x.shape[-1] - m.shape[-1], -1)], -1)
+    out = keep * (~m)[:, None, : keep.shape[-1]]
+    if names is not None:
+        print("card 19.8: loud mask share per station: " + ", ".join(
+            f"{s_} {float(np.mean(m[i])):.2f}" for i, s_ in enumerate(names)))
+    return out
+
+
+def same_date_state(S, segs, seed=20261230, n_orig=10000):
+    """card 19.8 (as Ridgecrest 18.1): per filter, the noise peak vectors from the pre-origin stretches [t-30, t-1] s
+    of the sampled windows themselves (front end of that filter, sd of the tune weights, 2 s trimmed at each edge,
+    concatenated), and n_orig origins drawn with default_rng(seed). Operators, weights and controls unchanged."""
+    N = n1()
+    raw16 = np.concatenate([N.pre16(seg[:, :, : int((WIN[0] - 1.0) * 100)])[:, :, 32:-32] for seg, _h in segs], -1)
+    lk = loud_keep(raw16, np.ones((raw16.shape[0], 1, raw16.shape[-1])))
+    print(f"card 19.8 same-date reference: share of samples in loud stretches (> {LOUD_X:g}x the station floor) "
+          f"{1.0 - float(lk.mean()):.3f} (not masked: no catalogue mask beyond the V-3 isolation rule)")
+    out = {}
+    for fc, st in S.items():
+        v = []
+        for seg, have in segs:
+            p16 = N.pre16(seg[:, :, : int((WIN[0] - 1.0) * 100)])
+            v.append(N.peak_vectors(st["mf"](p16) / st["sd"][:, None, None])[:, 32:-32])
+        Vn = np.concatenate(v, axis=1)
+        rng = np.random.default_rng(seed)
+        o_n = np.sort(rng.choice(Vn.shape[1] - 240, min(n_orig, Vn.shape[1] - 240), replace=False)).astype(float)
+        out[fc] = dict(st, Vn=Vn, o_n=o_n)
+    return out
+
+
 def hinet_window(W, e, listed):
     """(7, 3, n) E, N, U on [t - WIN[0], t + WIN[1]) from the V-3 window file of event e, in the fetch tool's units,
     and the stations with a complete trace. The file must be listed in windows.sha256 with the same hash."""
@@ -1056,6 +1136,9 @@ def confirm_ext_hinet_stage(a):
     iso = json.load(open(W / "isolated.json"))
     if iso["rule"].get("split") != "d3-split-v1":
         raise SystemExit("isolated.json was not built with the d3-split-v1 rule: stop")
+    _ln = [ln.split("  ", 1)[1] for ln in (W / "windows.sha256").read_text().split("\n") if ln]
+    if len(_ln) != len(set(_ln)):                       # card 19.10: one window file per event
+        raise SystemExit("windows.sha256 lists a window name twice: two events share a file: stop")
     listed = dict(reversed(ln.split("  ", 1)) for ln in (W / "windows.sha256").read_text().split("\n") if ln)
     t0_tune = __import__("obspy").UTCDateTime(DS.HINET.t0_utc).timestamp
     seen = [t0_tune + r["t"] for r in json.load(open(a.confirm))["rows"] if r["set_id"] == HN_SET]
@@ -1075,8 +1158,15 @@ def confirm_ext_hinet_stage(a):
                    for s in names])
     if np.max(np.hypot(*(xy - STA[:, :2]).T)) > 0.5:
         raise SystemExit("station coordinates of the NIED list differ from the set by more than 0.5 km: stop")
-    tune_rms = np.median(np.std(N.pre16(S[2.0]["noise"]), axis=-1))
-    ratios = []
+    tune_rms = noise_floor(N.pre16(S[2.0]["noise"]))       # card 19.6: quiet floor, not the std of the block
+    _x = N.pre16(S[2.0]["noise"]) * S[2.0]["keep"]          # catalogued events masked, as the noise reference
+    _k = _x.shape[-1] // 32
+    _r = np.sqrt((_x[..., : _k * 32].reshape(_x.shape[:-1] + (_k, 32)) ** 2).mean(-1))
+    _r = _r[_r > 0]                                        # windows fully masked are left out
+    print(f"tune noise floor {tune_rms:.4g}; share of unmasked 2 s windows above 10x the floor: "
+          f"{float(np.mean(_r > 10 * tune_rms)):.3f} (card 19.6, descriptive)")
+    loud_share = float(np.mean(_r > 10 * tune_rms))
+    ratios, ratio_ids = [], []
 
     def items():
         for e in sample:
@@ -1084,19 +1174,36 @@ def confirm_ext_hinet_stage(a):
             if seg is None:
                 continue
             if have.any():                                # sections 16 and 16.2: units, on every file read
-                pre = N.pre16(seg[have])[:, :, : int(25 * 16)]
-                ratio = float(np.median(np.std(pre, axis=-1)) / tune_rms)
-                ratios.append(ratio)
+                ratio = float(noise_floor(N.pre16(seg[have])) / tune_rms)
+                ratios.append(ratio); ratio_ids.append(e["id"])
                 if not UNIT_RATIO[0] <= ratio <= UNIT_RATIO[1]:
                     raise SystemExit(f"{e['id']}: pre-origin noise RMS / tune noise RMS = {ratio:.3g}, outside "
                                      f"{UNIT_RATIO}: units or gain differ from the tune record: stop and declare")
             X, Y = DS.HINET.to_xy(float(e["lat"]), float(e["lon"]), centre)
             yield e["id"], float(e["t"]), e.get("mag"), np.array([float(X), float(Y), float(e["dep"])]), seg, have
         if ratios:
+            i_lo, i_hi = int(np.argmin(ratios)), int(np.argmax(ratios))   # card 19.11: which files set the range
+            print(f"unit check extremes: lowest {ratio_ids[i_lo]} {ratios[i_lo]:.3g}, highest {ratio_ids[i_hi]} "
+                  f"{ratios[i_hi]:.3g}")
             print(f"unit check on {len(ratios)} files: noise RMS / tune, median {np.median(ratios):.3g}, range "
                   f"[{min(ratios):.3g}, {max(ratios):.3g}]")
 
     _ext_measure(a, var, S, STA, model, items(), "id", n_elig, "Hi-net")
+    if getattr(a, "primary_only", False):                # card 19.14 drop-one reading: reference (a) only
+        return
+    if loud_share > LOUD_SHARE or getattr(a, "force_loudmask", False):
+        lk = loud_keep(N.pre16(S[2.0]["noise"]), S[2.0]["keep"], names=names)     # same mask for every filter
+        S2 = {fc: dict(st, Vn=N.peak_vectors(st["mfn"] * lk / st["sd"][:, None, None])) for fc, st in S.items()}
+        a2 = __import__("types").SimpleNamespace(**{**vars(a), "out": str(a.out).replace(".json", "_loudmask.json")})
+        print(f"card 19.6 sensitivity (descriptive): loud stretches masked in the noise reference -> {a2.out}")
+        _ext_measure(a2, var, S2, STA, model, items(), "id", n_elig, "Hi-net, loud stretches masked (descriptive)")
+    # card 19.8: third reference, always read (descriptive): same-date noise from the sampled windows themselves
+    segs = [(seg, have) for _i, _t, _m, _x, seg, have in items()]
+    if segs:
+        S3 = same_date_state(S, segs)
+        a3 = __import__("types").SimpleNamespace(**{**vars(a), "out": str(a.out).replace(".json", "_samedate.json")})
+        print(f"card 19.8 same-date noise reference (descriptive), {S3[2.0]['Vn'].shape[1]} noise samples -> {a3.out}")
+        _ext_measure(a3, var, S3, STA, model, items(), "id", n_elig, "Hi-net, same-date noise (descriptive)")
 
 
 if __name__ == "__main__":

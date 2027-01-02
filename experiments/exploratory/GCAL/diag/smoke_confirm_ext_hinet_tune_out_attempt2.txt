@@ -1,0 +1,5 @@
+# Output of: SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py (from experiments/exploratory/GCAL)
+# commit da5f164, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T18:33:17Z; run while HARPA a6 was stopped between trials. Attempt 2 (attempt 1 at 09b4d16 stopped at start: smoke_confirm_ext_hinet_tune_out_attempt1.txt).
+sample: 2 of 2 eligible gcal-half Hi-net events; frozen variant C4t; matched filter candidate 2.0 Hz, 1-D ray 3.0 Hz
+jma:smoke00000003: pre-origin noise RMS / tune noise RMS = 0.00516, outside (0.1, 10.0): units or gain differ from the tune record: stop and declare
+# exit 1, ended 2026-12-26T18:33:57Z

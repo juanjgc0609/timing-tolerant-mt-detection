@@ -1,0 +1,6 @@
+M6-SPLIT-AUDIT part 1 (fix True); seeds 20261161/20261162/20261163/20261164; exact slow-S delay; thr 23.8; numpy 2.5.3
+recovery, mismatched, one event: delta err <= 0.02 s and phi err <= 15 deg at 167/800 = 0.209 of stations (pass >= 0.80: FAILS); delta >= 0.05 s: 0.229; median delta err 0.032 s, median phi err 20.9 deg; delta estimated 0 at 19 stations
+recovery, mismatched, 10 isolated events (descriptive): delta err <= 0.02 s and phi err <= 15 deg at 99/800 = 0.124 of stations (pass >= 0.80: FAILS, descriptive, not a criterion); delta >= 0.05 s: 0.091; median delta err 0.050 s, median phi err 6.4 deg; delta estimated 0 at 220 stations
+recovery, matched, one event: delta err <= 0.02 s and phi err <= 15 deg at 165/800 = 0.206 of stations (pass >= 0.80: FAILS, descriptive); delta >= 0.05 s: 0.219; median delta err 0.032 s, median phi err 20.7 deg; delta estimated 0 at 24 stations
+recovery, matched, 10 isolated events (descriptive): delta err <= 0.02 s and phi err <= 15 deg at 98/800 = 0.122 of stations (pass >= 0.80: FAILS, descriptive, not a criterion); delta >= 0.05 s: 0.087; median delta err 0.049 s, median phi err 5.8 deg; delta estimated 0 at 224 stations
+382 s

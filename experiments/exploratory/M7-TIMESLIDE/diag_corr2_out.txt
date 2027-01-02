@@ -1,0 +1,4 @@
+/home/user/noise/101231 real     : signed mean -0.0006 (bootstrap se by slot 0.0005), |corr| 95th pct 0.202, mean max|corr| over +-2 s 0.201
+/home/user/noise/101231 surrogate: signed mean +0.0002 (bootstrap se by slot 0.0005), |corr| 95th pct 0.185, mean max|corr| over +-2 s 0.191
+/home/user/fake_iid real     : signed mean +0.0005 (bootstrap se by slot 0.0004), |corr| 95th pct 0.157, mean max|corr| over +-2 s 0.190
+/home/user/fake_iid surrogate: signed mean +0.0001 (bootstrap se by slot 0.0004), |corr| 95th pct 0.157, mean max|corr| over +-2 s 0.190

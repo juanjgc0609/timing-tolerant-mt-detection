@@ -1,0 +1,25 @@
+M6-SPLIT-EST3 part diag; seeds 20261191/20261194; numpy 2.5.3
+reproduction: final RSS above the truth start in 17/100 (EST2 step 1: 17)
+  A convergence: 0
+  B splitting: 0
+  C nuisance basin: 17
+  rep   0 C nuisance basin  final-truth    3689.8 conv-own    3689.8 conv-truesplit    3772.8 split ok 7/8 tmax  26.8 (truth start  2.0) blocks >2 samp 31
+  rep   4 C nuisance basin  final-truth     362.5 conv-own     344.7 conv-truesplit     342.6 split ok 8/8 tmax  34.6 (truth start  2.0) blocks >2 samp 26
+  rep   6 C nuisance basin  final-truth    2524.1 conv-own    2524.1 conv-truesplit    2689.5 split ok 8/8 tmax  37.6 (truth start  2.0) blocks >2 samp 26
+  rep  11 C nuisance basin  final-truth    1488.7 conv-own    1488.7 conv-truesplit    1514.7 split ok 8/8 tmax  24.5 (truth start  2.0) blocks >2 samp 27
+  rep  15 C nuisance basin  final-truth     443.4 conv-own     443.4 conv-truesplit     552.8 split ok 8/8 tmax  26.2 (truth start  2.0) blocks >2 samp 19
+  rep  30 C nuisance basin  final-truth     358.2 conv-own     358.2 conv-truesplit     294.1 split ok 7/8 tmax  24.7 (truth start  2.0) blocks >2 samp 24
+  rep  32 C nuisance basin  final-truth     767.7 conv-own     767.7 conv-truesplit     847.3 split ok 8/8 tmax  46.5 (truth start  2.0) blocks >2 samp 20
+  rep  49 C nuisance basin  final-truth    1687.5 conv-own    1687.5 conv-truesplit    1743.3 split ok 8/8 tmax  25.3 (truth start  2.0) blocks >2 samp 24
+  rep  55 C nuisance basin  final-truth    1497.2 conv-own    1497.2 conv-truesplit    1325.1 split ok 7/8 tmax  27.9 (truth start  2.0) blocks >2 samp 33
+  rep  57 C nuisance basin  final-truth     800.5 conv-own     800.5 conv-truesplit     677.0 split ok 7/8 tmax  25.9 (truth start  2.0) blocks >2 samp 24
+  rep  59 C nuisance basin  final-truth    2786.6 conv-own    2786.6 conv-truesplit    2843.4 split ok 8/8 tmax  26.5 (truth start  2.0) blocks >2 samp 27
+  rep  65 C nuisance basin  final-truth    2506.7 conv-own    2506.7 conv-truesplit    2568.6 split ok 8/8 tmax  27.0 (truth start  2.0) blocks >2 samp 29
+  rep  67 C nuisance basin  final-truth    1969.7 conv-own    1969.7 conv-truesplit    2060.0 split ok 7/8 tmax  30.3 (truth start  2.0) blocks >2 samp 31
+  rep  76 C nuisance basin  final-truth     314.3 conv-own     314.3 conv-truesplit     397.1 split ok 8/8 tmax  22.7 (truth start  2.0) blocks >2 samp 24
+  rep  82 C nuisance basin  final-truth    1537.5 conv-own    1537.6 conv-truesplit    1584.1 split ok 8/8 tmax  29.1 (truth start  2.0) blocks >2 samp 23
+  rep  91 C nuisance basin  final-truth    2993.9 conv-own    2993.9 conv-truesplit    3188.9 split ok 7/8 tmax  26.4 (truth start  2.0) blocks >2 samp 34
+  rep  94 C nuisance basin  final-truth    3388.5 conv-own    3388.5 conv-truesplit    3495.9 split ok 7/8 tmax  24.8 (truth start  2.0) blocks >2 samp 25
+after converging the final state (own splitting): above truth start in 17/100; median gap -219.6
+stations with splitting recovered: 771/800
+2355 s

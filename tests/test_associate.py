@@ -671,6 +671,50 @@ def test_harpa_wrapper_serial_and_deterministic(tmp_path):
     assert np.allclose(d1.s, np.bincount(p1.det[p1.det >= 0], minlength=len(d1)))
 
 
+@pytest.mark.slow
+def test_harpa_no_event_is_empty_not_error(tmp_path, monkeypatch):
+    # positive control: picks scattered at random (no event behind them) make every HARPA slice associate nothing;
+    # HARPA 0.1.0 then raises in reindex_picks_and_events (a6 smoke trial 2, a5 trial 2); the wrapper returns empty
+    pytest.importorskip("harpa")
+    from ttmt.associate import harpa_assoc as HA
+    rng = np.random.default_rng(7)
+    n = 40
+    pk = Picks(rng.integers(0, 8, n), np.arange(n) % 2, np.sort(rng.uniform(0.0, 4000.0, n)), np.full(n, 0.9))
+    fr = _frame(tmp_path)
+    cfg = dict(as_min_picks=6, as_max_time_residual=0.1, as_dbscan_eps=0.5)
+    d, p = HA.associate(fr, pk, cfg)
+    assert len(d) == 0 and (p.det < 0).all()
+    monkeypatch.setattr(HA, "_empty_catalog_error", lambda e: False)
+    with pytest.raises((ValueError, TypeError)):              # the library defect itself is what was exercised
+        HA.associate(fr, pk, cfg)
+
+
+def test_harpa_other_value_errors_are_raised():
+    # negative control: only the empty-catalog ValueError of reindex_picks_and_events is mapped to "no detections"
+    from ttmt.associate import harpa_assoc as HA
+
+    import pandas as pd
+
+    def make(cat, err):
+        def reindex_picks_and_events():
+            catalog_out_df = cat                                # noqa: F841  (read from the frame)
+            raise err
+        return reindex_picks_and_events
+
+    def elsewhere():
+        catalog_out_df = None                                   # noqa: F841
+        raise ValueError("min() iterable argument is empty")
+    one = pd.DataFrame({"event_index": [0]})
+    cases = ((make(None, TypeError("x")), True), (make(pd.DataFrame({"event_index": []}), ValueError("x")), True),
+             (make(one, ValueError("min() iterable argument is empty")), False), (make(None, KeyError("x")), False),
+             (elsewhere, False))
+    for f, want in cases:
+        try:
+            f()
+        except Exception as e:                                  # noqa: BLE001
+            assert HA._empty_catalog_error(e) is want, f
+
+
 def test_r1_model_is_frozen_e65():
     # the registered R1 path keeps the travel times of before the E65 fix; every other model gets the fixed ones
     from ttmt import r1
@@ -871,3 +915,39 @@ def test_eqnet2_signal_check_positive_and_negative_controls(tmp_path):
     with pytest.raises(SystemExit):
         C.check_manifest(tmp_path / "tune_eqnet2.json",
                          reader_of=lambda sid: SimpleNamespace(partition="eval", truth=reader.truth))
+
+
+def test_eqnet2_signal_reads_score_in_origin_frame():
+    """the 7b statistic reads EQNet2's event-centre score at origin = peak - tt, not at the origin in station time
+    (frame check 2026-12-26): a peak 5 s after the origin with tt = 5 s is found; the station-time reading misses it."""
+    import importlib.util
+    from pathlib import Path
+    from ttmt.associate import eqnet2_assoc as EQ
+    dt, t0, te = 0.16, 100.0, 150.0
+    ts = t0 + dt * np.arange(1000)
+    score = np.zeros((2, 1000)); score[1, np.argmin(np.abs(ts - (te + 5.0)))] = 0.9
+    sc = {"score": score, "tt": np.full((2, 1000), 5.0), "dt": dt, "t0": t0}
+    assert EQ.near_origin_max(sc, te) == 0.9
+    assert score[:, np.abs(ts - te) <= 3.0].max() == 0.0          # the old station-time reading
+    assert EQ.near_origin_max(sc, te + 80.0) == 0.0                # negative: no event there
+    assert np.isnan(EQ.near_origin_max(sc, t0 - 50.0))             # no sample maps there
+    p = Path(__file__).resolve().parents[1] / "experiments/exploratory/COMPARATORS/eqnet2_same_context.py"
+    spec = importlib.util.spec_from_file_location("eqnet2_same_context", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.near_max(sc, te) == 0.9
+
+
+def test_eqnet2_group_counterfactual_removes_every_injected_event_within_the_window():
+    """attempt 4 of amendment 7b: the counterfactual of a target removes every injected event within +-3 s (partner
+    included); attempts 1-3 removed the target alone."""
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "experiments/exploratory/COMPARATORS/eqnet2_same_context.py"
+    spec = importlib.util.spec_from_file_location("eqnet2_same_context_g", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    t = [10.0, 10.4, 12.9, 13.2, 40.0]
+    assert m.group_of(t, 10.0, True) == [0, 1, 2]                  # 3.2 s away is out
+    assert m.group_of(t, 40.0, True) == [4]                        # isolated: the target alone
+    assert m.group_of(t, 10.4, False) == [1]
