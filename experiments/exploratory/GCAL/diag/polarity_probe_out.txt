@@ -1,0 +1,12 @@
+{"P_CCC": 0.371, "P_CLC": 0.758, "P_JRC2": 0.493, "P_LRL": 0.302, "P_MPM": 0.385, "P_SLA": 0.127, "P_SRT": 0.487, "P_TOW2": 0.527, "P_WBM": 0.297, "P_WCS2": 0.278, "P_WRC2": 0.614, "S_CCC": 0.285, "S_CLC": 0.667, "S_JRC2": 0.424, "S_LRL": 0.218, "S_MPM": 0.358, "S_SLA": 0.122, "S_SRT": 0.196, "S_TOW2": 0.175, "S_WBM": 0.229, "S_WCS2": 0.379, "S_WRC2": 0.702} base frac 0.6082
+CCC base P/S 0.371 0.285 | best flip Z {'P': 0.453, 'S': 0.285, 'mean_frac': 0.6126}
+CLC base P/S 0.758 0.667 | best flip all {'P': 0.74, 'S': 0.679, 'mean_frac': 0.6086}
+JRC2 base P/S 0.493 0.424 | best flip E {'P': 0.459, 'S': 0.449, 'mean_frac': 0.6083}
+LRL base P/S 0.302 0.218 | best flip all {'P': 0.33, 'S': 0.216, 'mean_frac': 0.6081}
+MPM base P/S 0.385 0.358 | best flip N {'P': 0.453, 'S': 0.377, 'mean_frac': 0.6086}
+SLA base P/S 0.127 0.122 | best flip Z {'P': 0.129, 'S': 0.122, 'mean_frac': 0.6082}
+SRT base P/S 0.487 0.196 | best flip N {'P': 0.527, 'S': 0.209, 'mean_frac': 0.6097}
+TOW2 base P/S 0.527 0.175 | best flip Z {'P': 0.427, 'S': 0.176, 'mean_frac': 0.6079}
+WBM base P/S 0.297 0.229 | best flip N {'P': 0.274, 'S': 0.253, 'mean_frac': 0.6094}
+WCS2 base P/S 0.278 0.379 | best flip Z {'P': 0.286, 'S': 0.379, 'mean_frac': 0.6082}
+WRC2 base P/S 0.614 0.702 | best flip Z {'P': 0.644, 'S': 0.702, 'mean_frac': 0.6062}

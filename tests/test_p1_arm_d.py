@@ -16,13 +16,22 @@ runner: no hit among the sources whose mirror image is farther than TOL_KM from 
 others are excluded, since their mirror image is a correct location (the detector depends on the geometry, not only
 on the picks). Criteria (a2) and (b) as recommended by the independent review of c927edd, declared before running.
 Default configuration (ArmDConfig()): the positive criterion, with its runtime and windows at kmax reported.
+Every test runs twice (draft P1 amendment 2, GCAL p1_cal_card §12): with the registered lag (records at 0.25 s, the
+default config) and with the Ridgecrest lags (records with P at onset + 0.125 s and S at onset + 0.19 s, the config
+with lag_ps=(0.125, 0.19)). The criteria are the same. A third world (P1 amendment 2 part C, cell D-ray) makes the
+records with the 1-D ray operator and runs arm D with operator="ray" at the registered lag; and arm D with
+operator="ray" in a homogeneous half-space gives the straight-ray detections.
 """
 import numpy as np
 import pytest
 
 from ttmt.kernel import ricker
+from dataclasses import replace
+
 from ttmt.p1.arm_d import ArmD, ArmDConfig, front_end
 from ttmt.radiation import radiation_operator
+from ttmt.ray_operator import ray_operator
+from ttmt.synth.media import LayeredModel
 from ttmt.stats import TOL_KM, TOL_S, label_voronoi
 from ttmt.synth.media import first_arrival
 from ttmt.synth.realdata import pred_model
@@ -44,7 +53,11 @@ def _onsets(src, STA, model):
     return np.stack([first_arrival(model, max(src[2], 0.5), X, ph)[0] for ph in ("P", "S")])   # (2, ns)
 
 
-def _record(rng, STA, model, sources, waves=True):
+GEN = {"straight": lambda src, STA, model: radiation_operator(src, STA),
+       "ray": lambda src, STA, model: ray_operator(src, STA, model)}          # the record's true operator
+
+
+def _record(rng, STA, model, sources, waves=True, lags=(LAG, LAG), op="straight"):
     """raw (ns, 3, n), picker prob (ns, n, 2), noise robust sd through the front end; waves False keeps the picks of
     the sources and leaves their waveforms out (the random draws are the same)."""
     ns, n = len(STA), int(DUR * FS)
@@ -55,11 +68,11 @@ def _record(rng, STA, model, sources, waves=True):
     prob = np.zeros((ns, n, 2))
     for src, tau in sources:
         on = tau + _onsets(src, STA, model)
-        g = (radiation_operator(src, STA) @ rng.normal(size=6)).reshape(2, ns, 3)
+        g = (GEN[op](src, STA, model) @ rng.normal(size=6)).reshape(2, ns, 3)
         w = np.zeros((ns, 3, n))
         for b in range(2):
             for i in range(ns):
-                w[i] += g[b, i][:, None] * ricker(t - on[b, i] - LAG, 2.0)[None]
+                w[i] += g[b, i][:, None] * ricker(t - on[b, i] - lags[b], 2.0)[None]
         w[:, 2] *= -1.0                                                     # Z up in the raw data, the front end flips it
         pk = np.linalg.norm(front_end(w), axis=1).max(-1)
         raw += waves * w * SNR * zsd / np.median(np.sort(pk)[-max(3, ns // 2):])
@@ -85,16 +98,20 @@ def _hits(det, sources):
 CFG = ArmDConfig(depths_km=(4.0, 8.0, 12.0), node_step_km=3.0, kmax=4)
 
 
-@pytest.fixture(scope="module")
-def world():
+@pytest.fixture(scope="module", params=[("straight", ()), ("straight", (0.125, 0.19)), ("ray", ())],
+                ids=["lag0.25", "lag_ridgecrest", "ray_lag0.25"])
+def world(request):
+    op, lag_ps = request.param                 # "ray": records made by the 1-D ray operator, arm D with operator="ray"
+    lags = lag_ps or (LAG, LAG)
+    cfg = replace(CFG, lag_ps=lag_ps, operator=op)
     rng = np.random.default_rng(SEED)
     STA = _network(rng)
     model = pred_model("ridgecrest_2019")
     src = _sources(rng)
-    raw, prob = _record(rng, STA, model, src)
-    arm = ArmD(STA, model, cfg=CFG)
+    raw, prob = _record(rng, STA, model, src, lags=lags, op=op)
+    arm = ArmD(STA, model, cfg=cfg)
     det = arm.run(raw, 0.0, prob, 1.0 / FS, 0.0)
-    return dict(rng=rng, STA=STA, model=model, src=src, raw=raw, prob=prob, det=det)
+    return dict(rng=rng, STA=STA, model=model, src=src, raw=raw, prob=prob, det=det, cfg=cfg, lags=lags, op=op)
 
 
 def test_positive_isolated_sources_are_hit(world):
@@ -106,14 +123,14 @@ def test_negative_noise_only_scores_below_true_hits(world):
     lab, hit = _hits(world["det"], world["src"])
     s_true = world["det"].s[lab >= 0]
     rng = np.random.default_rng([SEED, 1])
-    raw, prob = _record(rng, world["STA"], world["model"], [])
-    det0 = ArmD(world["STA"], world["model"], cfg=CFG).run(raw, 0.0, prob, 1.0 / FS, 0.0)
+    raw, prob = _record(rng, world["STA"], world["model"], [], lags=world["lags"], op=world["op"])
+    det0 = ArmD(world["STA"], world["model"], cfg=world["cfg"]).run(raw, 0.0, prob, 1.0 / FS, 0.0)
     assert len(s_true) and np.all(det0.s < s_true.min()), (det0.s, s_true)
 
 
 def test_negative_wrong_geometry_loses_the_sources(world):
     STA = world["STA"] * np.array([-1.0, 1.0, 1.0])
-    det = ArmD(STA, world["model"], cfg=CFG).run(world["raw"], 0.0, world["prob"], 1.0 / FS, 0.0)
+    det = ArmD(STA, world["model"], cfg=world["cfg"]).run(world["raw"], 0.0, world["prob"], 1.0 / FS, 0.0)
     _lab, hit = _hits(det, world["src"])
     far = {j for j, (s, _tau) in enumerate(world["src"]) if abs(s[0]) > TOL_KM / 2}
     assert far and not (hit & far), (sorted(hit), sorted(far))
@@ -122,8 +139,9 @@ def test_negative_wrong_geometry_loses_the_sources(world):
 def test_negative_picks_without_waveforms_score_below_true_hits(world):
     lab, hit = _hits(world["det"], world["src"])
     s_true = world["det"].s[lab >= 0]
-    raw, prob = _record(np.random.default_rng([SEED, 2]), world["STA"], world["model"], world["src"], waves=False)
-    det0 = ArmD(world["STA"], world["model"], cfg=CFG).run(raw, 0.0, prob, 1.0 / FS, 0.0)
+    raw, prob = _record(np.random.default_rng([SEED, 2]), world["STA"], world["model"], world["src"], waves=False,
+                        lags=world["lags"], op=world["op"])
+    det0 = ArmD(world["STA"], world["model"], cfg=world["cfg"]).run(raw, 0.0, prob, 1.0 / FS, 0.0)
     print("pick-only scores", np.sort(det0.s)[::-1][:5], "lowest true hit", s_true.min())
     assert len(s_true) and np.all(det0.s < s_true.min()), (det0.s, s_true)
 
@@ -131,7 +149,8 @@ def test_negative_picks_without_waveforms_score_below_true_hits(world):
 def test_default_configuration_hits_the_sources(world):
     import time
     t = time.time()
-    det = ArmD(world["STA"], world["model"]).run(world["raw"], 0.0, world["prob"], 1.0 / FS, 0.0)
+    det = ArmD(world["STA"], world["model"], cfg=ArmDConfig(lag_ps=world["cfg"].lag_ps,
+                                                           operator=world["cfg"].operator)).run(world["raw"], 0.0, world["prob"], 1.0 / FS, 0.0)
     _lab, hit = _hits(det, world["src"])
     print(f"default config: {time.time() - t:.0f} s, {len(det)} detections, hits {sorted(hit)}, "
           f"windows at kmax {det.meta['windows_at_kmax']} of {len(det.meta['atoms_per_window'])}")
@@ -166,8 +185,23 @@ def test_tuning_record_adapter_reads_the_subset_and_matches_the_direct_run(world
     reader = types.SimpleNamespace(set_id="fake", partition="tune", data=lambda lab: raw,
                                    truth=lambda lab: types.SimpleNamespace(t0=0.0, t1=DUR))
     from ttmt.p1.arm_d import run_tuning_record
-    det, _arm = run_tuning_record(rec, str(tmp_path), reader, cfg=CFG)
+    det, _arm = run_tuning_record(rec, str(tmp_path), reader, cfg=world["cfg"])
     assert np.allclose(det.t, world["det"].t) and np.allclose(det.s, world["det"].s)
     assert det.meta["record"] == "lab__k6"
     with pytest.raises(ValueError):
-        run_tuning_record(dict(rec, set_id="other"), str(tmp_path), reader, cfg=CFG)
+        run_tuning_record(dict(rec, set_id="other"), str(tmp_path), reader, cfg=world["cfg"])
+
+
+def test_ray_equals_straight_in_a_homogeneous_medium():
+    """arm D with operator="ray" in a homogeneous half-space gives the same detections as the straight ray (the
+    two operators coincide there, test_ray_operator)."""
+    rng = np.random.default_rng([SEED, 3])
+    STA = _network(rng)
+    m = LayeredModel(thickness=(), vp=(6.0,), vs=(6.0 / 1.73,), rho=(2.7,))
+    src = _sources(rng)
+    raw, prob = _record(rng, STA, m, src)
+    d0 = ArmD(STA, m, cfg=CFG).run(raw, 0.0, prob, 1.0 / FS, 0.0)
+    d1 = ArmD(STA, m, cfg=replace(CFG, operator="ray")).run(raw, 0.0, prob, 1.0 / FS, 0.0)
+    # the operators agree to 1e-15; the iterative fit carries that to ~1e-5 relative in the scores (measured 8.7e-6)
+    assert len(d0) == len(d1) and np.allclose(d0.t, d1.t) and np.allclose(d0.s, d1.s, rtol=1e-4, atol=0.0)
+    assert np.allclose(d0.xyz, d1.xyz)

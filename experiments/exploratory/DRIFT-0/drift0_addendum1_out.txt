@@ -1,0 +1,3 @@
+('JRC2', 'P') delta +0.1131 [+0.0873,+0.1384] p_holm 0.0117 flag True
+('SLA', 'S') delta +0.0446 [+0.0008,+0.0899] p_holm 1.0000 flag False
+celdas marcadas: 1

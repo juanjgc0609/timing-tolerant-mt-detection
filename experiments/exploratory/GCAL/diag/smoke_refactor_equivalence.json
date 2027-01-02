@@ -1,0 +1,12 @@
+{
+ "what": "confirm_ext refactor into _ext_measure (Ridgecrest path unchanged): tune smoke 4.5/4.0 before (7587449) and after",
+ "commands": [
+  "git worktree add /tmp/old 7587449",
+  "(cd /tmp/old/experiments/exploratory/GCAL && SMOKE_FC=4.5,4.0 SMOKE_OUT=/tmp/before.json python diag/smoke_confirm_ext_tune.py)",
+  "(cd experiments/exploratory/GCAL && SMOKE_FC=4.5,4.0 SMOKE_OUT=/tmp/after.json python diag/smoke_confirm_ext_tune.py)"
+ ],
+ "n_rows": 6,
+ "rows_identical": true,
+ "controls_identical": true,
+ "summary_identical": true
+}

@@ -1,0 +1,42 @@
+{
+ "true": {
+  "lag_ps": [
+   0.125,
+   0.19
+  ],
+  "hits": [
+   0,
+   1,
+   2
+  ],
+  "lowest_true_hit": 216.01047760457223,
+  "passes": true
+ },
+ "minus_0.06": {
+  "lag_ps": [
+   0.065,
+   0.13
+  ],
+  "hits": [
+   0,
+   1,
+   2
+  ],
+  "lowest_true_hit": 85.97023326565264,
+  "passes": true
+ },
+ "plus_0.06": {
+  "lag_ps": [
+   0.185,
+   0.25
+  ],
+  "hits": [
+   0,
+   1,
+   2
+  ],
+  "lowest_true_hit": 98.5521309224321,
+  "passes": true
+ },
+ "passes": true
+}

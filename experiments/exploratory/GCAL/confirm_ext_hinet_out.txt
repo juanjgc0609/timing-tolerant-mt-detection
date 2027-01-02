@@ -1,0 +1,83 @@
+# Output of: python run.py confirm_ext --set hinet --work <W> --n 150 --cand-fc 2.0 --ray-fc 3.0 --out confirm_ext_hinet.json
+# commit 8ceede9, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, <W>=C:/Users/juanj/ttmt/v3_hinet (isolated.json sha256 67f81c8e024585d948ceae12f6079cb57c9bf7a66ab2b12013c93b951ac57c46, windows.sha256 0fcb852cbbe7b388e5f61c9c4df11fa5625c4779ae2454dcbafe0fb0feb4e185), started 2026-12-27T03:56:01Z; HARPA a6 stopped between trials.
+sample: 80 of 80 eligible gcal-half Hi-net events; frozen variant C4t; matched filter candidate 2.0 Hz, 1-D ray 3.0 Hz
+tune noise floor 5.311; share of unmasked 2 s windows above 10x the floor: 0.412 (card 19.6, descriptive)
+unit check extremes: lowest jma:2012091602294928 0.396, highest jma:2012090506184397 4.32
+unit check on 80 files: noise RMS / tune, median 1.34, range [0.396, 4.32]
+usable 66; dropped by the section 12 usability rule 14 (not replaced)
+  dropped jma:2012090313091213: picks 10 (need 6), snr_med 4.02 (need 5.0), stations 7
+  dropped jma:2012090408232181: picks 8 (need 6), snr_med 3.54 (need 5.0), stations 7
+  dropped jma:2012090421094675: picks 11 (need 6), snr_med 4.39 (need 5.0), stations 7
+  dropped jma:2012090609361191: picks 11 (need 6), snr_med 4.59 (need 5.0), stations 7
+  dropped jma:2012090803033773: picks 10 (need 6), snr_med 3.74 (need 5.0), stations 7
+  dropped jma:2012090817442918: picks 9 (need 6), snr_med 4.30 (need 5.0), stations 7
+  dropped jma:2012091003101944: picks 9 (need 6), snr_med 4.52 (need 5.0), stations 7
+  dropped jma:2012091206121256: picks 11 (need 6), snr_med 4.63 (need 5.0), stations 7
+  dropped jma:2012091321463540: picks 11 (need 6), snr_med 4.53 (need 5.0), stations 7
+  dropped jma:2012091509472960: picks 10 (need 6), snr_med 3.86 (need 5.0), stations 7
+  dropped jma:2012091513120953: picks 10 (need 6), snr_med 4.14 (need 5.0), stations 7
+  dropped jma:2012091515011166: picks 10 (need 6), snr_med 4.40 (need 5.0), stations 7
+  dropped jma:2012091515472413: picks 10 (need 6), snr_med 4.46 (need 5.0), stations 7
+  dropped jma:2012091609483721: picks 9 (need 6), snr_med 3.59 (need 5.0), stations 7
+  C4t (2.0 Hz) vs best 1-D ray reading (3.0 Hz) ['ray', 'ray_d']: +15.6% [95 % +1.8%, +42.2%], improved in 55% (PRIMARY, Hi-net only)
+  frozen@2_vs_same_base: +15.6% [95 % +1.8%, +42.2%] (descriptive)
+  frozen@2_vs_ray@2: +28.3% [95 % +8.9%, +47.9%] (descriptive)
+  cand_vs_ray_read_same_way: +31.5% [95 % +10.4%, +57.0%] (descriptive)
+  controls: + +934.1% (passes), - -75.7% (passes)
+  top-station share median: ray 0.34, candidate 0.50
+Hi-net reading only; the pass / near / fail verdict needs both sets (section 6)
+card 19.8: loud mask share per station: ATKH 0.55, INWH 0.46, NAZH 0.41, ONIH 0.48, THTH 0.49, TSTH 0.31, YNZH 0.43
+card 19.6 sensitivity (descriptive): loud stretches masked in the noise reference -> confirm_ext_hinet_loudmask.json
+unit check extremes: lowest jma:2012091602294928 0.396, highest jma:2012090506184397 4.32
+unit check on 160 files: noise RMS / tune, median 1.34, range [0.396, 4.32]
+usable 66; dropped by the section 12 usability rule 14 (not replaced)
+  dropped jma:2012090313091213: picks 10 (need 6), snr_med 4.02 (need 5.0), stations 7
+  dropped jma:2012090408232181: picks 8 (need 6), snr_med 3.54 (need 5.0), stations 7
+  dropped jma:2012090421094675: picks 11 (need 6), snr_med 4.39 (need 5.0), stations 7
+  dropped jma:2012090609361191: picks 11 (need 6), snr_med 4.59 (need 5.0), stations 7
+  dropped jma:2012090803033773: picks 10 (need 6), snr_med 3.74 (need 5.0), stations 7
+  dropped jma:2012090817442918: picks 9 (need 6), snr_med 4.30 (need 5.0), stations 7
+  dropped jma:2012091003101944: picks 9 (need 6), snr_med 4.52 (need 5.0), stations 7
+  dropped jma:2012091206121256: picks 11 (need 6), snr_med 4.63 (need 5.0), stations 7
+  dropped jma:2012091321463540: picks 11 (need 6), snr_med 4.53 (need 5.0), stations 7
+  dropped jma:2012091509472960: picks 10 (need 6), snr_med 3.86 (need 5.0), stations 7
+  dropped jma:2012091513120953: picks 10 (need 6), snr_med 4.14 (need 5.0), stations 7
+  dropped jma:2012091515011166: picks 10 (need 6), snr_med 4.40 (need 5.0), stations 7
+  dropped jma:2012091515472413: picks 10 (need 6), snr_med 4.46 (need 5.0), stations 7
+  dropped jma:2012091609483721: picks 9 (need 6), snr_med 3.59 (need 5.0), stations 7
+  C4t (2.0 Hz) vs best 1-D ray reading (3.0 Hz) ['ray', 'ray_d']: -4.2% [95 % -20.6%, +9.8%], improved in 47% (PRIMARY, Hi-net, loud stretches masked (descriptive) only)
+  frozen@2_vs_same_base: -4.2% [95 % -20.6%, +9.8%] (descriptive)
+  frozen@2_vs_ray@2: -1.5% [95 % -27.5%, +14.6%] (descriptive)
+  cand_vs_ray_read_same_way: +0.8% [95 % -10.6%, +18.2%] (descriptive)
+  controls: + +861.9% (passes), - -79.3% (passes)
+  top-station share median: ray 0.34, candidate 0.50
+Hi-net, loud stretches masked (descriptive) reading only; the pass / near / fail verdict needs both sets (section 6)
+unit check extremes: lowest jma:2012091602294928 0.396, highest jma:2012090506184397 4.32
+unit check on 240 files: noise RMS / tune, median 1.34, range [0.396, 4.32]
+card 19.8 same-date reference: share of samples in loud stretches (> 10x the station floor) 0.150 (not masked: no catalogue mask beyond the V-3 isolation rule)
+card 19.8 same-date noise reference (descriptive), 32000 noise samples -> confirm_ext_hinet_samedate.json
+unit check extremes: lowest jma:2012091602294928 0.396, highest jma:2012090506184397 4.32
+unit check on 320 files: noise RMS / tune, median 1.34, range [0.396, 4.32]
+usable 66; dropped by the section 12 usability rule 14 (not replaced)
+  dropped jma:2012090313091213: picks 10 (need 6), snr_med 4.02 (need 5.0), stations 7
+  dropped jma:2012090408232181: picks 8 (need 6), snr_med 3.54 (need 5.0), stations 7
+  dropped jma:2012090421094675: picks 11 (need 6), snr_med 4.39 (need 5.0), stations 7
+  dropped jma:2012090609361191: picks 11 (need 6), snr_med 4.59 (need 5.0), stations 7
+  dropped jma:2012090803033773: picks 10 (need 6), snr_med 3.74 (need 5.0), stations 7
+  dropped jma:2012090817442918: picks 9 (need 6), snr_med 4.30 (need 5.0), stations 7
+  dropped jma:2012091003101944: picks 9 (need 6), snr_med 4.52 (need 5.0), stations 7
+  dropped jma:2012091206121256: picks 11 (need 6), snr_med 4.63 (need 5.0), stations 7
+  dropped jma:2012091321463540: picks 11 (need 6), snr_med 4.53 (need 5.0), stations 7
+  dropped jma:2012091509472960: picks 10 (need 6), snr_med 3.86 (need 5.0), stations 7
+  dropped jma:2012091513120953: picks 10 (need 6), snr_med 4.14 (need 5.0), stations 7
+  dropped jma:2012091515011166: picks 10 (need 6), snr_med 4.40 (need 5.0), stations 7
+  dropped jma:2012091515472413: picks 10 (need 6), snr_med 4.46 (need 5.0), stations 7
+  dropped jma:2012091609483721: picks 9 (need 6), snr_med 3.59 (need 5.0), stations 7
+  C4t (2.0 Hz) vs best 1-D ray reading (3.0 Hz) ['ray', 'ray_d']: +13.5% [95 % +2.1%, +36.6%], improved in 53% (PRIMARY, Hi-net, same-date noise (descriptive) only)
+  frozen@2_vs_same_base: +13.5% [95 % +2.1%, +36.6%] (descriptive)
+  frozen@2_vs_ray@2: +34.4% [95 % +9.4%, +44.7%] (descriptive)
+  cand_vs_ray_read_same_way: +31.4% [95 % +5.3%, +54.4%] (descriptive)
+  controls: + +847.6% (passes), - -77.9% (passes)
+  top-station share median: ray 0.34, candidate 0.50
+Hi-net, same-date noise (descriptive) reading only; the pass / near / fail verdict needs both sets (section 6)
+# exit 0, ended 2026-12-27T04:02:48Z
