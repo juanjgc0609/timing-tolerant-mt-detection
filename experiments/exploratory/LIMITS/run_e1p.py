@@ -59,6 +59,25 @@ STAGE1_DB = np.arange(0.0, 45.1, 3.0)              # relative to z(alpha_1)^2
 STAGE2_DB = np.arange(-6.0, 6.1, 1.0)
 NREP = {1: 10, 2: 40}
 SL_PRE, SL_POST, SCAN = 12.0, 45.0, 12.0           # arm D slice and scanned origin span
+SCAN_LO, SCAN_HI = SL_PRE - SCAN / 2, SL_PRE + SCAN / 2   # origins kept: [6, 18) s of the slice = SCAN s (review e8d0eb0)
+
+
+def restrict_scan(d):
+    """keep arm D detections with origin in [SCAN_LO, SCAN_HI): the span that the false-rate hours count."""
+    from ttmt.atlas.schema import Detections
+    k = (d.t >= SCAN_LO) & (d.t < SCAN_HI)
+    return Detections(d.t[k], np.asarray(d.xyz).reshape(-1, 3)[k], d.s[k], dict(getattr(d, "meta", {}) or {}))
+
+
+def noise_threshold(scores, n_slices, accept_empty=False):
+    """arm D operating point at BUDGET per hour from the scores of all detections on n_slices noise slices of SCAN s
+    each (all false). No score at all -> -inf (every detection counts) only after an audit (accept_empty); else stop."""
+    hours = n_slices * SCAN / 3600.0
+    if len(scores) == 0:
+        if not accept_empty:
+            raise SystemExit("arm D gave no score on the threshold noise: audit it before accepting -inf (card, Runners)")
+        return -np.inf, hours
+    return ST.operating_point(np.asarray(scores, float), np.full(len(scores), ST.FALSE), hours, BUDGET), hours
 NWIN = 15000                                       # samples of a 150 s window
 
 
@@ -277,7 +296,7 @@ class ArmDRunner:
 
     def run(self, raw_slice, tp_s=None, ts_s=None):
         prob, dt_p, t0_p = self.probs(raw_slice, tp_s, ts_s)
-        return self.arm.run(np.nan_to_num(raw_slice), 0.0, prob, dt_p, t0_p, t1=SL_PRE + SCAN)
+        return restrict_scan(self.arm.run(np.nan_to_num(raw_slice), 0.0, prob, dt_p, t0_p, t1=SCAN_HI))
 
 
 def slice_of(x):
@@ -326,10 +345,7 @@ def curves_stage(a, tpls, W, pools, ar, thr_segs, sta_xyz, picker, log=print):
             for g in thr_segs:
                 d = R.run(slice_of(g))
                 sc += list(d.s)
-            hours = len(thr_segs) * SCAN / 3600.0
-            # no false detection at all on the threshold noise: every detection is allowed (operating_point returns
-            # +inf for an empty list, which would silence arm D; declared)
-            th = ST.operating_point(np.asarray(sc), np.full(len(sc), ST.FALSE), hours, BUDGET) if sc else -np.inf
+            th, hours = noise_threshold(sc, len(thr_segs), accept_empty=getattr(a, "accept_empty_noise", False))
             arms[m] = (R, th)
             res["thresholds"][m] = dict(threshold=th, hours=hours, n_false_scores=len(sc))
     # injections
@@ -474,7 +490,8 @@ def fake(Wd):
     model = RD.pred_model("hinet_2012")
     tpls = [Tpl(r, tdir, rec.xyz, model) for r in rows]
     ar, thr_segs = fit_ar_pool(W, pools[0])
-    a = argparse.Namespace(stage=1, methods="oracle,energy,armd", smoke=True, centres=None)
+    a = argparse.Namespace(stage=1, methods="oracle,energy,armd", smoke=True, centres=None,
+                           accept_empty_noise=True)   # synthetic picker: no picks on noise (plumbing only)
     res = curves_stage(a, tpls, W, pools, ar, thr_segs, rec.xyz, "synthetic")
     # controls of the fake: templates found (3, one seen), oracle hits rise with lambda, arm D threshold finite
     by, byd = {}, {}
@@ -500,6 +517,8 @@ def main():
     ap.add_argument("--stage", type=int, default=1); ap.add_argument("--centres"); ap.add_argument("--smoke",
                                                                                                   action="store_true")
     ap.add_argument("--methods", default="oracle,energy,armd,armd_ray")
+    ap.add_argument("--accept-empty-noise", action="store_true",
+                    help="only after auditing why arm D gave no score on the threshold noise")
     ap.add_argument("--picker", default="phasenet", choices=["phasenet"])
     ap.add_argument("--curves", nargs="+")
     a = ap.parse_args()

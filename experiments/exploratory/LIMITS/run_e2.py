@@ -69,7 +69,28 @@ def reproduce(tune, method):
     print(f"{method}: frozen a6 trial {reg['trial']}: {got:.6f} vs {reg['objective']:.6f} -> {'OK' if ok else 'FAILS'}")
     if not ok:
         raise SystemExit("rule 26 control fails: nothing else runs")
-    return got
+    return dict(method=method, trial=reg["trial"], got=float(got), frozen=float(reg["objective"]),
+                diff=float(abs(got - reg["objective"])), commit=head_commit())
+
+
+def head_commit():
+    import subprocess
+    return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+
+def gate_path(out, method):
+    return Path(out).with_suffix(f".{method}.reproduced.json")
+
+
+def check_gate(out, method):
+    """rule 26 gate for `real`: the file written by `reproduce` for this output, |diff| <= 1e-6, same commit."""
+    p = gate_path(out, method)
+    if not p.exists():
+        sys.exit(f"run `reproduce ... --out {out}` for {method} first (rule 26)")
+    g = json.load(open(p))
+    if g.get("method") != method or not (g.get("diff", 1.0) <= 1e-6) or g.get("commit") != head_commit():
+        sys.exit(f"{p.name}: not a passing reproduction at this commit ({g}); run `reproduce` again (rule 26)")
+    return g
 
 
 class AssocRunner:
@@ -116,7 +137,7 @@ def hit(det, thr, t_true, xy_true):
     return bool(np.any(ok))
 
 
-def real_stage(W, ids, methods, runners, ev_xy, usable=None, log=print):
+def real_stage(W, ids, methods, runners, ev_xy, usable=None, log=print, accept_empty=False):
     """E2 on the 80: per method, threshold on the noise windows, hits on the events, false per hour."""
     import run_e1p as E
     C, pools = E.load_pool(W, ids)
@@ -132,7 +153,14 @@ def real_stage(W, ids, methods, runners, ev_xy, usable=None, log=print):
             sc += list(d.s)
         span = E.SCAN if m.startswith("armd") else 150.0
         hours = len(noise_q) * span / 3600.0
-        thr = ST.operating_point(np.asarray(sc), np.full(len(sc), ST.FALSE), hours, BUDGET) if sc else -np.inf
+        if m.startswith("armd"):
+            thr, hours = E.noise_threshold(sc, len(noise_q), accept_empty=accept_empty)
+        elif sc:
+            thr = ST.operating_point(np.asarray(sc), np.full(len(sc), ST.FALSE), hours, BUDGET)
+        elif accept_empty:
+            thr = -np.inf
+        else:
+            raise SystemExit(f"{m} gave no score on the noise windows: audit it before accepting -inf")
         false_n = int(np.sum(np.asarray(sc) >= thr)) if sc else 0
         h = []
         for i in ids:
@@ -209,7 +237,7 @@ def fake(Wd):
             return super().run(raw, tp, ts)
     runners = {"phasenet+stub": Syn("phasenet+stub", rec.xyz, E.STATIONS, picker="synthetic", associate=stub)}
     ev_xy = {i: (0.0, 0.0) for i in ids}
-    out = real_stage(W, ids, ["phasenet+stub"], runners, ev_xy)
+    out = real_stage(W, ids, ["phasenet+stub"], runners, ev_xy, accept_empty=True)
     ok = out["methods"]["phasenet+stub"]["hits"] == 3 and out["methods"]["phasenet+stub"]["false"] == 0
     print(json.dumps(out["methods"], default=float))
     print("FAKE E2 PLUMBING", "OK" if ok else "FAILS")
@@ -221,13 +249,17 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("reproduce"); r.add_argument("tune"); r.add_argument("--method", required=True,
                                                                              choices=list(METHODS))
+    r.add_argument("--out", required=True, help="the OUT.json that `real` will write")
     q = sub.add_parser("real"); q.add_argument("--work", required=True); q.add_argument("--sample", required=True)
     q.add_argument("--out", required=True); q.add_argument("--usable")
     q.add_argument("--methods", default="phasenet+gamma,phasenet+pyocto,armd,armd_ray")
+    q.add_argument("--accept-empty-noise", action="store_true", help="only after an audit")
     f = sub.add_parser("fake"); f.add_argument("--work", required=True)
     a = ap.parse_args()
     if a.cmd == "reproduce":
-        reproduce(a.tune, a.method); return
+        g = reproduce(a.tune, a.method)
+        json.dump(g, open(gate_path(a.out, a.method), "w"), indent=1)
+        print(f"wrote {gate_path(a.out, a.method).name}"); return
     if a.cmd == "fake":
         sys.exit(0 if fake(a.work) else 1)
     import run_e1p as E
@@ -235,11 +267,9 @@ def main():
     ids = [ln.strip() for ln in open(a.sample) if ln.strip()]
     if len(ids) != 80:
         sys.exit(f"the sample has {len(ids)} ids, the card says 80: stop")
-    for m in METHODS:
-        if m in a.methods:
-            reproduce_done = Path(a.out).with_suffix(f".{m}.reproduced")
-            if not reproduce_done.exists():
-                sys.exit(f"run `reproduce` for {m} first and write {reproduce_done.name} with its output (rule 26)")
+    for m in a.methods.split(","):
+        if m in METHODS:
+            check_gate(a.out, m)
     rec_xyz = E.RD.load_record("hinet_2012").xyz
     C = json.load(open(Path(a.work) / "isolated.json"))
     by = {e["id"]: e for e in C["isolated"]}
@@ -255,7 +285,8 @@ def main():
             runners[m] = AssocRunner(m, rec_xyz, E.STATIONS)
         elif m in ("armd", "armd_ray"):
             runners[m] = E.ArmDRunner(rec_xyz, "straight" if m == "armd" else "ray", "phasenet")
-    out = real_stage(a.work, ids, a.methods.split(","), runners, ev_xy, usable)
+    out = real_stage(a.work, ids, a.methods.split(","), runners, ev_xy, usable,
+                     accept_empty=a.accept_empty_noise)
     json.dump(out, open(a.out, "w"), indent=1, default=float)
 
 
