@@ -1,0 +1,21 @@
+ss_hinet_2012_egf_v1_00000.0_000: P 42/42 S 58/58 same prob_sum rel diff +8.19e-05
+ss_hinet_2012_egf_v1_00000.0_001: P 36/36 S 48/48 same prob_sum rel diff +1.78e-05
+ss_hinet_2012_egf_v1_00000.0_002: P 46/46 S 68/68 DIFF prob_sum rel diff +9.76e-05
+ss_hinet_2012_egf_v1_00000.0_003: P 41/41 S 58/58 same prob_sum rel diff +1.08e-04
+ss_hinet_2012_egf_v1_00000.0_004: P 41/41 S 59/59 DIFF prob_sum rel diff +2.82e-05
+ss_hinet_2012_egf_v1_00000.0_005: P 42/42 S 66/66 DIFF prob_sum rel diff +2.95e-05
+ss_hinet_2012_egf_v1_00000.0_006: P 41/40 S 57/57 DIFF prob_sum rel diff +1.08e-04
+ss_hinet_2012_egf_v1_00000.0_007: P 41/41 S 58/58 same prob_sum rel diff +9.11e-06
+ss_hinet_2012_egf_v1_00000.0_008: P 46/46 S 57/57 same prob_sum rel diff +5.15e-06
+ss_hinet_2012_egf_v1_00000.0_009: P 46/46 S 55/55 same prob_sum rel diff +7.76e-05
+ss_ridgecrest_2019_egf_v1_02100.0_000: P 152/152 S 155/155 DIFF prob_sum rel diff +7.85e-05
+ss_ridgecrest_2019_egf_v1_02100.0_001: P 176/177 S 184/184 DIFF prob_sum rel diff +1.06e-04
+ss_ridgecrest_2019_egf_v1_02100.0_002: P 169/169 S 175/175 same prob_sum rel diff +1.69e-05
+ss_ridgecrest_2019_egf_v1_02100.0_003: P 161/161 S 166/166 DIFF prob_sum rel diff +7.80e-05
+ss_ridgecrest_2019_egf_v1_02100.0_004: P 155/154 S 173/173 DIFF prob_sum rel diff +8.48e-05
+ss_ridgecrest_2019_egf_v1_02100.0_005: P 157/157 S 160/160 same prob_sum rel diff +2.48e-05
+ss_ridgecrest_2019_egf_v1_02100.0_006: P 165/165 S 163/163 same prob_sum rel diff +5.97e-05
+ss_ridgecrest_2019_egf_v1_02100.0_007: P 158/158 S 162/162 same prob_sum rel diff +8.04e-05
+ss_ridgecrest_2019_egf_v1_02100.0_008: P 154/154 S 164/164 DIFF prob_sum rel diff +1.08e-04
+ss_ridgecrest_2019_egf_v1_02100.0_009: P 155/155 S 153/153 same prob_sum rel diff +7.62e-05
+identical pick lists 11 of 20; picks P 2024/2023 S 2239/2239
