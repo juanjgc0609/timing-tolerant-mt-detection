@@ -278,7 +278,10 @@ def stage_report(a):
     n_all = len(events) + len(d["skipped"])
     f_ev = sum(s_["reason"] == "no donor" for s_ in d["skipped"]) / max(n_all, 1)
     L.append(f"targets without donor {f_ev:.3f}")
-    ok = pos_ok and neg_ok and arr_ok and bias_ok is not False
+    # the card requires the 1-D bias run: in the internal mode (Hi-net path A) a missing refmodel run makes the zone not
+    # valid (review of 3632ff1); the registered mode keeps its original line
+    ok = pos_ok and neg_ok and arr_ok and (bias_ok is True if getattr(a, "controls", "registered") == "internal"
+                                           else bias_ok is not False)
     L.append(f"zone ({a.net}): {zone}" + ("" if ok else "  -- CONTROLS NOT ALL PASSING: measures sealed, owner decides"))
     txt = "\n".join(L)
     if not ok:
