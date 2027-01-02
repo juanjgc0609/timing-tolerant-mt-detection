@@ -10,6 +10,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   ("not recorded, probably GPU" for the set of 30 October 2026). P1 and every comparator read that one set. Reason:
   PhaseNet recomputed in another environment changes the picks (9 of 20 tuning realisations) and moves PyOcto a6
   and GaMMA a6 by 3.3e-3 and 4.9e-3 (measured on branch comparadores/desglose-por-red, `RULE29_PROBABILITIES.md`).
+  The laptop's manifest (`COMPARATORS/prob_manifest_laptop.json`, 40 files, sha256 f4ee1cad...) fixes the set of
+  files only; that these are the files that gave the frozen numbers is shown by P1's control 1.
 
 ## 2027-01-01
 
