@@ -12,7 +12,8 @@ Named streams (card, "Tuning" and "Truth"):
   semi-synthetic set (`realisation_rng`); "inject", 1000000 + j: event library j, drawn whole
   (`library_rng`). A realisation key has three indices and a library key one, so they never coincide;
 - "subset", (set key, block, r): the contamination station draws of that realisation (`realisation_rng`);
-- "bootstrap", analysis: resampling of blocks for the intervals (0: froc.describe, 1: froc.pooled_loss);
+- "bootstrap", analysis: resampling of blocks for the intervals (0: froc.describe, 1: froc.pooled_loss,
+  2: froc.describe with a sensitivity cluster, 3: froc.paired_describe);
 - "signflip", analysis: the Monte Carlo signs of ttmt.stats.signflip_pvalue when the exact test is too large
   (0: froc.gate, when no signs are passed).
 The layout of these streams was fixed in PR #16, before any atlas data were drawn.

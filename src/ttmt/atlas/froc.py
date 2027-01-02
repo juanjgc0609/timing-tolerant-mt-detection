@@ -284,6 +284,31 @@ def describe(pool, methods, budget=BUDGETS[0], n_boot=2000, seed=None, cluster=N
     return out
 
 
+def paired_describe(pool, a, b, masks, budget=BUDGETS[0], n_boot=2000, seed=None, cluster=None):
+    """descriptive paired difference recall(a) - recall(b) on each mask (name -> bool (E,)), with its stratified
+    block-bootstrap 95 % interval: in every replicate both operating points are re-derived from the same resampled
+    blocks (as in describe), so the interval is that of the paired difference. Also the paired counts (weighted
+    targets hit by a only, by b only, by both) and n. No test. seed None: the anchored stream ("bootstrap", 3)."""
+    rng = _gen(seed, "bootstrap", 3)
+    draw = _resampler(pool, cluster)
+    ga, gb = hits(pool, a, budget), hits(pool, b, budget)
+    reps = {k: np.empty(n_boot) for k in masks}
+    for i in range(n_boot):
+        mu = draw(rng)
+        ha, hb = hits(pool, a, budget, mu), hits(pool, b, budget, mu)
+        for k, mk in masks.items():
+            reps[k][i] = recall(pool, ha, mk, mu) - recall(pool, hb, mk, mu)
+    out = {}
+    for k, mk in masks.items():
+        w = pool.ev_weight * mk
+        out[k] = dict(diff=recall(pool, ga, mk) - recall(pool, gb, mk),
+                      lo=float(np.nanquantile(reps[k], 0.025)), hi=float(np.nanquantile(reps[k], 0.975)),
+                      n=int(mk.sum()), only_a=float((w * (ga & ~gb)).sum()), only_b=float((w * (~ga & gb)).sum()),
+                      both=float((w * (ga & gb)).sum()), n_boot=int(n_boot),
+                      indicative=pool.n_blocks < MIN_BLOCKS)
+    return out
+
+
 def _pairwise(pool, a, b, mask, budget, margin, signs):
     ga, gb = hits(pool, a, budget), hits(pool, b, budget)
     w = pool.ev_weight * mask

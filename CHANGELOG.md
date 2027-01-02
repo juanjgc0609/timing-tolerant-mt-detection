@@ -3,6 +3,16 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-02
+
+- P1 runner (task P-0 to P-3; `experiments/exploratory/P1/runner.md`), declared before any run on tuning records:
+  `ttmt.p1.pilot` (loop over the 50 records, resumable store keyed by configuration, frozen comparators re-run with
+  their terms, one scoring pool through `ttmt.atlas.froc`, controls 1 and 4-7 of the card as amended, stage-loss
+  table of the primary cell, data-use ledger row), `experiments/exploratory/P1/run_p1.py`,
+  `experiments/exploratory/P1/cells_registered.json` (the registered configuration), `froc.paired_describe`
+  (paired difference with its block-bootstrap interval; seed stream "bootstrap" 3) and `tests/test_p1_pilot.py`
+  (in CI). Nothing was run on tuning records.
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with

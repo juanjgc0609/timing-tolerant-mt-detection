@@ -1,0 +1,500 @@
+"""Runner of pilot P1 on the tuning partition (`experiments/exploratory/P1/card.md`, with its amendments): the loop
+over the records, the frozen comparators, the scoring, the card's controls, the stage-loss table of arm D and the
+data-use ledger row.
+
+Nothing here chooses a parameter. What runs is read from a cells file (JSON, committed before the run, see
+``load_cells``): every arm-D cell, its per-dataset ``ArmDConfig`` overrides and station terms, and exactly one primary
+cell. Only the fields in ``OVERRIDABLE`` may be overridden (the card freezes every other value of ``ArmDConfig``).
+
+Stages (each resumable: a finished (method, record) is stored once under ``out/dets/`` with its key, and a stored
+result whose key differs from the current one stops the run instead of being reused or overwritten):
+
+- ``arm``: arm D of every cell on every record (``ttmt.p1.arm_d.run_tuning_record``).
+- ``comparators``: every frozen comparator re-run through ``ttmt.associate.pipeline.runner`` with its frozen
+  parameters and the amendment-6 station terms (control 1 compares these with the frozen numbers).
+- ``score``: one pool with every method (``ttmt.atlas.froc``, the module of the registered scoring, rule 27), the
+  operating point at 30 false detections per hour, the endpoint and the controls.
+
+Scoring and definitions come only from ``ttmt.atlas.froc``, ``ttmt.associate.tune`` and ``ttmt.stats``.
+"""
+import hashlib
+import json
+import os
+import time
+
+import numpy as np
+
+from ..atlas import froc as F
+from ..atlas.schema import Detections
+from ..associate import tune as TU
+
+PARTITION = "b60d99b3d0bbbbfa"                  # ATLAS-0 amendment 1 item 4 (card, "Data")
+BOOT_SEED, N_BOOT = 20261206, 10000             # card, "Endpoint and reading"
+NI_MARGIN = 0.05                                # card, validity conditions (Δ_C ≥ −0.05 on the point estimate)
+CONTROL4_MARGIN = 0.05                          # card, control 4
+OVERRIDABLE = ("operator", "gcal_file", "matched_fc", "lag_ps", "lag_fc")
+EVENT_FREE_S = 10.0                             # control 6: a detection this far (s) from every catalogued origin
+LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | read by our arms for the first time; comparators "
+              "re-run frozen | development number, not a claim | `experiments/exploratory/P1/card.md` |")
+
+
+# ------------------------------------------------------------------------------------------------------- cells
+def load_cells(path):
+    """the cells file: {"cells": [{"name", "primary": bool, "datasets": {dataset: {"overrides": {...}, "terms":
+    path | null}}}], ...}. Exactly one primary; names unique; only OVERRIDABLE fields overridden. Paths inside are
+    relative to the repository root (the file's parents until a .git) or absolute."""
+    raw = open(path, "rb").read()
+    d = json.loads(raw)
+    cells = d.get("cells")
+    if not cells:
+        raise ValueError(f"{path}: no cells")
+    names = [c["name"] for c in cells]
+    if len(set(names)) != len(names):
+        raise ValueError(f"{path}: repeated cell names")
+    if sum(bool(c.get("primary")) for c in cells) != 1:
+        raise ValueError(f"{path}: exactly one cell must be primary")
+    for c in cells:
+        if not c.get("datasets"):
+            raise ValueError(f"cell {c['name']}: no datasets")
+        for ds, spec in c["datasets"].items():
+            bad = set(spec.get("overrides", {})) - set(OVERRIDABLE)
+            if bad:
+                raise ValueError(f"cell {c['name']} / {ds}: frozen ArmDConfig fields overridden: {sorted(bad)}")
+            if set(spec) - {"overrides", "terms"}:
+                raise ValueError(f"cell {c['name']} / {ds}: unknown keys {sorted(set(spec) - {'overrides', 'terms'})}")
+    d["sha256"] = hashlib.sha256(raw).hexdigest()
+    d["path"] = str(path)
+    return d
+
+
+def primary(cells):
+    return next(c for c in cells["cells"] if c.get("primary"))
+
+
+def repo_path(p, root):
+    return p if os.path.isabs(p) else os.path.join(root, p)
+
+
+def subset_terms(path, codes):
+    """(k, 2) onset station terms of the file (codes + terms_P_S_s, as ST-RETUNE writes it) for the stations codes,
+    in that order; a missing station stops."""
+    d = json.load(open(path))
+    have = [str(c) for c in d["codes"]]
+    miss = [c for c in codes if c not in have]
+    if miss:
+        raise ValueError(f"{path}: stations {miss} have no terms")
+    T = np.asarray(d["terms_P_S_s"], float)
+    return T[[have.index(c) for c in codes]]
+
+
+def subset_gcal(path, codes, out_dir):
+    """a calibration file (``ttmt.p1.arm_d.load_gcal`` format) restricted to the stations codes, in that order: rows
+    of c4 (order P block then S block, 3 components per station) and delays taken, nothing renormalised (the span of
+    the operator is unchanged by one overall scale); ``excluded`` and ``delay_exempt`` keep only the kept stations.
+    Written once to out_dir/<parent sha 12>_<codes>.json with ``parent_sha256``; returns its path."""
+    raw = open(path, "rb").read()
+    d = json.loads(raw)
+    st = [str(s) for s in d["stations"]]
+    miss = [c for c in codes if c not in st]
+    if miss:
+        raise ValueError(f"{path}: stations {miss} are not in the calibration file")
+    ns, idx = len(st), [st.index(c) for c in codes]
+    c4 = np.asarray(d["c4"], float).reshape(2, ns, 3)[:, idx, :].reshape(-1)
+    out = dict(d)
+    out.update(c4=c4.tolist(), delays=np.asarray(d["delays"], float)[idx].tolist(), stations=list(codes),
+               parent_sha256=hashlib.sha256(raw).hexdigest(), parent_path=str(path))
+    for key in ("excluded", "delay_exempt"):
+        if key in d:
+            out[key] = [x for x in d[key] if str(x[0]) in codes]
+    os.makedirs(out_dir, exist_ok=True)
+    p = os.path.join(out_dir, f"{out['parent_sha256'][:12]}_{'-'.join(codes)}.json")
+    body = json.dumps(out, indent=1, sort_keys=True).encode()
+    if os.path.exists(p):
+        if open(p, "rb").read() != body:
+            raise ValueError(f"{p} exists with other content")
+    else:
+        _atomic_write(p, body)
+    return p
+
+
+def cell_setup(cell, rec, root, derived_dir):
+    """(ArmDConfig, terms (k, 2) or None, key) of a cell on one record (raw manifest entry)."""
+    from .arm_d import ArmDConfig
+    ds = rec["dataset"]
+    if ds not in cell["datasets"]:
+        raise ValueError(f"cell {cell['name']} declares no configuration for dataset {ds!r} (record {rec['name']})")
+    spec = cell["datasets"][ds]
+    ov = dict(spec.get("overrides", {}))
+    sub = record_subset(rec)
+    codes = [rec["stations"]["code"][i] for i in sub]
+    key = {"cell": cell["name"], "dataset": ds, "overrides": dict(ov), "codes": codes}
+    if ov.get("gcal_file"):
+        src = repo_path(ov["gcal_file"], root)
+        ov["gcal_file"] = subset_gcal(src, codes, derived_dir)
+        key["gcal_sha256"] = _sha(src)
+    if "lag_ps" in ov:
+        ov["lag_ps"] = tuple(ov["lag_ps"])
+    terms = None
+    if spec.get("terms"):
+        tp = repo_path(spec["terms"], root)
+        terms = subset_terms(tp, codes)
+        key["terms_sha256"] = _sha(tp)
+    return ArmDConfig(**ov), terms, key
+
+
+def record_subset(rec):
+    subs = {tuple(s) for s in rec["subsets"] if s is not None}
+    if len(subs) != 1:
+        raise ValueError(f"record {rec['name']}: {len(subs)} station subsets; arm D needs one per record")
+    return list(next(iter(subs)))
+
+
+# ------------------------------------------------------------------------------------------------------ records
+def load_records(manifests, method="arm_d"):
+    """[(raw manifest entry, manifest dir, TuningRecord)] of every manifest, in file order."""
+    out = []
+    for m in manifests:
+        raw = json.load(open(m))["records"]
+        recs = TU.load_manifest(m, method)
+        if [r["name"] for r in raw] != [r.name for r in recs]:
+            raise ValueError(f"{m}: record order differs between the manifest and load_manifest")
+        out += [(a, os.path.dirname(os.path.abspath(m)), b) for a, b in zip(raw, recs)]
+    names = [r[2].name for r in out]
+    if len(set(names)) != len(names):
+        raise ValueError("repeated record names across the manifests")
+    return out
+
+
+def smoke_names(records, n=5, k=8):
+    """card, Procedure step 3: the first five records with k = 8 in run_name order."""
+    names = sorted(r[2].name for r in records if int(r[2].k) == k)
+    if len(names) < n:
+        raise ValueError(f"only {len(names)} records with k = {k}")
+    return names[:n]
+
+
+def select(records, names):
+    have = {r[2].name: r for r in records}
+    miss = [x for x in names if x not in have]
+    if miss:
+        raise ValueError(f"records not in the manifests: {miss}")
+    return [have[x] for x in names]
+
+
+# -------------------------------------------------------------------------------------------------------- store
+def _sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def _atomic_write(path, body):
+    tmp = f"{path}.tmp{os.getpid()}"
+    with open(tmp, "wb") as fh:
+        fh.write(body)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+class Store:
+    """one file per (method, record): out/dets/<method>/<record>.npz (t, xyz, s) plus .json (key and meta). A
+    stored result is reused only when its key equals the current one; another key stops the run (never overwritten
+    silently). Writes are atomic, so a cut leaves either nothing or a complete file."""
+
+    def __init__(self, out):
+        self.root = os.path.join(out, "dets")
+
+    def _paths(self, method, name):
+        d = os.path.join(self.root, method.replace("/", "_").replace(":", "_"))
+        return os.path.join(d, name + ".npz"), os.path.join(d, name + ".json")
+
+    def get(self, method, name, key):
+        pz, pj = self._paths(method, name)
+        if not (os.path.exists(pz) and os.path.exists(pj)):
+            return None
+        side = json.load(open(pj))
+        if side["key"] != _jsonable(key):
+            raise RuntimeError(f"stored {method}/{name} has another key:\n stored {side['key']}\n now    "
+                               f"{_jsonable(key)}\nmove {os.path.dirname(pz)} away to recompute")
+        z = np.load(pz, allow_pickle=False)
+        return Detections(z["t"], z["xyz"], z["s"], side["meta"])
+
+    def put(self, method, name, key, det, wall_s):
+        pz, pj = self._paths(method, name)
+        os.makedirs(os.path.dirname(pz), exist_ok=True)
+        import io
+        buf = io.BytesIO()
+        np.savez(buf, t=np.asarray(det.t, float), xyz=np.asarray(det.xyz, float), s=np.asarray(det.s, float))
+        _atomic_write(pz, buf.getvalue())
+        side = {"key": _jsonable(key), "meta": _jsonable(det.meta), "wall_s": round(float(wall_s), 2),
+                "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        _atomic_write(pj, json.dumps(side, indent=1, sort_keys=True).encode())
+
+
+def _jsonable(x):
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if isinstance(x, np.ndarray):
+        return _jsonable(x.tolist())
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, (np.floating, float)):
+        v = float(x)
+        return v if np.isfinite(v) else str(v)
+    if isinstance(x, (np.bool_,)):
+        return bool(x)
+    return x
+
+
+# ---------------------------------------------------------------------------------------------------- arm D run
+def run_arm(cells, records, reader_of, store, root, code, weights="original", log=print, run_record=None):
+    """arm D of every cell on every record (resumable); returns {cell: {record: Detections}} as stored (the score reads
+    exactly what is on disk). reader_of(set_id) -> SetReader of the "tune" partition.
+    run_record: injectable ``run_tuning_record`` (tests). Records of one (cell, set, k, dataset) share one ArmD."""
+    from .arm_d import run_tuning_record
+    run_record = run_record or run_tuning_record
+    derived = os.path.join(store.root, "..", "derived")
+    dets = {}
+    for cell in cells["cells"]:
+        arms, got = {}, dets.setdefault(cell["name"], {})
+        for raw, mdir, rec in records:
+            cfg, terms, key = cell_setup(cell, raw, root, derived)
+            key.update(method="arm_d", code=code, weights=weights, record=rec.name, cells_sha256=cells["sha256"])
+            have = store.get(cell["name"], rec.name, key)
+            if have is not None:
+                got[rec.name] = have
+                continue
+            t0 = time.time()
+            ak = (raw["set_id"], tuple(key["codes"]), json.dumps(_jsonable(key["overrides"]), sort_keys=True))
+            det, arms[ak] = run_record(raw, mdir, reader_of(raw["set_id"]), weights=weights, terms=terms, cfg=cfg,
+                                       arm=arms.get(ak))
+            store.put(cell["name"], rec.name, key, det, time.time() - t0)
+            got[rec.name] = store.get(cell["name"], rec.name, key)
+            log(f"{cell['name']} {rec.name}: {len(det)} detections ({time.time() - t0:.1f} s)")
+    return dets
+
+
+# ------------------------------------------------------------------------------------------------- comparators
+def run_comparators(frozen_paths, records, terms_by_dataset, store, root, log=print, runner_of=None):
+    """every frozen comparator on every record with its frozen parameters (resumable). terms_by_dataset: dataset ->
+    terms path (amendment 6) or None. Returns ({name: frozen dict}, {name: {record: Detections}}). Each record is
+    run, as tune.run does (the k subset enters only the scoring)."""
+    if runner_of is None:
+        from ..associate import pipeline as PL
+        runner_of = PL.runner
+    out, dets = {}, {}
+    for fp in frozen_paths:
+        fz = json.load(open(fp))
+        method = fz["method"]
+        name = os.path.splitext(os.path.basename(fp))[0]
+        run, got = runner_of(method), dets.setdefault(name, {})
+        for raw, _mdir, rec in records:
+            tp = terms_by_dataset.get(raw["dataset"])
+            key = {"method": method, "frozen": name, "frozen_sha256": _sha(fp), "record": rec.name,
+                   "terms_sha256": _sha(repo_path(tp, root)) if tp else None}
+            have = store.get(name, rec.name, key)
+            if have is not None:
+                got[rec.name] = have
+                continue
+            r = rec
+            if tp:
+                r.data["terms"] = subset_terms(repo_path(tp, root), list(rec.data["frame"].codes))
+            t0 = time.time()
+            det = run(dict(fz["params"]), r)
+            store.put(name, rec.name, key, det, time.time() - t0)
+            got[rec.name] = store.get(name, rec.name, key)
+            log(f"{name} {rec.name}: {len(det)} detections ({time.time() - t0:.1f} s)")
+        out[name] = fz
+    return out, dets
+
+
+# ------------------------------------------------------------------------------------------------------ scoring
+def build_pool(records, dets, duplicator_of=None):
+    """one pool with every method: dets[method][record name] -> Detections (the same scoring as tune.objective,
+    which builds one pool per method over the same events). duplicator_of: the comparator whose duplicator is
+    added as "dup:<name>" (control 5)."""
+    hours = np.concatenate([r.block_hours for _a, _m, r in records])
+    strata = np.concatenate([np.full(len(r.block_hours), r.stratum) for _a, _m, r in records])
+    pool = F.Pool(hours, strata)
+    off, index = 0, []
+    for _a, _m, r in records:
+        ev_block = np.array([r.block(t) for t in r.truth.t], int) + off
+        runs = {m: d[r.name] for m, d in dets.items()}
+        F.score_record(pool, r.truth, r.k, r.subsets, r.centroid, ev_block, lambda t, r=r, o=off: r.block(t) + o,
+                       runs, duplicator_of=duplicator_of, weights=r.weights)
+        index += [(r.name, e) for e in range(r.truth.n_events)]
+        off += len(r.block_hours)
+    return pool, index
+
+
+def masks(pool):
+    T = pool.ev_regime == "T"
+    Cm = (pool.ev_regime == "C") | (pool.ev_regime == "iso")
+    return {"T": T, "C": Cm, "iso": pool.ev_regime == "iso"}
+
+
+def recalls(pool, method, budget=TU.BUDGET):
+    got = F.hits(pool, method, budget)
+    mk = masks(pool)
+    rT, rC = F.recall(pool, got, mk["T"]), F.recall(pool, got, mk["C"])
+    return dict(objective=(rT + rC) / 2, recall_T=rT, recall_C=rC,
+                recall_iso=F.recall(pool, got, mk["iso"]) if mk["iso"].any() else float("nan"),
+                n_T=int(mk["T"].sum()), n_C=int(mk["C"].sum()), n_iso=int(mk["iso"].sum()))
+
+
+def threshold(pool, method, budget=TU.BUDGET):
+    s, lab, _ = pool.runs[method]
+    return F.operating_point(s, lab, np.ones(len(s)), float(pool.block_hours.sum()), budget)
+
+
+def control1(records, dets, frozen):
+    """card control 1: each frozen comparator re-run reproduces its frozen objective, recall_T and recall_C (the
+    frozen files store 6 decimals: equality at that rounding), through tune.objective itself."""
+    rows = {}
+    for name, fz in frozen.items():
+        recs = [r for _a, _m, r in records]
+        obj, rT, rC, nT, nC, _h = TU.objective(recs, [dets[name][r.name] for r in recs])
+        got = {"objective": round(obj, 6), "recall_T": round(rT, 6), "recall_C": round(rC, 6)}
+        want = {k: round(float(fz[k]), 6) for k in got}
+        rows[name] = dict(got=got, frozen=want, n_T=nT, n_C=nC, passes=got == want)
+    return rows
+
+
+def best_comparator(rec_rows, eligible):
+    """ADR-0011 item 2: the highest recall in T among the eligible comparators (ties: first in name order)."""
+    el = sorted(eligible)
+    return max(el, key=lambda m: (rec_rows[m]["recall_T"], -el.index(m)))
+
+
+def zone(dT, lo):
+    """card reading table (four zones of ADR-0013 item 2) on the primary cell."""
+    if dT >= 0.05:
+        return "target met (>= 0.05)"
+    if dT > 0.02:
+        return "director's minimum met, target not met (0.02 < dT < 0.05)"
+    if dT > 0 and lo > 0:
+        return "real effect below the minimum (0 < dT <= 0.02, interval excludes 0)"
+    return "clear failure of this pilot (stage-loss table before any decision)"
+
+
+def loss_table(pool, index, records, dets, method, budget=TU.BUDGET):
+    """stage of every missed target of method (P-3): proposal (no detection within LOC+T, cost <= 1), resolution (a
+    detection within LOC+T but labelled to another event or neutral), budget (a detection labelled to this target
+    below the operating point). Counts per regime."""
+    from .. import stats as S
+    thr = threshold(pool, method, budget)
+    got = F.hits(pool, method, budget)
+    by = {r.name: r for _a, _m, r in records}
+    stage = np.array(["hit"] * len(index), object)
+    for j, (name, e) in enumerate(index):
+        if got[j] or pool.ev_regime[j] == "":
+            continue
+        r, d = by[name], dets[method][name]
+        if len(d) == 0:
+            stage[j] = "proposal"
+            continue
+        c = S.cost_matrix(d.xyz[:, :2], d.t, r.truth.xyz[:, :2], r.truth.t)
+        if not (c[:, e] <= 1.0 + 1e-12).any():
+            stage[j] = "proposal"
+            continue
+        lab = F.label(d, r.truth, np.ones(r.truth.n_events, bool))
+        stage[j] = "budget" if ((lab == e) & (d.s < thr)).any() else "resolution"
+    out = {}
+    for k, mk in masks(pool).items():
+        out[k] = {s: int((stage[mk] == s).sum()) for s in ("hit", "proposal", "resolution", "budget")}
+    return out, thr
+
+
+def control4(records, dets, arm, best, budget=TU.BUDGET):
+    """card control 4 on the given (smoke) records: recall on the isolated targets of arm D >= the best comparator's
+    minus 0.05, each with its operating point on these records."""
+    pool, _ = build_pool(records, {m: dets[m] for m in (arm, best)})
+    a, b = recalls(pool, arm, budget), recalls(pool, best, budget)
+    return dict(arm=arm, best=best, recall_iso_arm=a["recall_iso"], recall_iso_best=b["recall_iso"], n_iso=a["n_iso"],
+                passes=bool(np.isfinite(a["recall_iso"]) and np.isfinite(b["recall_iso"])
+                            and a["recall_iso"] >= b["recall_iso"] - CONTROL4_MARGIN))
+
+
+def control5(records, dets, arm, best, budget=TU.BUDGET):
+    """card control 5: the duplicator of the best comparator must not beat it in T at 0.025 (froc.gate's control)."""
+    pool, _ = build_pool(records, {m: dets[m] for m in (arm, best)}, duplicator_of=best)
+    g = F.gate(pool, arm, [best], budget, duplicator_of=(best, "dup:" + best))
+    return dict(g["control"], passes=not g["control"]["broken"])
+
+
+def control6(pool, records, dets, methods, budget=TU.BUDGET):
+    """card control 6 (descriptive): detections at or above each method's operating point that lie more than
+    EVENT_FREE_S from every catalogued origin of their record."""
+    out = {}
+    for m in methods:
+        thr, n = threshold(pool, m, budget), 0
+        for _a, _m, r in records:
+            d = dets[m][r.name]
+            sel = d.t[d.s >= thr]
+            if len(sel):
+                gap = np.min(np.abs(sel[:, None] - np.asarray(r.truth.t)[None]), axis=1) if r.truth.n_events else \
+                    np.full(len(sel), np.inf)
+                n += int((gap > EVENT_FREE_S).sum())
+        out[m] = n
+    return out
+
+
+def control7(dets, arm, thr, kmax):
+    """card control 7 (descriptive): per record, windows that fill kmax atoms whose lowest gate score is >= thr."""
+    out = {}
+    for name, d in dets[arm].items():
+        ws = d.meta.get("window_scores", [])
+        out[name] = int(sum(len(w) >= kmax and min(w) >= thr for w in ws if len(w)))
+    return out
+
+
+def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_records, n_boot=N_BOOT, seed=BOOT_SEED,
+          kmax=6):
+    """the report of a run. Control 1 on all_records (the 50: the frozen numbers are those of the whole partition);
+    if it fails nothing else is read. Then, on records (the 5 smoke records for P-1, the 50 for P-2), the endpoint
+    of every cell against the best comparator, the primary's validity and zone, controls 5-7 and the stage-loss
+    table; control 4 on smoke_records. smoke: the run is P-1 (controls 1, 4 and 5 decide; no zone is read)."""
+    rep = {"cells_sha256": cells["sha256"], "records": [r.name for _a, _m, r in records],
+           "partition_all": TU.partition_hash([r for _a, _m, r in all_records]),
+           "partition": TU.partition_hash([r for _a, _m, r in records]), "budget": TU.BUDGET}
+    rep["control1"] = control1(all_records, dets, frozen)
+    rep["control1_passes"] = all(v["passes"] for v in rep["control1"].values())
+    if not rep["control1_passes"]:
+        rep["stop"] = "control 1 fails: nothing is read (rule 26)"
+        return rep
+    comps = list(frozen)
+    arms = [c["name"] for c in cells["cells"]]
+    pool, index = build_pool(records, {m: dets[m] for m in comps + arms})
+    rows = {m: recalls(pool, m) for m in comps + arms}
+    rep["recalls"] = rows
+    best = best_comparator(rows, eligible)
+    rep["best_comparator"], rep["eligible_for_best"] = best, sorted(eligible)
+    mk = masks(pool)
+    rep["cells"] = {}
+    for a in arms:
+        pd_ = F.paired_describe(pool, a, best, {"T": mk["T"], "C": mk["C"]}, n_boot=n_boot, seed=seed)
+        rep["cells"][a] = {"delta_T": pd_["T"], "delta_C": pd_["C"],
+                           "objective_delta": rows[a]["objective"] - rows[best]["objective"]}
+    p = primary(cells)["name"]
+    rep["primary"] = p
+    c4 = control4(smoke_records, dets, p, best)
+    c5 = control5(records, dets, p, best)
+    rep["control4"], rep["control5"] = c4, c5
+    rep["control6"] = control6(pool, records, dets, comps + arms)
+    lt, thr = loss_table(pool, index, records, dets, p)
+    rep["loss_table_primary"], rep["threshold_primary"] = lt, thr
+    rep["control7"] = control7({p: {r.name: dets[p][r.name] for _a, _m, r in records}}, p, thr, kmax)
+    dC = rep["cells"][p]["delta_C"]
+    validity = {"control1": True, "control5": c5["passes"], "noninferiority_C": dC["diff"] >= -NI_MARGIN}
+    rep["validity"] = validity
+    if smoke:
+        rep["smoke_passes"] = bool(c4["passes"] and c5["passes"])
+        rep["reading"] = "smoke run (P-1): controls 1, 4 and 5 decide; no zone is read"
+    elif not all(validity.values()):
+        rep["reading"] = "a validity condition fails: nothing is read; the failure is reported first"
+    else:
+        dT = rep["cells"][p]["delta_T"]
+        rep["reading"] = zone(dT["diff"], dT["lo"])
+    rep["ledger_row"] = LEDGER_ROW
+    return rep

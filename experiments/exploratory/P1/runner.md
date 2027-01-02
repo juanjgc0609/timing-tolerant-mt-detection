@@ -1,0 +1,64 @@
+# P1 runner: how the card is implemented (declared 2 January 2027, before any run of the runner on tuning records)
+
+Code: `src/ttmt/p1/pilot.py` (loop, store, scoring, controls), `experiments/exploratory/P1/run_p1.py` (command),
+`tests/test_p1_pilot.py` (known-truth tests, in CI). It chooses no parameter: what runs is read from a cells file
+committed before the run. `cells_registered.json` is the configuration the card registers today (one cell, straight
+ray, lag 0.25 s, amendment-6 terms at Ridgecrest, none at Hi-net). If the owner approves amendment 2, its cells file
+replaces it by commit before P-1.
+
+## What the runner does
+
+1. Loads both tuning manifests and stops unless the partition hash is `b60d99b3d0bbbbfa`.
+2. Re-runs every frozen comparator on the 50 records with its frozen parameters and, for frozen files made with
+   station terms, the same terms file (checked by the sha prefix stored in the frozen file's `env`).
+3. Runs arm D of every cell on the run's records: P-1 = the five records of the card (the first five with k = 8 in
+   `run_name` order), P-2 = the 50. Records of one (cell, set, station subset) share one `ArmD`.
+4. Scores everything in one pool with `ttmt.atlas.froc` (rule 27): 30 false detections per hour, LOC+T-V, prevalence
+   weights of the records, operating point per method on the run's records.
+5. Writes `report_<run>.json` and a text summary to the log.
+
+Every (method, record) result is stored once, atomically, with its key (cell, overrides, station codes, sha256 of the
+cells file, the calibration file and the terms file, code version, weights). A re-run of the same command after a
+cut reuses what is stored. A stored result with another key stops the run; it is never overwritten.
+
+## Choices the card leaves to the runner (for review; none depends on a P1 number)
+
+- **Control 1 is read on all 50 records, in P-1 too.** The frozen numbers are those of the whole partition, and the
+  comparators cost seconds per record. Equality is at the 6 decimals the frozen files store, through
+  `ttmt.associate.tune.objective` itself. If it fails, the report stops there.
+- **Δ_T and Δ_C intervals:** `froc.paired_describe` (new; same resampler as `froc.describe`, both operating points
+  re-derived in each replicate from the same blocks), 10 000 draws, seed 20261206. It also gives the paired counts.
+- **Control 4** is read on the five smoke records, against the best comparator of the run, each method with its
+  operating point on those records.
+- **Control 5** uses `froc.gate`'s duplicator control on the primary cell and the best comparator.
+- **Control 6** (descriptive) counts detections at or above each method's operating point that lie more than 10 s from
+  every catalogued origin of their record.
+- **Control 7** (descriptive) counts, per record, windows with kmax atoms whose lowest gate score is at or above the
+  primary's operating point.
+- **Stage-loss table (P-3)** of the primary: each missed target is put in proposal (no detection within LOC+T),
+  resolution (a detection within LOC+T but not eligible for it or taken by another event) or budget (its own
+  detection below the operating point). Arm D has no separate picker stage: it reads probabilities, not picks.
+- **P-2 reuses the five P-1 results** when their key is identical (same code, cells file and records): it is the same
+  computation. A change of code or cells between P-1 and P-2 recomputes them.
+- **Best comparator:** highest recall in T among the frozen files given and not marked `--not-eligible` (HARPA while
+  amendment 5 is not anchored).
+- **Picker weights:** "original", the default of `run_tuning_record` and the weights of the frozen a6 comparators.
+
+## Known limits
+
+- The five smoke records are all Ridgecrest (Hi-net has no k = 8 subset: 7 stations). The Hi-net path of arm D is
+  first read in P-2. Its known-truth tests are synthetic only.
+- The runner assumes one station subset per record, as `run_tuning_record` does.
+- A calibration file (`gcal_file`) is cut to each record's stations (`pilot.subset_gcal`: rows of c4 and delays
+  taken in the record's order, nothing renormalised); the derived file is written under `out/derived/` with the
+  sha256 of its parent.
+
+## Tests (rules 39 and 40)
+
+`tests/test_p1_pilot.py` on a fake tuning world written in the manifest format (two datasets, pairs 0.4 s apart and
+isolated events, injected methods) and one real arm D record:
+- positive: an oracle arm beats a weak comparator in T (interval above 0); control 1 passes on the comparator's own
+  numbers; the real `run_tuning_record` through the runner hits the three sources of the arm D known-truth record;
+- negative: an arm that copies the comparator gives Δ_T = Δ_C = 0 with interval [0, 0]; control 1 fails on a frozen
+  number changed in the 6th decimal and nothing else is read; control 5 reports the gain of duplicates of
+  pair-midpoint detections; frozen `ArmDConfig` fields cannot be overridden; a stored result with another key stops.

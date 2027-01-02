@@ -1,0 +1,10 @@
+{
+ "card": "experiments/exploratory/P1/card.md (with amendment 1)",
+ "note": "The configuration the card registers today: one arm D cell, straight-ray operator, lag 0.25 s, the comparators' amendment-6 station terms at Ridgecrest and none at Hi-net. Replaced by the cells file of amendment 2 only if the owner approves it.",
+ "cells": [
+  {"name": "D-rec", "primary": true,
+   "datasets": {
+    "ridgecrest_2019": {"overrides": {}, "terms": "experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019.json"},
+    "hinet_2012": {"overrides": {}, "terms": null}}}
+ ]
+}

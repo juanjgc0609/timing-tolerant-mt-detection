@@ -1,0 +1,314 @@
+"""Runner of pilot P1 (ttmt.p1.pilot): known-truth tests on a small fake tuning world written to disk in the
+manifest format of ttmt.associate.records (rules 39 and 40).
+
+World: two datasets (8 stations "ridgecrest_2019", 6 stations "hinet_2012"), 1 h records, each with 4 close pairs
+(origins 0.4 s apart at one place: regime T) and 4 isolated events 40 s apart (regime iso), arrivals from a
+homogeneous medium. Methods are injected: an oracle arm that detects every catalogued event, a "weak" comparator that
+detects the isolated events and only the first event of each pair, plus false detections at low score.
+
+Positive controls: the oracle arm beats the weak comparator in T (dT > 0, interval above 0) with dC >= 0; control 1
+passes when the frozen numbers are those of the same comparator re-run.
+Negative controls: an arm that copies the comparator gives dT = dC = 0 exactly (interval [0, 0]); control 1 fails when
+a frozen number differs in the 6th decimal, and then nothing else is read. Control 5 both ways: it passes for the
+weak comparator (its duplicates gain nothing in T), and it reports the gain of a comparator that puts one detection
+at the midpoint of each pair (no hit), whose duplicates, half the separation either side, land on both events.
+Plumbing: smoke selection (first five k = 8 by name), resumability (a second run calls nothing; another key stops),
+refusal of frozen ArmDConfig overrides, calibration-file subsetting, and the real arm D on one generated record.
+"""
+import json
+import os
+
+import numpy as np
+import pytest
+
+from ttmt.associate import pickers
+from ttmt.associate import records as R
+from ttmt.atlas.schema import Detections, Truth
+from ttmt.p1 import pilot as P
+
+VP, VS = 6.0, 3.5
+DUR = 3600.0                                       # 1 h per record: budget 30 false detections each
+
+
+def _truth(rng, STA):
+    t, xyz = [], []
+    for j in range(4):                                             # close pairs (T)
+        x = np.r_[rng.uniform(-5, 5, 2), 8.0]
+        t0 = 20.0 + 40.0 * j
+        t += [t0, t0 + 0.4]
+        xyz += [x, x + np.r_[0.3, 0.0, 0.0]]
+    for j in range(4):                                             # isolated (iso)
+        t.append(180.0 + 30.0 * j)
+        xyz.append(np.r_[rng.uniform(-5, 5, 2), 8.0])
+    t, xyz = np.array(t), np.array(xyz)
+    d = np.linalg.norm(xyz[:, None, :] - STA[None], axis=-1)
+    arr = np.stack([t[:, None] + d / VP, t[:, None] + d / VS], -1)
+    m = len(t)
+    pair = np.r_[np.repeat(np.arange(4), 2), -np.ones(4, int)]
+    return Truth(np.arange(m), t, xyz, np.full(m, 2.0), arr, np.full((m, len(STA)), 10.0), 0.0, DUR,
+                 np.ones(m, bool), pair, np.full(m, np.nan), arr.copy())
+
+
+def _write_set(root, set_id, dataset, ns, labels, ks, rng):
+    d = os.path.join(root, set_id)
+    os.makedirs(d, exist_ok=True)
+    STA = np.c_[rng.uniform(-15, 15, (ns, 2)), np.zeros(ns)]
+    codes = [f"{set_id[:2].upper()}{i}" for i in range(ns)]
+    recs = []
+    for lab in labels:
+        tr = _truth(rng, STA)
+        R.save_truth(os.path.join(d, f"truth_{lab}.npz"), tr)
+        pickers.save_probabilities(os.path.join(d, f"prob_{lab}.npz"), np.zeros((ns, 10, 2), np.float32), 0.01, 0.0,
+                                   codes, "PhaseNet", "original")
+        for k in ks:
+            recs.append({"name": R.run_name(lab, k), "partition": "tune", "truth": f"truth_{lab}.npz", "k": k,
+                         "stations": {"code": codes, "xyz": STA.tolist()}, "subsets": [list(range(k))] * len(tr.t),
+                         "centroid": [0.0, 0.0], "block_edges": [0.0, DUR], "stratum": 0,
+                         "prob": {"original": f"prob_{lab}.npz"}, "velocity": R.VELOCITY[dataset],
+                         "dataset": dataset, "set_id": set_id, "label": lab})
+    p = os.path.join(d, "tune_phasenet.json")
+    json.dump({"set_id": set_id, "records": recs}, open(p, "w"))
+    return p
+
+
+@pytest.fixture()
+def world(tmp_path):
+    rng = np.random.default_rng(20270102)
+    m1 = _write_set(str(tmp_path), "ss_rc", "ridgecrest_2019", 8, [f"r{i}" for i in range(6)], (4, 8), rng)
+    m2 = _write_set(str(tmp_path), "ss_hn", "hinet_2012", 6, [f"h{i}" for i in range(3)], (4, 6), rng)
+    return dict(root=str(tmp_path), manifests=[m1, m2], records=P.load_records([m1, m2]))
+
+
+def _oracle(truth, idx=None, s=10.0):
+    idx = np.arange(truth.n_events) if idx is None else np.asarray(idx, int)
+    return truth.t[idx], truth.xyz[idx], np.full(len(idx), s)
+
+
+def _with_false(truth, t, x, s, rng_seed):
+    rng = np.random.default_rng(rng_seed)
+    tf = rng.uniform(0, DUR, 3)
+    return Detections(np.r_[t, tf], np.r_[x, np.c_[rng.uniform(30, 40, (3, 2)), np.full(3, 5.0)]],
+                      np.r_[s, np.full(3, 0.5)])
+
+
+def _weak(truth, seed=1):
+    keep = [e for e in range(truth.n_events) if truth.pair[e] < 0 or e % 2 == 0]
+    return _with_false(truth, *_oracle(truth, keep, 5.0), seed)
+
+
+def _weak_runner(method):
+    return lambda cfg, rec: _weak(rec.truth, seed=int(cfg.get("seed", 1)))
+
+
+def _cells(tmp, name="cells.json", primary="D-a", cells=("D-a",), overrides=None):
+    d = {"cells": [{"name": c, "primary": c == primary,
+                    "datasets": {ds: {"overrides": dict(overrides or {}), "terms": None}
+                                 for ds in ("ridgecrest_2019", "hinet_2012")}} for c in cells]}
+    p = os.path.join(tmp, name)
+    json.dump(d, open(p, "w"))
+    return P.load_cells(p)
+
+
+def _frozen(tmp, recs, name="fake+weak_a6", tweak=0.0):
+    from ttmt.associate import tune as TU
+    obj, rT, rC, *_ = TU.objective([r for _a, _m, r in recs], [_weak(r.truth) for _a, _m, r in recs])
+    p = os.path.join(tmp, name + ".json")
+    json.dump({"method": "fake+weak", "params": {"seed": 1}, "objective": round(obj, 6),
+               "recall_T": round(rT + tweak, 6), "recall_C": round(rC, 6)}, open(p, "w"))
+    return p
+
+
+def _arm_runner(kind, calls=None):
+    def run(raw, mdir, reader, weights, terms, cfg, arm):
+        if calls is not None:
+            calls.append(raw["name"])
+        tr = reader.truth(raw["label"])
+        if kind == "oracle":
+            det = _with_false(tr, *_oracle(tr), 7)
+        else:
+            det = _weak(tr)
+        det.meta.update(window_scores=[[20.0] * 6, [0.01] * 6, [20.0]], record=raw["name"])
+        return det, arm
+    return run
+
+
+class _Reader:
+    def __init__(self, recs):
+        self.by = {a["label"]: r.truth for a, _m, r in recs}
+
+    def truth(self, label):
+        return self.by[label]
+
+
+def _run(world, kind, cells, tmp, frozen_tweak=0.0, smoke=False, calls=None):
+    recs = world["records"]
+    fp = _frozen(tmp, recs, tweak=frozen_tweak)
+    store = P.Store(os.path.join(tmp, "out"))
+    frozen, dets = P.run_comparators([fp], recs, {}, store, world["root"], log=lambda m: None, runner_of=_weak_runner)
+    sm = P.select(recs, P.smoke_names(recs))
+    run_recs = sm if smoke else recs
+    dets.update(P.run_arm(cells, run_recs, lambda sid: _Reader(recs), store, world["root"], "test",
+                          log=lambda m: None, run_record=_arm_runner(kind, calls)))
+    return P.score(cells, recs, run_recs, dets, frozen, list(frozen), smoke, sm, n_boot=200, seed=1)
+
+
+def test_smoke_selection_is_the_first_five_k8_by_name(world):
+    assert P.smoke_names(world["records"]) == [f"r{i}__k8" for i in range(5)]
+
+
+def test_positive_oracle_arm_beats_the_weak_comparator(world, tmp_path):
+    rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path))
+    assert rep["control1_passes"], rep["control1"]
+    dT, dC = rep["cells"]["D-a"]["delta_T"], rep["cells"]["D-a"]["delta_C"]
+    assert dT["diff"] > 0.3 and dT["lo"] > 0, dT
+    assert dC["diff"] >= 0, dC
+    assert rep["recalls"]["D-a"]["recall_T"] == 1.0
+    assert rep["control4"]["passes"] and rep["validity"]["noninferiority_C"]
+    assert rep["loss_table_primary"]["T"]["hit"] == rep["recalls"]["D-a"]["n_T"]
+
+
+def test_negative_copy_of_the_comparator_gives_zero(world, tmp_path):
+    rep = _run(world, "copy", _cells(str(tmp_path)), str(tmp_path))
+    for k in ("delta_T", "delta_C"):
+        v = rep["cells"]["D-a"][k]
+        assert v["diff"] == 0.0 and v["lo"] == 0.0 and v["hi"] == 0.0 and v["only_a"] == v["only_b"] == 0, v
+    assert rep["loss_table_primary"]["T"]["resolution"] + rep["loss_table_primary"]["T"]["budget"] + \
+        rep["loss_table_primary"]["T"]["proposal"] == rep["recalls"]["D-a"]["n_T"] // 2
+
+
+def test_negative_control1_fails_on_a_changed_frozen_number(world, tmp_path):
+    rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path), frozen_tweak=1e-6)
+    assert not rep["control1_passes"] and "stop" in rep and "cells" not in rep
+
+
+def _mid(truth):
+    """one detection at the midpoint (time and place) of each pair, and every isolated event."""
+    t, x = [], []
+    for p in range(4):
+        e = np.flatnonzero(truth.pair == p)
+        t.append(truth.t[e].mean())
+        x.append(truth.xyz[e].mean(0))
+    iso = np.flatnonzero(truth.pair < 0)
+    return Detections(np.r_[t, truth.t[iso]], np.r_[x, truth.xyz[iso]], np.full(4 + len(iso), 5.0))
+
+
+def test_duplicator_control_passes_when_duplicates_do_not_gain(world, tmp_path):
+    rep = _run(world, "copy", _cells(str(tmp_path)), str(tmp_path))
+    assert not rep["control5"]["broken"] and rep["control5"]["passes"], rep["control5"]
+
+
+def test_duplicator_control_flags_duplicates_that_gain(world):
+    """a comparator whose pair detection sits at the pair's midpoint hits neither event (LOC+T-V dominance); its
+    duplicates, half the separation either side, land on both: control 5 must report the gain."""
+    recs = world["records"]
+    dets = {m: {r.name: _mid(r.truth) for _a, _m, r in recs} for m in ("arm", "comp")}
+    c5 = P.control5(recs, dets, "arm", "comp")
+    assert c5["broken"] and not c5["passes"] and c5["diff"] > 0, c5
+
+
+def test_smoke_run_reads_no_zone(world, tmp_path):
+    rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path), smoke=True)
+    assert len(rep["records"]) == 5 and rep["reading"].startswith("smoke run")
+    assert rep["control7"] == {f"r{i}__k8": 1 for i in range(5)}      # only the full window scored above thr
+
+
+def test_resumable_and_key_checked(world, tmp_path):
+    calls = []
+    cells = _cells(str(tmp_path))
+    _run(world, "oracle", cells, str(tmp_path), calls=calls)
+    n = len(calls)
+    assert n == len(world["records"])
+    _run(world, "oracle", cells, str(tmp_path), calls=calls)
+    assert len(calls) == n                                           # nothing recomputed
+    other = _cells(str(tmp_path), name="cells2.json", overrides={"operator": "ray"})
+    with pytest.raises(RuntimeError, match="another key"):
+        _run(world, "oracle", other, str(tmp_path), calls=calls)
+
+
+def test_frozen_fields_cannot_be_overridden(tmp_path):
+    with pytest.raises(ValueError, match="frozen ArmDConfig"):
+        _cells(str(tmp_path), overrides={"kmax": 4})
+    with pytest.raises(ValueError, match="exactly one cell"):
+        _cells(str(tmp_path), primary="none")
+
+
+def test_subset_gcal_rows_and_delays(tmp_path):
+    ns = 11
+    st = [f"S{i}" for i in range(ns)]
+    c4 = np.repeat(np.arange(2 * ns, dtype=float) + 1, 3)
+    dl = np.c_[np.arange(ns) * 0.1, np.arange(ns) * -0.1]
+    c4[3 * ns + 3 * 7:3 * ns + 3 * 7 + 3] = 0.0                     # S of S7 excluded
+    p = os.path.join(str(tmp_path), "cal.json")
+    json.dump({"c4": c4.tolist(), "p3": [1, 1, 1, 1], "delays": dl.tolist(), "matched_fc": 2.0, "stations": st,
+               "not_p1_targets": True, "calibration_events": "test", "excluded": [["S7", "S"]],
+               "delay_exempt": [["S6", "S"]]}, open(p, "w"))
+    codes = ["S7", "S2", "S10", "S0"]
+    q = P.subset_gcal(p, codes, str(tmp_path / "d"))
+    d = json.load(open(q))
+    idx = [7, 2, 10, 0]
+    want = np.r_[np.repeat(np.array(idx) + 1.0, 3), np.repeat(np.array(idx) + ns + 1.0, 3)]
+    want[3 * 4:3 * 4 + 3] = 0.0
+    assert np.array_equal(d["c4"], want) and np.allclose(d["delays"], dl[idx]) and d["stations"] == codes
+    assert d["excluded"] == [["S7", "S"]] and d["delay_exempt"] == [] and len(d["parent_sha256"]) == 64
+    assert P.subset_gcal(p, codes, str(tmp_path / "d")) == q              # idempotent
+    with pytest.raises(ValueError):
+        P.subset_gcal(p, ["S1", "X"], str(tmp_path / "d"))
+    try:
+        from ttmt.p1.arm_d import load_gcal
+    except ImportError:
+        return
+    assert load_gcal(q, 4)["stations"] == codes
+
+
+def test_real_arm_d_on_one_generated_record(tmp_path):
+    """wiring of the real run_tuning_record through the runner and the store: the three isolated sources of the arm
+    D known-truth record are hit under the pilot's scoring (small lattice as in tests/test_p1_arm_d.py)."""
+    import importlib.util
+
+    from ttmt.p1.arm_d import run_tuning_record
+    from ttmt.synth.realdata import pred_model
+    spec = importlib.util.spec_from_file_location("tad", os.path.join(os.path.dirname(__file__), "test_p1_arm_d.py"))
+    tad = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tad)
+    rng = np.random.default_rng(tad.SEED)
+    STA = tad._network(rng)
+    model = pred_model("ridgecrest_2019")
+    src = tad._sources(rng)
+    raw, prob = tad._record(rng, STA, model, src)
+    ns = len(STA)
+    codes = [f"S{i}" for i in range(ns)]
+    t = np.array([s[1] for s in src])
+    xyz = np.array([s[0] for s in src])
+    arr = np.stack([np.stack([tau + tad._onsets(s, STA, model)[b] for b in range(2)], -1) for s, tau in src])
+    tr = Truth(np.arange(3), t, xyz, np.full(3, 2.0), arr, np.full((3, ns), 12.0), 0.0, tad.DUR, np.ones(3, bool),
+               -np.ones(3, int), np.full(3, np.nan), arr.copy())
+    d = str(tmp_path)
+    R.save_truth(os.path.join(d, "truth_x.npz"), tr)
+    pickers.save_probabilities(os.path.join(d, "prob_x.npz"), prob.astype(np.float32), 1.0 / tad.FS, 0.0, codes,
+                               "PhaseNet", "original")
+    rec = {"name": "x__k6", "partition": "tune", "truth": "truth_x.npz", "k": 6,
+           "stations": {"code": codes, "xyz": STA.tolist()}, "subsets": [list(range(ns))] * 3, "centroid": [0, 0],
+           "block_edges": [0.0, tad.DUR], "stratum": 0, "prob": {"original": "prob_x.npz"},
+           "velocity": "hadley_kanamori", "dataset": "ridgecrest_2019", "set_id": "ss_x", "label": "x"}
+    mp = os.path.join(d, "tune_phasenet.json")
+    json.dump({"records": [rec]}, open(mp, "w"))
+    recs = P.load_records([mp])
+
+    class Reader:
+        set_id, partition = "ss_x", "tune"
+
+        def truth(self, lab):
+            return tr
+
+        def data(self, lab):
+            return raw
+
+    def small(raw_, mdir, reader, weights, terms, cfg, arm):
+        return run_tuning_record(raw_, mdir, reader, weights=weights, terms=terms, cfg=tad.CFG, arm=arm)
+
+    cells = _cells(d)
+    store = P.Store(os.path.join(d, "out"))
+    dets = P.run_arm(cells, recs, lambda sid: Reader(), store, d, "test", log=lambda m: None, run_record=small)
+    pool, _ = P.build_pool(recs, dets)
+    got = P.F.hits(pool, "D-a", 1e9)                                 # every detection emitted
+    assert got.sum() == 3, (dets["D-a"]["x__k6"].t, dets["D-a"]["x__k6"].xyz)
