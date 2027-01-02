@@ -96,3 +96,15 @@ def top_station_share(Q, ns):
     the subspace lives on one station (concentration diagnostic of the card)."""
     P = (Q * Q).sum(1).reshape(2, ns, 3).sum((0, 2))
     return float(P.max() / max(P.sum(), 1e-300))
+
+
+def excluded_rows(stations, excluded):
+    """indices of the operator rows (6 ns, order P block then S block, 3 components each) of the excluded
+    (station, phase) pairs; stops on an unknown station or phase (GCAL p1_cal_card §16, owner 2026-12-26)."""
+    stations = list(stations)
+    ns, out = len(stations), []
+    for st, ph in excluded:
+        if st not in stations or ph not in ("P", "S"):
+            raise ValueError(f"excluded ({st}, {ph}): unknown station or phase")
+        out += [3 * ns * "PS".index(ph) + 3 * stations.index(st) + c for c in range(3)]
+    return sorted(out)

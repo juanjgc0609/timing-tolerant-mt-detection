@@ -1,0 +1,24 @@
+sample: 3 of 3 eligible gcal-half events not used before; seed 20261232
+file /tmp/tmp8rpgdcos/V2i.cal.json
+usable 3; dropped by the section 12 usability rule 0 (not replaced)
+  FILE (2.0 Hz) vs best 1-D ray reading (4.0 Hz) ['ray', 'ray_d', 'ray_dx']: +54.5% [95 % -47.0%, +120.1%], improved in 33% (PRIMARY, Ridgecrest only)
+  frozen@2_vs_same_base: +54.5% [95 % -47.0%, +120.1%] (descriptive)
+  frozen@2_vs_ray@2: +285.8% [95 % +18.5%, +449.4%] (descriptive)
+  cand_vs_ray_read_same_way: +65.1% [95 % -39.4%, +135.1%] (descriptive)
+  controls: + +29.4% (passes), - -52.2% (passes)
+  top-station share median: ray 0.32, candidate 0.49
+  fewer than 15 usable events: descriptive only (card section 6)
+Ridgecrest reading only; the pass / near / fail verdict needs both sets (section 6)
+file /tmp/tmp8rpgdcos/V5.cal.json
+usable 3; dropped by the section 12 usability rule 0 (not replaced)
+  FILE (2.0 Hz) vs best 1-D ray reading (4.0 Hz) ['ray', 'ray_d', 'ray_dx']: +49.1% [95 % -47.9%, +113.2%], improved in 33% (PRIMARY, Ridgecrest only)
+  frozen@2_vs_same_base: +49.1% [95 % -47.9%, +113.2%] (descriptive)
+  frozen@2_vs_ray@2: +272.3% [95 % +16.6%, +432.4%] (descriptive)
+  cand_vs_ray_read_same_way: +59.3% [95 % -41.5%, +127.8%] (descriptive)
+  controls: + +14.8% (passes), - -54.3% (passes)
+  top-station share median: ray 0.32, candidate 0.49
+  fewer than 15 usable events: descriptive only (card section 6)
+Ridgecrest reading only; the pass / near / fail verdict needs both sets (section 6)
+/tmp/tmp8rpgdcos/V2i.cal.json: p 0.5132, Holm threshold 0.0125, rejects False, gain +54.5%; zone invalid (controls or n)
+/tmp/tmp8rpgdcos/V5.cal.json: p 0.5132, Holm threshold 0.0250, rejects False, gain +49.1%; zone invalid (controls or n)
+{"/tmp/tmp8rpgdcos/V2i.cal.json": {"n": 3, "n_eligible": 3, "dropped": [], "frozen": "FILE", "cand_fc": 2.0, "ray_fc": 4.0, "primary": {"base": ["ray", "ray_d", "ray_dx"], "gain": 0.5453333745325843, "ci95": [-0.4704797605259049, 1.2007343679806617], "median": 0.4438021928562964, "share_improved": 0.3333333333333333, "p_one_sided": 0.5132}, "descriptive": {"frozen@2_vs_same_base": {"base": ["ray", "ray_d", "ray_dx"], "gain": 0.5453333745325843, "ci95": [-0.4704797605259049, 1.2007343679806617], "median": 0.4438021928562964, "share_improved": 0.3333333333333333, "p_one_sided": 0.5132}, "frozen@2_vs_ray@2": {"base": ["ray@2", "ray_d@2"], "gain": 2.8577936843405327, "ci95": [0.1848680573867696, 4.493946669128858], "median": 0.4438021928562964, "share_improved": 1.0, "p_one_sided": 0.0}, "cand_vs_ray_read_same_way": {"base": ["ray_d"], "gain": 0.6506985499903484, "ci95": [-0.39428672961856814, 1.350786626373354], "median": 0.4438021928562964, "share_improved": 0.3333333333333333, "p_one_sided": 0.5132}}, "controls": {"positive_gain": 0.29429076336830984, "negative_gain": -0.5217682330946822, "positive_passes": true, "negative_passes": true}, "valid_n": false, "holm_rejects": false, "zone": "invalid (controls or n)", "passes": false}, "/tmp/tmp8rpgdcos/V5.cal.json": {"n": 3, "n_eligible": 3, "dropped": [], "frozen": "FILE", "cand_fc": 2.0, "ray_fc": 4.0, "primary": {"base": ["ray", "ray_d", "ray_dx"], "gain": 0.49138866937889336, "ci95": [-0.4790052684086129, 1.132459328931498], "
