@@ -287,6 +287,22 @@ def test_primary_on_its_datasets_and_cells_compared_on_the_same_records(world, t
     assert b["cells"] == ["P-rc", "Q-both"]
 
 
+def test_best_reselected_per_replicate(world, tmp_path):
+    recs = world["records"]
+    f1 = _frozen(str(tmp_path), recs, name="fake+weak_a6")
+    f2 = _frozen(str(tmp_path), recs, name="fake+weak2_a6")
+    store = P.Store(os.path.join(str(tmp_path), "out"))
+    frozen, dets = P.run_comparators([f1, f2], recs, {}, store, world["root"], log=lambda m: None,
+                                     runner_of=_weak_runner)
+    cells = _cells(str(tmp_path))
+    sm = P.select(recs, P.smoke_names(recs))
+    dets.update(P.run_arm(cells, recs, lambda sid: _Reader(recs), store, world["root"], "test", log=lambda m: None,
+                          run_record=_arm_runner("oracle")))
+    rep = P.score(cells, recs, recs, dets, frozen, list(frozen), False, sm, n_boot=100, seed=1)
+    r = rep["primary_vs_best_reselected"]                          # two identical comparators: same as fixed best
+    assert r["diff"] == rep["cells"]["D-a"]["delta_T"]["diff"] and r["lo"] <= r["diff"] <= r["hi"]
+
+
 def test_snr_bands_split_the_targets(world, tmp_path):
     rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path))
     b = rep["snr_bands"]                                              # every fake event has SNR 10

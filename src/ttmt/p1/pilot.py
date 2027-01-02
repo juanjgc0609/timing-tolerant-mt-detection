@@ -648,6 +648,13 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
             rep["per_dataset"].setdefault(c["name"], {})[ds] = {"delta_T": pd_["T"], "delta_C": pd_["C"],
                                                                  "recalls": recalls(pl, c["name"]),
                                                                  "best_recalls": recalls(pl, best)}
+    el = sorted(eligible)
+    if len(el) > 1:                      # descriptive: the best comparator re-chosen in every replicate
+        mx = F.paired_max_describe(pool, el, p, mk["T"], n_boot=n_boot, seed=seed)
+        rep["primary_vs_best_reselected"] = {
+            "note": "Δ_T of the primary against the comparator with the highest recall in T in each replicate "
+                    "(point: against the point-best); descriptive, the registered reading keeps the best fixed",
+            "diff": -mx["diff"], "lo": -mx["max_hi"], "hi": -mx["max_lo"], "point_best": mx["best"]}
     rep["snr_bands"] = snr_bands(pool, prec, arms, best, n_boot, seed)
     c4 = {a: control4(smoke_records, dets, a, best) for a in arms}
     rep["control4"] = c4
