@@ -283,7 +283,8 @@ def test_primary_on_its_datasets_and_cells_compared_on_the_same_records(world, t
     c = rep["contrasts"]["P-rc - Q-both"]["T"]
     assert c["diff"] == 0.0 and c["lo"] == 0.0 == c["hi"]              # two identical oracle cells
     b = rep["best_of_cells"]
-    assert b["diff"] == rep["cells"]["P-rc"]["delta_T"]["diff"] and b["optimism"] == 0.0 and b["cells"] == ["P-rc", "Q-both"]
+    assert b["diff"] == rep["cells"]["P-rc"]["delta_T"]["diff"] and b["optimism"] == 0.0
+    assert b["cells"] == ["P-rc", "Q-both"]
 
 
 def test_snr_bands_split_the_targets(world, tmp_path):

@@ -43,7 +43,8 @@ def load_cells(path):
     """the cells file: {"cells": [{"name", "primary": bool, "datasets": {dataset: {"overrides": {...}, "terms":
     path | null}}}], "contrasts": [[cell a, cell b], ...] optional, "datasets_read": optional list (only these
     datasets' records are run and read; control 1 always on all records), ...}. A cell runs on the records of the
-    datasets it declares; the primary's endpoint is read on the primary's datasets; every cell covers them. Exactly one primary; names unique; only OVERRIDABLE fields
+    datasets it declares; the primary's endpoint is read on the primary's datasets; every cell covers them.
+    Exactly one primary; names unique; only OVERRIDABLE fields
     overridden. Paths inside are
     relative to the repository root (the file's parents until a .git) or absolute."""
     raw = open(path, "rb").read()
@@ -593,7 +594,8 @@ def timings(store, methods, names):
             if os.path.exists(pj):
                 w.append(float(json.load(open(pj))["wall_s"]))
         if w:
-            out[m] = {"n": len(w), "median_s": float(np.median(w)), "max_s": float(np.max(w)), "sum_s": float(np.sum(w))}
+            out[m] = {"n": len(w), "median_s": float(np.median(w)), "max_s": float(np.max(w)),
+                      "sum_s": float(np.sum(w))}
     return out
 
 
