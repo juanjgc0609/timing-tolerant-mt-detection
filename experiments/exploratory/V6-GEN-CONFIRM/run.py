@@ -224,12 +224,12 @@ def stage_report(a):
         pos_ok, lp, _ = CI.positive(V3, T, rng_c)
         L.append("internal controls (Hi-net, path A + A'):"); L.extend(lp)
         if fb.exists():
-            bias_ok, lb = CI.bias(bvals, rng_c)
-            L.extend(lb)
-            if bias_ok is None:
-                bias_ok = False
+            # the 1-D bias control stays the registered |difference| <= 0.03 (review of 73fcc66, rules 14 and 36);
+            # the internal CI below is descriptive only and decides nothing
+            _, lb = CI.bias(bvals, rng_c)
+            L.append("  (descriptive, decides nothing) internal CI of the 1-D bias difference:"); L.extend(lb)
         L.append(f"internal positive control {'PASSES' if pos_ok else 'FAILS or NOT VALID'}; "
-                 f"internal 1-D bias control {'PASSES' if bias_ok else 'FAILS or NOT VALID'}")
+                 f"1-D bias control (registered, 0.03) {'PASSES' if bias_ok else ('FAILS' if bias_ok is False else 'missing')}")
     G = R.groups(events)
     rng = np.random.default_rng(V3.SEED_BOOT)
     sels = [np.concatenate([G[i] for i in rng.integers(0, len(G), len(G))]) for _ in range(200 if a.quick else V3.NBOOT)]

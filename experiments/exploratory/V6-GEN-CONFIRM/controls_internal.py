@@ -10,12 +10,11 @@ with the same n, minimum defects that the registered criterion calls unacceptabl
 A cell (statistic) informs only if its defect makes the CI exclude 0; cells that do not inform are reported as
 "sin validar", never as passing. The control is valid if each measure (rate, sd, f) has at least one informing cell;
 otherwise it is "no válido por falta de potencia". It passes if valid and every informing statistic's CI contains 0.
-1-D bias control: the real - inj difference of (analyst-referenced minus 1-D-referenced) pick rate, analyst blocks <= 5,
-per phase; (1 - 0.01/2) CI by events must contain 0; it informs if a shift of BIAS_DEFECT = 0.10 makes it exclude 0.
-Why 0.10 and not the registered 0.03: a bias difference between the arms moves the measure-1 gap one to one, and 0.10 is
-the measure-1 tolerance, so 0.10 is the smallest bias that would by itself turn a passing generator into a failing one.
-Known-truth check on Ridgecrest V6 (used data, 2027-01-01): with 0.03 neither phase informs (CI half-widths 0.034 P,
-0.017 S at n 105/245 and 132/204), with 0.10 both do.
+1-D bias (DESCRIPTIVE ONLY; the registered |difference| <= 0.03 control stays in force, review of 73fcc66, rules 14
+and 36): the real - inj difference of (analyst-referenced minus 1-D-referenced) pick rate, analyst blocks <= 5,
+per phase; (1 - 0.01/2) CI by events must contain 0; it is reported whether a shift of the registered 0.03 would make it exclude 0.
+Known-truth check on Ridgecrest V6 (used data, 2027-01-01): with 0.03 neither phase would (CI half-widths 0.034 P,
+0.017 S at n 105/245 and 132/204), so at Hi-net's n this CI cannot validate the bias control: it is descriptive.
 """
 import numpy as np
 
@@ -97,7 +96,7 @@ def positive(V3, T, rng, nboot=2000):
     return ok, L, valid
 
 
-BIAS_DEFECT = 0.10
+BIAS_DEFECT = 0.03
 
 
 def bias(vals, rng, nboot=2000):
