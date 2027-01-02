@@ -19,7 +19,8 @@ Dated record of changes to the project's process, code and documents. Results ar
   against the registered manifest, `count_power.py` with its cloud output (n_T 165 Ridgecrest, 58 Hi-net).
 - P1 runner: EQNet2 a5 as a comparator (stage 2 on CPU from its stored stage-1 scores, `--eqnet2-manifest`; their
   sha256 in the key in place of the picker probabilities; no station terms, as registered) and a descriptive row of
-  the primary against the best comparator re-chosen in every bootstrap replicate.
+  the primary against the best comparator re-chosen in every bootstrap replicate. `--low-priority` (BelowNormal on
+  Windows, nice +10 elsewhere; written in the log) for the shared laptop.
 
 ## 2026-12-26
 

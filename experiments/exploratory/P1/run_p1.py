@@ -26,6 +26,17 @@ from ttmt.runtime import pin_blas  # noqa: E402
 
 pin_blas(strict=False)
 
+
+def lower_priority():
+    """run below normal priority (the laptop is shared): BELOW_NORMAL_PRIORITY_CLASS on Windows, nice +10 elsewhere.
+    Returns what was set, for the log."""
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        ok = k.SetPriorityClass(k.GetCurrentProcess(), 0x4000)
+        return "BelowNormal" if ok and k.GetPriorityClass(k.GetCurrentProcess()) == 0x4000 else "not set"
+    return f"nice {os.nice(10)}"
+
 from ttmt.associate import tune as TU  # noqa: E402
 from ttmt.p1 import pilot as P  # noqa: E402
 
@@ -48,8 +59,10 @@ def main(argv=None):
     ap.add_argument("--prob-manifest", help="registered picker-probability set (COMPARATORS/prob_manifest_laptop.json)")
     ap.add_argument("--eqnet2-manifest", action="append", default=[],
                     help="tune_eqnet2.json of each set (stored EQNet2 stage-1 scores); needed with an EQNet2 frozen file")
+    ap.add_argument("--low-priority", action="store_true", help="run below normal priority (shared laptop)")
     ap.add_argument("--no-prob-manifest", action="store_true", help="skip that check (report not valid for P1)")
     a = ap.parse_args(argv)
+    prio = lower_priority() if a.low_priority else "normal"
 
     os.makedirs(a.out, exist_ok=True)
     logf = open(os.path.join(a.out, f"log_{a.run}.txt"), "a", encoding="utf-8")
@@ -105,7 +118,7 @@ def main(argv=None):
             "prob_manifest": a.prob_manifest, "prob_manifest_sha256": P._sha(P.repo_path(a.prob_manifest, str(REPO)))
             if a.prob_manifest else None}
     json.dump(meta, open(os.path.join(a.out, f"run_{a.run}.json"), "w"), indent=1)
-    log(f"P1 {a.run}: code {code}, cells {cells['sha256'][:12]}, {len(records)} records, partition {part}")
+    log(f"P1 {a.run}: code {code}, cells {cells['sha256'][:12]}, {len(records)} records, partition {part}, priority {prio}")
     store = P.Store(a.out)
 
     eq_scores = P.load_eqnet2_scores(a.eqnet2_manifest) if a.eqnet2_manifest else None
