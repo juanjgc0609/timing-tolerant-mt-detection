@@ -1,0 +1,92 @@
+{
+ "f_real_mean": 0.4576753368327217,
+ "noise": {
+  "sigma": 0.2,
+  "f_synth_mean": 0.4085197592469889
+ },
+ "1_recovery_p3_known": {
+  "iters200": {
+   "median_rel_err": 0.1096819777616912,
+   "max_rel_err": 0.43864887177912154,
+   "min_gain": 0.621608870852407
+  },
+  "iters2000": {
+   "median_rel_err": 0.10968197797797075,
+   "max_rel_err": 0.43864886973282746,
+   "min_gain": 0.6216088695224092
+  },
+  "converged_200_vs_2000": 2.2445646008506515e-08
+ },
+ "3_law_fitted": {
+  "p3_fit": [
+   1.5,
+   0.0,
+   0.1,
+   2.0
+  ],
+  "p3_true": [
+   1.0,
+   0.2,
+   0.2,
+   2.0
+  ],
+  "median_rel_err": 0.10948501575404299,
+  "max_rel_err": 0.4301781373405945,
+  "min_gain": 0.6360107711097014,
+  "S_over_P_mean_gain_fit": 1.1209940875786295
+ },
+ "2_start": "fit_gains starts at ones only (no start argument); covered by the 200 vs 2000 comparison",
+ "4_polarity_flip_S_of_CCC": {
+  "gain_flipped_row": 1.3069703236112429,
+  "true": 1.1948102171874218
+ },
+ "4_synthetic_sign_agreement_baseline": {
+  "P_CCC": 0.595,
+  "P_CLC": 0.896,
+  "P_JRC2": 0.627,
+  "P_LRL": 0.67,
+  "P_MPM": 0.675,
+  "P_SLA": 0.571,
+  "P_SRT": 0.555,
+  "P_TOW2": 0.591,
+  "P_WBM": 0.569,
+  "P_WCS2": 0.557,
+  "P_WRC2": 0.795,
+  "S_CCC": 0.678,
+  "S_CLC": 0.969,
+  "S_JRC2": 0.716,
+  "S_LRL": 0.671,
+  "S_MPM": 0.682,
+  "S_SLA": 0.6,
+  "S_SRT": 0.627,
+  "S_TOW2": 0.0,
+  "S_WBM": 0.56,
+  "S_WCS2": 0.592,
+  "S_WRC2": 0.862
+ },
+ "4_real_sign_agreement": {
+  "P_CCC": 0.437,
+  "P_CLC": 0.743,
+  "P_JRC2": 0.509,
+  "P_LRL": 0.365,
+  "P_MPM": 0.38,
+  "P_SLA": 0.154,
+  "P_SRT": 0.522,
+  "P_TOW2": 0.536,
+  "P_WBM": 0.315,
+  "P_WCS2": 0.312,
+  "P_WRC2": 0.644,
+  "S_CCC": 0.286,
+  "S_CLC": 0.67,
+  "S_JRC2": 0.457,
+  "S_LRL": 0.224,
+  "S_MPM": 0.362,
+  "S_SLA": 0.129,
+  "S_SRT": 0.205,
+  "S_TOW2": 0.0,
+  "S_WBM": 0.208,
+  "S_WCS2": 0.402,
+  "S_WRC2": 0.702
+ }
+}
+{"rows_unpicked_over_40pct": 42, "defect_zeros_weighted": {"median_rel_err": 0.22208340234953913, "max_rel_err": 0.528364634872603, "min_gain": 0.3709555975588962, "median_gain_ratio_often": 0.8433784018028899}, "fix_masked": {"median_rel_err": 0.11982049832371988, "max_rel_err": 0.5378223225560294, "min_gain": 0.33389483148449084, "median_gain_ratio_often": 0.9999033999962688}}

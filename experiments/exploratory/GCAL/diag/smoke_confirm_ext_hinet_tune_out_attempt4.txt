@@ -1,0 +1,6 @@
+# Output of: SMOKE_FC=2.0,3.0 python diag/smoke_confirm_ext_hinet_tune.py (from experiments/exploratory/GCAL)
+# commit 2d090ff, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T23:46:48Z; run while HARPA a6 was stopped between trials. Attempt 4 (attempts 1-3: _out_attempt1.txt, _out_attempt2.txt, _out_attempt3.txt; attempt 3 json: _attempt3.json).
+sample: 24 of 24 eligible gcal-half Hi-net events; frozen variant C4t; matched filter candidate 2.0 Hz, 1-D ray 3.0 Hz
+tune noise floor 5.311; share of unmasked 2 s windows above 10x the floor: 0.412 (card 19.6, descriptive)
+win_1346556469.npz: station codes or start time differ from the fetch tool: stop
+# exit 1, ended 2026-12-26T23:47:52Z

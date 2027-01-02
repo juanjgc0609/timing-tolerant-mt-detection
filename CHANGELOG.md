@@ -3,6 +3,28 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-02
+
+- P1 card amendment 2 (`experiments/exploratory/P1/card.md`) and ADR-0014 (`docs/decisions/ADR-0014-calibrated-signal-operator.md`),
+  approved by the owner before any P1 run: reading lag per network and phase (2026-12-26), C4t at 2 Hz with file V4x
+  as the primary, read on Ridgecrest only (2027-01-02 03:16 UTC), and the rest of the amendment (03:18 UTC): six
+  arm-D cells with one primary, SNR <= 5 band descriptive, V4x delays instead of a6 terms in the C4t cell, content
+  reading, one Hi-net record in the smoke run. Code in PR #109 and `p1/lectura-contenido`.
+- Arm D of P1, signal operator and reading lag (PR #109; ADR-0014 and amendment 2 approved by the owner 2027-01-02, entry above;
+  owner decisions recorded in `experiments/exploratory/GCAL/p1_cal_card.md`):
+  - `ArmDConfig.lag_ps` (reading lag per phase, Ridgecrest P 0.125 s / S 0.19 s, owner 2026-12-26 "Uno por red y
+    fase") and `lag_fc` (off by default). Defaults give identical detections to main
+    (`diag/armd_default_equivalence.json`).
+  - P1 calibration file V4x (2 Hz, sha256 13c43949…0181c), built by `p1_cal.py` and confirmed once on 150 new events
+    (§17.10). `load_gcal` refuses a file for a filter other than 2 Hz unless it carries `lag_confirmed: true`, so the
+    4.5 Hz file V4x45i is refused until its lags are confirmed (owner 2027-01-01: "Las dos celdas; preparar 4.5 Hz").
+  - Station subsets: `ArmD(..., codes=...)` and `load_gcal(path, ns, codes)` take the file's rows for the record's
+    stations, in its order, without renormalising the gains; `run_tuning_record` passes the codes.
+  - Known-truth tests in `tests/test_p1_arm_d_gcal.py` (added to CI).
+  - Diagnostics on data already used (descriptive): lag per station at 2 Hz and 4.5 Hz (§17.12-17.15); closing test
+    of a per-station lag table with arm D's own score (§17.16, inconclusive); recall test §17.18 (running, not read).
+  - StationXML extracts in `diag/stationxml_extract.json`. The full XML files were removed from the tree but remain in
+    the branch history, so this branch is merged with "Squash and merge".
 
 ## 2027-01-01
 
@@ -11,6 +33,26 @@ Dated record of changes to the project's process, code and documents. Results ar
   Level with GaMMA a6 0.2838 and PyOcto a6 0.2814 (same partition, objective and budget; EQNet2 cannot use the
   station terms). `COMPARATORS/eqnet2_a5_read.py` run on the laptop (51be1c4): objective [0.237, 0.329];
   Ridgecrest 0.365 alone (competitor's test set), Hi-net 0.112; optimism of the best of 60 0.005.
+
+- ATLAS-0 HARPA with station terms (amendment 6): the 60 trials of `phasenet+harpa` appended to
+  `experiments/exploratory/ATLAS-0/tuning_ledger_a6.csv` (59 ok, trial 2 an error; rows 0-2 from the smoke at
+  a10e0af, 3-59 at 0d49579), the repeat of trial 0 at 0d49579 in `ATLAS-0/harpa_a6_trial0_repeat.csv` (same objective
+  within 1e-6), the frozen best `COMPARATORS/frozen/phasenet+harpa_a6.json` (trial 49, 0.2129), and the run's
+  interruptions, pauses and concurrent load declared in the ATLAS-0 card. The choice between a5 and a6 is not made here.
+
+- `ttmt.synth.sets.SetReader(verify="content")`: reads a set against a content reference stored beside its manifest
+  (`<set id>.content_ref.json.gz`, written by `tools/synth_content_reference.py`). Truths are compared element by
+  element: integers and text exactly, scoring floats (t, xyz, mag, arr_t, arr_t_obs, t0, t1, kmec) within rtol 1e-12,
+  and snr and meta within 1e-9. Arrays are compared per station and component by Σx, Σ|x|, Σx² and Σi·x, within 1e-9
+  of the row scale. Reason: the manifest's byte sha256 pins the original machine's rounding and zip dates, and no
+  machine reproduces it although the content agrees (p1_cal_card 17.17.4-17.17.5). `fingerprint` does not check
+  truths. References written for the tune partitions of `ss_ridgecrest_2019_egf_v1` (cloud) and `ss_hinet_2012_egf_v1` (laptop, 4c4cd96).
+  Tests in `tests/test_synth.py`: it passes on the stored copy, and the byte check fails there; it catches a changed
+  scoring float, a permutation, an integer, a meta float and a new key; it tolerates last-bit rounding; it catches an
+  array reversed in time, which `fingerprint` misses; it treats NaN as equal to NaN; and it refuses a missing reference. The four sums detect corruption and reordering; they are not a cryptographic proof.
+- DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of
+  the D-3 Ridgecrest sequence, metadata only; rule before the run, one declared addendum (positive control), rows in
+  `docs/DATA_USE_LEDGER.md`. No cell flagged; power limited (see card). Nothing enters P1.
 
 ## 2026-12-26
 
@@ -133,6 +175,44 @@ Dated record of changes to the project's process, code and documents. Results ar
 - D-3 split for the third GCAL confirmation (26 December): analyst-pick list and a declared gcal/v3 split of the
   2,491 events (sha256 of the id with salt `d3-split-v1` < 0.5 -> gcal, 1,266; v3, 1,225), made by
   `tools/data/d3_split.py`; ledger line in `docs/DATA_USE_LEDGER.md`.
+- GCAL card (`experiments/exploratory/GCAL/card.md`, declared before any measure): search for a signal operator better
+  than the straight and 1-D rays. Exploratory diagnosis on the 19 tune EGF sources (leave one event out, `diag/`):
+  the 1-D ray directions are not the bottleneck (polarisation ceiling 0.76 / 0.67), amplitudes are (S/P, decay with
+  distance, site); free surface helps uncalibrated; station-phase gains learnt on other events double f in Ridgecrest
+  with the same 6 dimensions. Candidates C1-C4 (`src/ttmt/gcal.py`, tests `tests/test_gcal.py`, in CI); cloud
+  known-truth controls pass (`controls.json`). Laptop stages `count`, `select` (tune, leave one source out) and
+  `confirm` (new catalogued events, never read blocks). Cloud code check of the Ridgecrest half of `select`
+  (`select_cloud_ridgecrest_out.txt`): C4 +28.1 % [+2.2, +47.8] over the 1-D ray on 61 tune targets, C1-C3 within
+  ±10 %; no candidate is chosen until both sets run. Not used by the model unless an ADR adopts it.
+- Arm D of P1: GCAL operator option, OFF by default and not adopted (draft ADR-0014): `operator="gcal_c4t"` with a
+  frozen calibration file (`load_gcal`, must declare `not_p1_targets`), C4t = diag(c4 a(x)) G_ray_fs plus station
+  delays in the node travel times, `matched_fc` for the matched filter / deflation kernel (2.0 = LEGACY object).
+  Defaults give identical detections to main on the arm-D known-truth record
+  (`experiments/exploratory/GCAL/diag/armd_default_equivalence.json`); tests `tests/test_p1_arm_d_gcal.py`.
+- GCAL Hi-net reading (card §16.1, declared before any Hi-net download is read): `confirm_ext --set hinet` on the
+  V-3 isolated list (gcal half), each method with its filter chosen on Hi-net tune; shared core `_ext_measure`
+  (Ridgecrest smoke identical before/after); unit test `test_hinet_sample_and_window`; laptop smoke script.
+  §16.2: new windows are nm/s (win2sac_32) and get the tune's 2-8 Hz zero-phase band (`hinet_match_tune`); unit check
+  on every file; incomplete stations zeroed.
+- GCAL laptop run (commit 9059cda, outputs 4f8bee9): `select` chose C4 (Hi-net +70.6 % [+9.5, +175.2], Ridgecrest
+  +28.1 % [+2.2, +47.8] over the 1-D ray, tune). Confirmation on new catalogued events: Hi-net n = 1 (below n 15, not
+  read); Ridgecrest n = 15, C4 +34.4 % [-7.6, +91.5], controls pass. Zone "near" (card §6): the owner decides.
+- GCAL widened confirmation (owner, 2026-12-25): card §13 C4 variants chosen on tune only (`select2`), judged
+  against the best 1-D ray reading; card §15 declares, before reading, 150 events of the gcal half of the D-3 isolated
+  Ridgecrest list (seed 20261229, detectable +12 % log mean); new stage `confirm_ext` with stops and +/- controls.
+- GCAL `select2` (laptop, tune only, outputs 6151914): C4t frozen (score 0.3917 vs C4 0.2806; Hi-net +44.0 %
+  [+4.2, +82.9], Ridgecrest +39.2 % [+9.4, +60.6] vs the best 1-D ray reading). Selection among 8 operators, not a
+  confirmed result.
+- GCAL confirmation of C4t (card §15-§19; owner decisions with their words and dates in the card):
+  - Ridgecrest, n 550 new gcal-half events (cloud, 6b22a6a): C4t at 4.5 Hz vs the best 1-D ray at 4 Hz gives
+    +73.3 % [+56.1, +91.1], and the controls pass. It is a ratio of median margins, not a detection gain.
+  - Hi-net, 66 usable of 80 gcal-half events (laptop, 8ceede9; fallback procedure of §19.9):
+    - 2 Hz: +15.6 % [+1.8, +42.2], near.
+    - 4.5 Hz: +37.5 % [+21.5, +69.7], passes.
+    - The zone depends on the noise reference (§19.8, §19.13), and almost no event clears the threshold.
+    - Dropping one station at a time: 4.5 Hz holds; 2 Hz depends on ATKH, ONIH and YNZH (§19.15, exploratory).
+  - Owner, 2027-01-01: C4t enters P1 at 2 Hz as the primary cell and at 4.5 Hz as a descriptive cell. The
+    calibration file and arm D wiring are on branch `p1/operador-senal`.
 - P1 arm S, control 3 of the P1 card (`experiments/exploratory/P1-ARM-S/`), run once as declared (the start of
   7 December left no output): pair recall passes (0.60 / 0.80 / 0.95 / 1.00); the false-split criterion fails
   (C1 14/200, 95 % CP [0.039, 0.115]; C3 27/200 [0.091, 0.190]; C1s 14/200 [0.039, 0.115]; target upper bound

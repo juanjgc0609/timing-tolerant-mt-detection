@@ -1,0 +1,40 @@
+{
+ "n_rows": [
+  6,
+  6
+ ],
+ "n_controls": [
+  12,
+  12
+ ],
+ "max_abs_diff_rows": 0,
+ "max_abs_diff_controls": 0.0,
+ "primary_gain": [
+  0.15535350638309842,
+  0.15535350638309842
+ ],
+ "ci": [
+  [
+   -0.38537122595025886,
+   1.0034805924685988
+  ],
+  [
+   -0.38537122595025886,
+   1.0034805924685988
+  ]
+ ],
+ "controls": [
+  {
+   "positive_gain": 1.0896067661682194,
+   "negative_gain": -0.8118134164617277,
+   "positive_passes": true,
+   "negative_passes": true
+  },
+  {
+   "positive_gain": 1.0896067661682194,
+   "negative_gain": -0.8118134164617277,
+   "positive_passes": true,
+   "negative_passes": true
+  }
+ ]
+}

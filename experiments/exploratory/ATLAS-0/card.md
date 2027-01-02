@@ -587,6 +587,40 @@ Second pause (same approval), for amendment 7b attempt 2 (#89, 116e414): stopped
 trial 4 wrote its row (objective 0.0595, 1430 s); relaunched at 23:08:40 UTC at 0d49579, after every job of the gap had
 ended, resuming at trial 5 (rows 0-4 present once). No overlap.
 
+HARPA a6 run complete (27 December 2026, 07:57:52 UTC; recorded 1 January 2027). `tuning_ledger_a6.csv` holds 60
+HARPA rows, trials 0-59, each once: 59 ok, trial 2 an error (kept as an error, amendment 6; its cost was measured in
+`harpa_a6_trial2_check.csv`, above). Rows 0-2 are the smoke of 7 December at a10e0afd5f14; rows 3-59 ran at
+0d495793cc0e (which changes only the error path of the wrapper). Environment `ttmt-gpu terms:ridgecrest:1ba1719e07a6`
+and partition b60d99b3d0bbbbfa on every row. Mixing the two codes was checked before the ledger was committed: trial 0
+was run again at 0d49579 into a separate ledger (`ATLAS-0/harpa_a6_trial0_repeat.csv`, 27 December, 07:59-08:30 UTC,
+src clean, not read by any rule) and gave objective 0.18900977725501727 against 0.18901 in the ledger (the check
+registered on 25 December: equal to 0.1890098 within 1e-6; difference about 2e-8). Best trial 49, objective 0.2129
+(recall T 0.157, C 0.269), frozen as `COMPARATORS/frozen/phasenet+harpa_a6.json` (ledger sha256 71e5fa7a...). The
+frozen files of PyOcto and GaMMA a6 keep the ledger hash of 17 November (a0ace05f...): appending the HARPA rows changed
+the file's hash but not one of their rows (the non-HARPA rows are byte-identical to those on main before this change).
+Which of `phasenet+harpa_a5.json` and `phasenet+harpa_a6.json` enters the read partition follows amendment 6, item 3,
+and is not decided here.
+
+Stops of the run after the two pauses above, all at 0d49579, each after a trial had written its row and before the next
+one wrote anything (no row lost or duplicated; the resume script skips trials already in the ledger). The objective of
+a trial does not depend on timing (seeded, serial HARPA), so only `wall_s` can be affected; `wall_s` is reported and not
+used by any rule.
+- Interruption 1: process gone during trial 7 (session pause, about 00:10 UTC 26 December) after trial 6 (00:00:04
+  UTC); relaunched 04:27:10 UTC. Before the relaunch GCAL select2 (06b967b) and `eqnet2_frame_check` (adaed33) ran.
+- Pause 4: 05:57:13-06:07:14 UTC 26 December, after trial 10, amendment 7b attempt 3 (0a45b12).
+- Interruption 2: process gone after trial 20 (10:20:58 UTC); relaunched 11:27:16 UTC from trial 21.
+- Pauses 5-12 (26 December), after trials 34, 35, 36, 37, 38, 42, 43, 44: GCAL d10 (a5e376d) 17:32:11-17:36:34;
+  Hi-net confirm_ext smoke 1 (09b4d16) 18:03:29-18:03:34; smoke 2 (da5f164) 18:33:14-18:33:57; Hi-net unit probe 1
+  (2f06fd0) 19:05:02-19:05:08; amendment 7b attempt 4 (afd4168) 19:39:29-19:51:35; unit probe 2 (87fd090)
+  22:25:11-22:25:18; smoke 3 (5aa5ae5) 22:52:44-22:53:31; smoke 4 (2d090ff) 23:46:44-23:47:52.
+- Pauses 13-16 (27 December), after trials 49, 51, 52, 53: smoke 5 (59dbd03) 03:06:30-03:07:54; Hi-net real reading
+  (8ceede9) 03:55:57-04:09:55; V6 Hi-net attempt 1 (52f74730) 04:40:18-04:40:25; Hi-net drop-one (b21689f)
+  05:05:26-05:35:57.
+- Concurrent load (not a stop): the TOW2 retune of the comparators ran on the CPU (nice 19, 2 threads) from 18:52 to
+  21:53 UTC on 26 December, during trials 37-41, and another thread's Hi-net download ran in the same period. `wall_s`
+  of trials 40 and 41 (2791 s, 3148 s) and of trials 44-47 (2314-3185 s) is above the 1134-2054 s of the other trials;
+  the causes of the second group were not identified.
+
 ## Amendment 7 (draft, 7 December 2026; needs the owner's approval before any run; to be anchored as `reg/ATLAS-0/amendment-7`)
 EQNet2 signal check: noise reference. Written after the stage-1 run of 6 December 2026, whose check could not be
 evaluated in Ridgecrest, and before any EQNet2 score on a noise-only block has been computed or read.
