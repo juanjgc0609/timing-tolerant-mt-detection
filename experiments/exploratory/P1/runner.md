@@ -43,6 +43,11 @@ cut reuses what is stored. A stored result with another key stops the run; it is
 - **Best comparator:** highest recall in T among the frozen files given and not marked `--not-eligible` (HARPA while
   amendment 5 is not anchored).
 - **Picker weights:** "original", the default of `run_tuning_record` and the weights of the frozen a6 comparators.
+- **Same picker probabilities for every method (rules 26 and 29).** Each stored key holds the sha256 of the
+  `prob_*.npz` file the method read; the report lists them per record and the run stops if two methods read different
+  files for one record. PhaseNet probabilities recomputed in another environment moved frozen PyOcto a6 by 3.3e-3
+  (comparators thread, 2 January 2027, cause under test), so P1 and every comparator read the one stored set of the
+  laptop, computed once.
 
 ## Known limits
 
@@ -51,7 +56,10 @@ cut reuses what is stored. A stored result with another key stops the run; it is
 - The runner assumes one station subset per record, as `run_tuning_record` does.
 - A calibration file (`gcal_file`) is cut to each record's stations (`pilot.subset_gcal`: rows of c4 and delays
   taken in the record's order, nothing renormalised); the derived file is written under `out/derived/` with the
-  sha256 of its parent.
+  sha256 of its parent. Checked with the operator code of `p1/operador-senal` (ea3578e) and V4x: for the Ridgecrest
+  subsets k = 4, 6, 8 the cut operator equals the full file's rows times one constant per record (0.60, 0.74, 0.85,
+  the attenuation law's RMS normalisation), so its span is unchanged; the delays are the full file's
+  (`test_subset_of_v4x_spans_the_same_operator`, skipped where that code is absent).
 
 ## Tests (rules 39 and 40)
 
@@ -61,4 +69,5 @@ isolated events, injected methods) and one real arm D record:
   numbers; the real `run_tuning_record` through the runner hits the three sources of the arm D known-truth record;
 - negative: an arm that copies the comparator gives Δ_T = Δ_C = 0 with interval [0, 0]; control 1 fails on a frozen
   number changed in the 6th decimal and nothing else is read; control 5 reports the gain of duplicates of
-  pair-midpoint detections; frozen `ArmDConfig` fields cannot be overridden; a stored result with another key stops.
+  pair-midpoint detections; frozen `ArmDConfig` fields cannot be overridden; a stored result with another key stops;
+  a method that read another probability file for a record stops the report.

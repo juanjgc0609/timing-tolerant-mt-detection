@@ -225,6 +225,20 @@ def test_resumable_and_key_checked(world, tmp_path):
         _run(world, "oracle", other, str(tmp_path), calls=calls)
 
 
+def test_every_method_reads_the_same_probability_files(world, tmp_path):
+    _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path))
+    store = P.Store(os.path.join(str(tmp_path), "out"))
+    names = [r.name for _a, _m, r in world["records"]]
+    sh = P.same_probabilities(store, ["fake+weak_a6", "D-a"], names)
+    assert set(sh) == set(names) and all(len(v) == 64 for v in sh.values())
+    pj = store._paths("D-a", names[0])[1]                              # an arm result made from another file
+    side = json.load(open(pj))
+    side["key"]["prob_sha256"] = "0" * 64
+    json.dump(side, open(pj, "w"))
+    with pytest.raises(RuntimeError, match="other picker probabilities"):
+        P.same_probabilities(store, ["fake+weak_a6", "D-a"], names)
+
+
 def test_frozen_fields_cannot_be_overridden(tmp_path):
     with pytest.raises(ValueError, match="frozen ArmDConfig"):
         _cells(str(tmp_path), overrides={"kmax": 4})
@@ -312,3 +326,34 @@ def test_real_arm_d_on_one_generated_record(tmp_path):
     pool, _ = P.build_pool(recs, dets)
     got = P.F.hits(pool, "D-a", 1e9)                                 # every detection emitted
     assert got.sum() == 3, (dets["D-a"]["x__k6"].t, dets["D-a"]["x__k6"].xyz)
+
+
+def test_subset_of_v4x_spans_the_same_operator(tmp_path):
+    """with the GCAL operator code (branch p1/operador-senal) and V4x present: for every Ridgecrest tuning subset,
+    the operator of the cut file equals the full file's rows of those stations times one constant (the attenuation
+    law's RMS normalisation), so the span, and S_mt, are unchanged; delays are the full file's."""
+    arm = pytest.importorskip("ttmt.p1.arm_d")
+    if not hasattr(arm, "gcal_operator"):
+        pytest.skip("GCAL operator not in this code")
+    from ttmt.associate.records import subsets
+    from ttmt.synth.realdata import pred_model
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    v4x = os.path.join(root, "experiments/exploratory/GCAL/diag/s176/V4x.cal.json")
+    if not os.path.exists(v4x):
+        pytest.skip("V4x not in this checkout")
+    man = json.load(open(os.path.join(root, "data/manifests/synth/ss_ridgecrest_2019_egf_v1.json")))
+    codes, xyz = man["stations"], np.asarray(man["xyz"], float)
+    full, model = arm.load_gcal(v4x, len(codes)), pred_model("ridgecrest_2019")
+    x = xyz.mean(0) + np.r_[2.0, 3.0, 8.0]
+    Gf = arm.gcal_operator(x, xyz, model, arm.travel_times(x[None], xyz, model)[0], full)
+    ns = len(codes)
+    for k, v in subsets(xyz, codes).items():
+        cut = arm.load_gcal(P.subset_gcal(v4x, [codes[i] for i in v], str(tmp_path)), len(v))
+        Gs = arm.gcal_operator(x, xyz[v], model, arm.travel_times(x[None], xyz[v], model)[0], cut)
+        rows = np.r_[[3 * i + j for i in v for j in range(3)], [3 * ns + 3 * i + j for i in v for j in range(3)]]
+        ref = Gf[rows]
+        nz = np.abs(ref) > 1e-9 * np.abs(ref).max()
+        r = Gs[nz] / ref[nz]
+        assert np.allclose(r, r[0], rtol=1e-9), k
+        assert np.allclose(Gs[~nz], 0.0, atol=1e-9 * np.abs(ref).max()), k
+        assert np.allclose(cut["delays"], full["delays"][v]), k

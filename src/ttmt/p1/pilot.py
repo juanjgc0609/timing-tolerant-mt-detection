@@ -260,7 +260,8 @@ def run_arm(cells, records, reader_of, store, root, code, weights="original", lo
         arms, got = {}, dets.setdefault(cell["name"], {})
         for raw, mdir, rec in records:
             cfg, terms, key = cell_setup(cell, raw, root, derived)
-            key.update(method="arm_d", code=code, weights=weights, record=rec.name, cells_sha256=cells["sha256"])
+            key.update(method="arm_d", code=code, weights=weights, record=rec.name, cells_sha256=cells["sha256"],
+                       prob_sha256=_sha(os.path.join(mdir, raw["prob"][weights])))
             have = store.get(cell["name"], rec.name, key)
             if have is not None:
                 got[rec.name] = have
@@ -292,7 +293,8 @@ def run_comparators(frozen_paths, records, terms_by_dataset, store, root, log=pr
         for raw, _mdir, rec in records:
             tp = terms_by_dataset.get(raw["dataset"])
             key = {"method": method, "frozen": name, "frozen_sha256": _sha(fp), "record": rec.name,
-                   "terms_sha256": _sha(repo_path(tp, root)) if tp else None}
+                   "terms_sha256": _sha(repo_path(tp, root)) if tp else None,
+                   "prob_sha256": _sha(rec.data["prob"](fz["params"].get("pk_weights")))}
             have = store.get(name, rec.name, key)
             if have is not None:
                 got[rec.name] = have
@@ -307,6 +309,21 @@ def run_comparators(frozen_paths, records, terms_by_dataset, store, root, log=pr
             log(f"{name} {rec.name}: {len(det)} detections ({time.time() - t0:.1f} s)")
         out[name] = fz
     return out, dets
+
+
+def same_probabilities(store, methods, names):
+    """rule 26/29: every method read the same stored picker probabilities of each record (same sha256, from the
+    stored keys). Returns {record: sha256}; stops when two methods read different files for one record."""
+    out = {}
+    for m in methods:
+        for n in names:
+            pj = store._paths(m, n)[1]
+            if not os.path.exists(pj):
+                continue
+            sha = json.load(open(pj))["key"].get("prob_sha256")
+            if out.setdefault(n, sha) != sha:
+                raise RuntimeError(f"{m} read other picker probabilities for {n}: {sha} vs {out[n]}")
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------ scoring

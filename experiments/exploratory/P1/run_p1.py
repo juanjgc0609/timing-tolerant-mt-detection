@@ -99,6 +99,8 @@ def main(argv=None):
     dets.update(P.run_arm(cells, records, reader_of, store, str(REPO), code, weights=a.weights, log=log))
     rep = P.score(cells, all_records, records, dets, frozen, eligible, a.run == "smoke", smoke, n_boot=a.n_boot)
     rep["run_meta"] = meta
+    rep["prob_sha256"] = P.same_probabilities(store, list(frozen) + [c["name"] for c in cells["cells"]],
+                                              [r.name for _a, _m, r in all_records])
     out = os.path.join(a.out, f"report_{a.run}.json")
     json.dump(P._jsonable(rep), open(out, "w"), indent=1)
     log(f"report {out}")
