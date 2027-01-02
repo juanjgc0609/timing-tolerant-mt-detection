@@ -21,6 +21,12 @@ Dated record of changes to the project's process, code and documents. Results ar
   - StationXML extracts in `diag/stationxml_extract.json`. The full XML files were removed from the tree but remain in
     the branch history, so this branch is merged with "Squash and merge".
 
+## 2027-01-01
+
+- DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of
+  the D-3 Ridgecrest sequence, metadata only; rule before the run, one declared addendum (positive control), rows in
+  `docs/DATA_USE_LEDGER.md`. No cell flagged; power limited (see card). Nothing enters P1.
+
 ## 2026-12-26
 
 - M7-TIMESLIDE (exploratory; code of PR #49 moved onto main): `ttmt.v2.m7` (time-slide null, theory D.3) with
