@@ -41,13 +41,17 @@ LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | read by our arms 
 # ------------------------------------------------------------------------------------------------------- cells
 def load_cells(path):
     """the cells file: {"cells": [{"name", "primary": bool, "datasets": {dataset: {"overrides": {...}, "terms":
-    path | null}}}], ...}. Exactly one primary; names unique; only OVERRIDABLE fields overridden. Paths inside are
+    path | null}}}], "datasets_read": optional list (the endpoint is read on the records of these datasets only;
+    control 1 always on all records), ...}. Exactly one primary; names unique; only OVERRIDABLE fields overridden. Paths inside are
     relative to the repository root (the file's parents until a .git) or absolute."""
     raw = open(path, "rb").read()
     d = json.loads(raw)
     cells = d.get("cells")
     if not cells:
         raise ValueError(f"{path}: no cells")
+    read = d.get("datasets_read")
+    if read is not None and (not isinstance(read, list) or not read):
+        raise ValueError(f"{path}: datasets_read must be a non-empty list")
     names = [c["name"] for c in cells]
     if len(set(names)) != len(names):
         raise ValueError(f"{path}: repeated cell names")

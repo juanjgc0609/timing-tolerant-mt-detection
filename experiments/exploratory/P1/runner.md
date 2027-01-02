@@ -42,6 +42,10 @@ cut reuses what is stored. A stored result with another key stops the run; it is
   computation. A change of code or cells between P-1 and P-2 recomputes them.
 - **Best comparator:** highest recall in T among the frozen files given and not marked `--not-eligible` (HARPA while
   amendment 5 is not anchored).
+- **Datasets read.** A cells file may set `datasets_read` (for example only `ridgecrest_2019`, if the owner decides
+  that the C4t primary is read at Ridgecrest only, since no Hi-net calibration file exists). Then arm D runs and the
+  endpoint is read on those records only; control 1 stays on all 50. Without it, every dataset is read, and every
+  cell must declare a configuration for every dataset. Which option P1 uses is the owner's decision in amendment 2.
 - **Picker weights:** "original", the default of `run_tuning_record` and the weights of the frozen a6 comparators.
 - **Same picker probabilities for every method (rules 26 and 29).** Each stored key holds the sha256 of the
   `prob_*.npz` file the method read; the report lists them per record and the run stops if two methods read different

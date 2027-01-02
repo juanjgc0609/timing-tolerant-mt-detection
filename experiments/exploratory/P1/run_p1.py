@@ -79,6 +79,11 @@ def main(argv=None):
         sys.exit(f"partition {part} is not the card's {P.PARTITION}")
     smoke = P.select(all_records, P.smoke_names(all_records))
     records = smoke if a.run == "smoke" else all_records
+    read = cells.get("datasets_read")                  # optional: the endpoint is read on these datasets only
+    if read:
+        records = [r for r in records if r[0]["dataset"] in read]
+        if not records:
+            sys.exit(f"no records of {read} among the run's records")
     meta = {"run": a.run, "code": code, "cells": a.cells, "cells_sha256": cells["sha256"], "partition": part,
             "records": [r.name for _a, _m, r in records], "frozen": a.frozen, "eligible": eligible, "terms": terms,
             "verify": a.verify, "weights": a.weights, "allow_dirty": a.allow_dirty}
