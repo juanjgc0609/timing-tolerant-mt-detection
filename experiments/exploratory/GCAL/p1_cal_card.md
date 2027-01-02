@@ -1277,7 +1277,14 @@ with the same times, positions and scores on the known-truth record (`diag/armd_
   (laptop diagnostic, 2027-01-01).
 - The 10 Ridgecrest tune truths were rebuilt from their seeds with the generator at e79c024, and all match the stored
   copy. Integer fields are exact, scoring floats agree within rtol 1e-12 and the rest within rtol 1e-9.
-  Script `/tmp`-free copy: `diag/truth_rebuild_all.py`, output `diag/truth_rebuild_all_out.txt`.
+  Script: `diag/truth_rebuild_all.py`, output `diag/truth_rebuild_all_out.txt`.
 - **Reading.** The laptop and the cloud hold the same content. Every method reads the same truth, so the checksum
   failure is one of byte layout and rounding at the original build, not of content. The Hi-net truth rebuild needs
   the Hi-net raw data, which is on the laptop only; it is optional, given the byte identity above.
+- **Datum from the EQNet2 thread (2027-01-01; their measurement, not rerun here).** A cloud rebuild of both tuning
+  partitions with `tools/build_semisynth.py` at 0d49579 (Linux, Python 3.12, numpy 2.5.2) gives every `noise_*.npz`
+  byte-identical to the manifest sha. Only the realisation files differ: 102 at Ridgecrest and 64 at Hi-net, and all
+  of them pass the fingerprint at 1e-6.
+  - Hypothesis: the laptop's noise-file mismatch comes from how Windows writes the npz (zip metadata), not from the
+    build. It would be closed by rebuilding only that file on the laptop and comparing bytes.
+  - It does not change the reading above: the content agrees.
