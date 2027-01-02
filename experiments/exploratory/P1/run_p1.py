@@ -62,6 +62,7 @@ def main(argv=None):
     ap.add_argument("--prob-manifest", help="registered picker-probability set (COMPARATORS/prob_manifest_laptop.json)")
     ap.add_argument("--eqnet2-manifest", action="append", default=[],
                     help="tune_eqnet2.json of each set (stored EQNet2 stage-1 scores); needed with an EQNet2 frozen file")
+    ap.add_argument("--smoke-report", help="--run full: the P-1 report_smoke.json that passed (same code and inputs)")
     ap.add_argument("--low-priority", action="store_true", help="run below normal priority (shared laptop)")
     ap.add_argument("--no-prob-manifest", action="store_true", help="skip that check (report not valid for P1)")
     a = ap.parse_args(argv)
@@ -93,7 +94,12 @@ def main(argv=None):
     bad = set(a.not_eligible) - set(frozen_names)
     if bad:
         sys.exit(f"--not-eligible names not among --frozen: {sorted(bad)}")
-    eligible = [n for n in frozen_names if n not in a.not_eligible]
+    try:
+        eligible = P.check_comparators(cells, a.frozen, a.not_eligible, str(REPO))
+    except RuntimeError as e:
+        sys.exit(str(e))
+    if a.run == "full" and not a.smoke_report:
+        sys.exit("--run full needs --smoke-report (the P-1 report that passed; card amendment 4)")
 
     all_records = P.load_records(a.manifests)
     part = TU.partition_hash([r for _a, _m, r in all_records])
@@ -119,7 +125,14 @@ def main(argv=None):
             "hinet_check": extra, "frozen": a.frozen, "eligible": eligible, "terms": terms,
             "verify": a.verify, "weights": a.weights, "allow_dirty": a.allow_dirty,
             "prob_manifest": a.prob_manifest, "prob_manifest_sha256": P._sha(P.repo_path(a.prob_manifest, str(REPO)))
-            if a.prob_manifest else None}
+            if a.prob_manifest else None,
+            "frozen_sha256": {os.path.splitext(os.path.basename(f))[0]: P._sha(P.repo_path(f, str(REPO)))
+                              for f in a.frozen}}
+    if a.run == "full":
+        try:
+            meta["smoke_report_sha256"] = P.check_smoke_report(a.smoke_report, meta)
+        except RuntimeError as e:
+            sys.exit(str(e))
     json.dump(meta, open(os.path.join(a.out, f"run_{a.run}.json"), "w"), indent=1)
     log(f"P1 {a.run}: code {code}, cells {cells['sha256'][:12]}, {len(records)} records, partition {part}, priority {prio}")
     store = P.Store(a.out)

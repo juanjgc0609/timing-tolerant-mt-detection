@@ -65,12 +65,16 @@ def table(records, dataset):
         if name not in cache:
             cache[name] = (record_snr(rd, a, r.truth, r.subsets),
                            C.network_snr(r.truth.snr, [s if s is not None else np.zeros(0, int) for s in r.subsets]))
-        tm = r.truth.meta.get("targets", [])
+        meta = rd.truth(a["label"]).meta          # the pilot's Truth carries no meta; the set's truth does
+        tm = meta.get("targets", [])
         rows.append({"record": name, "k": int(r.k), "event": int(e), "id": str(r.truth.id[e]),
                      "source": str(tm[e]["source"]) if e < len(tm) else None,
-                     "block": int(r.block(r.truth.t[e])), "noise_block": str(r.truth.meta.get("block")),
+                     "block": int(r.block(r.truth.t[e])), "noise_block": str(meta.get("block")),
                      "t": round(float(r.truth.t[e]), 3),
                      "snr_rec": float(cache[name][0][e]), "snr_lab": float(cache[name][1][e])})
+    missing = sum(1 for x in rows if x["source"] is None or x["noise_block"] == "None")
+    if missing:
+        raise RuntimeError(f"{missing} targets without EGF source or noise block: the clustering would be wrong")
     return rows
 
 

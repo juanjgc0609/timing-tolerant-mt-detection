@@ -76,9 +76,48 @@ def load_cells(path):
     for a, b in d.get("contrasts", []):
         if a not in names or b not in names:
             raise ValueError(f"{path}: contrast {a} - {b} names an unknown cell")
+    comp = d.get("comparators")
+    if comp is not None and (not isinstance(comp.get("files"), dict) or not comp["files"]
+                             or any(set(v) != {"path", "sha256"} for v in comp["files"].values())):
+        raise ValueError(f"{path}: comparators must be {{'files': {{name: {{'path', 'sha256'}}}}}}")
     d["sha256"] = hashlib.sha256(raw).hexdigest()
     d["path"] = str(path)
     return d
+
+
+def check_comparators(cells, frozen_paths, not_eligible, root):
+    """card amendment 3: when the cells file fixes the comparators, the run gets exactly those files with those
+    sha256 and every one is eligible for "best". Returns the eligible names; stops otherwise."""
+    comp = cells.get("comparators")
+    names = [os.path.splitext(os.path.basename(f))[0] for f in frozen_paths]
+    if comp is None:
+        return [n for n in names if n not in not_eligible]
+    if not_eligible:
+        raise RuntimeError("the cells file fixes the comparators (amendment 3): --not-eligible is not allowed")
+    want = comp["files"]
+    if sorted(names) != sorted(want):
+        raise RuntimeError(f"comparators {sorted(names)} are not the registered {sorted(want)}")
+    for f, n in zip(frozen_paths, names):
+        got = _sha(repo_path(f, root))
+        if got != want[n]["sha256"]:
+            raise RuntimeError(f"{n}: sha256 {got[:12]} is not the registered {want[n]['sha256'][:12]}")
+    return sorted(names)
+
+
+def check_smoke_report(path, meta):
+    """card, Procedure: P-2 runs only on a P-1 report that passed (controls 1, 4 and 5 of the primary) with the same
+    code, cells, partition, comparators and probability set. Returns the smoke report's sha256; stops otherwise."""
+    rep = json.load(open(path))
+    sm = rep.get("run_meta", {})
+    if sm.get("run") != "smoke":
+        raise RuntimeError(f"{path} is not a smoke report")
+    if not rep.get("control1_passes") or not rep.get("smoke_passes"):
+        raise RuntimeError(f"{path}: the smoke run did not pass (control 1, or control 4 / 5 of the primary); "
+                           "P-2 does not run (card amendment 4)")
+    for k in ("code", "cells_sha256", "partition", "frozen_sha256", "prob_manifest_sha256"):
+        if sm.get(k) != meta.get(k):
+            raise RuntimeError(f"{path}: {k} {sm.get(k)} differs from this run's {meta.get(k)}")
+    return _sha(path)
 
 
 def frozen_kmax():

@@ -502,3 +502,39 @@ def test_best_comparator_ties_go_to_the_higher_tuning_objective():
     assert P.best_comparator(rows, ["a", "b", "c"]) == "a"                        # no objective: name order
     assert P.best_comparator(rows, ["a", "b", "c"], {"a": 0.28, "b": 0.29, "c": 0.5}) == "b"
     assert P.best_comparator(rows, ["a", "c"], {"a": 0.1, "c": 0.9}) == "a"      # recall_T first
+
+
+def test_registered_comparators_fixed_and_all_eligible(world, tmp_path):
+    import hashlib
+    tmp = str(tmp_path)
+    fa, fb = os.path.join(tmp, "ca.json"), os.path.join(tmp, "cb.json")
+    open(fa, "w").write("{}")
+    open(fb, "w").write("{ }")
+    sha = {f: hashlib.sha256(open(f, "rb").read()).hexdigest() for f in (fa, fb)}
+    cells = {"comparators": {"files": {"ca": {"path": fa, "sha256": sha[fa]}, "cb": {"path": fb, "sha256": sha[fb]}}}}
+    assert P.check_comparators(cells, [fa, fb], [], world["root"]) == ["ca", "cb"]
+    with pytest.raises(RuntimeError, match="not-eligible"):
+        P.check_comparators(cells, [fa, fb], ["cb"], world["root"])
+    with pytest.raises(RuntimeError, match="not the registered"):
+        P.check_comparators(cells, [fa], [], world["root"])                 # one missing
+    open(fb, "w").write("{}\n")
+    with pytest.raises(RuntimeError, match="sha256"):
+        P.check_comparators(cells, [fa, fb], [], world["root"])
+    assert P.check_comparators({}, [fa, fb], ["cb"], world["root"]) == ["ca"]  # no registered list: as before
+
+
+def test_full_run_needs_a_passing_smoke_report(tmp_path):
+    meta = {"run": "smoke", "code": "c1", "cells_sha256": "s", "partition": "p", "frozen_sha256": {"a": "x"},
+            "prob_manifest_sha256": "m"}
+    p = os.path.join(str(tmp_path), "report_smoke.json")
+    json.dump({"run_meta": meta, "control1_passes": True, "smoke_passes": True}, open(p, "w"))
+    full = dict(meta, run="full")
+    assert len(P.check_smoke_report(p, full)) == 64
+    with pytest.raises(RuntimeError, match="differs"):
+        P.check_smoke_report(p, dict(full, cells_sha256="other"))
+    json.dump({"run_meta": meta, "control1_passes": True, "smoke_passes": False}, open(p, "w"))
+    with pytest.raises(RuntimeError, match="did not pass"):
+        P.check_smoke_report(p, full)
+    json.dump({"run_meta": dict(meta, run="full"), "control1_passes": True, "smoke_passes": True}, open(p, "w"))
+    with pytest.raises(RuntimeError, match="not a smoke"):
+        P.check_smoke_report(p, full)

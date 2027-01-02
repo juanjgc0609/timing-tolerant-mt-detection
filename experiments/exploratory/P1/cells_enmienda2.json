@@ -2,6 +2,27 @@
  "card": "experiments/exploratory/P1/card.md, amendment 2 (parts A, C, G, H), approved by the owner on 2 January 2027",
  "owner_decision": "2027-01-02 03:16 UTC, card '¿Adoptas el operador C4t a 2 Hz para la celda principal de P1?': 'Sí, y primaria solo en Ridgecrest'; 03:18 UTC, card '¿Apruebas el resto de la enmienda 2 de P1?': 'Aprobar el resto de la enmienda'",
  "note": "Part C: six arm D cells at 2 Hz. Primary D-c4t-L (C4t, V4x, lags P 0.125 / S 0.19 s), read on the Ridgecrest records only (part G option 1). C4t cells have no Hi-net configuration (no Hi-net calibration file) and use V4x's station delays with zero onset terms; the other cells read both networks with the a6 terms at Ridgecrest and none at Hi-net. Hi-net lag per network and phase = (0.25, 0.25) s, the registered value. Not here: the C4t 4.5 Hz cell (lags not confirmed; arm D refuses it) and a Hi-net C4t cell (option 3, prepared in parallel). Committed before P-1.",
+ "comparators": {
+  "note": "card amendment 3 (owner 2027-01-02 16:37 UTC): all four are run and all four are eligible for best; the run stops if one is missing, differs from this sha256, or --not-eligible is given",
+  "files": {
+   "phasenet+pyocto_a6": {
+    "path": "experiments/exploratory/COMPARATORS/frozen/phasenet+pyocto_a6.json",
+    "sha256": "6436947f35dc378dcb0d04574b57a1042d086cd7c96a80bc1a8f1669269c0ee6"
+   },
+   "phasenet+gamma_a6": {
+    "path": "experiments/exploratory/COMPARATORS/frozen/phasenet+gamma_a6.json",
+    "sha256": "a03fc4dd5758858ecb8084b00438872bcad9c579e0cf427017e6b0ff643d47bd"
+   },
+   "phasenet+harpa_a6": {
+    "path": "experiments/exploratory/COMPARATORS/frozen/phasenet+harpa_a6.json",
+    "sha256": "c14a0abdb4715d32550e40f4d07ec505b8f8c9b51f0a4714695d4596375d1448"
+   },
+   "eqnet2_a5": {
+    "path": "experiments/exploratory/COMPARATORS/frozen/eqnet2_a5.json",
+    "sha256": "2396273358a83cb5bbbd16c8803759670dbd6f1fef9a543bdc730695fb783e82"
+   }
+  }
+ },
  "cells": [
   {
    "name": "D-c4t-L",
