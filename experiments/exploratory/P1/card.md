@@ -441,3 +441,59 @@ arm-D cells with one primary; the SNR ≤ 5 band descriptive only; V4x's own del
 cell; the content reading; and one Hi-net record in the smoke run. With the earlier approvals (A, E, F, H and G
 option 1), the whole amendment is approved. It enters `main` by commit to `experiments/exploratory/P1/card.md`,
 together with ADR-0014, with the owner's words and dates.
+
+## Amendment 3: who "best comparator" is (approved by the owner, 2 January 2027 16:37 UTC, before any run of any P1 arm)
+
+Replaces, for P1, the card's sentence in Methods, "Comparators" (""Best comparator" is the one with the highest
+recall in T among those present (ADR-0011 item 2); if amendment 5 is not anchored, HARPA is reported but left out of
+"best", as ADR-0011 says."), and ADR-0011 item 2 (ADR-0011, amendment 2).
+
+1. **Comparators of P1:** PyOcto a6, GaMMA a6 and HARPA a6 (Ridgecrest station terms
+   `terms:ridgecrest:1ba1719e07a6`) and EQNet2 a5 (no station terms). Each is run frozen and must pass control 1.
+2. **"Best comparator"** = the one of the four with the highest recall in T on the primary's records (the 30
+   Ridgecrest records, n_T 165, the paired base of Δ_T), at the operating point fixed on those records, the same one
+   used for Δ_T [clarification added after the owner's approval, 2 January 2027 17:12 UTC, at the independent
+   review's request; it states what the runner already did and changes no choice; the owner was told at 17:16 UTC].
+   Ties go to the higher tuning objective. HARPA and EQNet2 enter "best" whether or not amendment 5 is anchored.
+3. **Fixed, not re-chosen in the bootstrap.** The best comparator is chosen once on the point estimates; the interval
+   of Δ_T resamples blocks with it fixed. Δ_T against the comparator re-chosen in every replicate is reported as
+   descriptive (`primary_vs_best_reselected`).
+4. **Reported for all four:** recall_T, recall_C and the objective on the primary's records and per network, and Δ_T
+   of the primary against each, with its interval (descriptive).
+
+Why: it is the stricter bar (rules 26, 37); adding rivals can only lower Δ_T. EQNet2 a5 is level with the best
+registered rivals on the whole partition (objective 0.286 vs GaMMA a6 0.284, PyOcto a6 0.281, HARPA a6 0.213).
+
+EQNet2 without station terms (rule 26): by design, as registered. Amendment 6 subtracts terms from picks before
+association and names a6 only for PyOcto, GaMMA and HARPA; EQNet2 uses no picks and predicts travel times itself
+(`eqnet2_assoc.py`, `tt = hyp[0]`). A term would be a new method (another amendment). Judgement, not a measurement:
+it is not disadvantaged by lacking a correction that does not apply to it; Ridgecrest is its own test set (ATLAS-0
+card, amendment 5 item 4; arXiv 2610.17404 §3.2). Its tuning budget equals the others': 60 trials, all valid, over its
+two stage-2 parameters (`frozen/eqnet2_a5.json`).
+
+Known when the rule was fixed: the whole-partition numbers above. Not known: the per-network breakdown
+(`comparadores/desglose-por-red` 6173ec4, received after the approval, appended below without changing the rule). No
+arm of P1 had run.
+
+Power: with "best" fixed the paired test is one difference; the planning power of `count_power_out.json` holds
+(Ridgecrest n_T 165: 9.8 / 12.0 / 13.8 points at discordance 0.2 / 0.3 / 0.4). Hypotheses, not quantified: choosing
+the highest observed recall of four biases the best's recall up and Δ_T down (conservative); the discordance with a
+stronger rival may differ from 0.3. P-2 reports the measured discordance.
+
+Appendix, received 2 January 2027 17:10 UTC (joint operating point of both networks; intervals conditional on the
+frozen configuration; pending review). n: Ridgecrest T 165, C 189; Hi-net T 58, C 116.
+
+| Comparator | RC recall_T | RC recall_C | HN recall_T | HN recall_C |
+|:--|:--|:--|:--|:--|
+| EQNet2 a5 | 0.248 [0.189, 0.310] | 0.513 [0.456, 0.566] | 0.069 [0.017, 0.125] | 0.138 [0.059, 0.204] |
+| GaMMA a6 | 0.291 [0.236, 0.341] | 0.476 [0.446, 0.511] | 0.069 [0.000, 0.121] | 0.103 [0.030, 0.171] |
+| PyOcto a6 | 0.267 [0.205, 0.323] | 0.497 [0.452, 0.539] | 0.069 [0.017, 0.125] | 0.103 [0.043, 0.156] |
+| HARPA a6 | 0.188 [0.143, 0.251] | 0.360 [0.308, 0.409] | 0.069 [0.017, 0.125] | 0.121 [0.057, 0.204] |
+
+At the Ridgecrest-only operating point (the rule's), `PER_NETWORK.md` gives recall_T PyOcto 0.267 > EQNet2 0.248 >
+GaMMA 0.242, so PyOcto a6 would be "best" if P1's own comparator runs reproduce these numbers; the P1 run chooses on
+its recomputed numbers.
+
+Owner's approval: 2 January 2027, 16:37 UTC, decision card "¿Con quién se compara la celda principal de P1: el mejor
+de los cuatro rivales o solo de dos?", option "El mejor de los cuatro". Review: independent review thread,
+`supervision/revision-p1-programa-7e723bb-enmienda3.md` and `supervision/revision-desglose-por-red-6173ec4.md`.

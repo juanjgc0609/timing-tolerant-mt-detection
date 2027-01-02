@@ -116,3 +116,14 @@ Unchanged: the threshold (point estimate Δ_T ≥ 0.05), the three zones of item
 
 Owner's approval of this text: 26 December 2026, 11:25 UTC, decision card in the project thread "¿Apruebas las dos
 enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (with P1 card amendment 1).
+
+## Amendment 2 (2 January 2027): "best comparator" among four rivals
+
+Decision, item 2, the sentences on "best comparator", are replaced for P1 and for its re-run at the stop-rule
+reading by P1 card amendment 3: "best comparator" is the highest recall in T among PyOcto a6, GaMMA a6, HARPA a6 and
+EQNet2 a5, on the primary's records and at the operating point fixed on them (clarification added after approval,
+17:12 UTC), ties to the higher tuning objective, fixed at the point estimate. HARPA enters whether or not amendment 5
+is anchored. The rest of ADR-0011 is unchanged. The change can only lower Δ_T; nothing is relaxed.
+
+Owner's approval: 2 January 2027, 16:37 UTC, decision card "¿Con quién se compara la celda principal de P1: el mejor
+de los cuatro rivales o solo de dos?", option "El mejor de los cuatro".
