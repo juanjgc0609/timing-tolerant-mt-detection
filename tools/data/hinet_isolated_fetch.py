@@ -371,6 +371,14 @@ def stage_verify(W, a):
     (W / "verify_units.txt").write_text(txt + "\n")
 
 
+def keep_cand(e, a):
+    """extension run (V6 path A, owner 2027-01-01): only events from day index a.from_day on, and only the declared
+    half (a.split); the other half's windows are never downloaded here."""
+    if e["t"] < (DAY0 + timedelta(days=a.from_day)).timestamp():
+        return False
+    return not a.split or split(e["id"]) == a.split
+
+
 def stage_waves(W, a):
     v = W / "verify_units.txt"
     if not v.exists() or not v.read_text().rstrip().endswith("PASS"):
@@ -381,7 +389,10 @@ def stage_waves(W, a):
     c = client()
     C = json.load(open(W / "candidates.json"))
     (W / "win").mkdir(exist_ok=True)
-    jobs = [e["t"] + WIN[0] for e in C["candidates"]] + [q for v in C["noise_pool"].values() for q in v]
+    t_from = (DAY0 + timedelta(days=a.from_day)).timestamp()
+    jobs = ([e["t"] + WIN[0] for e in C["candidates"] if keep_cand(e, a)]
+            + [q for v in C["noise_pool"].values() for q in v if q >= t_from])
+    print(f"windows to fetch: {len(jobs)} (from day {a.from_day}, split {a.split or 'both'})", flush=True)
     with selection(c, a.select7):
         for k, t0 in enumerate(jobs):
             for i in range(4):                             # transient cuts: up to 4 tries, growing wait
@@ -408,6 +419,8 @@ def stage_snr(W, a):
     M = RD.pred_model("hinet_2012")
     keep, rows = [], []
     for e in C["candidates"]:
+        if not keep_cand(e, a):
+            continue
         t0 = e["t"] + WIN[0]
         f = W / "win" / f"win_{int(round(t0))}.npz"
         if not f.exists():
@@ -448,11 +461,16 @@ if __name__ == "__main__":
     ap.add_argument("--ref-utc", dest="ref_jst", action="store_false", help="reference SAC times are UTC (default JST)")
     ap.add_argument("--select7", action="store_true",
                     help="verify/waves: account 0101 selection set to the 7 stations, restored after (owner's approval)")
+    ap.add_argument("--from-day", dest="from_day", type=int, default=0,
+                    help="waves/snr: only events (and noise windows) from this day index on; 14 = the extension")
+    ap.add_argument("--split", default="", choices=["", "v3", "gcal"], help="waves/snr: only this half (d3-split-v1)")
     ap.add_argument("--max-span", type=int, default=0, help="minutes per HinetPy sub-request (1 = minute by minute)")
     a = ap.parse_args()
     MAX_SPAN = a.max_span or None
     if a.ndays not in (NDAYS, 2 * NDAYS):
         sys.exit("window is 14 days, or 28 for the declared extension (card)")
+    if a.from_day and a.ndays != 2 * NDAYS:
+        sys.exit("--from-day is only for the 28-day extension")
     W = Path(a.work); W.mkdir(parents=True, exist_ok=True)
     {"arrivals": stage_arrivals, "parse": stage_parse, "select": stage_select, "waves": stage_waves,
      "verify": stage_verify, "snr": stage_snr}[a.stage](W, a)
