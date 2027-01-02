@@ -109,6 +109,17 @@ def _cells(tmp, name="cells.json", primary="D-a", cells=("D-a",), overrides=None
     return P.load_cells(p)
 
 
+def _cells_multi(tmp):
+    """the shape of amendment 2: a Ridgecrest-only primary and cells that also read Hi-net, with a contrast."""
+    both = {ds: {"overrides": {}, "terms": None} for ds in ("ridgecrest_2019", "hinet_2012")}
+    d = {"cells": [{"name": "P-rc", "primary": True, "datasets": {"ridgecrest_2019": {"overrides": {}, "terms": None}}},
+                   {"name": "Q-both", "primary": False, "datasets": both}],
+         "contrasts": [["P-rc", "Q-both"]]}
+    p = os.path.join(tmp, "cells_multi.json")
+    json.dump(d, open(p, "w"))
+    return P.load_cells(p)
+
+
 def _frozen(tmp, recs, name="fake+weak_a6", tweak=0.0):
     from ttmt.associate import tune as TU
     obj, rT, rC, *_ = TU.objective([r for _a, _m, r in recs], [_weak(r.truth) for _a, _m, r in recs])
@@ -163,7 +174,7 @@ def test_positive_oracle_arm_beats_the_weak_comparator(world, tmp_path):
     assert dT["diff"] > 0.3 and dT["lo"] > 0, dT
     assert dC["diff"] >= 0, dC
     assert rep["recalls"]["D-a"]["recall_T"] == 1.0
-    assert rep["control4"]["passes"] and rep["validity"]["noninferiority_C"]
+    assert rep["control4"]["D-a"]["passes"] and rep["validity"]["noninferiority_C"]
     assert rep["loss_table_primary"]["T"]["hit"] == rep["recalls"]["D-a"]["n_T"]
 
 
@@ -209,7 +220,7 @@ def test_duplicator_control_flags_duplicates_that_gain(world):
 def test_smoke_run_reads_no_zone(world, tmp_path):
     rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path), smoke=True)
     assert len(rep["records"]) == 5 and rep["reading"].startswith("smoke run")
-    assert rep["control7"] == {f"r{i}__k8": 1 for i in range(5)}      # only the full window scored above thr
+    assert rep["control7"]["D-a"] == {f"r{i}__k8": 1 for i in range(5)}  # only the full window scored above thr
 
 
 def test_resumable_and_key_checked(world, tmp_path):
@@ -258,6 +269,37 @@ def test_probability_files_checked_against_the_registered_manifest(world, tmp_pa
     json.dump({"files": files}, open(mp, "w"))
     with pytest.raises(RuntimeError, match="not in the registered"):
         P.check_prob_manifest(world["records"], mp)
+
+
+def test_primary_on_its_datasets_and_cells_compared_on_the_same_records(world, tmp_path):
+    calls = []
+    rep = _run(world, "oracle", _cells_multi(str(tmp_path)), str(tmp_path), calls=calls)
+    rc = [r.name for a, _m, r in world["records"] if a["dataset"] == "ridgecrest_2019"]
+    assert rep["primary_records"] == rc and rep["cells"]["P-rc"]["delta_T"]["n"] == 12 * 8
+    assert len(calls) == len(rc) + len(world["records"])              # the primary skips the Hi-net records
+    assert rep["cells"]["Q-both"]["delta_T"]["n"] == 12 * 8          # read on the primary's records
+    assert set(rep["per_dataset"]["Q-both"]) == {"ridgecrest_2019", "hinet_2012"}
+    assert rep["per_dataset"]["Q-both"]["hinet_2012"]["delta_T"]["n"] == 6 * 8
+    c = rep["contrasts"]["P-rc - Q-both"]["T"]
+    assert c["diff"] == 0.0 and c["lo"] == 0.0 == c["hi"]              # two identical oracle cells
+    b = rep["best_of_cells"]
+    assert b["diff"] == rep["cells"]["P-rc"]["delta_T"]["diff"] and b["optimism"] == 0.0 and b["cells"] == ["P-rc", "Q-both"]
+
+
+def test_snr_bands_split_the_targets(world, tmp_path):
+    rep = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path))
+    b = rep["snr_bands"]                                              # every fake event has SNR 10
+    assert b["snr<=5_n"] == {"T": 0, "C": 0} and b["snr>5_n"]["T"] == rep["cells"]["D-a"]["delta_T"]["n"]
+    assert b["snr>5"]["D-a"]["T"]["diff"] == rep["cells"]["D-a"]["delta_T"]["diff"] and b["snr<=5"] == {}
+
+
+def test_a_cell_must_cover_the_primary_datasets(tmp_path):
+    d = {"cells": [{"name": "A", "primary": True, "datasets": {"x": {}, "y": {}}},
+                   {"name": "B", "primary": False, "datasets": {"x": {}}}]}
+    p = os.path.join(str(tmp_path), "c.json")
+    json.dump(d, open(p, "w"))
+    with pytest.raises(ValueError, match="does not cover"):
+        P.load_cells(p)
 
 
 def test_hinet_check_record_is_the_first_of_the_largest_k(world):

@@ -6,6 +6,28 @@ committed before the run. `cells_registered.json` is the configuration the card 
 ray, lag 0.25 s, amendment-6 terms at Ridgecrest, none at Hi-net). If the owner approves amendment 2, its cells file
 replaces it by commit before P-1.
 
+## Amendment 2 (approved by the owner on 2 January 2027, 03:16 and 03:18 UTC)
+
+`cells_enmienda2.json` is the cells file of amendment 2: six arm D cells at 2 Hz (D-c4t-L primary; D-c4t, D-rec,
+D-rec-L, D-ray, D-ray-L descriptive). The primary and D-c4t read the Ridgecrest records only (no Hi-net calibration
+file; part G option 1) with V4x's station delays and zero onset terms; the other four read both networks with the a6
+terms at Ridgecrest and none at Hi-net. Lags per network and phase: Ridgecrest (0.125, 0.19) s, Hi-net (0.25, 0.25) s.
+How the runner reads it:
+- The best comparator and the primary's endpoint, zone and validity are read on the primary's records (Ridgecrest,
+  n_T 165). Every cell is also compared with that comparator on those same records, so the six are comparable; cells
+  that also read Hi-net get a per-network table (descriptive; Hi-net has 20 blocks, indicative intervals).
+- Best of the cells that pass control 4: `froc.paired_max_describe` (maximum recomputed in every replicate; optimism
+  = mean over replicates of the maximum minus the replicate value of the point-best cell). Never the primary.
+- Paired contrasts declared in the cells file: operator at a fixed lag and lag at a fixed operator.
+- Controls 4 and 7 per cell; 1 and 5 once (5 on the primary). The smoke verdict is the primary's controls 1, 4, 5.
+- SNR band (part D): Δ_T and Δ_C of every cell within SNR <= 5 and > 5, labelled "generator not validated at
+  SNR <= 5", counting toward no zone. The band uses SNR_lab (network median of the truth's per-station SNR); the
+  record SNR of part E needs the waveforms and is not computed by the runner (stated in the report).
+- Timings per cell (median and total wall time per record), for the decision of part C on P-2's size, taken from
+  timings only before any Δ_T is seen.
+- The Hi-net smoke record (part G) with `--smoke-hinet`: run by the cells that read Hi-net.
+- Not in the runner: the primary on the generator's fk sets and D-split (part C, other sets or other code).
+
 ## What the runner does
 
 1. Loads both tuning manifests and stops unless the partition hash is `b60d99b3d0bbbbfa`.

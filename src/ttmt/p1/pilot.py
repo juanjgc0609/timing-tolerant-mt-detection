@@ -41,8 +41,9 @@ LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | read by our arms 
 # ------------------------------------------------------------------------------------------------------- cells
 def load_cells(path):
     """the cells file: {"cells": [{"name", "primary": bool, "datasets": {dataset: {"overrides": {...}, "terms":
-    path | null}}}], "datasets_read": optional list (the endpoint is read on the records of these datasets only;
-    control 1 always on all records), ...}. Exactly one primary; names unique; only OVERRIDABLE fields
+    path | null}}}], "contrasts": [[cell a, cell b], ...] optional, "datasets_read": optional list (only these
+    datasets' records are run and read; control 1 always on all records), ...}. A cell runs on the records of the
+    datasets it declares; the primary's endpoint is read on the primary's datasets; every cell covers them. Exactly one primary; names unique; only OVERRIDABLE fields
     overridden. Paths inside are
     relative to the repository root (the file's parents until a .git) or absolute."""
     raw = open(path, "rb").read()
@@ -67,6 +68,13 @@ def load_cells(path):
                 raise ValueError(f"cell {c['name']} / {ds}: frozen ArmDConfig fields overridden: {sorted(bad)}")
             if set(spec) - {"overrides", "terms"}:
                 raise ValueError(f"cell {c['name']} / {ds}: unknown keys {sorted(set(spec) - {'overrides', 'terms'})}")
+    pds = set(primary(d)["datasets"])
+    for c in cells:
+        if not pds <= set(c["datasets"]):
+            raise ValueError(f"cell {c['name']} does not cover the primary's datasets {sorted(pds)}")
+    for a, b in d.get("contrasts", []):
+        if a not in names or b not in names:
+            raise ValueError(f"{path}: contrast {a} - {b} names an unknown cell")
     d["sha256"] = hashlib.sha256(raw).hexdigest()
     d["path"] = str(path)
     return d
@@ -313,6 +321,8 @@ def run_arm(cells, records, reader_of, store, root, code, weights="original", lo
     for cell in cells["cells"]:
         arms, got = {}, dets.setdefault(cell["name"], {})
         for raw, mdir, rec in records:
+            if raw["dataset"] not in cell["datasets"]:
+                continue
             cfg, terms, key = cell_setup(cell, raw, root, derived)
             key.update(method="arm_d", code=code, weights=weights, record=rec.name, cells_sha256=cells["sha256"],
                        prob_sha256=_sha(os.path.join(mdir, raw["prob"][weights])))
@@ -541,14 +551,68 @@ def control7(dets, arm, thr, kmax):
     return out
 
 
+def of_datasets(records, datasets):
+    return [r for r in records if r[0]["dataset"] in datasets]
+
+
+SNR_BAND = 5.0                                  # amendment 2 part D: the band SNR <= 5 is descriptive only
+
+
+def event_snr(records):
+    """(E,) network SNR of every pooled event in pool order: the median over its subset stations of the truth's
+    per-station SNR (ttmt.atlas.cells.network_snr, the atlas SNR axis). This is the label SNR of the frozen sets
+    (SNR_lab); amendment 2 part E makes the record SNR the project's definition, which needs the waveforms and is not
+    computed here, so every band reading says it uses SNR_lab."""
+    from ..atlas import cells as C
+    return np.concatenate([C.network_snr(r.truth.snr, [s if s is not None else np.zeros(0, int) for s in r.subsets])
+                           for _a, _m, r in records])
+
+
+def snr_bands(pool, records, methods, best, n_boot, seed):
+    """descriptive Δ_T and Δ_C of each method against best within SNR_lab <= 5 and > 5 (part D: the low band counts
+    toward no zone, labelled "generator not validated at SNR <= 5")."""
+    snr = event_snr(records)
+    mk = masks(pool)
+    out = {"definition": "SNR_lab (network median of the truth's per-station SNR)", "label_low":
+           "generator not validated at SNR <= 5", "n_nan": int(np.isnan(snr).sum())}
+    for name, sel in (("snr<=5", snr <= SNR_BAND), ("snr>5", snr > SNR_BAND)):
+        m2 = {"T": mk["T"] & sel, "C": mk["C"] & sel}
+        out[name] = {m: F.paired_describe(pool, m, best, m2, n_boot=n_boot, seed=seed) for m in methods
+                     if m2["T"].any() or m2["C"].any()}
+        out[name + "_n"] = {k: int(v.sum()) for k, v in m2.items()}
+    return out
+
+
+def timings(store, methods, names):
+    """wall time per record (s) of each method, from the store (the P-1 cost reading of amendment 2 part C)."""
+    out = {}
+    for m in methods:
+        w = []
+        for n in names:
+            pj = store._paths(m, n)[1]
+            if os.path.exists(pj):
+                w.append(float(json.load(open(pj))["wall_s"]))
+        if w:
+            out[m] = {"n": len(w), "median_s": float(np.median(w)), "max_s": float(np.max(w)), "sum_s": float(np.sum(w))}
+    return out
+
+
 def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_records, n_boot=N_BOOT, seed=BOOT_SEED,
           kmax=None):
     """the report of a run. Control 1 on all_records (the 50: the frozen numbers are those of the whole partition);
-    if it fails nothing else is read. Then, on records (the 5 smoke records for P-1, the 50 for P-2), the endpoint
-    of every cell against the best comparator, the primary's validity and zone, controls 5-7 and the stage-loss
-    table; control 4 on smoke_records. smoke: the run is P-1 (controls 1, 4 and 5 decide; no zone is read)."""
+    if it fails nothing else is read. Then, on records (the 5 smoke records for P-1, the 50 for P-2):
+    - the best comparator and the primary's endpoint on the primary's datasets (its records only);
+    - every cell against that comparator on the primary's records (so the cells are comparable), and, for cells that
+      cover more datasets, per dataset (descriptive);
+    - the best of the cells that pass control 4, with the bootstrap maximum and its optimism; declared contrasts;
+    - controls 4 and 7 per cell (4 on smoke_records), 5 and 6 once, the primary's validity and zone, the primary's
+      stage-loss table. smoke: P-1 (controls 1, 4 and 5 of the primary decide; no zone is read)."""
     kmax = frozen_kmax() if kmax is None else kmax
+    p = primary(cells)["name"]
+    pds = sorted(primary(cells)["datasets"])
+    prec = of_datasets(records, pds)
     rep = {"cells_sha256": cells["sha256"], "records": [r.name for _a, _m, r in records],
+           "primary": p, "primary_datasets": pds, "primary_records": [r.name for _a, _m, r in prec],
            "partition_all": TU.partition_hash([r for _a, _m, r in all_records]),
            "partition": TU.partition_hash([r for _a, _m, r in records]), "budget": TU.BUDGET}
     rep["control1"] = control1(all_records, dets, frozen)
@@ -558,7 +622,7 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
         return rep
     comps = list(frozen)
     arms = [c["name"] for c in cells["cells"]]
-    pool, index = build_pool(records, {m: dets[m] for m in comps + arms})
+    pool, index = build_pool(prec, {m: dets[m] for m in comps + arms})
     rows = {m: recalls(pool, m) for m in comps + arms}
     rep["recalls"] = rows
     best = best_comparator(rows, eligible)
@@ -569,20 +633,41 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
         pd_ = F.paired_describe(pool, a, best, {"T": mk["T"], "C": mk["C"]}, n_boot=n_boot, seed=seed)
         rep["cells"][a] = {"delta_T": pd_["T"], "delta_C": pd_["C"],
                            "objective_delta": rows[a]["objective"] - rows[best]["objective"]}
-    p = primary(cells)["name"]
-    rep["primary"] = p
-    c4 = control4(smoke_records, dets, p, best)
-    c5 = control5(records, dets, p, best)
-    rep["control4"], rep["control5"] = c4, c5
-    rep["control6"] = control6(pool, records, dets, comps + arms)
-    lt, thr = loss_table(pool, index, records, dets, p)
+    rep["per_dataset"] = {}
+    for c in cells["cells"]:
+        extra = sorted(set(c["datasets"]) - set(pds))
+        for ds in sorted(c["datasets"]) if extra else []:
+            rr = of_datasets(records, [ds])
+            if not rr:
+                continue
+            pl, _ = build_pool(rr, {m: dets[m] for m in (c["name"], best)})
+            m_ = masks(pl)
+            pd_ = F.paired_describe(pl, c["name"], best, {"T": m_["T"], "C": m_["C"]}, n_boot=n_boot, seed=seed)
+            rep["per_dataset"].setdefault(c["name"], {})[ds] = {"delta_T": pd_["T"], "delta_C": pd_["C"],
+                                                                 "recalls": recalls(pl, c["name"]),
+                                                                 "best_recalls": recalls(pl, best)}
+    rep["snr_bands"] = snr_bands(pool, prec, arms, best, n_boot, seed)
+    c4 = {a: control4(smoke_records, dets, a, best) for a in arms}
+    rep["control4"] = c4
+    ok = [a for a in arms if c4[a]["passes"]]
+    if len(arms) > 1:
+        rep["best_of_cells"] = (F.paired_max_describe(pool, ok, best, mk["T"], n_boot=n_boot, seed=seed) if ok
+                                else {"note": "no cell passes control 4"})
+        rep["best_of_cells"]["cells"] = ok
+    rep["contrasts"] = {f"{a} - {b}": F.paired_describe(pool, a, b, {"T": mk["T"], "C": mk["C"]}, n_boot=n_boot,
+                                                        seed=seed) for a, b in cells.get("contrasts", [])}
+    c5 = control5(prec, dets, p, best)
+    rep["control5"] = c5
+    rep["control6"] = control6(pool, prec, dets, comps + arms)
+    lt, thr = loss_table(pool, index, prec, dets, p)
     rep["loss_table_primary"], rep["threshold_primary"] = lt, thr
-    rep["control7"] = control7({p: {r.name: dets[p][r.name] for _a, _m, r in records}}, p, thr, kmax)
+    rep["control7"] = {a: control7({a: {r.name: dets[a][r.name] for _a, _m, r in prec}}, a, threshold(pool, a), kmax)
+                       for a in arms}
     dC = rep["cells"][p]["delta_C"]
     validity = {"control1": True, "control5": c5["passes"], "noninferiority_C": dC["diff"] >= -NI_MARGIN}
     rep["validity"] = validity
     if smoke:
-        rep["smoke_passes"] = bool(c4["passes"] and c5["passes"])
+        rep["smoke_passes"] = bool(c4[p]["passes"] and c5["passes"])
         rep["reading"] = "smoke run (P-1): controls 1, 4 and 5 decide; no zone is read"
     elif not all(validity.values()):
         rep["reading"] = "a validity condition fails: nothing is read; the failure is reported first"

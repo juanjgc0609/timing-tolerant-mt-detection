@@ -120,11 +120,16 @@ def main(argv=None):
                           weights=a.weights, log=log))
     rep = P.score(cells, all_records, records, dets, frozen, eligible, a.run == "smoke", smoke, n_boot=a.n_boot)
     rep["run_meta"] = meta
+    rep["timings"] = P.timings(store, list(frozen) + [c["name"] for c in cells["cells"]],
+                               [r.name for _a, _m, r in all_records])
     if extra and rep.get("control1_passes"):
-        pool, _ = P.build_pool(records, {m: dets[m] for m in list(frozen) + [c["name"] for c in cells["cells"]]})
-        thr = {m: P.threshold(pool, m) for m in pool.runs}
-        rep["hinet_check"] = {"record": extra[0], "note": "descriptive path check; no zone, no control",
-                              "methods": P.describe_record(all_records, dets, list(thr), extra[0], thr)}
+        ds = next(a["dataset"] for a, _m, r in all_records if r.name == extra[0])
+        meths = list(frozen) + [c["name"] for c in cells["cells"] if ds in c["datasets"]]
+        pool, _ = P.build_pool(P.of_datasets(records, rep["primary_datasets"]), {m: dets[m] for m in meths})
+        thr = {m: P.threshold(pool, m) for m in meths}
+        rep["hinet_check"] = {"record": extra[0], "note": "descriptive path check; no zone, no control; thresholds "
+                              "set on the primary's smoke records",
+                              "methods": P.describe_record(all_records, dets, meths, extra[0], thr)}
     rep["prob_sha256"] = P.same_probabilities(store, list(frozen) + [c["name"] for c in cells["cells"]],
                                               [r.name for _a, _m, r in all_records])
     out = os.path.join(a.out, f"report_{a.run}.json")
@@ -140,14 +145,19 @@ def summary(rep):
     if not rep["control1_passes"]:
         return "\n".join(lines + [rep["stop"]])
     lines.append(f"best comparator: {rep['best_comparator']} (eligible {rep['eligible_for_best']})")
+    lines.append(f"primary {rep['primary']} on {rep['primary_datasets']} ({len(rep['primary_records'])} records)")
     for c, v in rep["cells"].items():
         t, cc = v["delta_T"], v["delta_C"]
         lines.append(f"  {c}{' (primary)' if c == rep['primary'] else ''}: dT {t['diff']:+.4f} [{t['lo']:+.4f}, "
                      f"{t['hi']:+.4f}] n_T {t['n']}, only arm {t['only_a']:.0f} / only comp {t['only_b']:.0f}; "
                      f"dC {cc['diff']:+.4f} [{cc['lo']:+.4f}, {cc['hi']:+.4f}] n_C {cc['n']}")
-    c4 = rep["control4"]
-    lines.append(f"control 4: iso recall arm {c4['recall_iso_arm']:.4f} vs best {c4['recall_iso_best']:.4f} "
-                 f"(n {c4['n_iso']}): {'passes' if c4['passes'] else 'FAILS'}")
+    for c, c4 in rep["control4"].items():
+        lines.append(f"control 4 {c}: iso recall arm {c4['recall_iso_arm']:.4f} vs best {c4['recall_iso_best']:.4f} "
+                     f"(n {c4['n_iso']}): {'passes' if c4['passes'] else 'FAILS'}")
+    if "best_of_cells" in rep and "diff" in rep["best_of_cells"]:
+        b = rep["best_of_cells"]
+        lines.append(f"best of cells (descriptive): {b['best']} dT {b['diff']:+.4f} [{b['lo']:+.4f}, {b['hi']:+.4f}], "
+                     f"optimism {b['optimism']:+.4f}")
     c5 = rep["control5"]
     lines.append(f"control 5 (duplicator): p {c5['p']:.4g}: {'passes' if c5['passes'] else 'FAILS'}")
     lines.append(f"control 6 (descriptive): {rep['control6']}")

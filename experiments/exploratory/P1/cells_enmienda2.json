@@ -1,0 +1,156 @@
+{
+ "card": "experiments/exploratory/P1/card.md, amendment 2 (draft /mnt/project-files/gcal/enmienda-2-P1-borrador.md, parts A, C, G, H)",
+ "owner_decision": "2027-01-02 03:16 UTC, card '¿Adoptas el operador C4t a 2 Hz para la celda principal de P1?': 'Sí, y primaria solo en Ridgecrest'",
+ "note": "Part C: six arm D cells at 2 Hz. Primary D-c4t-L (C4t, V4x, lags P 0.125 / S 0.19 s), read on the Ridgecrest records only (part G option 1). C4t cells have no Hi-net configuration (no Hi-net calibration file) and use V4x's station delays with zero onset terms; the other cells read both networks with the a6 terms at Ridgecrest and none at Hi-net. Hi-net lag per network and phase = (0.25, 0.25) s, the registered value. Not here: the C4t 4.5 Hz cell (lags not confirmed; arm D refuses it) and a Hi-net C4t cell (option 3, prepared in parallel). Valid only once the owner approves the amendment text and this file is committed before P-1.",
+ "cells": [
+  {
+   "name": "D-c4t-L",
+   "primary": true,
+   "datasets": {
+    "ridgecrest_2019": {
+     "overrides": {
+      "operator": "gcal_c4t",
+      "gcal_file": "experiments/exploratory/GCAL/diag/s176/V4x.cal.json",
+      "matched_fc": 2.0,
+      "lag_ps": [
+       0.125,
+       0.19
+      ],
+      "lag_fc": 2.0
+     },
+     "terms": null
+    }
+   }
+  },
+  {
+   "name": "D-c4t",
+   "primary": false,
+   "datasets": {
+    "ridgecrest_2019": {
+     "overrides": {
+      "operator": "gcal_c4t",
+      "gcal_file": "experiments/exploratory/GCAL/diag/s176/V4x.cal.json",
+      "matched_fc": 2.0
+     },
+     "terms": null
+    }
+   }
+  },
+  {
+   "name": "D-rec",
+   "primary": false,
+   "datasets": {
+    "ridgecrest_2019": {
+     "overrides": {},
+     "terms": "experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019.json"
+    },
+    "hinet_2012": {
+     "overrides": {},
+     "terms": null
+    }
+   }
+  },
+  {
+   "name": "D-rec-L",
+   "primary": false,
+   "datasets": {
+    "ridgecrest_2019": {
+     "overrides": {
+      "lag_ps": [
+       0.125,
+       0.19
+      ],
+      "lag_fc": 2.0
+     },
+     "terms": "experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019.json"
+    },
+    "hinet_2012": {
+     "overrides": {
+      "lag_ps": [
+       0.25,
+       0.25
+      ],
+      "lag_fc": 2.0
+     },
+     "terms": null
+    }
+   }
+  },
+  {
+   "name": "D-ray",
+   "primary": false,
+   "datasets": {
+    "ridgecrest_2019": {
+     "overrides": {
+      "operator": "ray"
+     },
+     "terms": "experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019.json"
+    },
+    "hinet_2012": {
+     "overrides": {
+      "operator": "ray"
+     },
+     "terms": null
+    }
+   }
+  },
+  {
+   "name": "D-ray-L",
+   "primary": false,
+   "datasets": {
+    "ridgecrest_2019": {
+     "overrides": {
+      "operator": "ray",
+      "lag_ps": [
+       0.125,
+       0.19
+      ],
+      "lag_fc": 2.0
+     },
+     "terms": "experiments/exploratory/ST-RETUNE/terms_ridgecrest_2019.json"
+    },
+    "hinet_2012": {
+     "overrides": {
+      "operator": "ray",
+      "lag_ps": [
+       0.25,
+       0.25
+      ],
+      "lag_fc": 2.0
+     },
+     "terms": null
+    }
+   }
+  }
+ ],
+ "contrasts": [
+  [
+   "D-c4t-L",
+   "D-ray-L"
+  ],
+  [
+   "D-ray-L",
+   "D-rec-L"
+  ],
+  [
+   "D-c4t",
+   "D-ray"
+  ],
+  [
+   "D-ray",
+   "D-rec"
+  ],
+  [
+   "D-c4t-L",
+   "D-c4t"
+  ],
+  [
+   "D-ray-L",
+   "D-ray"
+  ],
+  [
+   "D-rec-L",
+   "D-rec"
+  ]
+ ]
+}

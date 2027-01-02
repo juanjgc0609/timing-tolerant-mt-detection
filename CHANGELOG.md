@@ -12,6 +12,11 @@ Dated record of changes to the project's process, code and documents. Results ar
   `experiments/exploratory/P1/cells_registered.json` (the registered configuration), `froc.paired_describe`
   (paired difference with its block-bootstrap interval; seed stream "bootstrap" 3) and `tests/test_p1_pilot.py`
   (in CI). Nothing was run on tuning records.
+- P1 amendment 2 in the runner (owner approval 2 January 2027): `cells_enmienda2.json` (six arm D cells, primary
+  D-c4t-L on Ridgecrest), cells per dataset, comparison of all cells on the primary's records, per-network tables,
+  `froc.paired_max_describe` (best of cells with its optimism; seed stream "bootstrap" 4), declared contrasts, SNR
+  band <= 5 descriptive, timings per cell, Hi-net smoke record (`--smoke-hinet`), picker probabilities checked
+  against the registered manifest, `count_power.py` with its cloud output (n_T 165 Ridgecrest, 58 Hi-net).
 
 ## 2026-12-26
 
