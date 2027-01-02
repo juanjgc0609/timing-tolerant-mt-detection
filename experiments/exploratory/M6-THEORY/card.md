@@ -80,3 +80,20 @@ session: CR-19 (human review) stays open.
 
     python experiments/exploratory/M6-THEORY/run.py 40 40 > experiments/exploratory/M6-THEORY/run_out.txt
     python experiments/exploratory/M6-THEORY/confounders.py 20 > experiments/exploratory/M6-THEORY/confounders_out.txt
+
+## Addendum (2 January 2027): rerun on the pinned environment
+Why: `run.py` used `np.trapezoid`, absent from the pinned NumPy 1.26.4, so `run_out.txt` (9 November 2026) was made
+with NumPy 2.5.3 (its header). Rerun twice with NumPy 1.26.4, same seed and arguments (`run.py 40 40`), with the
+one-line fallback to `np.trapz` now in `run.py`:
+- **Code of `run_out.txt` (5bf2e42): every figure above is reproduced** (`run_out_5bf2e42_numpy1264.txt`). Only two
+  diagnostics not cited here change: the count of positive eigenvalues of the first scene, 9 -> 7 (it counts
+  lam > 0 among eigenvalues that are zero to round-off), and corr(code gain, theory mean), 0.14 -> 0.17.
+- **Current code (af940ac, which contains main at da3b2c1)** (`run_out_af940ac_numpy1264.txt`): the null gain on the
+  controls is median **-118.9**, q95 **-62.6**, max +4.0 (the search adds **+17**, not +34); the E.3 predictions move
+  with that median. The measured acceptance of E.3 is identical. Cause: d9e6563 (9 November 2026, PR #46) made the
+  joint one-event alternative the default after `run_out.txt` was made.
+- **Conclusions with the current code.** They hold: q95 < 0 always, so thr = z_e^2 keeps the false-split control
+  conservative in Gaussian noise; the measured power (50 % acceptance at dtau about 0.028 s and 0.09 s, >= 0.95 from
+  0.05 s and 0.12 s) is unchanged. What changes is a number: the MF margin for 50 % acceptance predicted from the
+  median null gain becomes about 130 instead of 113, and that Gaussian prediction now undershoots the measured
+  acceptance by up to 0.08 (cells dtau 0.03 s different mechanisms, 0.09 s same mechanism).

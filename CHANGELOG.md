@@ -3,6 +3,13 @@
 Dated record of changes to the project's process, code and documents. Results are recorded in the sealed log
 (`preregistration/`), errors in `docs/artifact_manifest_and_error_log.md`.
 
+## 2027-01-02
+
+- M6-THEORY: `run.py` falls back to `np.trapz` on the pinned NumPy 1.26.4; rerun there with the code of `run_out.txt`
+  (5bf2e42, every cited figure reproduced) and with the current code (null gain median -118.9 instead of -101.8,
+  search inflation +17 instead of +34, measured acceptance unchanged; cause d9e6563, PR #46). Card addendum; both
+  outputs stored.
+
 ## 2027-01-01
 
 - DRIFT-0 (exploratory, `experiments/exploratory/DRIFT-0/`): drift of station timing terms between two weeks of

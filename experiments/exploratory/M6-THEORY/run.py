@@ -68,7 +68,8 @@ def spectral_constants():
     nu = np.linspace(-0.5, 0.5, 20001)
     P = np.abs(np.exp(-2j * np.pi * np.outer(nu, np.arange(len(taps)))) @ taps) ** 2   # |S(nu)|^2, mean 1
     w = 2 * np.pi * nu
-    m = lambda f: float(np.trapezoid(f, nu))
+    trapezoid = getattr(np, "trapezoid", None) or np.trapz      # numpy < 2 (the core lock pins 1.26.4)
+    m = lambda f: float(trapezoid(f, nu))
     om2 = m(w ** 2 * P) / m(P)
     psi = m(w ** 4 * P) / m(P)
     om2r = m(w ** 2 * P ** 2) / m(P ** 2)
