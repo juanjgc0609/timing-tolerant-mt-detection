@@ -373,7 +373,11 @@ def test_subset_of_v4x_spans_the_same_operator(tmp_path):
     Gf = arm.gcal_operator(x, xyz, model, arm.travel_times(x[None], xyz, model)[0], full)
     ns = len(codes)
     for k, v in subsets(xyz, codes).items():
-        cut = arm.load_gcal(P.subset_gcal(v4x, [codes[i] for i in v], str(tmp_path)), len(v))
+        cs = [codes[i] for i in v]
+        cut = arm.load_gcal(P.subset_gcal(v4x, cs, str(tmp_path)), len(v))
+        if P._arm_cuts_gcal():                                       # the arm's own cut gives the same file rows
+            own = arm.load_gcal(v4x, len(v), cs)
+            assert np.array_equal(own["c4"], cut["c4"]) and np.array_equal(own["delays"], cut["delays"]), k
         Gs = arm.gcal_operator(x, xyz[v], model, arm.travel_times(x[None], xyz[v], model)[0], cut)
         rows = np.r_[[3 * i + j for i in v for j in range(3)], [3 * ns + 3 * i + j for i in v for j in range(3)]]
         ref = Gf[rows]

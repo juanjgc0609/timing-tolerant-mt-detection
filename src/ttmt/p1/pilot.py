@@ -141,8 +141,10 @@ def cell_setup(cell, rec, root, derived_dir):
     key = {"cell": cell["name"], "dataset": ds, "overrides": dict(ov), "codes": codes}
     if ov.get("gcal_file"):
         src = repo_path(ov["gcal_file"], root)
-        ov["gcal_file"] = subset_gcal(src, codes, derived_dir)
         key["gcal_sha256"] = _sha(src)
+        # the arm cuts the file to the record's stations itself when its load_gcal takes codes (p1/operador-senal
+        # 6f7761a, run_tuning_record passes them); otherwise the runner writes the cut file (subset_gcal)
+        ov["gcal_file"] = src if _arm_cuts_gcal() else subset_gcal(src, codes, derived_dir)
     if "lag_ps" in ov:
         ov["lag_ps"] = tuple(ov["lag_ps"])
     terms = None
@@ -151,6 +153,14 @@ def cell_setup(cell, rec, root, derived_dir):
         terms = subset_terms(tp, codes)
         key["terms_sha256"] = _sha(tp)
     return ArmDConfig(**ov), terms, key
+
+
+def _arm_cuts_gcal():
+    import inspect
+
+    from . import arm_d
+    f = getattr(arm_d, "load_gcal", None)
+    return f is not None and "codes" in inspect.signature(f).parameters
 
 
 def record_subset(rec):

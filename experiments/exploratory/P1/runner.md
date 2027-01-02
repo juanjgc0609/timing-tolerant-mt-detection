@@ -65,7 +65,8 @@ cut reuses what is stored. A stored result with another key stops the run; it is
   operating point set on the five records, control 7), entering no control and no zone. It is used only if the card's
   amendment adds it (owner).
 - The runner assumes one station subset per record, as `run_tuning_record` does.
-- A calibration file (`gcal_file`) is cut to each record's stations (`pilot.subset_gcal`: rows of c4 and delays
+- A calibration file (`gcal_file`) is cut to each record's stations by arm D itself when its `load_gcal` takes
+  `codes` (`p1/operador-senal` 6f7761a, #109); otherwise by the runner (`pilot.subset_gcal`: rows of c4 and delays
   taken in the record's order, nothing renormalised); the derived file is written under `out/derived/` with the
   sha256 of its parent. Checked with the operator code of `p1/operador-senal` (ea3578e) and V4x: for the Ridgecrest
   subsets k = 4, 6, 8 the cut operator equals the full file's rows times one constant per record (0.60, 0.74, 0.85,
