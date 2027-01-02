@@ -190,8 +190,8 @@ enmiendas para correr P1 solo con el brazo D?", option "Aprobar las dos" (this a
 ## Amendment 2: reading lag per network and phase, and the arm D operator (approved by the owner, 2 January 2027, before any run of any P1 arm)
 
 Status: **approved by the owner in full, 2 January 2027** (parts A, E, F earlier; H and G option 1 at 03:16 UTC;
-the rest at 03:18 UTC; see the last two sections). P-1 waits for PR #109 (arm D code) and `p1/lectura-contenido`
-(content reading) to be in `main`.
+the rest at 03:18 UTC; see the last two sections). The arm D code is in `main` (PR #109, merged 2027-01-02).
+P-1 waits for `p1/lectura-contenido` (content reading) to be in `main`.
 It supersedes `enmienda-P1-operador-borrador.md` for the operator part.
 
 ### Why it is a new version of the card's arm-D configuration
