@@ -216,3 +216,12 @@ El informe final da las dos lecturas: el marco V6 y el criterio original, con el
   Ridgecrest, cubriendo casi todos los eventos. No dice nada de Hi-net. Cerca: decide el dueño. Falla: se registra como
   negativo para D+, y el resultado V6 (72 % de cobertura) sigue siendo el que vale. Se informan también los avisos de la
   elección: el IC de la medida 2 en S ≤5 y la brecha descriptiva de P ≤5 en los bloques del analista.
+
+### Recuento de la confirmación de D+ (2027-01-02 ~02:10 UTC, antes de PhaseNet; la regla no cambia)
+`out/dplus_confirm_count.txt`: de 825 objetivos aislados, 202 quedan sin donante (0.245), y hay 1,656 bloques ≤5 con
+donante. **Hallazgo:** en la ventana V4, D+ tenía solo el 8.6 % sin donante porque los objetivos de esa misma ventana
+podían donarse entre sí (la revisión de cc46e4d lo señaló). En la confirmación, la regla escrita impide que un objetivo
+de la ventana nueva sea donante, así que la cobertura vuelve a un nivel parecido al de V6 (28 %). Por eso la ventaja de
+cobertura de D+ en la elección era en buena parte de la propia ventana (hecho medido). Potencia: con 1,656 bloques ≤5,
+el EE de la medida 1 es ≈ 0.014 y P(Pasa | brecha 0) ≈ 1. El corte de uso de las 23:20-02:00 UTC no leyó nada: se
+cortó antes de PhaseNet.

@@ -1,0 +1,10 @@
+ridgecrest: targets 825; without donor 202 (0.245); station blocks per phase with donor (record SNR of the P window; the S cell has the same stations):
+   5-15 from 5: 371
+   5-15 from 7: 369
+   5-15 from 10: 490
+    <=5 from 0: 83
+    <=5 from 2: 635
+    <=5 from 3: 624
+    <=5 from 4: 314
+    >15 from 15: 3449
+  <=5 total 1656
