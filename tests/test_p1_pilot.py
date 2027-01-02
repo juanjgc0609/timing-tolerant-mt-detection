@@ -591,6 +591,12 @@ def test_endpoint_without_the_low_snr_band_and_source_interval(world, tmp_path):
     si = rep["primary_delta_T_by_source"]
     assert si["G"] == 4 and si["n"] == ee["n_T"] and si["lo"] <= si["diff"] <= si["hi"]
     assert si["diff"] > 0 and "jackknife" in si
-    assert rep["reading_interval"].startswith("source-clustered")
+    assert rep["reading_interval"].startswith("block bootstrap")           # until the owner approves CR2
+    P.SOURCE_INTERVAL_DECIDES = True
+    try:
+        rep2 = _run(world, "oracle", _cells(str(tmp_path)), str(tmp_path), snr_rec=snr, sources=src)
+    finally:
+        P.SOURCE_INTERVAL_DECIDES = False
+    assert rep2["reading_interval"].startswith("source-clustered")
     assert full["reading_interval"].startswith("block bootstrap")
     assert rep["snr_bands"]["definition"].startswith("SNR_rec")

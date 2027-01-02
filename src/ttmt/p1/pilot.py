@@ -33,6 +33,7 @@ BOOT_SEED, N_BOOT = 20261206, 10000             # card, "Endpoint and reading"
 NI_MARGIN = 0.05                                # card, validity conditions (Δ_C ≥ −0.05 on the point estimate)
 CONTROL4_MARGIN = 0.05                          # card, control 4
 OVERRIDABLE = ("operator", "gcal_file", "matched_fc", "lag_ps", "lag_fc")
+SOURCE_INTERVAL_DECIDES = False                 # amendment 4 item 3: True only after the owner approves CR2 + IK
 EVENT_FREE_S = 10.0                             # control 6: a detection this far (s) from every catalogued origin
 LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | first end-to-end read by arm D; the partition's EGF "
               "sources already chose arm D's operator family and filter (RAY1D, GCAL select, select2, pulse "
@@ -894,9 +895,11 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
         rep["reading"] = "a validity condition fails: nothing is read; the failure is reported first"
     else:
         dT = rep["cells"][p]["delta_T"]
-        lo = rep["primary_delta_T_by_source"]["lo"] if sources is not None else dT["lo"]
+        use_src = sources is not None and SOURCE_INTERVAL_DECIDES
+        lo = rep["primary_delta_T_by_source"]["lo"] if use_src else dT["lo"]
         rep["reading"] = zone(dT["diff"], lo)
-        rep["reading_interval"] = ("source-clustered CR2 with Imbens-Kolesar df (amendment 4)" if sources is not None
-                                   else "block bootstrap (no sources given: not valid for P1, amendment 4)")
+        rep["reading_interval"] = ("source-clustered CR2 with Imbens-Kolesar df (amendment 4)" if use_src else
+                                   "block bootstrap, as registered (amendment 4: the source interval decides only "
+                                   "once the owner approves CR2; until then it is descriptive)")
     rep["ledger_row"] = LEDGER_ROW
     return rep
