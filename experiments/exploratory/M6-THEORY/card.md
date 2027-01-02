@@ -96,5 +96,5 @@ one-line fallback to `np.trapz` now in `run.py`:
   conservative in Gaussian noise; the measured power (50 % acceptance at dtau about 0.028 s and 0.09 s, >= 0.95 from
   0.05 s and 0.12 s) is unchanged. What changes is a number: the MF margin for 50 % acceptance predicted from the
   median null gain becomes about 130 instead of 113. The Gaussian prediction minus the measured acceptance ranges over
-  -0.07 to +0.17 across the E.3 cells with the current code, against -0.00 to +0.25 with the original (largest error
+  -0.07 to +0.17 across the E.3 cells with the current code, against -0.01 to +0.25 with the original (largest error
   in both at dtau 0.02 s, different mechanisms); it now falls below the measure at 0.03 s (different) and 0.09 s (same).
