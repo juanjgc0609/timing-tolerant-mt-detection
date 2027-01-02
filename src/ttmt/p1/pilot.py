@@ -499,10 +499,12 @@ def control1(records, dets, frozen):
     return rows
 
 
-def best_comparator(rec_rows, eligible):
-    """ADR-0011 item 2: the highest recall in T among the eligible comparators (ties: first in name order)."""
-    el = sorted(eligible)
-    return max(el, key=lambda m: (rec_rows[m]["recall_T"], -el.index(m)))
+def best_comparator(rec_rows, eligible, objective=None):
+    """P1 amendment 3: the highest recall in T among the eligible comparators, at the operating point of the
+    primary's records; ties go to the higher tuning objective (objective: {name: frozen objective}), then to the
+    first in name order."""
+    el, obj = sorted(eligible), objective or {}
+    return max(el, key=lambda m: (rec_rows[m]["recall_T"], obj.get(m, float("-inf")), -el.index(m)))
 
 
 def zone(dT, lo):
@@ -662,7 +664,8 @@ def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_reco
     pool, index = build_pool(prec, {m: dets[m] for m in comps + arms})
     rows = {m: recalls(pool, m) for m in comps + arms}
     rep["recalls"] = rows
-    best = best_comparator(rows, eligible)
+    best = best_comparator(rows, eligible, {m: frozen[m].get("objective") for m in comps
+                                            if frozen[m].get("objective") is not None})
     rep["best_comparator"], rep["eligible_for_best"] = best, sorted(eligible)
     mk = masks(pool)
     rep["cells"] = {}

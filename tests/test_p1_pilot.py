@@ -495,3 +495,10 @@ def test_eqnet2_reads_stage1_scores_not_probabilities(world, tmp_path):
     mp = os.path.join(tmp, "tune_eqnet2.json")
     json.dump({"records": [{"name": n, "eqnet2": os.path.basename(scores[n])} for n in names]}, open(mp, "w"))
     assert P.load_eqnet2_scores([mp]) == scores
+
+
+def test_best_comparator_ties_go_to_the_higher_tuning_objective():
+    rows = {"a": {"recall_T": 0.3}, "b": {"recall_T": 0.3}, "c": {"recall_T": 0.2}}
+    assert P.best_comparator(rows, ["a", "b", "c"]) == "a"                        # no objective: name order
+    assert P.best_comparator(rows, ["a", "b", "c"], {"a": 0.28, "b": 0.29, "c": 0.5}) == "b"
+    assert P.best_comparator(rows, ["a", "c"], {"a": 0.1, "c": 0.9}) == "a"      # recall_T first
