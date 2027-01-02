@@ -46,6 +46,8 @@ def main(argv=None):
     ap.add_argument("--smoke-hinet", action="store_true",
                     help="smoke run: add the Hi-net path check record (descriptive; only if the card adds it)")
     ap.add_argument("--prob-manifest", help="registered picker-probability set (COMPARATORS/prob_manifest_laptop.json)")
+    ap.add_argument("--eqnet2-manifest", action="append", default=[],
+                    help="tune_eqnet2.json of each set (stored EQNet2 stage-1 scores); needed with an EQNet2 frozen file")
     ap.add_argument("--no-prob-manifest", action="store_true", help="skip that check (report not valid for P1)")
     a = ap.parse_args(argv)
 
@@ -106,7 +108,9 @@ def main(argv=None):
     log(f"P1 {a.run}: code {code}, cells {cells['sha256'][:12]}, {len(records)} records, partition {part}")
     store = P.Store(a.out)
 
-    frozen, dets = P.run_comparators(a.frozen, all_records, terms, store, str(REPO), log=log)
+    eq_scores = P.load_eqnet2_scores(a.eqnet2_manifest) if a.eqnet2_manifest else None
+    frozen, dets = P.run_comparators(a.frozen, all_records, terms, store, str(REPO), log=log,
+                                     eqnet2_scores=eq_scores)
     from ttmt.synth import sets as SETS
     if a.verify not in ("sha256", "fingerprint") and not (a.verify == "content" and hasattr(SETS, "content_ref_path")):
         sys.exit(f"--verify {a.verify}: not supported by the installed SetReader (it would check nothing)")

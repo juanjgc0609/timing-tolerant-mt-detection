@@ -459,3 +459,39 @@ def test_count_power_counts_the_fake_world(world):
     row = next(r for r in cp.power(223) if r["p_d"] == 0.3 and r["deff"] == 1.0)
     assert abs(row["se"] - 0.0367) < 1e-3 and abs(row["P(est>=0.05|0.10)"] - 0.91) < 0.01   # the card's numbers
     assert abs(next(r for r in cp.power(223) if r["p_d"] == 0.3 and r["deff"] == 1.0)["P(est>0.02|0.05)"] - 0.79) < 0.01
+
+
+def test_eqnet2_reads_stage1_scores_not_probabilities(world, tmp_path):
+    recs = world["records"]
+    tmp = str(tmp_path)
+    fp = os.path.join(tmp, "eqnet2_a5.json")
+    json.dump({"method": "eqnet2", "params": {"wf_threshold": 0.5}}, open(fp, "w"))
+    scores, seen = {}, []
+    for _a, _m, r in recs:
+        sp = os.path.join(tmp, f"eqnet2_{r.name}.npz")
+        open(sp, "wb").write(r.name.encode())
+        scores[r.name] = sp
+
+    def runner_of(method):
+        assert method == "eqnet2"
+
+        def run(cfg, rec):
+            seen.append((rec.data["eqnet2"], rec.data.get("terms")))
+            return _weak(rec.truth)
+        return run
+    store = P.Store(os.path.join(tmp, "out"))
+    terms = {a["dataset"]: "some_terms.json" for a, _m, _r in recs}          # never applied to EQNet2
+    P.run_comparators([fp], recs, terms, store, world["root"], log=lambda m: None, runner_of=runner_of,
+                      eqnet2_scores=scores)
+    assert [s for s, _t in seen] == [scores[r.name] for _a, _m, r in recs] and all(t is None for _s, t in seen)
+    names = [r.name for _a, _m, r in recs]
+    key = json.load(open(store._paths("eqnet2_a5", names[0])[1]))["key"]
+    assert len(key["stage1_sha256"]) == 64 and "prob_sha256" not in key and key["terms_sha256"] is None
+    _run(world, "oracle", _cells(tmp), tmp)                                  # picker methods in the same store
+    assert set(P.same_probabilities(store, ["eqnet2_a5", "fake+weak_a6", "D-a"], names)) == set(names)
+    with pytest.raises(RuntimeError, match="no stored EQNet2"):
+        P.run_comparators([fp], recs, {}, P.Store(os.path.join(tmp, "o2")), world["root"], log=lambda m: None,
+                          runner_of=runner_of, eqnet2_scores={})
+    mp = os.path.join(tmp, "tune_eqnet2.json")
+    json.dump({"records": [{"name": n, "eqnet2": os.path.basename(scores[n])} for n in names]}, open(mp, "w"))
+    assert P.load_eqnet2_scores([mp]) == scores

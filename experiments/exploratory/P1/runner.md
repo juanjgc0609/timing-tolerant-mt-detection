@@ -119,3 +119,11 @@ Power with the card's approximation (one-sided 0.025, 80 %, design effect 1; pla
 smallest detectable true gain 0.084 / 0.103 / 0.119 for the two networks together and 0.098 / 0.120 / 0.138 for
 Ridgecrest alone, at a discordant fraction of 0.2 / 0.3 / 0.4. P(estimate >= 0.05 | true 0.10) is 0.91 with both
 networks and 0.88 with Ridgecrest alone at 0.3. Other design effects are in the output.
+
+## EQNet2 as a comparator (2 January 2027)
+
+EQNet2 reads waveforms, not picker probabilities. The runner recomputes its stage 2 on CPU from the stored stage-1
+scores (`tune_eqnet2.json` of each set, `--eqnet2-manifest`) with the frozen parameters; the key holds the sha256 of
+each score file (`stage1_sha256`) in place of `prob_sha256`, and the same-probabilities check skips it. Station terms
+are never applied to it (registered a5: amendment 6 names a6 only for PyOcto, GaMMA and HARPA). Whether it enters
+"best comparator" is amendment 3 (draft, owner decides); until then pass it with `--not-eligible`.

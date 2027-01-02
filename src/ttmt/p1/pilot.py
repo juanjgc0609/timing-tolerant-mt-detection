@@ -342,30 +342,63 @@ def run_arm(cells, records, reader_of, store, root, code, weights="original", lo
 
 
 # ------------------------------------------------------------------------------------------------- comparators
-def run_comparators(frozen_paths, records, terms_by_dataset, store, root, log=print, runner_of=None):
+WAVEFORM_METHODS = ("eqnet2",)   # read stored stage-1 scores, not picker probabilities; no station terms (a5)
+
+
+def load_eqnet2_scores(manifest_paths):
+    """{record name: stage-1 score file} from the tune_eqnet2.json manifests (COMPARATORS/eqnet2_stage1.py scores)."""
+    out = {}
+    for m in manifest_paths:
+        root = os.path.dirname(os.path.abspath(m))
+        for r in json.load(open(m))["records"]:
+            if r["name"] in out:
+                raise RuntimeError(f"record {r['name']} in two EQNet2 manifests")
+            out[r["name"]] = os.path.join(root, r["eqnet2"])
+    return out
+
+
+def _default_runner(method):
+    if method in WAVEFORM_METHODS:
+        from ..associate import eqnet2_assoc as EQ
+        return EQ.runner()
+    from ..associate import pipeline as PL
+    return PL.runner(method)
+
+
+def run_comparators(frozen_paths, records, terms_by_dataset, store, root, log=print, runner_of=None,
+                    eqnet2_scores=None):
     """every frozen comparator on every record with its frozen parameters (resumable). terms_by_dataset: dataset ->
-    terms path (amendment 6) or None. Returns ({name: frozen dict}, {name: {record: Detections}}). Each record is
-    run, as tune.run does (the k subset enters only the scoring)."""
-    if runner_of is None:
-        from ..associate import pipeline as PL
-        runner_of = PL.runner
+    terms path (amendment 6) or None; not applied to EQNet2, which takes no picks (registered a5). eqnet2_scores:
+    {record: stored stage-1 score file}, needed when an EQNet2 file is given; its sha256 enters the key in place of
+    the picker probabilities. Returns ({name: frozen dict}, {name: {record: Detections}}). Each record is run, as
+    tune.run does (the k subset enters only the scoring)."""
+    runner_of = runner_of or _default_runner
     out, dets = {}, {}
     for fp in frozen_paths:
         fz = json.load(open(fp))
         method = fz["method"]
         name = os.path.splitext(os.path.basename(fp))[0]
         run, got = runner_of(method), dets.setdefault(name, {})
+        wave = method in WAVEFORM_METHODS
         for raw, _mdir, rec in records:
-            tp = terms_by_dataset.get(raw["dataset"])
+            tp = None if wave else terms_by_dataset.get(raw["dataset"])
             key = {"method": method, "frozen": name, "frozen_sha256": _sha(fp), "record": rec.name,
-                   "terms_sha256": _sha(repo_path(tp, root)) if tp else None,
-                   "prob_sha256": _sha(rec.data["prob"](fz["params"].get("pk_weights")))}
+                   "terms_sha256": _sha(repo_path(tp, root)) if tp else None}
+            if wave:
+                sp = (eqnet2_scores or {}).get(rec.name)
+                if sp is None:
+                    raise RuntimeError(f"{name}: no stored EQNet2 stage-1 scores for {rec.name}")
+                key["stage1_sha256"] = _sha(sp)
+            else:
+                key["prob_sha256"] = _sha(rec.data["prob"](fz["params"].get("pk_weights")))
             have = store.get(name, rec.name, key)
             if have is not None:
                 got[rec.name] = have
                 continue
             r = rec
-            if tp:
+            if wave:
+                r.data["eqnet2"] = sp
+            elif tp:
                 r.data["terms"] = subset_terms(repo_path(tp, root), list(rec.data["frame"].codes))
             t0 = time.time()
             det = run(dict(fz["params"]), r)
@@ -386,6 +419,8 @@ def same_probabilities(store, methods, names):
             if not os.path.exists(pj):
                 continue
             sha = json.load(open(pj))["key"].get("prob_sha256")
+            if sha is None:          # EQNet2 reads stage-1 scores (stage1_sha256 in its key)
+                continue
             if out.setdefault(n, sha) != sha:
                 raise RuntimeError(f"{m} read other picker probabilities for {n}: {sha} vs {out[n]}")
     return out
