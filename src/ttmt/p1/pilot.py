@@ -72,6 +72,12 @@ def load_cells(path):
     return d
 
 
+def frozen_kmax():
+    """kmax of arm D: an ArmDConfig field the cells cannot override, so the merged default is every cell's value."""
+    from .arm_d import ArmDConfig
+    return int(ArmDConfig().kmax)
+
+
 def primary(cells):
     return next(c for c in cells["cells"] if c.get("primary"))
 
@@ -188,11 +194,12 @@ def hinet_check_name(records, dataset="hinet_2012"):
     return sorted(r.name for r in rs if int(r.k) == kmax)[0]
 
 
-def describe_record(records, dets, methods, name, thr_of, kmax=6):
+def describe_record(records, dets, methods, name, thr_of, kmax=None):
     """descriptive reading of one record (the Hi-net path check): per method its detections, the targets it hits at
     the operating point thr_of[method] (set on the run's records, not on this one), and for arm cells the control-7
     count. Reads no zone and enters no control."""
     rec = select(records, [name])
+    kmax = frozen_kmax() if kmax is None else kmax
     out = {}
     for m in methods:
         d = dets[m][name]
@@ -525,11 +532,12 @@ def control7(dets, arm, thr, kmax):
 
 
 def score(cells, all_records, records, dets, frozen, eligible, smoke, smoke_records, n_boot=N_BOOT, seed=BOOT_SEED,
-          kmax=6):
+          kmax=None):
     """the report of a run. Control 1 on all_records (the 50: the frozen numbers are those of the whole partition);
     if it fails nothing else is read. Then, on records (the 5 smoke records for P-1, the 50 for P-2), the endpoint
     of every cell against the best comparator, the primary's validity and zone, controls 5-7 and the stage-loss
     table; control 4 on smoke_records. smoke: the run is P-1 (controls 1, 4 and 5 decide; no zone is read)."""
+    kmax = frozen_kmax() if kmax is None else kmax
     rep = {"cells_sha256": cells["sha256"], "records": [r.name for _a, _m, r in records],
            "partition_all": TU.partition_hash([r for _a, _m, r in all_records]),
            "partition": TU.partition_hash([r for _a, _m, r in records]), "budget": TU.BUDGET}
