@@ -125,5 +125,5 @@ networks and 0.88 with Ridgecrest alone at 0.3. Other design effects are in the 
 EQNet2 reads waveforms, not picker probabilities. The runner recomputes its stage 2 on CPU from the stored stage-1
 scores (`tune_eqnet2.json` of each set, `--eqnet2-manifest`) with the frozen parameters; the key holds the sha256 of
 each score file (`stage1_sha256`) in place of `prob_sha256`, and the same-probabilities check skips it. Station terms
-are never applied to it (registered a5: amendment 6 names a6 only for PyOcto, GaMMA and HARPA). Whether it enters
-"best comparator" is amendment 3 (draft, owner decides); until then pass it with `--not-eligible`.
+are never applied to it (registered a5: amendment 6 names a6 only for PyOcto, GaMMA and HARPA). It enters
+"best comparator" with the other three (card amendment 3, approved 2 January 2027): no `--not-eligible` in P1.
