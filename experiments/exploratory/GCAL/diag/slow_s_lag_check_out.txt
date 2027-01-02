@@ -1,0 +1,11 @@
+CCC {'P45': 0.178, 'S45': 0.207, 'S2': 0.085, 'n_S45': 145, 'dist_med': 23.556, 'rho_S45_dist': 0.295, 'pn_minus_analyst_S': -0.138}
+CLC {'P45': 0.056, 'S45': 0.072, 'S2': 0.035, 'n_S45': 222, 'dist_med': 16.208, 'rho_S45_dist': 0.078, 'pn_minus_analyst_S': -0.058}
+JRC2 {'P45': 0.105, 'S45': 0.348, 'S2': 0.69, 'n_S45': 309, 'dist_med': 28.164, 'rho_S45_dist': 0.43, 'pn_minus_analyst_S': -0.078}
+LRL {'P45': 0.535, 'S45': 0.592, 'S2': 0.23, 'n_S45': 147, 'dist_med': 28.568, 'rho_S45_dist': 0.101, 'pn_minus_analyst_S': -0.148}
+MPM {'P45': 0.118, 'S45': 0.178, 'S2': 0.203, 'n_S45': 274, 'dist_med': 28.921, 'rho_S45_dist': 0.321, 'pn_minus_analyst_S': -0.088}
+SLA {'P45': 0.745, 'S45': 1.257, 'S2': 1.325, 'n_S45': 97, 'dist_med': 33.45, 'rho_S45_dist': 0.5, 'pn_minus_analyst_S': -0.058}
+SRT {'P45': 0.1, 'S45': 0.11, 'S2': 0.089, 'n_S45': 160, 'dist_med': 22.627, 'rho_S45_dist': 0.055, 'pn_minus_analyst_S': -0.013}
+TOW2 {'P45': 0.068, 'S45': 0.163, 'S2': 0.152, 'n_S45': 21, 'dist_med': 15.6, 'rho_S45_dist': 0.794, 'pn_minus_analyst_S': -0.038}
+WBM {'P45': 0.125, 'S45': 0.265, 'S2': 0.227, 'n_S45': 231, 'dist_med': 35.509, 'rho_S45_dist': -0.089, 'pn_minus_analyst_S': -0.013}
+WCS2 {'P45': 0.192, 'S45': 0.17, 'S2': 0.082, 'n_S45': 287, 'dist_med': 18.321, 'rho_S45_dist': 0.449, 'pn_minus_analyst_S': -0.063}
+WRC2 {'P45': 0.17, 'S45': 0.372, 'S2': 0.19, 'n_S45': 390, 'dist_med': 20.715, 'rho_S45_dist': 0.656, 'pn_minus_analyst_S': -0.058}

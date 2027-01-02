@@ -1,0 +1,1115 @@
+................s............ssss....F....s............................. [ 27%]
+..............EEEEEEEEEE................................................ [ 54%]
+............................ssss........................................ [ 81%]
+................................................                         [100%]
+==================================== ERRORS ====================================
+_______________________ ERROR at setup of test_constants _______________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_________________ ERROR at setup of test_operators_and_matched _________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_____________ ERROR at setup of test_engine_tables_and_peak_table ______________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_____________________ ERROR at setup of test_mt_loop[6.0] ______________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_____________________ ERROR at setup of test_mt_loop[None] _____________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_______________________ ERROR at setup of test_bomp_loop _______________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+______________________ ERROR at setup of test_huber_loop _______________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_________________ ERROR at setup of test_peak_delays_and_terms _________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+__________________ ERROR at setup of test_hit_rules_and_froc ___________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+_____________________ ERROR at setup of test_layered_times _____________________
+
+    @pytest.fixture(scope="module")
+    def L():
+>       import c8_lib
+
+tests/test_legacy_equivalence.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+code/explore_contrib/c8_lib.py:57: in <module>
+    import xc  # noqa: E402
+    ^^^^^^^^^
+code/explore_contrib/xc.py:26: in <module>
+    import task2a_confirm as T  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+code/task2a_confirm.py:52: in <module>
+    import qm_wrapper as QM  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    qm_wrapper.py - QuakeMigrate (Winder et al., Seismica, https://seismica.library.mcgill.ca/article/view/1854;
+    github.com/QuakeMigrate/QuakeMigrate; PyPI `quakemigrate` 1.2.2) run on the synthetic three-component
+    windows of task1y, as a published comparator scored on the same exact FROC as the grid methods.
+    
+    Public API
+        run_quakemigrate(STA, D, tmpdir, vp, vs, cfg=None) -> [(coalescence_score, x_km, y_km, z_km, t0_s)]
+        qm_records(events, truth, min_sep_km=5.0, max_events=5) -> [(score, hit_index or -1)] for froc_exact
+        QM_CFG     "as published" channel practice (P onset on Z, S onset on N+E), parameters calibrated on
+                   seed 999
+        QM_CFG_3C  same package and stages, P and S onsets from all three components (Z, N, E), parameters
+                   calibrated separately on the same seed-999 windows. RECOMMENDED comparator here: see below.
+    
+    This is the real package (no re-implementation):
+        lookup table   quakemigrate.lut.compute_traveltimes(method="homogeneous", vp, vs) on a Grid3D,
+                       x, y in [-21, 22] km, z in [0, 20] km, 1 km nodes (44 x 44 x 21)
+        onset          quakemigrate.signal.onsets.STALTAOnset, classic STA/LTA of the energy (the package
+                       default for detect), per-channel onsets combined as RMS, clipped at 0.4
+        detect         quakemigrate.QuakeScan.detect(): migration of the onsets and geometric-mean stacking
+                       (the package's C library), maximum over the grid per time sample (.scanmseed)
+        trigger        quakemigrate.Trigger.trigger(): static threshold on the maximum-coalescence trace,
+                       marginal-window / minimum-event-interval merging, the package's own filtering of events
+                       by trigger time window; writes TriggeredEvents.csv, which run_quakemigrate reads
+        location       detect-stage location of the maximum coalescence at the triggered peak (COA_X/Y/Z of
+                       TriggeredEvents.csv; the detect grid is NOT decimated). locate() is not run: checked on
+                       5 windows (locate_check), it moves the epicentre by 0.2-4.5 km and changes no hit/miss.
+        score          TRIG_COA = the maximum coalescence (geometric mean of onsets) of the triggered event.
+        The calibration sweeps apply the same Trigger methods in memory (trigger_scan); on 192
+        window x configuration pairs they gave events identical to the file-based Trigger.trigger().
+    
+    Channel practice. The generator is a homogeneous full space with straight rays; at epicentral distance /
+    depth 2-6 the rays arrive 60-80 deg from vertical, so P energy is mostly on the horizontals and SV mostly on
+    the vertical. With the default practice the vertical-channel "P" onset peaks at the S arrival and the
+    horizontal "S" onset at the P arrival (checked on a clutter-free positive control): QM_CFG finds 3/8 events
+    even at 5x the nominal SNR, QM_CFG_3C finds 8/8 (median epicentral error 0.5 km) and 7/8 at nominal SNR.
+    The default practice is right for real Earth (velocity gradients steepen incidence), not for this generator.
+    
+    Frames. make_network / generate_y use a local Cartesian frame (x, y, z) in km with stations at z=0 and
+    sources at z=+5..+13; the P polarisation (STA-src)/d points UP at the station for a source below it, so z is
+    depth (positive down). Written to MiniSEED: HHE = x (East), HHN = y (North), HHZ = -z (Up); the energy
+    STA/LTA is sign-blind, only the channel-to-axis assignment matters. The frame is placed at
+    (lon, lat) = (-76.5, 3.4) with the simple equirectangular conversion
+        lon = lon0 + deg(x / (R cos lat0)),  lat = lat0 + deg(y / R),  R = 6371 km (sphere)
+    and the grid projection is pyproj 'eqc' (lat_ts = lat0, same sphere, units km), which is exactly that
+    conversion: grid-projection coordinates equal local km to 1e-12 km. Station elevations 0.
+    
+    Time. Window sample k is at T_REF + k/16 s. QuakeMigrate needs data before and after the scanned origin
+    times (LTA + 3 STA + taper pre-pad, 11-12 s; max travel time (~24 s) + 2 LTA + taper post-pad, 40-41 s),
+    which a 40-s window cannot provide with LTA 6 s. The window is embedded in pad_s = 40 s of Gaussian noise on each side, with the
+    per-channel standard deviation estimated robustly (MAD) from the window itself (no signal information
+    added). Detect scans origin times scan_window = 3.0-11.5 s; the trigger keeps events whose coalescence peak
+    lies in trigger_window = (5.0, 8.0) + onset lag (classic STA/LTA peaks after the arrival; lag measured on the
+    calibration windows), i.e. a 3-s origin-time window like DEFAULT_TAUS (5.0-8.0 s) of the grid methods.
+    t0_s is the coalescence peak time and is therefore late by the onset lag (median 0.47 s on QM_CFG_3C hits).
+    
+    Sampling. The 16 Hz synthetics are written at 16 Hz; QuakeMigrate resamples them itself to fs = 50 Hz
+    (Archive(resample=True, upfactor=25): linear interpolation to 400 Hz, then its decimation by 8).
+    
+    Calibration (seed-999 stream of task1y_clutter.run_cell, thin clutter 0.35, pert, cells random-6 =
+    ladder_6 and onesided-8 = unilateral_c40; windows 30..59 of each cell, 47 sources; windows 0..29 are the
+    test of qm_report.txt): detect grid CAL_BANDPASS x CAL_STALTA (24 onsets), trigger grid floor quantile x
+    (marginal window, minimum event interval) x normalised coalescence x smoothing, two phases (reduced trigger
+    grid for all 24, full grid for the best 3); criterion recall at <= 0.25 realized false events per window
+    (froc_exact.exact_HF + task1r_fair.recall_at on qm_records), ties broken at 0.1 then 0.05.
+    
+        python qm_wrapper.py calibrate --out DIR --workers 2   # both variants (about 30 min on 2 cores)
+        python qm_wrapper.py test --out DIR                      # the 30-window test, both variants + MT-FW
+    """
+    import os
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    import contextlib
+    import json
+    import logging
+    import shutil
+    import sys
+    import tempfile
+    import time
+    import zlib
+    
+    import numpy as np
+    import pandas as pd
+    from obspy import Stream, Trace, UTCDateTime
+>   from pyproj import Proj, Transformer
+E   ModuleNotFoundError: No module named 'pyproj'
+
+code/qm_wrapper.py:84: ModuleNotFoundError
+=================================== FAILURES ===================================
+____________________________ test_reproduction_gate ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_reproduction_gate0')
+
+    def test_reproduction_gate(tmp_path):
+        import importlib
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "exploratory" / "COMPARATORS"))
+        G = importlib.import_module("gate")
+        from repro_puente import S10
+        runs = [dict(method=m, n_events=n, noise=z, recall=v[1] * 1.01, status="ok")
+                for m in ("pyocto", "gamma") for (n, z), v in S10[m].items() if v is not None]
+        import repro_puente as RP
+>       scedc = dict(RP.QUERY, box_lonlat=list(RP.query_box()))
+                                               ^^^^^^^^^^^^^^
+
+tests/test_associate.py:543: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def query_box():
+        """(lon0, lat0, lon1, lat1) of the scenario box plus PAD_KM."""
+>       from pyproj import Transformer
+E       ModuleNotFoundError: No module named 'pyproj'
+
+experiments/exploratory/COMPARATORS/repro_puente.py:74: ModuleNotFoundError
+=============================== warnings summary ===============================
+tests/test_registry.py::test_waveform_qc_finds_gaps_rate_changes_and_flat_lines
+tests/test_registry.py::test_waveform_qc_with_samples_refuses_a_sealed_window
+  /usr/local/lib/python3.13/site-packages/obspy/core/stream.py:240: UserWarning: Keyword headonly cannot be combined with starttime, endtime or dtype.
+    warnings.warn(_headonly_warning_msg, UserWarning)
+
+tests/test_regression.py::test_2m_analysis_from_stored_parts
+  /usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+    return fnb._ureduce(a,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_associate.py::test_reproduction_gate - ModuleNotFoundError:...
+ERROR tests/test_legacy_equivalence.py::test_constants - ModuleNotFoundError:...
+ERROR tests/test_legacy_equivalence.py::test_operators_and_matched - ModuleNo...
+ERROR tests/test_legacy_equivalence.py::test_engine_tables_and_peak_table - M...
+ERROR tests/test_legacy_equivalence.py::test_mt_loop[6.0] - ModuleNotFoundErr...
+ERROR tests/test_legacy_equivalence.py::test_mt_loop[None] - ModuleNotFoundEr...
+ERROR tests/test_legacy_equivalence.py::test_bomp_loop - ModuleNotFoundError:...
+ERROR tests/test_legacy_equivalence.py::test_huber_loop - ModuleNotFoundError...
+ERROR tests/test_legacy_equivalence.py::test_peak_delays_and_terms - ModuleNo...
+ERROR tests/test_legacy_equivalence.py::test_hit_rules_and_froc - ModuleNotFo...
+ERROR tests/test_legacy_equivalence.py::test_layered_times - ModuleNotFoundEr...
+1 failed, 243 passed, 10 skipped, 3 warnings, 10 errors in 1074.61s (0:17:54)

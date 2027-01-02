@@ -1,0 +1,27 @@
+# Output of: python diag/hinet_unit_probe.py (from experiments/exploratory/GCAL)
+# commit 2f06fd0, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T19:05:06Z; run while HARPA a6 was stopped between trials.
+manifest keys: ['anchor', 'catalogue_centroid', 'components', 'dataset', 'files', 'fs', 'generator', 'inject_config', 'inject_config_hash', 'partitions', 'pre_anchor', 'realisations', 'set_id', 'source_meta', 'stations', 'xyz']
+  dataset: hinet_2012
+  fs: 100.0
+  source_meta: {'kind': 'egf', 'n': 8, 'ids': ['hinet_2012:336.55', 'hinet_2012:470.96', 'hinet_2012:488.52', 'hinet_2012:948.58', 'hinet_2012:977.77', 'hinet_2012:1081.08', 'hinet_2012:1097.19', 'hinet_2012:1173.41'], 'egf_blocks': [300.0, 900.0], 'egf_kwargs': {'iso_pre': 4.0, 'iso_post': 15.0, 'iso_dm': 1.0, 'p
+sig (7, 3, 30000) float64 noise (7, 3, 30000) float64 t0 0.0 duration at 100 Hz 300.0
+zero fraction: sig 0.5065333333333333 noise 0.0
+  ATKH: noise std E/N/U [16564.1057, 14682.2286, 9662.487]  sig+noise std [16565.8238, 14690.9389, 9663.1215]
+  INWH: noise std E/N/U [2531.3692, 1748.9447, 1760.9515]  sig+noise std [2529.1405, 1749.419, 1761.9992]
+  NAZH: noise std E/N/U [767.3862, 642.2615, 837.7257]  sig+noise std [767.4045, 642.1003, 837.7715]
+  ONIH: noise std E/N/U [1422.6165, 1376.5263, 850.1026]  sig+noise std [1421.6506, 1376.3892, 849.9413]
+  THTH: noise std E/N/U [2714.7965, 1751.0888, 1436.9569]  sig+noise std [2713.6106, 1751.7038, 1436.1519]
+  TSTH: noise std E/N/U [3658.3996, 3133.0804, 1842.8358]  sig+noise std [3658.3799, 3133.6887, 1843.1193]
+  YNZH: noise std E/N/U [5499.5332, 5556.4491, 4597.6335]  sig+noise std [5497.4954, 5552.5564, 4596.4698]
+noise band power 0.2-0.5 Hz (median over traces): 4.176e-07
+noise band power 0.5-1 Hz (median over traces): 0.006437
+noise band power 1-2 Hz (median over traces): 3.891e+04
+noise band power 2-4 Hz (median over traces): 2.05e+06
+noise band power 4-8 Hz (median over traces): 2.273e+06
+noise band power 8-20 Hz (median over traces): 6.45e+04
+event 6: window pre-origin zero fraction 0.000
+unit ratio as run.py (window banded / tune unbanded): 1.379
+window banded / tune banded: 1.424
+window unbanded / tune unbanded: 1.411
+tune banded / tune unbanded (band loss on the tune noise itself): 0.9688
+# exit 0, ended 2026-12-26T19:05:08Z

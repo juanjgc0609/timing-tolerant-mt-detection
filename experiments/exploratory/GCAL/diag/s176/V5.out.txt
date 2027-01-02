@@ -1,0 +1,12 @@
+excluded (station, phase): [('TOW2', 'S'), ('SRT', 'S')]
+stations without data: 227 station-events in 223 events (rows set to 0 in v and G)
+calibration events: 550 (GCAL confirmation, Ridgecrest gcal half); halves A 279, B 271
+lag control: the per-network lag confirmed in p1_cal_card §12.5 (owner 2026-12-26) replaces LAG_CTRL
+lag control 2 Hz: 0.135 s IQR [-0.003000020980834961, 0.3619999885559082] n 6177 (passes)
+lag 4.5 Hz: 0.135 s IQR [-0.003000020980834961, 0.3619999885559082] n 6177
+split fitA_evalB: C4t vs best 1-D ray +103.5% [95 % +66.4%, +127.9%] n 271
+split fitB_evalA: C4t vs best 1-D ray +111.8% [95 % +84.1%, +140.0%] n 279
+largest |delay|: CCC S
+gains [0.95, 1.06], |delay| max 0.92 s, converged True, p3 (1.5, 1.6, 0.4, 16.0)
+calibration file: PASSES (split True, sanity True, lag control True)
+wrote diag/s176/V5.cal.json sha256 43939af5822c6a64c576f3f36aab500c6efc150b251bd6aa42afd519c1391b7f
