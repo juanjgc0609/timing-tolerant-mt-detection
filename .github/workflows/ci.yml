@@ -31,7 +31,7 @@ jobs:
       - name: Every tests/test_*.py is named in a workflow
         run: python tools/check_ci_tests.py
       - name: Unit tests, legacy index and legacy equivalence
-        run: python -m pytest -q -rs tests/test_unit.py tests/test_stats.py tests/test_legacy_index.py tests/test_legacy_equivalence.py tests/test_atlas.py tests/test_associate.py tests/test_synth.py tests/test_prevalence.py tests/test_v2.py tests/test_m6.py tests/test_m6split.py tests/test_detectability.py tests/test_p1_arm_d.py tests/test_p1_arm_s.py tests/test_arm_s_reacquire.py tests/test_m7.py tests/test_adr0012.py tests/test_m2.py tests/test_m5.py tests/test_ray_operator.py tests/test_registry.py
+        run: python -m pytest -q -rs tests/test_unit.py tests/test_stats.py tests/test_legacy_index.py tests/test_legacy_equivalence.py tests/test_atlas.py tests/test_associate.py tests/test_synth.py tests/test_prevalence.py tests/test_v2.py tests/test_m6.py tests/test_m6split.py tests/test_detectability.py tests/test_p1_arm_d.py tests/test_p1_arm_s.py tests/test_arm_s_reacquire.py tests/test_m7.py tests/test_adr0012.py tests/test_m2.py tests/test_m5.py tests/test_ray_operator.py tests/test_registry.py tests/test_gcal.py
       - name: Regression (a), 2M from stored parts, exact
         # raw-data regressions (R0, R1) skip: TTMT_DATA_ROOT is not set on CI
         run: python -m pytest -q -rs --match exact tests/test_regression.py

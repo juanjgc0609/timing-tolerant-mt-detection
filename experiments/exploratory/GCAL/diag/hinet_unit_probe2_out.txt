@@ -1,0 +1,12 @@
+# Output of: python diag/hinet_unit_probe2.py (from experiments/exploratory/GCAL)
+# commit 87fd090, env ttmt-gpu, laptop, TTMT_WORK_ROOT=C:/Users/juanj/ttmt/work, TTMT_DATA_ROOT=C:/Users/juanj/ttmt/realdata, started 2026-12-26T22:25:15Z; run while HARPA a6 was stopped between trials.
+tune_rms (as the stage, first tune label's noise): 1565.05; noise array (7, 3, 30000)
+jma:smoke00000003: t in record 129.46 s, split gcal, ratio 0.005164, have 7/7
+  raw pre-origin std per station [71.156, 12.214, 6.673, 17.089, 24.912, 39.911, 35.267]
+  zero fraction raw pre 0.000; banded pre16 std per station [56.384, 5.606, 3.102, 4.945, 8.326, 19.364, 16.657]
+  tune noise std on the same samples [65.299, 6.882, 3.812, 5.892, 10.04, 19.768, 21.908]; sig+noise there [71.156, 12.214, 6.673, 17.089, 24.912, 39.911, 35.267]
+jma:smoke00000006: t in record 167.67 s, split gcal, ratio 1.379, have 7/7
+  raw pre-origin std per station [26861.947, 1992.215, 1405.408, 1307.568, 2341.654, 4157.07, 4425.512]
+  zero fraction raw pre 0.000; banded pre16 std per station [23772.487, 1642.125, 1277.642, 1300.925, 2299.763, 3939.875, 3746.627]
+  tune noise std on the same samples [26861.896, 1992.22, 1405.408, 1307.257, 2341.533, 4157.193, 4425.374]; sig+noise there [26861.947, 1992.215, 1405.408, 1307.568, 2341.654, 4157.07, 4425.512]
+# exit 0, ended 2026-12-26T22:25:18Z
