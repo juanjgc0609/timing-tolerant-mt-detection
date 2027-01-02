@@ -497,3 +497,42 @@ its recomputed numbers.
 Owner's approval: 2 January 2027, 16:37 UTC, decision card "¿Con quién se compara la celda principal de P1: el mejor
 de los cuatro rivales o solo de dos?", option "El mejor de los cuatro". Review: independent review thread,
 `supervision/revision-p1-programa-7e723bb-enmienda3.md` and `supervision/revision-desglose-por-red-6173ec4.md`.
+
+## Corrections before P-1 (2 January 2027; auditor council and independent review; no registered criterion changes)
+
+The auditor council (`/mnt/project-files/auditoria/consejo-p1-2027-01-02/informe-consejo-P1.md`, parts A and B)
+found points where the runner or this card did not match what the card already requires, or a declaration was
+missing. Each was checked in the repository. The two points that would change a criterion (A1, A5) go to
+amendment 4, which the owner decides.
+
+- **A2. Control 4 gates P-2.** Procedure step 3 already asks controls 1-4 of P-1 to pass (after amendment 1, controls 1
+  and 4; 2 and 3 are withdrawn), and the duplicator control 5 is a validity condition; the runner did not enforce
+  it. Now `run_p1.py --run full` needs `--smoke-report`, the P-1 report, and stops unless it passed (control 1, and
+  controls 4 and 5 of the primary) with the same code, cells file, partition, comparator files and probability set
+  (`pilot.check_smoke_report`). **If control 4 fails:** P-2 does not run. Arm D's reader and engine are diagnosed
+  with known truth (rule 39) and the failure is recorded as such. A fix is a new version of the arm D configuration,
+  declared with its reason and approved by the owner before P-1 is repeated; nothing is tuned on the P-1 numbers.
+- **A3. Comparators fixed.** `cells_enmienda2.json` now lists the four comparator files of amendment 3 with their
+  sha256. The run stops if one is missing or differs, or if `--not-eligible` is given (`pilot.check_comparators`).
+  The files of HARPA a6 and EQNet2 a5 reach `main` with their pull requests, which go before this runner's (rule 21).
+- **A4. What arm D already used of the tuning partition (rule 28).** The Data line "read by our arms for the first
+  time" is not exact. Arm D's end-to-end detector has not read these records, but the partition's EGF sources and
+  targets already served arm D's design: the RAY1D measure (straight ray vs 1-D ray), GCAL's diagnosis, `select`
+  (family C1-C4), `select2` (C4 variants C4/C4g/C4e/C4t/C5, which froze C4t) and the pulse-frequency exploration
+  (GCAL card §17; 2 Hz vs 4.5 Hz). So the operator family and the matched-filter frequency were chosen on data that
+  P1 reinjects as targets. V4x's parameters (gains, attenuation law, delays) were fitted on other events (`p1_cal.py`
+  stops if a tune source appears), and the lags were confirmed on new events. The leak is of design choices, not of
+  fitted values; it is in the same direction as the comparators' tuning on this partition (60 trials each). P1
+  stays a development number, as the card says. The ledger row (`pilot.LEDGER_ROW`) and the tuning-partition row
+  of `docs/DATA_USE_LEDGER.md` now say so.
+- **B7. The fk-set control (part C).** The primary on the generator's fk sets (`ss_ridgecrest_2019_fk_v1`) is not in
+  the runner. It runs after P-2 and before P-4 reads any zone, with the same runner, cells and comparators on the fk
+  set's tuning partition. Written criterion (descriptive, it changes no zone): the sign of the primary's Δ_T on the fk
+  set is reported next to the EGF one; if the EGF Δ_T is positive and the fk Δ_T is negative with its interval below
+  zero, P-4 writes that the gain may rest on the template defect and the owner reads the zone with that flag.
+- **B9. Power section.** The Power section above uses n_T 223 and the two-arm endpoint. For the primary (Ridgecrest,
+  n_T 165, p_d 0.3, deff 1): se ≈ 0.043; smallest detectable gain 9.8 / 12.0 / 13.8 points at p_d 0.2 / 0.3 / 0.4
+  (`count_power_out.json`). Zone errors with a normal estimate (planning, not measured): with no true gain,
+  P(estimate > 0.02, "director's minimum met") ≈ 0.32; with a true gain of 0.05, P(estimate ≤ 0.02) ≈ 0.24. P-4
+  writes these probabilities next to the zone.
+- **Erratum.** The validity conditions call the duplicator control "control 4"; it is control 5.

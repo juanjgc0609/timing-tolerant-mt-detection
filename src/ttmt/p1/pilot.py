@@ -34,8 +34,10 @@ NI_MARGIN = 0.05                                # card, validity conditions (Δ_
 CONTROL4_MARGIN = 0.05                          # card, control 4
 OVERRIDABLE = ("operator", "gcal_file", "matched_fc", "lag_ps", "lag_fc")
 EVENT_FREE_S = 10.0                             # control 6: a detection this far (s) from every catalogued origin
-LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | read by our arms for the first time; comparators "
-              "re-run frozen | development number, not a claim | `experiments/exploratory/P1/card.md` |")
+LEDGER_ROW = ("| P1 | tuning partition b60d99b3 (50 records) | first end-to-end read by arm D; the partition's EGF "
+              "sources already chose arm D's operator family and filter (RAY1D, GCAL select, select2, pulse "
+              "exploration; card, corrections before P-1, A4); comparators re-run frozen | development number, not "
+              "a claim | `experiments/exploratory/P1/card.md` |")
 
 
 # ------------------------------------------------------------------------------------------------------- cells

@@ -28,7 +28,8 @@ How the runner reads it:
 - Timings per cell (median and total wall time per record), for the decision of part C on P-2's size, taken from
   timings only before any Δ_T is seen.
 - The Hi-net smoke record (part G) with `--smoke-hinet`: run by the cells that read Hi-net.
-- Not in the runner: the primary on the generator's fk sets and D-split (part C, other sets or other code).
+- Not in the runner: D-split (part C). The primary on the generator's fk sets runs with the same runner on the fk
+  set after P-2 and before P-4 (card, corrections before P-1, B7).
 
 ## What the runner does
 
@@ -65,8 +66,10 @@ cut reuses what is stored. A stored result with another key stops the run; it is
   detection below the operating point). Arm D has no separate picker stage: it reads probabilities, not picks.
 - **P-2 reuses the five P-1 results** when their key is identical (same code, cells file and records): it is the same
   computation. A change of code or cells between P-1 and P-2 recomputes them.
-- **Best comparator:** highest recall in T among the frozen files given and not marked `--not-eligible` (HARPA while
-  amendment 5 is not anchored).
+- **Best comparator:** highest recall in T among the four registered comparators of card amendment 3, all eligible;
+  the cells file lists them with their sha256 and the run stops if one is missing or differs, or if `--not-eligible`
+  is given (`--not-eligible` is only for cells files without that list, not valid for P1). P-2 (`--run full`) needs
+  the passing P-1 report (`--smoke-report`).
 - **Datasets read.** A cells file may set `datasets_read` (for example only `ridgecrest_2019`, if the owner decides
   that the C4t primary is read at Ridgecrest only, since no Hi-net calibration file exists). Then arm D runs and the
   endpoint is read on those records only; control 1 stays on all 50. Without it, every dataset is read, and every

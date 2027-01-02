@@ -5,6 +5,11 @@ Dated record of changes to the project's process, code and documents. Results ar
 
 ## 2027-01-02
 
+- P1 corrections before P-1 (auditor council A2-A4, B7, B9; no criterion changes; card section "Corrections before
+  P-1"): P-2 needs the passing P-1 report (`check_smoke_report`), the four comparators fixed with their sha256 in
+  `cells_enmienda2.json` (`check_comparators`), the data-use rows say what arm D already used of the tuning partition,
+  the fk-set control is scheduled with a written criterion, power for n_T 165 with zone error probabilities.
+  `count_amend4.py` and its cloud output (SNR_rec band, EGF sources, clustered power; no method run).
 - P1 card amendment 3 and ADR-0011 amendment 2 (owner approval 2 January 2027 16:37 UTC, before any P1 run):
   "best comparator" = highest recall in T among PyOcto a6, GaMMA a6, HARPA a6 and EQNet2 a5 on the primary's
   Ridgecrest records, ties to the higher tuning objective (runner `best_comparator`), fixed at the point estimate.
